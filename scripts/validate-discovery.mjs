@@ -94,19 +94,24 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       for (const prefix of [side, side === 'l' ? 'left ' : 'right ']) {
         const matches = searchAtlas(atlas, prefix + 'S' + (i + 1));
         assert.deepEqual(matches[0]?.elements, [meshId(n)], file + ' ' + prefix + 'S' + (i + 1));
-        assert.equal(matches.length, female ? 1 : 2);
+        const split = !female && side === 'l' && i === 1;
+        assert.equal(matches.length, female ? 1 : split ? 3 : 2);
         const lobe = i >= 5 ? 'lower' : i >= 3 && side === 'r' ? 'middle' : 'upper';
         const location = (side === 'r' ? 'Right' : 'Left') + ' ' + lobe + ' lobe · S' + (i + 1);
-        for (const [rank, match] of matches.entries())
-          assert.equal(familiar(match.name, match.id).label, location + (rank ? ' · Branches' : ' · Surface'));
-        if (!female) assert.equal(matches[1].id, 'FMA' + branchIds[side][i]);
+        for (const [rank, match] of matches.entries()) {
+          const kind = match.id === 'FMA68225' ? 'Bronchial tree'
+            : match.id === 'FMA7386' ? 'Vessels' : rank ? 'Branches' : 'Surface';
+          assert.equal(familiar(match.name, match.id).label, location + ' · ' + kind);
+        }
+        if (!female) assert.ok(matches.some(c => c.id === 'FMA' + branchIds[side][i]));
+        if (split) assert.deepEqual(matches.find(c => c.id === 'FMA68225').elements, ['FJ2447','FJ2465','FJ2466']);
       }
     }
   }
   for (const [q, indices] of [['LS1+2',[0,1]], ['LS7+8',[6,7]]]) {
     const matches = searchAtlas(atlas,q);
     assert.deepEqual(new Set(matches.filter(c=>!c.id.startsWith('FMA')).flatMap(c=>c.elements)), new Set(indices.map(i=>meshId(segmentIds.l[i]))));
-    if (!female) assert.deepEqual(new Set(matches.filter(c=>c.id.startsWith('FMA')).map(c=>c.id)),new Set(indices.map(i=>'FMA'+branchIds.l[i])));
+    if (!female) assert.deepEqual(new Set(matches.filter(c=>c.id.startsWith('FMA')).map(c=>c.id)),new Set([...indices.map(i=>'FMA'+branchIds.l[i]), ...(indices.includes(1) ? ['FMA68225'] : [])]));
   }
   assert.deepEqual(find('right superior segment of lower lobe').elements, [meshId(segmentIds.r[5])]);
   assert.deepEqual(find('left upper lobe superior lingular segment').elements, [meshId(segmentIds.l[3])]);

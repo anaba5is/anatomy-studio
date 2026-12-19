@@ -18,6 +18,8 @@ const segments = new Map<string, number>([
 
 // Some source concept names omit the side or use the adjective first.
 const sourceLabels = new Map([
+  // The left posterior segment has distinct airway and vascular groups.
+  ['FMA68225', 'left posterior bronchopulmonary segment'],
   ['FMA7360', 'right medial bronchopulmonary segment'],
   ['FMA7361', 'right lateral bronchopulmonary segment'],
   ['FMA7374', 'left lingula superior bronchopulmonary segment'],
@@ -51,6 +53,13 @@ export function pulmonarySegment(name: string, id = '') {
     aliases.push('LS1+2', 'left S1+2', 'left apicoposterior segment', 'apicoposterior segment');
   if (side === 'left' && (number === 7 || number === 8))
     aliases.push('LS7+8', 'left S7+8', 'left anteromedial basal segment', 'anteromedial basal segment');
-  const kind = id.startsWith('FMA') ? 'Branches' : 'Surface';
+  const kind =
+    id === 'FMA68225'
+      ? 'Bronchial tree'
+      : id === 'FMA7386'
+        ? 'Vessels'
+        : id.startsWith('FMA')
+          ? 'Branches'
+          : 'Surface';
   return { label: location[0].toUpperCase() + location.slice(1) + ' · ' + code + ' · ' + kind, aliases };
 }

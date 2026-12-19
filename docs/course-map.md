@@ -76,7 +76,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 05 · [Lungs, heart and circulation](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=thorax)
 
-Search by side and segment number in Explore. For example, `RS6` or `right S6` finds the superior segment of the right lower lobe. The male reference offers both the fitted surface and a group of branches from another donor. The female reference offers the surface. The label identifies the lobe, segment and result type.
+Search by side and segment number in Explore. For example, `RS6` or `right S6` finds the superior segment of the right lower lobe. The male reference offers both the fitted surface and a group of branches from another donor. For left S2, the source separates the vessels from the bronchial tree, so each has its own result. The female reference offers the surface. The label identifies the lobe, segment and result type.
 
 Both references separate the left apical and posterior surfaces and the left medial and anterior basal surfaces. Searches for `LS1+2` and `LS7+8` therefore return the corresponding pairs. Numbering follows [Terminologia Anatomica, respiratory system](https://anatomy.elpaso.ttuhsc.edu/AnatomicalTerminology/TA2.pdf#page=75). See also [the paired segment convention, table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10157950/).
 
