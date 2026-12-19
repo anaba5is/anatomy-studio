@@ -38,22 +38,22 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | --- | --- | ---: | ---: | ---: | ---: |
 | foundations | male | 2 | 3 | 3 | 6 |
 | foundations | female | 0 | 0 | 0 | 0 |
-| back | male | 0 | 0 | 0 | 16 |
+| back | male | 2 | 2 | 2 | 14 |
 | back | female | 0 | 0 | 0 | 0 |
 | upper-limb | male | 3 | 3 | 3 | 29 |
 | upper-limb | female | 0 | 0 | 0 | 0 |
 | lower-limb | male | 5 | 5 | 4 | 18 |
 | lower-limb | female | 0 | 0 | 0 | 3 |
-| thorax | male | 14 | 21 | 10 | 50 |
-| thorax | female | 5 | 5 | 4 | 13 |
-| abdomen | male | 0 | 0 | 0 | 26 |
-| abdomen | female | 1 | 1 | 1 | 13 |
-| pelvis | male | 0 | 0 | 0 | 9 |
+| thorax | male | 16 | 23 | 12 | 48 |
+| thorax | female | 6 | 6 | 5 | 12 |
+| abdomen | male | 3 | 3 | 3 | 23 |
+| abdomen | female | 2 | 2 | 2 | 12 |
+| pelvis | male | 2 | 2 | 2 | 7 |
 | pelvis | female | 0 | 0 | 0 | 7 |
-| head-neck | male | 0 | 0 | 0 | 49 |
+| head-neck | male | 3 | 4 | 4 | 45 |
 | head-neck | female | 0 | 0 | 0 | 3 |
-| **All blocks (union)** | **male** | **24** | **32** | **19** | **198** |
-| **All blocks (union)** | **female** | **6** | **6** | **5** | **39** |
+| **All blocks (union)** | **male** | **36** | **45** | **32** | **185** |
+| **All blocks (union)** | **female** | **8** | **8** | **7** | **37** |
 
 - male: 380 lab–mesh highlight occurrences, 315 distinct meshes; 65 occurrences repeat a mesh highlighted in another lab.
 - female: 62 lab–mesh highlight occurrences, 62 distinct meshes; 0 occurrences repeat a mesh highlighted in another lab.
@@ -94,7 +94,7 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `84a73b213d6af85f7f869461bd2e164ad1538b4377688cbc80dff190a7f9c93b`.
+Curriculum and inventory SHA-256: `fa32455c1316d98f94278e754893c4d8c9d60861e8abd54e7b5dc80b2def56db`.
 <!-- coverage:end -->
 
 
@@ -102,9 +102,7 @@ Curriculum and inventory SHA-256: `84a73b213d6af85f7f869461bd2e164ad1538b4377688
 
 These are ID-level candidates, not claims that an underlying concept is absent from all assessment. New practice must first be checked for visibility, independent picking, source fit, and clinical precision.
 
-- **Male orbit:** the highlighted left medial rectus (`FJ1308`) is not a scored spotter or optional drill in the lab. The lesson contrasts adduction with lateral rectus abduction, while the current spotter selects lateral rectus ([lesson](../app/lessons/male-unlocked.ts#L200)). Consider a spatial comparison; avoid treating the existing clinical question as missing.
 - **Male neck:** the highlighted inferior thyroid arteries (`FJ2209`, `FJ2210`) are not spotter or practice targets. The lesson describes their relation to thyroid surgery and tests nerve injury in a vignette ([lesson](../app/lessons/male-preclinical.ts#L440)). Evaluate whether registered geometry and adjacent nerves support a reliable localization task before proposing one.
-- **Female colon:** the highlighted splenic flexure (`HRAF0526`) is not a spotter or practice target. The lesson teaches it as a watershed, while the scored spotters select other colon segments ([lesson](../app/practicals.ts#L1480)). A new spatial question could pair identification with the arterial-territory explanation, subject to picking checks.
 - **Female orbit:** the highlighted right superior rectus (`HRAF0390`) is not a spotter or practice target. It is taught alongside inferior rectus and is discussed in a multiple-choice explanation ([lesson](../app/practicals.ts#L842)). Consider a separate spatial comparison only if each muscle is distinguishable in the chosen view.
 
-The earlier teres-minor, meniscus, LCL, papilla and aortic-cusp candidates now have **unscored** practice records ([drill data](../app/landmark-drills.ts)). The aortic cusps were already accepted scored targets; the optional task adds practice, not scored coverage. In the female renal lab one calyx is highlighted and ten are accepted alternatives; the other nine should not be interpreted as nine absent concepts. Approximate surfaces require provenance-appropriate tasks and should not be scored solely to improve an ID count.
+The left medial rectus and female splenic flexure now have unscored exercises. The earlier teres-minor, meniscus, LCL, papilla and aortic-cusp candidates now have **unscored** practice records ([drill data](../app/landmark-drills.ts)). The aortic cusps were already accepted scored targets; the optional task adds practice, not scored coverage. In the female renal lab one calyx is highlighted and ten are accepted alternatives; the other nine should not be interpreted as nine absent concepts. Approximate surfaces require provenance-appropriate tasks and should not be scored solely to improve an ID count.

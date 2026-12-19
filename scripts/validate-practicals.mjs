@@ -15,6 +15,7 @@ import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { PRACTICALS } from '../app/practicals.ts';
+import { frameWider, widerFocus } from '../app/study-framing.ts';
 import { Navigation } from '../app/scene-math.ts';
 
 const models = new URL('../public/models/', import.meta.url);
@@ -218,6 +219,41 @@ function station(id, number) {
 function requirePieces(list, ...ids) {
   for (const id of ids) assert.ok(list.includes(id), 'Missing teaching landmark ' + id);
 }
+// Wider views must preserve the close-up and show the landmarks together.
+for (const lab of PRACTICALS) for (const step of lab.steps) {
+  const wide = widerFocus(step);
+  if (!step.focusBounds) {
+    assert.equal(wide, undefined);
+    continue;
+  }
+  const window = new Box3(...wide.map(p => new Vector3().fromArray(p)));
+  const detail = new Box3(...step.focusBounds.map(p => new Vector3().fromArray(p)));
+  assert.ok(window.containsBox(detail), lab.id + ' wider view lost its close-up');
+}
+for (const number of [3, 4, 5]) {
+  const step = station('foot-drop', number);
+  const [lo, hi] = widerFocus(step);
+  const fibula = bounds('FJ3366');
+  assert.ok(step.only.includes('FJ3366') && lo[1] < fibula.max.y && hi[1] > fibula.max.y);
+}
+const nerveLab = 'mediastinal-nerve-routes';
+assert.deepEqual(widerFocus(station(nerveLab, 2)), widerFocus(station(nerveLab, 3)));
+for (const [number, landmarks] of [
+  [2, ['FJ2539','FIT:phrenic-r','ZA:vagus-r']],
+  [3, ['FJ2539','FIT:phrenic-r','ZA:vagus-r']],
+  [4, ['FJ3411','FJ2924','FIT:ligamentum-arteriosum','FIT:recurrent-laryngeal-l']],
+  [5, ['FJ3579','FIT:recurrent-laryngeal-r']],
+]) {
+  const step = station(nerveLab, number);
+  const view = frameWider(step, step);
+  assert.equal(view.studyWide, true);
+  assert.equal(view.only, step.only);
+  assert.equal(view.highlight, step.highlight);
+  assert.notEqual(view.focusBounds, step.focusBounds);
+  for (const frame of frames) for (const id of landmarks)
+    assert.ok(findHit(view, [id], frame, 0), 'Wider view misses '+id+' on step '+number+' at '+frame.width);
+}
+
 // A nerve close-up must retain the landmark used to explain its course.
 for (const n of [2, 3]) {
   const view = station('mediastinal-nerve-routes', n);

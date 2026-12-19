@@ -1,3 +1,4 @@
+import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -1142,7 +1143,8 @@ export default function Home() {
     if (useRecall !== recallMode) setRecallMode(useRecall);
     if (phase !== 'results') {
       const base = lessonScene(next, scene.reset + 1, { recallMode: useRecall, randomizeAngle: true });
-      setScene(base);
+      const keepWide = scene.studyWide && phase === 'learn' && run?.lesson.id === lesson.id && !practice;
+      setScene(keepWide ? frameWider(base, lesson.steps[next.index]) : base);
     }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
@@ -1774,9 +1776,19 @@ export default function Home() {
             onFocusIds={(ids, label) => {
               setInspect(label);
               setInspectIds(ids);
-              setScene((s) => ({ ...s, selected: ids, focus: ids, focusBounds: undefined, rotate: false, reset: s.reset + 1 }));
+              setScene((s) => s.studyWide
+                ? { ...s, selected: ids, rotate: false }
+                : { ...s, selected: ids, focus: ids, focusBounds: undefined, rotate: false, reset: s.reset + 1 });
             }}
             onResetView={reset}
+            onWidenView={run.phase === 'learn' && !labMove && run.lesson.steps[run.index].focusBounds
+              ? () => {
+                  const step = run.lesson.steps[run.index];
+                  setInspect('');
+                  setInspectIds([]);
+                  setScene(s => frameWider(lessonScene(run, s.reset + 1), step));
+                }
+              : undefined}
             bodyContext={bodyContext && hasSkin}
             onToggleBodyContext={hasSkin ? toggleBodyContext : undefined}
             unselect={() => {
@@ -1787,7 +1799,7 @@ export default function Home() {
                 ...s,
                 selected: activeStep.highlight,
                 focus: activeStep.focus ?? activeStep.only,
-                focusBounds: activeStep.focusBounds,
+                focusBounds: s.studyWide ? s.focusBounds : activeStep.focusBounds,
               }));
             }}
             recallMode={recallMode}

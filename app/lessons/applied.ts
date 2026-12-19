@@ -471,7 +471,7 @@ const cases: Case[] = [
         "ZA:vagus-r",
         "Right vagus nerve",
         "Which nerve passes posterior to the right lung root and contributes to the esophageal plexus?",
-        "The vagus passes behind the lung root. Compare it with the phrenic nerve in front of the root in the previous step. Higher up, the fitted vagus crosses the bronchial surface because the two models do not align exactly.",
+        "The vagus passes behind the lung root, while the phrenic nerve passes in front. Higher up, the right vagus appears to enter the bronchus. That crossing is an artifact of the source model.",
       ],
       [
         "FIT:recurrent-laryngeal-l",

@@ -80,6 +80,36 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.ok(result, atlas.sex + ' returned no match for ' + q);
     return result;
   };
+  // Order is S1 to S10, independently checked against both source manifests.
+  const segmentIds = female
+    ? { r: [763,764,762,760,759,757,753,755,756,754], l: [743,744,742,741,745,746,750,748,749,747] }
+    : { r: [23,24,25,14,15,22,20,18,19,21], l: [5,3,4,2,6,12,10,8,9,11] };
+  const branchIds = {
+    r: [7338,7339,7359,7361,7360,7366,7365,7364,7363,7362],
+    l: [7385,7386,7373,7374,7375,7376,7377,7378,7379,7380],
+  };
+  const meshId = n => female ? 'HRAF0' + n : 'FIT:lung-' + String(n).padStart(2, '0');
+  for (const [side, ids] of Object.entries(segmentIds)) {
+    for (const [i,n] of ids.entries()) {
+      for (const prefix of [side, side === 'l' ? 'left ' : 'right ']) {
+        const matches = searchAtlas(atlas, prefix + 'S' + (i + 1));
+        assert.deepEqual(matches[0]?.elements, [meshId(n)], file + ' ' + prefix + 'S' + (i + 1));
+        assert.equal(matches.length, female ? 1 : 2);
+        const lobe = i >= 5 ? 'lower' : i >= 3 && side === 'r' ? 'middle' : 'upper';
+        const location = (side === 'r' ? 'Right' : 'Left') + ' ' + lobe + ' lobe · S' + (i + 1);
+        for (const [rank, match] of matches.entries())
+          assert.equal(familiar(match.name, match.id).label, location + (rank ? ' · Branches' : ' · Surface'));
+        if (!female) assert.equal(matches[1].id, 'FMA' + branchIds[side][i]);
+      }
+    }
+  }
+  for (const [q, indices] of [['LS1+2',[0,1]], ['LS7+8',[6,7]]]) {
+    const matches = searchAtlas(atlas,q);
+    assert.deepEqual(new Set(matches.filter(c=>!c.id.startsWith('FMA')).flatMap(c=>c.elements)), new Set(indices.map(i=>meshId(segmentIds.l[i]))));
+    if (!female) assert.deepEqual(new Set(matches.filter(c=>c.id.startsWith('FMA')).map(c=>c.id)),new Set(indices.map(i=>'FMA'+branchIds.l[i])));
+  }
+  assert.deepEqual(find('right superior segment of lower lobe').elements, [meshId(segmentIds.r[5])]);
+  assert.deepEqual(find('left upper lobe superior lingular segment').elements, [meshId(segmentIds.l[3])]);
   const partNames = (concept) => concept.elements.map((id) => parts.get(id).name);
   assert.equal(prepareAtlas(raw), atlas);
   assert.equal(prepareAtlas(atlas), atlas);

@@ -584,7 +584,7 @@ export function SearchDialog({
               <small>
                 {c.id.startsWith('ZA:ear-') ? 'Focused ear study · Z-Anatomy' : isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
-                  : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
+                  : [familiar(c.name, c.id).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)
                       .join(' · ')}
               </small>

@@ -1,5 +1,5 @@
 import { LandmarkPractice } from './LandmarkPractice';
-import { practiceItems, practiceSession, practiceState } from './practice-round';
+import { advancePractice, practiceItems, practiceSession, practiceState, retryPractice } from './practice-round';
 import type { DrillState } from './drill-state';
 import { connections } from './question-links';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -77,6 +77,7 @@ export function Study({
   atlas,
   onFocusIds,
   onResetView,
+  onWidenView,
   bodyContext,
   onToggleBodyContext,
   unselect,
@@ -100,6 +101,7 @@ export function Study({
   atlas: Atlas | null;
   onFocusIds: (ids: string[], label: string) => void;
   onResetView: () => void;
+  onWidenView?: () => void;
   bodyContext: boolean;
   onToggleBodyContext?: () => void;
   unselect: () => void;
@@ -256,7 +258,7 @@ export function Study({
   const targetNames = targets.map((t) => t.label);
   const activeInspectKey = inspect.toLowerCase();
   const scope = drill?.scope ?? 'step';
-  const drills = isLearn ? practiceItems(lesson, scope, maleOnly, index + 1) : [];
+  const drills = drill?.retryItems ?? (isLearn ? practiceItems(lesson, scope, maleOnly, index + 1) : []);
   const practiceButton = useRef<HTMLButtonElement>(null);
   const previousDrill = useRef<DrillState | null>(null);
   useEffect(() => {
@@ -265,6 +267,11 @@ export function Study({
   }, [drill]);
 
   if (isLearn && drill) {
+    const retry = drills.at(-1) === drill.item ? retryPractice(drill) : null;
+    const open = (next: DrillState) => {
+      const moved = next.item.labId !== lesson.id || next.item.step !== index + 1;
+      changeDrill(next, moved ? practiceSession(next.item) : undefined);
+    };
     return (
       <LandmarkPractice
         state={drill}
@@ -274,11 +281,9 @@ export function Study({
         ready={ready}
         bodyContext={bodyContext}
         toggleContext={onToggleBodyContext}
-        change={next => {
-          if (!next) return changeDrill(null);
-          const moved = next.item.labId !== lesson.id || next.item.step !== index + 1;
-          changeDrill({ ...next, ...practiceState(next.item, scope) }, moved ? practiceSession(next.item) : undefined);
-        }}
+        missedCount={retry?.retryItems?.length ?? 0}
+        retryMissed={retry ? () => open(retry) : undefined}
+        change={next => next ? open(advancePractice(drill, next)) : changeDrill(null)}
         pick={pickDrill}
         reset={onResetView}
       />
@@ -347,20 +352,26 @@ export function Study({
       </div>
       {!isResult && (
         <div className="lab-view-toolbar" role="toolbar" aria-label="3D lab view controls">
-          <button type="button" onClick={onResetView} disabled={!ready} title="Snap camera back to the intended angle">
-            <RotateCcw />
-            <span>Refocus view</span>
+          <button type="button" onClick={onResetView} disabled={!ready} title="Restore the starting view">
+            {!onWidenView && <RotateCcw />}
+            <span>{onWidenView ? 'Close-up' : 'Refocus view'}</span>
           </button>
+          {onWidenView && (
+            <button type="button" onClick={onWidenView} disabled={!ready}>
+              Wider view
+            </button>
+          )}
           {onToggleBodyContext && (
             <button
               type="button"
               aria-pressed={bodyContext}
               disabled={!ready}
               onClick={onToggleBodyContext}
+              aria-label="Body context"
               title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
             >
               <User />
-              <span>Body context</span>
+              <span>{onWidenView ? 'Context' : 'Body context'}</span>
             </button>
           )}
         </div>

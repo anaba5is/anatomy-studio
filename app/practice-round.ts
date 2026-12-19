@@ -1,6 +1,6 @@
 import { orderedLabs } from './curriculum.ts';
 import { landmarkDrills, type LandmarkDrill } from './landmark-drills.ts';
-import type { DrillState, PracticeScope } from './drill-state.ts';
+import { practiceMisses, type DrillState, type PracticeScope } from './drill-state.ts';
 import type { Practical } from './practicals.ts';
 import { begin } from './studio.ts';
 
@@ -23,6 +23,23 @@ export function practiceItems(lab: Practical, scope: PracticeScope, maleOnly: bo
 export function practiceState(item: LandmarkDrill, scope: PracticeScope): DrillState {
   const siblings = landmarkDrills.filter((d) => d.labId === item.labId && d.step === item.step);
   return { item, scope, slot: siblings.indexOf(item) + 1 };
+}
+
+// An immediate retry stays in this round. A fresh missed-only pass starts
+// empty, so a clean answer retires that prompt from the next pass.
+export function advancePractice(current: DrillState, next: DrillState): DrillState {
+  return {
+    ...next,
+    ...practiceState(next.item, current.scope ?? 'step'),
+    missed: practiceMisses(current),
+    retryItems: current.retryItems,
+  };
+}
+
+export function retryPractice(current: DrillState): DrillState | null {
+  const retryItems = practiceMisses(current);
+  if (!current.result || !retryItems.length) return null;
+  return { ...practiceState(retryItems[0], current.scope ?? 'step'), retryItems };
 }
 
 export function practiceSession(item: LandmarkDrill) {

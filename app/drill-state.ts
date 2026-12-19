@@ -9,6 +9,10 @@ export type DrillState = {
   item: LandmarkDrill;
   scope?: PracticeScope;
   slot?: number;
+  // Both lists belong to this run only. Shared links identify a prompt,
+  // never a learner's previous choices or the set they missed.
+  missed?: LandmarkDrill[];
+  retryItems?: LandmarkDrill[];
   result?: 'found' | 'shown';
   picked?: string;
   orientation?: Pick<SceneState, 'view' | 'angle'>;
@@ -16,7 +20,22 @@ export type DrillState = {
 
 export function pickLandmark(state: DrillState, id: string): DrillState {
   if (state.result) return state;
-  return { ...state, picked: id, result: state.item.ids.includes(id) ? 'found' : undefined };
+  const correct = state.item.ids.includes(id);
+  return {
+    ...state,
+    picked: id,
+    result: correct ? 'found' : undefined,
+    missed: correct ? state.missed : includeCurrent(state),
+  };
+}
+
+function includeCurrent(state: DrillState): LandmarkDrill[] {
+  const missed = state.missed ?? [];
+  return missed.includes(state.item) ? missed : [...missed, state.item];
+}
+
+export function practiceMisses(state: DrillState): LandmarkDrill[] {
+  return state.result === 'shown' ? includeCurrent(state) : (state.missed ?? []);
 }
 
 // Start from the whole guided view even if a chip had focused a single part.

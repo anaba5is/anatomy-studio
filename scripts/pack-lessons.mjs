@@ -71,7 +71,7 @@ function pack(sex, filename) {
       lessons.some((lesson) => lesson.blockId === "thorax"),
       "Missing thorax block",
     );
-    for (const id of ["FJ2428", "FJ3340", "FJ3231"]) {
+    for (const id of ["FJ2428", "FJ3340", "FJ3231", "FJ3334"]) {
       assert.ok(
         required.has(id) && blocksById.get(id)?.has("foundations"),
         `Missing foundations context mesh: ${id}`,
@@ -192,7 +192,7 @@ function pack(sex, filename) {
     const ids = new Set(local.parts.map((p) => p.id));
     assert.ok(ids.has(skinId), block);
     if (sex === "male" && (block === "thorax" || block === "foundations")) {
-      for (const id of ["FJ2428", "FJ3340", "FJ3231"])
+      for (const id of ["FJ2428", "FJ3340", "FJ3231", "FJ3334"])
         assert.ok(ids.has(id), block + " missing context mesh " + id);
     }
     for (const p of local.parts) {

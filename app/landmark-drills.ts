@@ -275,4 +275,125 @@ export const landmarkDrills: LandmarkDrill[] = [
     explanation:
       'The right middle lobe consists of medial and lateral segments between the horizontal and oblique fissures.',
   },
+  {
+    labId: 'lung-roots',
+    step: 4,
+    prompt:
+      'Select the branch of the bronchus intermedius that supplies the lower lobe.',
+    answer: 'Right inferior lobar bronchus',
+    ids: ['HRAF0798'],
+    explanation: 'The bronchus intermedius divides into the right middle and lower lobar bronchi.',
+  },
+  {
+    labId: 'aortic-arch-branches',
+    step: 3,
+    prompt: 'Select the aortic segment that turns posteriorly to the left of the trachea.',
+    answer: 'Arch of aorta',
+    ids: ['FJ3411'],
+    explanation:
+      'The arch turns posteriorly to the left of the trachea and continues into the descending thoracic aorta.',
+  },
+  {
+    labId: 'aortic-arch-branches',
+    step: 5,
+    prompt:
+      'Select the right-sided artery that becomes the axillary artery at the lateral border of the first rib.',
+    answer: 'Right subclavian artery',
+    ids: ['FJ3579'],
+    explanation:
+      'The right subclavian artery runs over the first rib and becomes the axillary artery at its lateral border.',
+  },
+  {
+    labId: 'lumbar-access',
+    step: 2,
+    prompt: 'Select the mobile lumbar vertebra immediately above the lumbosacral junction.',
+    answer: 'Fifth lumbar vertebra',
+    ids: ['FJ3168'],
+    explanation: 'L5 lies immediately above the lumbosacral junction and helps locate the L4–L5 interval.',
+  },
+  {
+    labId: 'cervical-trauma',
+    step: 4,
+    prompt: 'Select the vessel that curves over the posterior arch of C1 before entering the skull.',
+    answer: 'Right vertebral artery',
+    ids: ['FJ1725'],
+    explanation: 'The vertebral artery turns medially over the atlas before entering the skull.',
+  },
+  {
+    labId: 'seminal-pathway',
+    step: 3,
+    prompt: 'Select the coiled structure along the posterior testicular border where sperm mature.',
+    answer: 'Right epididymis',
+    ids: ['FJ3141'],
+    explanation:
+      'The epididymis follows the posterior testicular border, and its tail continues as the deferent duct.',
+  },
+  {
+    labId: 'pelvic-floor',
+    step: 3,
+    prompt: 'Select the distal gastrointestinal reservoir that follows the sacral curvature.',
+    answer: 'Rectum',
+    ids: ['FJ2571'],
+    explanation:
+      'The rectum follows the sacral curvature before the pelvic floor redirects it into the anal canal.',
+  },
+  {
+    labId: 'larynx-neck',
+    step: 3,
+    prompt: 'Select either paired cartilage on the posterior cricoid that anchors a vocal ligament.',
+    answer: 'Arytenoid cartilage',
+    ids: ['FJ2775', 'FJ2792'],
+    explanation:
+      'The arytenoids sit on the posterior cricoid. A vocal ligament runs forward from each arytenoid.',
+  },
+  {
+    labId: 'male-orbital-motility',
+    step: 2,
+    prompt: 'Select the primary adductor of the left eye.',
+    answer: 'Left medial rectus',
+    ids: ['FJ1308'],
+    explanation: 'Medial rectus adducts the eye toward the nose and receives motor supply from CN III.',
+  },
+  {
+    labId: 'male-orbital-motility',
+    step: 3,
+    prompt: 'Select the main elevator of the left eye when it is abducted.',
+    answer: 'Left superior rectus',
+    ids: ['FJ1323'],
+    explanation: 'When the eye is abducted, superior rectus is the principal elevator and receives CN III.',
+  },
+  {
+    labId: 'portal-return',
+    step: 2,
+    prompt: 'Select the vein that courses rightward from the splenic hilum behind the pancreas.',
+    answer: 'Splenic vein',
+    ids: ['FJ3641'],
+    explanation: 'The splenic vein joins the superior mesenteric vein behind the pancreatic neck.',
+  },
+  {
+    labId: 'portal-return',
+    step: 4,
+    prompt: 'Select the trunk carrying intestinal and splenic venous return toward the liver.',
+    answer: 'Hepatic portal vein',
+    ids: ['FJ1853'],
+    explanation: 'The hepatic portal vein delivers nutrient-rich blood to liver sinusoids.',
+  },
+  {
+    labId: 'biliary-obstruction',
+    step: 2,
+    prompt: 'Select the organ that stores and concentrates bile between meals.',
+    answer: 'Gallbladder',
+    ids: ['FJ2817'],
+    explanation:
+      'The gallbladder stores bile produced by hepatocytes and contracts in response to cholecystokinin.',
+  },
+  {
+    labId: 'mesenteric-supply',
+    step: 5,
+    prompt: 'Select the colonic turn where the middle and left colic territories meet.',
+    answer: 'Splenic flexure of colon',
+    ids: ['HRAF0526'],
+    explanation:
+      'The middle and left colic territories meet near the splenic flexure. Collateral connections vary.',
+  },
 ];

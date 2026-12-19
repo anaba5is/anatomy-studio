@@ -333,7 +333,7 @@ export function Details({
           : 'Placement is approximate. See the source details below.';
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const groupText = groupDescription(concept.id);
-  const common = familiar(concept.name).label;
+  const common = familiar(concept.name, concept.id).label;
   const { card, cardParent, descParent, parentGroup, region } = inspectorLookup;
   const returnGroup = onReturnGroup && memberParent.current?.atlas === atlas && concept.elements.length === 1 &&
     concept.elements[0] === memberParent.current.memberId ? memberParent.current.group : null;

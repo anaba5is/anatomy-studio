@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, RotateCcw, User } from 'lucide-react';
 import { displayName } from './discovery';
 import { orderedLabs } from './curriculum';
@@ -8,7 +8,7 @@ import type { DrillState } from './drill-state';
 import './landmark-practice.css';
 
 type Props = {
-  state: DrillState;
+  state: DrillState & { retryItems?: LandmarkDrill[] };
   items: LandmarkDrill[];
   parts: Map<string, Part>;
   visible: string[];
@@ -18,6 +18,8 @@ type Props = {
   change: (next: DrillState | null) => void;
   pick: (id: string) => void;
   reset: () => void;
+  missedCount?: number;
+  retryMissed?: () => void;
 };
 
 export function LandmarkPractice({
@@ -31,6 +33,8 @@ export function LandmarkPractice({
   change,
   pick,
   reset,
+  missedCount = 0,
+  retryMissed,
 }: Props) {
   const { item, picked, result } = state;
   const index = items.findIndex(
@@ -43,8 +47,18 @@ export function LandmarkPractice({
   const heading = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
   const reader = useRef<HTMLDivElement>(null);
+  const advanceFrom = useRef<HTMLElement | null>(null);
   const [choice, setChoice] = useState('');
+  useLayoutEffect(() => {
+    if (result) return;
+    const source = advanceFrom.current;
+    advanceFrom.current = null;
+    // React may reuse the activated Next button as Show answer. Move focus
+    // before the next key event, but do not override a deliberate focus move.
+    if (source && document.activeElement === source) heading.current?.focus({ preventScroll: true });
+  }, [item, result]);
   useEffect(() => {
+    if (result) return;
     setChoice('');
     if (reader.current) reader.current.scrollTop = 0;
     // The course dialog releases focus as it closes. Wait for that handoff
@@ -54,7 +68,7 @@ export function LandmarkPractice({
         heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [item]);
+  }, [item, result]);
   useEffect(() => {
     if (result) feedback.current?.focus();
   }, [result]);
@@ -92,7 +106,7 @@ export function LandmarkPractice({
       </header>
       <div className="reader-scroll" ref={reader}>
         <span className="category">
-          Practice{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Unscored
+          {state.retryItems ? 'Retry' : 'Practice'}{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Unscored
         </span>
         {sequenceSpansSteps && (
           <span className="drill-reference">
@@ -162,20 +176,33 @@ export function LandmarkPractice({
       <footer className="study-actions">
         {result ? (
           <>
-            <button className="primary" onClick={() => change(next ? { item: next } : null)}>
-              {next ? 'Next landmark' : 'Return to step'} <ArrowRight />
-            </button>
-            <button
-              className="quiet"
-              onClick={() => {
-                setChoice('');
-                change({ item });
-                if (reader.current) reader.current.scrollTop = 0;
-                heading.current?.focus({ preventScroll: true });
-              }}
-            >
-              Try again
-            </button>
+            {!next && retryMissed && missedCount > 0 ? (
+              <>
+                <button className="primary" onClick={(event) => {
+                  advanceFrom.current = event.currentTarget;
+                  retryMissed();
+                }}>
+                  Retry missed ({missedCount}) <ArrowRight />
+                </button>
+                <button className="quiet" onClick={() => change(null)}>Return to step</button>
+              </>
+            ) : (
+              <>
+                <button className="primary" onClick={(event) => {
+                  if (next) advanceFrom.current = event.currentTarget;
+                  change(next ? { item: next } : null);
+                }}>
+                  {next ? 'Next landmark' : 'Return to step'} <ArrowRight />
+                </button>
+                <button className="quiet" onClick={(event) => {
+                  advanceFrom.current = event.currentTarget;
+                  setChoice('');
+                  change({ item });
+                }}>
+                  Try again
+                </button>
+              </>
+            )}
           </>
         ) : (
           <button className="outline" disabled={!ready} onClick={() => change({ ...state, result: 'shown' })}>

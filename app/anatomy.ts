@@ -83,6 +83,7 @@ export interface SceneState {
  reset: number;
  focus?: string[];
  focusBounds?: [number[], number[]];
+ studyWide?: boolean;
  only?: string[];
  hidden?: string[];
  skinOpacity?:number;
@@ -431,7 +432,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
 export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
  if (sex !== 'male') return undefined;
  if (ids.includes('ZA:vagus-l') || ids.includes('ZA:vagus-r')) {
-  return 'The fitted vagus intersects the main bronchus in this model. The left nerve also intersects the aortic arch. These crossings reflect donor misalignment.';
+  return 'The fitted vagus intersects the main bronchus in this model. The right-sided crossing also occurs in the source geometry. The left nerve intersects the aortic arch in the assembled view.';
  }
  if (ids.includes('FIT:thoracic-duct') || ids.includes('FIT:cisterna-chyli')) {
   return 'The lymphatic reconstruction follows estimated landmarks. Its course and dimensions may differ from the specimen.';

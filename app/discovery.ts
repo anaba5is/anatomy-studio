@@ -756,7 +756,7 @@ function indexFor(atlas: Atlas): Entry[] {
         name,
         displayName(name),
         ...aliases(label),
-        ...(concept.id.startsWith('GROUP:') ? groupTerms(concept.id) : familiar(concept.name).aliases),
+        ...(concept.id.startsWith('GROUP:') ? groupTerms(concept.id) : familiar(concept.name, concept.id).aliases),
       ]
         .filter(Boolean)
         .map(normalize);
@@ -809,6 +809,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
     ? atlas.parts.find((p) => p.id.toLowerCase() === rawId || p.id.toLowerCase() === 'bp43:' + rawId)
     : undefined;
   const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
+  const segmentCode = /^(?:[lr]|(?:left|right) )s(?:10|[1-9]|1 2|7 8)$/.test(q);
   const found: { entry: Entry; score: number }[] = [];
   for (const entry of entries) {
     if (entry.id === q || (part && entry.concept.id === part.conceptId)) return [entry.concept];
@@ -833,6 +834,11 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   found.sort(
     (a, b) =>
       a.score - b.score ||
+      // For a code or clinical alias, lead with the segment surface. Keep
+      // original names and exact source ID resolution in their existing order.
+      (a.score === 0 && !q.includes('bronchopulmonary')
+        ? Number(b.entry.concept.id.startsWith('FIT:lung-')) - Number(a.entry.concept.id.startsWith('FIT:lung-'))
+        : 0) ||
       Number(b.entry.concept.id.startsWith('GROUP:')) - Number(a.entry.concept.id.startsWith('GROUP:')) ||
       (a.score === 0
         ? Number(normalize(displayName(b.entry.concept.name, language)) === q) -
@@ -841,7 +847,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
       a.entry.label.length - b.entry.label.length,
   );
   const cranialCode = /^(?:(?:left|right) )?cn (?:iii|vi|viii|3|6|8)$/.test(q);
-  const exactOnly = found[0]?.score === 0 && (cranialCode || abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
+  const exactOnly = found[0]?.score === 0 && (segmentCode || cranialCode || abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
   return found
     .slice(0, max)
     .filter((match) => !exactOnly || match.score === 0)

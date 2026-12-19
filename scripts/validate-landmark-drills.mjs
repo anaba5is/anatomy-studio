@@ -24,20 +24,23 @@ import { Navigation } from '../app/scene-math.ts';
 import { setPickRay } from '../app/scene-math.ts';
 import { displayName, prepareAtlas } from '../app/discovery.ts';
 import { fitFemaleChunk } from '../app/female-fit.ts';
+import { studyPackFor } from '../app/study-pack.ts';
 
 const args = new Set(process.argv.slice(2));
 assert.ok(
-  [...args].every((arg) => ['--spotters', '--shipped', '--report'].includes(arg)),
+  [...args].every((arg) => ['--drills', '--spotters', '--shipped', '--report'].includes(arg)),
   'Unknown argument',
 );
+assert.ok(!(args.has('--drills') && args.has('--spotters')), 'Choose either --drills or --spotters');
 const started = performance.now();
 const shipped = args.has('--shipped');
 const root = new URL(shipped ? '../dist/models/' : '../public/models/', import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, root)));
+const rawPacks = shipped ? { male: read('study-male.json'), female: read('study-female.json') } : null;
 const models = shipped
   ? {
-      male: prepareAtlas(read('study-male.json')),
-      female: prepareAtlas(read('study-female.json')),
+      male: prepareAtlas(rawPacks.male),
+      female: prepareAtlas(rawPacks.female),
     }
   : {
       male: prepareAtlas(
@@ -95,12 +98,33 @@ const expected = new Map([
   ['FJ3427', /^Descending aorta$/],
   ['FJ3417', /^Brachiocephalic artery$/],
   ['FJ3583', /^Right brachiocephalic vein$/],
+  ['HRAF0798', /^Right inferior lobar bronchus$/],
+  ['FJ3411', /^Arch of aorta$/],
+  ['FJ3579', /^Right subclavian artery$/],
+  ['FJ3168', /^Fifth lumbar vertebra$/],
+  ['FJ1725', /^Right vertebral artery$/],
+  ['FJ3141', /^Right epididymis$/],
+  ['FJ2571', /^Rectum$/],
+  ['FJ2775', /^Left arytenoid cartilage$/],
+  ['FJ2792', /^Right arytenoid cartilage$/],
+  ['FJ1308', /^Left medial rectus$/],
+  ['FJ1323', /^Left superior rectus$/],
+  ['FJ3641', /^Splenic vein$/],
+  ['FJ1853', /^Hepatic portal vein$/],
+  ['FJ2817', /^Gallbladder$/],
+  ['HRAF0526', /^Splenic flexure of colon$/],
+]);
+// New targets must be sizeable at the starting angle in each checked frame.
+const initialFourPixel = new Set([
+  'HRAF0798', 'FJ3411', 'FJ3579', 'FJ3168', 'FJ1725', 'FJ3141', 'FJ2571',
+  'FJ2775', 'FJ2792', 'FJ1308', 'FJ1323', 'FJ3641', 'FJ1853', 'FJ2817', 'HRAF0526',
 ]);
 const chunks = new Map(),
   meshes = new Map(),
   material = new MeshBasicMaterial({ side: DoubleSide });
 function mesh(part) {
-  if (meshes.has(part.id)) return meshes.get(part.id);
+  const meshKey = `${part.sex}:${part.id}`;
+  if (meshes.has(meshKey)) return meshes.get(meshKey);
   if (!chunks.has(part.file)) {
     const bytes = readFileSync(new URL(part.file, root));
     if (part.sex === 'female') fitFemaleChunk(models.female, part.chunk, bytes.buffer, bytes.byteOffset);
@@ -121,7 +145,7 @@ function mesh(part) {
   geometry.boundingBox = new Box3(...part.bounds.map((v) => new Vector3().fromArray(v)));
   const result = new Mesh(geometry, material);
   result.name = part.id;
-  meshes.set(part.id, result);
+  meshes.set(meshKey, result);
   return result;
 }
 const bounds = (part) => new Box3(...part.bounds.map((v) => new Vector3().fromArray(v)));
@@ -261,6 +285,7 @@ if (args.has('--spotters')) {
   const failures = [],
     keys = new Set(),
     prompts = new Set();
+  const regionalPacks = new Map(), regionalLabs = new Set();
   for (const drill of landmarkDrills) {
     const lab = PRACTICALS.find((l) => l.id === drill.labId);
     assert.ok(lab, `Unknown lab ${drill.labId}`);
@@ -281,6 +306,26 @@ if (args.has('--spotters')) {
     assert.equal(new Set(drill.ids).size, drill.ids.length, `${drill.labId}: duplicate target`);
     const step = lab.steps[drill.step - 1],
       parts = index[lab.sex];
+    if (shipped) {
+      assert.ok(lab.blockId, `${lab.id}: missing block`);
+      const cacheKey = `${lab.sex}:${lab.blockId}`;
+      if (!regionalPacks.has(cacheKey)) {
+        const full = rawPacks[lab.sex];
+        assert.ok(full.chunks.some((chunk) => chunk.blocks?.includes(lab.blockId)), `${cacheKey}: missing regional index`);
+        const region = studyPackFor(full, lab.blockId);
+        assert.notEqual(region, full, `${cacheKey}: regional filter did not apply`);
+        regionalPacks.set(cacheKey, new Set(region.parts.map((part) => part.id)));
+      }
+      const regionalIds = regionalPacks.get(cacheKey);
+      if (!regionalLabs.has(lab.id)) {
+        for (const scene of [...lab.steps, ...lab.questions])
+          for (const id of [...scene.only, ...(scene.focus ?? []), ...(scene.highlight ?? []), ...(scene.correctIds ?? [])])
+            assert.ok(regionalIds.has(id), `${cacheKey}: ${lab.id} missing scene ID ${id} in regional pack`);
+        regionalLabs.add(lab.id);
+      }
+      for (const id of [...step.only, ...(step.focus ?? []), ...step.highlight, ...drill.ids])
+        assert.ok(regionalIds.has(id), `${cacheKey}: ${lab.id} step ${drill.step} missing ${id} in regional pack`);
+    }
     assert.ok(
       step.only.some((id) => !drill.ids.includes(id)),
       `${drill.labId}: no other visible structure`,
@@ -295,6 +340,16 @@ if (args.has('--spotters')) {
           `${drill.labId}: same-label alternative ${id} is not accepted`,
         );
     }
+    const baselineHits = new Map();
+    const baselineHit = (id, frame) => {
+      const key = `${id}:${frame.width}x${frame.height}`;
+      if (!baselineHits.has(key)) baselineHits.set(key, hit(step, parts, id, frame, 4));
+      return baselineHits.get(key);
+    };
+    const alternatives = step.only.filter(
+      (id) => !drill.ids.includes(id) && !skin(parts.get(id)) &&
+        provenanceOf(lab.sex, id) !== 'approximate' && !id.startsWith('GUIDE:'),
+    );
     for (const id of drill.ids) {
       const key = `${drill.labId}:${drill.step}:${id}`;
       assert.ok(!keys.has(key), `Duplicate drill target ${key}`);
@@ -314,20 +369,15 @@ if (args.has('--spotters')) {
           )
         )
           failures.push(`${key}: no 1px first-hit after sampled orbit at ${frame.width}x${frame.height}`);
+        if (initialFourPixel.has(id) && !baselineHit(id, frame))
+          failures.push(`${key}: no initial 4px first-hit at ${frame.width}x${frame.height}`);
       }
     }
     for (const frame of frames) {
-      if (!drill.ids.some((id) => hit(step, parts, id, frame, 4)))
+      if (!drill.ids.some((id) => baselineHit(id, frame)))
         failures.push(
           `${drill.labId}:${drill.step}: no target with a 4px first-hit at ${frame.width}x${frame.height}`,
         );
-      const alternatives = step.only.filter(
-        (id) =>
-          !drill.ids.includes(id) &&
-          !skin(parts.get(id)) &&
-          provenanceOf(lab.sex, id) !== 'approximate' &&
-          !id.startsWith('GUIDE:'),
-      );
       if (!alternatives.some((id) => hit(step, parts, id, frame, 2)))
         failures.push(
           `${drill.labId}:${drill.step}: no alternative with a 2px first-hit at ${frame.width}x${frame.height}`,
@@ -339,6 +389,6 @@ if (args.has('--spotters')) {
     if (!args.has('--report')) process.exitCode = 1;
   } else
     console.log(
-      `Verified ${landmarkDrills.length} drills and ${keys.size} targets across ${frames.length} viewport frames (${shipped ? 'existing dist study packs' : 'public source'}).`,
+      `Verified ${landmarkDrills.length} drills and ${keys.size} targets across ${frames.length} viewport frames (${shipped ? `${regionalPacks.size} existing regional study packs` : 'public source'}; ${((performance.now() - started) / 1000).toFixed(2)}s).`,
     );
 }

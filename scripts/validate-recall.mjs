@@ -54,6 +54,7 @@ for (const [typed, answer] of [
   ['adrenal glands', 'Adrenal gland'], ['suprarenal glands', 'Adrenal gland'],
   ['adrenal gland', 'Adrenal gland'], ['suprarenal gland', 'Adrenal gland'],
   ['right middle lobe', 'Right middle lobe segments'], ['RML', 'Right middle lobe segments'],
+  ['RS6', 'Right superior segment of lower lobe'], ['right S6', 'Right superior segment of lower lobe'],
   ['right FCU', 'Right flexor carpi ulnaris'], ['R FCU', 'Right flexor carpi ulnaris'],
   ['C-1', 'Atlas'], ['C.2', 'Axis'], ['L-4', 'Fourth lumbar vertebra'], ['T-12', 'Twelfth thoracic vertebra'],
   ['right ACL', 'Right anterior cruciate ligament'], ['r ACL', 'Right anterior cruciate ligament'],
@@ -63,6 +64,8 @@ for (const [typed, answer] of [
 for (const [typed, answer] of [
   ['adrenal glands', 'Right adrenal gland'], ['suprarenal glands', 'Right adrenal gland'],
   ['left adrenal gland', 'Right adrenal gland'], ['right adrenal glands', 'Left adrenal gland'],
+  ['LS6', 'Right superior segment of lower lobe'], ['S6', 'Right superior segment of lower lobe'],
+  ['RS10', 'Right superior segment of lower lobe'],
   ['FCU', 'Right flexor carpi ulnaris'], ['left FCU', 'Right flexor carpi ulnaris'],
   ['C-2', 'Atlas'], ['L-5', 'Fourth lumbar vertebra'], ['T-11', 'Twelfth thoracic vertebra'],
   ['left ACL', 'Right anterior cruciate ligament'], ['ACL', 'Right anterior cruciate ligament'],

@@ -228,6 +228,7 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['internal jugular vein', 'IJV'],
   ['seminal vesicles', 'seminal vesicle'],
   ['minor calyx', 'minor calyces'],
+  ['right superior segment of lower lobe', 'superior segment of right lower lobe', 'right lower lobe superior segment', 'right s6', 'rs6'],
   ['right middle lobe segments', 'segments of the right middle lobe', 'right middle lobe segment', 'right middle lobe', 'rml'],
   ['left internal abdominal oblique', 'left internal oblique'],
   ['inferior vena cava', 'ivc'],

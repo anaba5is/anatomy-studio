@@ -1303,6 +1303,13 @@
     border-color 0.14s,
     color 0.14s;
 }
+.lab-view-toolbar:has(> button:nth-child(3)) button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .study .lab-view-toolbar button { min-height: 40px; }
+}
 .lab-view-toolbar button svg {
   width: 13px;
   height: 13px;

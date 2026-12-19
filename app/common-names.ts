@@ -1,3 +1,4 @@
+import { pulmonarySegment } from './pulmonary-segments.ts';
 import type { Atlas, Concept } from './anatomy';
 
 // The first familiar term is the one shown alongside the anatomical name.
@@ -144,7 +145,9 @@ function parse(name: string) {
     );
   return { base, side, part };
 }
-export function familiar(name: string) {
+export function familiar(name: string, id?: string) {
+  const segment = pulmonarySegment(name, id);
+  if (segment) return { groupId: undefined, ...segment };
   const { base, side } = parse(name);
   // A canvas pick can combine heads under their parent name, while search
   // and the member list use the source names for individual heads.

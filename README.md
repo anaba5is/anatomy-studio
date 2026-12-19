@@ -6,7 +6,11 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 ## 3D practice
 
-Try the [19-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [14-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. The lesson link opens the current landmark without revealing the answer.
+Try the [22-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [16-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. At the end, **Retry missed** revisits the landmarks you missed or revealed. The lesson link opens the current landmark without revealing the answer.
+
+## Spatial orientation
+
+In [Mediastinal nerve injury](https://anaba5is.github.io/anatomy-studio/?practical=mediastinal-nerve-routes&step=3), choose **Wider view** to compare the nerve and bronchus, then **Close-up** to inspect a short segment. In Explore, search for `RS6` to see the right lower lobe segment and its grouped branches separately. See the [course map](docs/course-map.md) for the naming convention and model limits.
 
 ## Male thorax
 
