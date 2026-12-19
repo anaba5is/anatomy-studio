@@ -2,7 +2,7 @@ import { LandmarkPractice } from './LandmarkPractice';
 import { advancePractice, practiceItems, practiceSession, practiceState, retryPractice } from './practice-round';
 import type { DrillState } from './drill-state';
 import { connections } from './question-links';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -128,6 +128,7 @@ export function Study({
   const result = useRef<HTMLDivElement>(null);
   const selection = useRef<HTMLDivElement>(null);
   const recallInputRef = useRef<HTMLInputElement>(null);
+  const questionHeading = useRef<HTMLHeadingElement>(null);
   const [confirm, setConfirm] = useState(false);
   const [recallInput, setRecallInput] = useState('');
   const isLearn = phase === 'learn',
@@ -213,6 +214,15 @@ export function Study({
     setFoundIn3d(false);
     setShowAllLandmarks(false);
   }, [lesson, phase, index]);
+
+  // A footer button can be reused as Show answer when the phase changes.
+  // Move keyboard focus to the prompt before another key can activate it.
+  useLayoutEffect(() => {
+    if (phase !== 'quiz' || response) return;
+    const current = document.activeElement;
+    if (current === document.body || current?.closest('.study-actions'))
+      questionHeading.current?.focus({ preventScroll: true });
+  }, [lesson, phase, index, response]);
 
   useEffect(() => {
     if (inspectIsTarget) setFoundIn3d(true);
@@ -425,7 +435,7 @@ export function Study({
               )}
             </div>
           )}
-          <h2>
+          <h2 ref={questionHeading} tabIndex={phase === 'quiz' ? -1 : undefined}>
             {isLearn
               ? step.title
               : isResult

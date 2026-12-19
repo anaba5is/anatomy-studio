@@ -1763,3 +1763,8 @@
 @media (pointer: coarse) {
   .course-dialog .practice-round { min-height: 44px; }
 }
+
+.study-heading h2:focus-visible {
+  outline: none;
+  box-shadow: -3px 0 var(--teal);
+}
