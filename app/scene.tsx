@@ -100,6 +100,7 @@ interface Props {
   atlas: Atlas;
   state: SceneState;
   contextIds?: string[];
+  previewIds?: string[];
   dark?: boolean;
   guidedStep?: string;
   practicing?: boolean;
@@ -490,6 +491,16 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       #include <color_fragment>
       diffuseColor.rgb=mix(diffuseColor.rgb,selectedColor,partSelected);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.16,0.88,0.69),feedback*0.58);
+      #ifndef ATLAS_SKIN
+        if(partOpacity<0.99){
+          vec2 p=mod(floor(gl_FragCoord.xy),4.0);
+          float b2=mod(floor(p.x*0.5),2.0)+2.0*mod(floor(p.y*0.5),2.0);
+          float b1=mod(p.x,2.0)+2.0*mod(p.y,2.0);
+          float bayer=(4.0*b1+b2+0.5)/16.0;
+          if(bayer>partOpacity) discard;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.90,0.92,0.92),0.42);
+        }
+      #endif
       diffuseColor.a=max(diffuseColor.a,partSelected*0.68);
     `,
       )
@@ -565,7 +576,7 @@ export default function AnatomyScene(props: Props) {
   });
   useLayoutEffect(() => {
     redraw.current?.();
-  }, [props.state, props.framing, props.contextIds, props.dark]);
+  }, [props.state, props.framing, props.contextIds, props.previewIds, props.dark]);
   useLayoutEffect(() => {
     const ref = props.compareBridge;
     if (!ref) return;
@@ -897,6 +908,7 @@ export default function AnatomyScene(props: Props) {
     const returning = new Map<number, T.Vector3>();
     let returnTime = 0;
     let isolateTime = 0;
+    let lastPreviewKey = '';
     const guideEnd = new T.Vector3();
     const delta = new T.Vector3();
     function baseStateEqual(a: SceneState, b: SceneState) {
@@ -906,6 +918,7 @@ export default function AnatomyScene(props: Props) {
         a.only === b.only &&
         a.hidden === b.hidden &&
         a.isolate === b.isolate &&
+        a.ghost === b.ghost &&
         a.monochrome === b.monochrome &&
         a.regionLayout === b.regionLayout &&
         a.spreadBy === b.spreadBy &&
@@ -916,7 +929,7 @@ export default function AnatomyScene(props: Props) {
         a.hideHints === b.hideHints
       );
     }
-    function updateParts(s: SceneState, fullRequired = false) {
+    function updateParts(s: SceneState, fullRequired = false, previewSet: Set<string> = new Set()) {
       const activeGrab = grab?.moved ? grab : undefined;
       if (!fullRequired && lastParts && baseStateEqual(lastParts, s)) {
         const skinChanged = lastParts.skinOpacity !== s.skinOpacity;
@@ -993,9 +1006,10 @@ export default function AnatomyScene(props: Props) {
           ? selection.has(p.id)
           : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
         data[i * 4 + 3] = shown ? 1 : 0;
-        selectedData[i * 4] =
-          shown && (activeGrab ? activeGrab.baseByIndex.has(i) : selection.has(p.id)) ? 255 : 0;
-        selectedData[i * 4 + 1] = 255;
+        const ghosting = !!s.ghost && !s.isolate && selection.size > 0;
+        const isPicked = activeGrab ? activeGrab.baseByIndex.has(i) : selection.has(p.id);
+        selectedData[i * 4] = shown && isPicked ? 255 : 0;
+        selectedData[i * 4 + 1] = ghosting && shown && !isPicked ? 26 : 255;
         selectedData[i * 4 + 2] = 0;
         if (shown) visibleIndices.push(i);
       });
@@ -1114,6 +1128,8 @@ export default function AnatomyScene(props: Props) {
         if (returningFrom || (isolateTime && selection.has(parts[i].id))) {
           const remaining = returningFrom ? returnTime / 0.32 : isolateTime / 0.38;
           selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
+        } else if (previewSet.size && data[i * 4 + 3] > 0 && previewSet.has(parts[i].id)) {
+          selectedData[i * 4 + 2] = 215;
         }
         delta.toArray(data, i * 4);
         data[i * 4 + 3] = scale;
@@ -1636,13 +1652,20 @@ export default function AnatomyScene(props: Props) {
           if (!returnTime) returning.clear();
         }
       }
+      const previewIds = latest.current.previewIds;
+      const previewSet = new Set(previewIds && previewIds.length ? previewIds : undefined);
+      const previewKey = previewIds && previewIds.length ? previewIds.join(',') : '';
+      const previewChanged = previewKey !== lastPreviewKey;
+      lastPreviewKey = previewKey;
       const partsChanged =
         animating ||
+        previewChanged ||
         lastParts?.visible !== s.visible ||
         selectedChanged ||
         lastParts?.only !== s.only ||
         lastParts?.hidden !== s.hidden ||
         lastParts?.isolate !== s.isolate ||
+        lastParts?.ghost !== s.ghost ||
         lastParts?.monochrome !== s.monochrome ||
         lastParts?.skinOpacity !== s.skinOpacity ||
         lastParts?.regionLayout !== s.regionLayout ||
@@ -1657,7 +1680,7 @@ export default function AnatomyScene(props: Props) {
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
       if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty) {
-        updateParts(s, wasMoving || animating || (reframe && amount > 0) || fitAll || locating);
+        updateParts(s, wasMoving || animating || previewChanged || (reframe && amount > 0) || fitAll || locating, previewSet);
         dragDirty = false;
         hideHover();
       }

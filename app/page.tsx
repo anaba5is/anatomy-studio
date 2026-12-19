@@ -200,6 +200,51 @@ export default function Home() {
   const [selection, setChosen] = useState<Concept | null>(null);
   const [dragTarget, setDragTarget] = useState<Concept | null>(null);
   const chosen = dragTarget ?? selection;
+  const [hoverPreview, setHoverPreview] = useState<string[] | null>(null);
+  const [selectionHistory, setSelectionHistory] = useState<{ items: Concept[]; index: number }>({
+    items: [],
+    index: -1,
+  });
+  const skipHistoryRef = useRef(false);
+  useEffect(() => {
+    setHoverPreview(null);
+  }, [selection, !!run, compareMode, body]);
+  useEffect(() => {
+    if (!selection || run || compareMode) return;
+    if (skipHistoryRef.current) {
+      skipHistoryRef.current = false;
+      return;
+    }
+    const key = `${selection.id}:${selection.elements.join(',')}`;
+    setSelectionHistory((prev) => {
+      const current = prev.items[prev.index];
+      if (current && `${current.id}:${current.elements.join(',')}` === key) return prev;
+      const base = prev.items.slice(0, prev.index + 1);
+      const next = [...base, selection].slice(-25);
+      return { items: next, index: next.length - 1 };
+    });
+  }, [selection, !!run, compareMode]);
+  useEffect(() => {
+    setSelectionHistory({ items: [], index: -1 });
+  }, [body, bones]);
+  const canGoBack = !run && !compareMode && selectionHistory.index > 0;
+  const canGoForward = !run && !compareMode && selectionHistory.index < selectionHistory.items.length - 1;
+  const stepSelectionHistory = (delta: -1 | 1) => {
+    const targetIndex = selectionHistory.index + delta;
+    const target = selectionHistory.items[targetIndex];
+    if (!target || !atlas || run || compareMode) return;
+    skipHistoryRef.current = true;
+    setSelectionHistory((prev) => ({ ...prev, index: targetIndex }));
+    setHoverPreview(null);
+    setChosen(target);
+    setScene((s) => ({
+      ...s,
+      selected: target.elements,
+      focus: s.isolate ? undefined : target.elements,
+      rotate: false,
+      reset: s.reset + 1,
+    }));
+  };
   // Derive temporary teaching views without resetting a dissection, offsets,
   // hidden parts or a clip plane. Selecting a new concept ends the preview.
   const [preview, setPreview] = useState<{
@@ -1298,6 +1343,18 @@ export default function Home() {
       setScene(e.shiftKey ? redoMove : undoMove);
       return;
     }
+    if (!run && !compareMode && e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      if (e.key === 'ArrowLeft' && canGoBack) {
+        e.preventDefault();
+        stepSelectionHistory(-1);
+        return;
+      }
+      if (e.key === 'ArrowRight' && canGoForward) {
+        e.preventDefault();
+        stepSelectionHistory(1);
+        return;
+      }
+    }
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     if (e.repeat && !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key)) return;
     if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
@@ -1363,6 +1420,78 @@ export default function Home() {
       if (chosen && !run) hideChosen();
       return;
     }
+    if (!run && !compareMode && (e.key === 'i' || e.key === 'I')) {
+      if (chosen) {
+        e.preventDefault();
+        setScene((s) => ({
+          ...s,
+          isolate: !s.isolate,
+          ghost: false,
+          focus: s.isolate && !s.explode ? chosen.elements : undefined,
+          pan: s.isolate && s.explode === 1,
+          rotate: false,
+          reset: s.reset + 1,
+        }));
+      }
+      return;
+    }
+    if (!run && !compareMode && (e.key === 'g' || e.key === 'G')) {
+      if (chosen && !scene.isolate) {
+        e.preventDefault();
+        setScene((s) => ({ ...s, ghost: !s.ghost }));
+      }
+      return;
+    }
+    if (!run && !compareMode && !grid && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      toggleSlice();
+      return;
+    }
+    if (!run && !compareMode && (e.key === 'l' || e.key === 'L')) {
+      e.preventDefault();
+      if (showLayers) closeLayers();
+      else setClosed(false);
+      return;
+    }
+    if (!run && !compareMode && (e.key === 'b' || e.key === 'B')) {
+      if (chosen) {
+        e.preventDefault();
+        bookmark();
+      }
+      return;
+    }
+    if (!run && !compareMode && !bones && (e.key === '[' || e.key === ']')) {
+      const peelIds: PeelRegion[] = ['thorax', 'abdomen', 'upper-limb', 'lower-limb', 'neck', 'back', 'pelvis'];
+      if (regionId && peelIds.includes(regionId as PeelRegion)) {
+        const target = regionId as PeelRegion;
+        const layers =
+          target === 'thorax'
+            ? thoraxLayers(sex)
+            : target === 'abdomen'
+              ? abdomenLayers(sex)
+              : target === 'upper-limb'
+                ? upperLimbLayers(sex)
+                : target === 'lower-limb'
+                  ? lowerLimbLayers(sex)
+                  : target === 'neck'
+                    ? neckLayers(sex)
+                    : target === 'back'
+                      ? backLayers(sex)
+                      : pelvisLayers(sex);
+        if (layers.length) {
+          e.preventDefault();
+          const cur = regionDepth?.region === target ? regionDepth.depth : undefined;
+          if (e.key === ']') {
+            const next = cur === undefined ? 0 : Math.min(layers.length - 1, cur + 1);
+            setRegionLayer(target, next);
+          } else {
+            const next = cur === undefined ? undefined : cur > 0 ? cur - 1 : undefined;
+            setRegionLayer(target, next);
+          }
+          return;
+        }
+      }
+    }
     if (e.key === 'p' || e.key === 'P') {
       panning();
       return;
@@ -1407,6 +1536,7 @@ export default function Home() {
           atlas={atlas}
           state={sceneState}
           contextIds={contextIds}
+          previewIds={hoverPreview ?? undefined}
           dark={dark}
           guidedStep={run?.phase === 'learn' ? `${run.lesson.id}/${run.index}` : undefined}
           practicing={!!drill}
@@ -1715,12 +1845,12 @@ export default function Home() {
                 reset: activePreview?.reset ?? counter.current++});
             }}
             onSelect={selectExactPart}
-            onReturnGroup={ready && !regionId && !guide && !grid && !activePreview && !dragTarget && !bones &&
-              !scene.isolate && !scene.only && !scene.clip && !scene.dissection && !scene.moveParts &&
-              !scene.explode && !scene.offsets && !scene.moveHistory?.length && !scene.redoHistory?.length &&
-              !scene.anchor?.length && !scene.focusBounds && !scene.regionLayout && !scene.lungLayer &&
-              !scene.hidden?.length && !scene.locate && !scene.monochrome && !scene.hideHints &&
-              !scene.pan && !scene.rotate && !hidden.length && presetId === 'default' && !filter.query && !filter.system
+            onHoverPreview={setHoverPreview}
+            canGoBack={canGoBack}
+            canGoForward={canGoForward}
+            onBack={() => stepSelectionHistory(-1)}
+            onForward={() => stepSelectionHistory(1)}
+            onReturnGroup={ready && !guide && !grid && !activePreview && !dragTarget && !bones && !scene.isolate
               ? (group) => {
                   if (!chosen || chosen.elements.length !== 1 || !group.elements.includes(chosen.elements[0]) ||
                       !group.elements.every((id) => visible.includes(id))) return;
@@ -1738,10 +1868,17 @@ export default function Home() {
               setScene((s) => ({
                 ...s,
                 isolate: !s.isolate,
+                ghost: false,
                 focus: s.isolate && !s.explode ? chosen.elements : undefined,
                 pan: s.isolate && s.explode === 1,
                 rotate: false,
                 reset: s.reset + 1,
+              }))
+            }
+            ghost={() =>
+              setScene((s) => ({
+                ...s,
+                ghost: !s.ghost,
               }))
             }
           />
@@ -2088,6 +2225,9 @@ export default function Home() {
               ['Zoom', 'Scroll, pinch, + / −'],
               ['Pan', 'Shift + drag, two fingers or P'],
               ['Search · Focus · Hide', '/  ·  F  ·  H'],
+              ['Isolate · Ghost · Slice · Layers', 'I  ·  G  ·  S  ·  L'],
+              ['Bookmark · History', 'B  ·  Alt + ← / →'],
+              ['Peel region layers', '[  ·  ]'],
               ['Fit · Reset · Close', '0  ·  R  ·  Esc'],
             ].map(([label, key]) => (
               <div key={label}>

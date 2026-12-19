@@ -1,7 +1,7 @@
 import { landmarkCases } from './landmark-practice';
 import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -82,10 +82,16 @@ export function Details({
   compareSource,
   onSelect,
   onReturnGroup,
+  onHoverPreview,
+  canGoBack,
+  canGoForward,
+  onBack,
+  onForward,
   focus,
   anchor,
   restorePart,
   isolate,
+  ghost,
   hide,
   pinned,
   pin,
@@ -108,10 +114,16 @@ export function Details({
   changeContext?: () => void;
   onSelect: (id: string) => void;
   onReturnGroup?: (group: Concept) => void;
+  onHoverPreview?: (ids: string[] | null) => void;
+  canGoBack?: boolean;
+  canGoForward?: boolean;
+  onBack?: () => void;
+  onForward?: () => void;
   focus: () => void;
   anchor: () => void;
   restorePart: () => void;
   isolate: () => void;
+  ghost?: () => void;
   hide: () => void;
   pinned: boolean;
   pin: () => void;
@@ -134,6 +146,11 @@ export function Details({
     }
     pendingSelection.current = null;
   }, [concept]);
+  useEffect(() => {
+    return () => {
+      onHoverPreview?.(null);
+    };
+  }, [concept, onHoverPreview]);
   const selectRelated = (id: string, fromGroup = false) => {
     memberParent.current = fromGroup && onReturnGroup && concept.elements.length > 1 &&
       concept.elements.every((partId) => visiblePartIds.has(partId))
@@ -378,10 +395,20 @@ export function Details({
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />
-          {scene.isolate && <strong role="status">Isolated · </strong>}
+          {scene.isolate ? <strong role="status">Isolated · </strong> : scene.ghost ? <strong role="status">Ghost · </strong> : null}
           {syss.size === 1 ? systemName(id) : 'Anatomy'}
         </span>
         {copyLink && <IconButton title="Copy structure link" onClick={copyLink}><Link2 /></IconButton>}
+        {(canGoBack || canGoForward) && (
+          <>
+            <IconButton title="Previous structure (Alt+←)" disabled={!canGoBack} onClick={() => onBack?.()}>
+              <ChevronLeft />
+            </IconButton>
+            <IconButton title="Next structure (Alt+→)" disabled={!canGoForward} onClick={() => onForward?.()}>
+              <ChevronRight />
+            </IconButton>
+          </>
+        )}
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
           {pinned ? <BookmarkCheck /> : <Bookmark />}
         </IconButton>
@@ -584,7 +611,14 @@ export function Details({
                 <button
                   key={`${n.direction}-${n.concept.id}-${n.concept.name}`}
                   type="button"
-                  onClick={() => targetId && selectRelated(targetId)}
+                  onClick={() => {
+                    onHoverPreview?.(null);
+                    if (targetId) selectRelated(targetId);
+                  }}
+                  onMouseEnter={() => onHoverPreview?.(n.concept.elements)}
+                  onMouseLeave={() => onHoverPreview?.(null)}
+                  onFocus={() => onHoverPreview?.(n.concept.elements)}
+                  onBlur={() => onHoverPreview?.(null)}
                   style={{
                     minHeight: 32,
                     paddingBlock: 5,
@@ -645,7 +679,17 @@ export function Details({
               {'Included structures'} ({parts.length}) <ChevronDown />
             </summary>
             {parts.map((p) => (
-              <button key={p.id} onClick={() => selectRelated(p.id, true)}>
+              <button
+                key={p.id}
+                onClick={() => {
+                  onHoverPreview?.(null);
+                  selectRelated(p.id, true);
+                }}
+                onMouseEnter={() => onHoverPreview?.([p.id])}
+                onMouseLeave={() => onHoverPreview?.(null)}
+                onFocus={() => onHoverPreview?.([p.id])}
+                onBlur={() => onHoverPreview?.(null)}
+              >
                 {displayName(p.name)}
                 <ChevronRight />
               </button>
@@ -690,6 +734,12 @@ export function Details({
             <LocateFixed />
             {scene.explode === 1 && !scene.isolate ? 'In body' : 'Focus'}
           </button>
+          {ghost && !scene.isolate && (
+            <button className="outline" onClick={ghost} aria-pressed={!!scene.ghost} title="Make surrounding anatomy translucent (G)">
+              <Layers3 />
+              {scene.ghost ? 'Solid' : 'Ghost'}
+            </button>
+          )}
           <button className="outline" onClick={hide}>
             <EyeOff />
             {'Hide'}

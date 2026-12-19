@@ -31,6 +31,7 @@ import {
   type SystemId,
   systemName,
   edition,
+  provenanceOf,
 } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
@@ -508,12 +509,25 @@ export function SearchDialog({
   const [query, setQuery] = useState('');
   const [row, setRow] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'native' | 'registered' | 'approximate' | 'diagrams'>('all');
   const list = useRef<HTMLDivElement>(null);
   const matches = useMemo(() => {
-    if (bookmarked) return pins;
-    const matches = searchAtlas(atlas, query);
-    return includeEar ? [...earMatches(query), ...matches] : matches;
-  }, [atlas, query, bookmarked, pins, includeEar]);
+    const base = bookmarked
+      ? pins
+      : (() => {
+          const found = searchAtlas(atlas, query);
+          return includeEar ? [...earMatches(query), ...found] : found;
+        })();
+    if (sourceFilter === 'all') return base;
+    return base.filter((c) => {
+      if (sourceFilter === 'diagrams') return isGuide(c.id) || isComparison(c.id);
+      if (isGuide(c.id) || isComparison(c.id)) return false;
+      const tiers = new Set(c.elements.map((el) => provenanceOf(atlas.sex, el)));
+      if (sourceFilter === 'native') return tiers.has('native') || tiers.has('mirrored');
+      if (sourceFilter === 'registered') return tiers.has('registered');
+      return tiers.has('approximate') || isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id);
+    });
+  }, [atlas, query, bookmarked, pins, includeEar, sourceFilter]);
   useEffect(() => {
     list.current?.children[row]?.scrollIntoView({ block: 'nearest' });
   }, [row, query, bookmarked]);
@@ -562,6 +576,29 @@ export function SearchDialog({
         >
           <Bookmark /> {'Saved'} · {pins.length}
         </button>
+      </div>
+      <div className="search-filters" role="group" aria-label="Filter by source provenance">
+        {(
+          [
+            ['all', 'All'],
+            ['native', 'Native'],
+            ['registered', 'Registered'],
+            ['approximate', 'Approx'],
+            ['diagrams', 'Diagrams'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={sourceFilter === id}
+            onClick={() => {
+              setSourceFilter(id);
+              setRow(0);
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       {!matches.length && (
         <p className="empty">

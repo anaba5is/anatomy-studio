@@ -78,6 +78,7 @@ export interface SceneState {
  visible: SystemId[];
  selected: string[];
  isolate: boolean;
+ ghost?: boolean;
  view: View;
  rotate: boolean;
  reset: number;
