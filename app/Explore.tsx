@@ -6,7 +6,6 @@ import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowUpLeft,
   Bookmark,
   Check,
   ChevronDown,
@@ -198,6 +197,24 @@ type LayerProps = {
   setTab: (tab: boolean) => void;
 };
 
+export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) => void }) {
+  return (
+    <div className="body-picker" role="group" aria-label="Anatomy model">
+      {(['male', 'female'] as const).map((s) => (
+        <button
+          key={s}
+          title={edition(s).label}
+          aria-label={edition(s).label}
+          aria-pressed={s === sex}
+          onClick={() => setSex(s)}
+        >
+          {s === 'male' ? <Mars aria-hidden="true" /> : <Venus aria-hidden="true" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Layers({
   atlas,
   sex,
@@ -254,14 +271,9 @@ export function Layers({
   };
   return (
     <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>
-      <div className="body-picker" role="group" aria-label={'Reference body'}>
-        {(['male', 'female'] as const).map((s) => (
-          <button key={s} onClick={() => setSex(s)} aria-pressed={s === sex}>
-            {s === 'male' ? <Mars /> : <Venus />}
-            {edition(s).label}
-          </button>
-        ))}
-        <IconButton title={'Close systems'} className="collapse" onClick={onClose}>
+      <div className="model-row">
+        <ModelPicker sex={sex} setSex={setSex} />
+        <IconButton title="Close layers" className="collapse" onClick={onClose}>
           <PanelLeftClose />
         </IconButton>
       </div>
@@ -609,7 +621,6 @@ export function SearchDialog({
             <span>
               {c.elements.length} {c.elements.length === 1 ? 'piece' : 'pieces'}
             </span>
-            <ArrowUpLeft />
           </button>
         ))}
       </div>

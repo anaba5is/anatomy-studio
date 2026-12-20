@@ -65,7 +65,7 @@ import { displayName, getRegions, prepareAtlas, nativeCatalog } from './discover
 import { SYSTEM_SPREAD, EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
-import { Layers, SearchDialog, type PeelRegion, type RegionDepthState } from './Explore';
+import { Layers, ModelPicker, SearchDialog, type PeelRegion, type RegionDepthState } from './Explore';
 import {
   type Session,
   type RecordsByLesson,
@@ -721,7 +721,7 @@ export default function Home() {
       } else if (scene.isolate) url.searchParams.set('isolate','1');
       else url.searchParams.delete('isolate');
     }
-    if (regionId || inventory || scene.dissection || url.searchParams.has('body'))
+    if (sex === 'female' || regionId || inventory || scene.dissection || url.searchParams.has('body'))
       url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
@@ -1706,15 +1706,20 @@ export default function Home() {
       )}
       </div>
       {!run && !showLayers && atlas && (
-        <button
-          ref={openLayersButton}
-          className="open-layers float"
-          onClick={openLayers}
-          aria-label={inventory ? 'Open Parts' : 'Layers and model selection'}
-        >
-          {inventory ? <Grid2x2 /> : <Layers3 />}
-          <span>{inventory ? 'Parts' : 'Layers'}</span>
-        </button>
+        <div className="layer-launcher float">
+          {!inventory && !guide && (!region || detail) && (
+            <ModelPicker sex={sex} setSex={changeSex} />
+          )}
+          <button
+            ref={openLayersButton}
+            className="open-layers"
+            onClick={openLayers}
+            aria-label={inventory ? 'Open Parts' : 'Layers and model selection'}
+          >
+            {inventory ? <Grid2x2 /> : <Layers3 />}
+            <span>{inventory ? 'Parts' : 'Layers'}</span>
+          </button>
+        </div>
       )}
       {guide && !grid && (
         <button className="region-label float guide-label" title="Close guide" onClick={reset}>
@@ -2208,7 +2213,7 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
-          <p>Open <strong>Layers</strong> to switch between Male and Female. In Explore, press R or select the Anatomy Studio logo to reset the view and layers.</p>
+          <p>Choose ♂ (male) or ♀ (female) at the top of the viewer. In a region, open <strong>Layers</strong> to switch models. In Explore, press R or select the Anatomy Studio logo to reset the view and layers.</p>
           <p>In <strong>Course</strong>, open a lab and choose <strong>Scored quiz</strong>. After your first score, choose <strong>Recall from new angles</strong>. Landmark practice is unscored.</p>
           <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">

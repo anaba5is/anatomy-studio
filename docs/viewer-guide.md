@@ -6,7 +6,7 @@
 
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
-- Open **Layers** and use the **Male** or **Female** buttons at the top to switch models.
+- Select **♂** (male) or **♀** (female) at the top of Explore. In a regional view, open **Layers** to switch models. For the CT skeleton, select **♀**, then **CT skeleton** in Layers.
 - Choose **Systems** or **Parts** and drag the spread slider. In Explore, press **R** or select the Anatomy Studio logo to reset the view and layers.
 - In **Course**, open a lab and choose **Name highlighted structures · Scored quiz**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
 

@@ -14,6 +14,8 @@
 
 ### Changes under review
 
+Explore shows the ♂ and ♀ model controls alongside Layers when the panel is closed. Regional labels keep their space, with model selection inside Layers. Search results now end with the piece count.
+
 Source details now expand from a single line in the inspector. Check the fitted female leg muscles alongside the native model when reviewing credits.
 
 The phone inspector opens at a smaller height. Drag or tap the handle to expand it. Check that the selected structure stays visible and that reading text does not rotate the model.

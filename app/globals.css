@@ -474,41 +474,44 @@ h1 {
 .layers.collapsed {
   display: none;
 }
+.model-row {
+  display: flex;
+  align-items: center;
+  margin: 12px 10px 8px 14px;
+  justify-content: space-between;
+}
 .body-picker {
   display: flex;
   align-items: center;
-  margin: 14px 14px 8px;
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: 11px;
   padding: 3px;
   gap: 3px;
 }
-.body-picker button:not(.collapse) {
-  flex: 1;
+.body-picker button {
+  width: 44px;
   border-radius: 8px;
   height: 33px;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
+  color: var(--body);
 }
-.body-picker button:not(.collapse):hover {
+.body-picker button:hover {
   color: var(--ink);
 }
 .body-picker button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
   box-shadow:
     0 1px 4px #2b251719,
     0 0 0 1px #00000004;
 }
 .body-picker button svg {
-  width: 15px;
-  height: 15px;
+  width: 19px;
+  height: 19px;
   stroke-width: 2;
 }
-.body-picker .collapse {
-  width: 25px;
+.model-row .collapse {
+  width: 32px;
   height: 31px;
   border-radius: 6px;
   color: var(--muted);
@@ -809,9 +812,32 @@ h1 {
   padding: 9px 13px;
   border-radius: 10px;
 }
-.open-layers {
+.layer-launcher {
   top: calc(var(--head) + var(--gap));
   inset-inline-start: var(--gap);
+  display: flex;
+  align-items: center;
+  border-radius: 11px;
+}
+.layer-launcher .body-picker {
+  background: transparent;
+  border: 0;
+  gap: 1px;
+}
+.layer-launcher .body-picker button {
+  height: 36px;
+  width: 40px;
+}
+.layer-launcher .body-picker + button {
+  padding-inline: 10px 12px;
+  gap: 5px;
+}
+.layer-launcher .body-picker + button::before {
+  content: '';
+  height: 16px;
+  width: 1px;
+  background: var(--line-strong);
+  margin-inline: -7px 4px;
 }
 .region-label {
   top: calc(var(--head) + var(--gap));
@@ -1380,11 +1406,6 @@ h2 {
   color: var(--muted);
   font-weight: 420;
 }
-.results button svg {
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-}
 .dialog-foot {
   border-top: 1px solid var(--line);
   background: var(--soft);
@@ -1790,7 +1811,7 @@ h2 {
     z-index: 7;
     border-radius: 0;
   }
-  .body-picker button:not(.collapse) {
+  .body-picker button {
     height: 38px;
   }
   .tabs button {
@@ -1845,7 +1866,8 @@ h2 {
   .view-select svg {
     inset-inline-end: 2px;
   }
-  .open-layers {
+  .layer-launcher {
+    top: calc(var(--head) + 6px);
     inset-inline-start: 12px;
   }
   .region-label {
