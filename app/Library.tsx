@@ -123,7 +123,7 @@ export function Library({
   const practiceLink = (
     <div className="practice-options">
       {landmarkLink}
-      {quizLab?.questions.some((q) => q.correctIds?.length) && (
+      {(!lab || status.score == null) && quizLab?.questions.some((q) => q.correctIds?.length) && (
         <button
           className="practice-round"
           title={`Scored quiz · ${quizLab.title}. Type the names of highlighted structures.`}

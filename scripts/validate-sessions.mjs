@@ -9,6 +9,7 @@ import { assembleThorax } from '../app/thorax-fit.ts';
 import {
   begin,
   beginRecall,
+  linkedLesson,
   reviewAngleShift,
   cumulativeRetry,
   initial,
@@ -216,7 +217,10 @@ assert.ok(!matchRecallAnswer('left supraspinatus', 'Supraspinatus', ['Right supr
 const unit = PRACTICALS[0];
 for (const lab of PRACTICALS) {
   const fresh = beginRecall(lab, {});
+  assert.deepEqual(linkedLesson(lab, new URLSearchParams('quiz=1')), begin(lab, 'quiz'));
+  assert.deepEqual(linkedLesson(lab, new URLSearchParams('step=2')), begin(lab, 'learn', 1));
   if (lab.questions.some(q => q.correctIds?.length)) {
+    assert.deepEqual(linkedLesson(lab, new URLSearchParams('quiz=recall')), fresh);
     const target = lab.questions[fresh.order[0]].correctIds;
     assert.ok(target?.length);
     assert.deepEqual(lessonScene(fresh, 1, { recallMode: true }).selected, target);

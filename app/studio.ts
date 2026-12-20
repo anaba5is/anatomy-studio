@@ -132,6 +132,15 @@ export function beginRecall(lesson: Practical, record: StudyRecord): Session {
   };
 }
 
+// Shared links start a fresh round without exposing the sender's answers or history.
+export function linkedLesson(lesson: LessonSet, params: URLSearchParams) {
+  if (lesson.id === 'mixed') return begin(lesson, 'quiz');
+  if (params.get('quiz') === 'recall' && lesson.questions.some((q) => q.correctIds?.length)) {
+    return beginRecall(lesson, {});
+  }
+  return begin(lesson, params.has('quiz') ? 'quiz' : 'learn', Number(params.get('step')) - 1);
+}
+
 export function sourceLesson(run: Session) {
   return run.lesson.modules?.[run.order[run.index]] ?? run.lesson;
 }

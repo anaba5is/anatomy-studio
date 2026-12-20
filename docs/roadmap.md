@@ -1,6 +1,39 @@
 # Anatomy Studio Roadmap
 
-[Community feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) led to a first-visit naming quiz and clearer model and reset instructions. Next, test whether new mobile users can find Female and start a quiz without help. Check the complete local build offline on Windows before offering a portable download.
+## Current priorities
+
+[Reader feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) raised two questions about the first visit. Can a student find the female model and start a naming quiz without help? Keep the 3D model in view while testing both tasks.
+
+| Order | Work | Lead | Completion check |
+| --- | --- | --- | --- |
+| 1 | First visit | Interface review | From Explore, find Female, separate structures, reset the view and open a relevant quiz. Record where new users hesitate on phone and desktop before adding controls. |
+| 2 | Female chest wall | Anatomy review | Review one source for pectoralis major. Document donor, side, source IDs, reuse terms, independent segmentation and coverage from origin to insertion in the [quality plan](model-quality-plan.md). Keep it out of assessments pending registration review. |
+| 3 | Model downloads | Engineering | Compare the [local measurements](#download-measurements) with the deployed site after release. Verify that a direct quiz link still skips the full reference. |
+| 4 | Offline study | Release testing | On Windows, disconnect after setup, open both models, finish a quiz and reopen the same address to verify progress. Document prerequisites before offering a portable build. |
+| 5 | Contributor tasks | Maintainer | Prepare two [issue drafts](#contributor-tasks) with reproducible steps. Review reports before changing labels or importing geometry. |
+
+### Changes under review
+
+The first scored naming quiz is available from Course. A direct lab link opens its detail view on phones. Completed labs retain one recall action. Shared lab quizzes reopen in the selected answer mode. See the [course map](course-map.md) for scoring and practice behavior.
+
+### Download measurements
+
+Local production preview, December 20, 2026. For each route, open a fresh Chrome profile, wait for the model controls or answer field and network idle, then reload once. Sum navigation and resource timing `transferSize` values, grouping files under `/models/` separately. Chrome estimates header sizes. Hosting compression and cache behavior can change the results.
+
+| Route | First load, models | First load, other | Reload, total |
+| --- | ---: | ---: | ---: |
+| `?body=male` | 39.02 MB | 0.40 MB | 13.2 kB |
+| `?body=female` | 38.25 MB | 0.40 MB | 9.0 kB |
+| `?practical=bronchial-tree&quiz=recall` | 3.38 MB | 0.64 MB | 6.6 kB |
+
+The largest files were `body-7.bin.gz`, `female-bonehub-registered.bin.gz` and `study-male-thorax.bin.gz`, respectively. Share the direct lab link when a learner only needs the quiz.
+
+### Contributor tasks
+
+- **Can you find the female model on a phone?** Start in a fresh browser at the Explore screen. Find the female model, then return to the male model. Report the first control you tried, any point where you hesitated, the browser and the screen width. Repeat with the [viewer guide](viewer-guide.md) and identify any missing instruction.
+- **Check keyboard access to a naming quiz.** Open Course, choose Trachea and bronchial branching and start the scored naming quiz using only the keyboard. Switch answer modes, copy the link and reopen it. Report the first step where focus disappears or the mode changes unexpectedly. Include the browser and the key sequence.
+
+## Model work
 
 [Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The full male reference includes fitted dural sinuses, cord compartments, partial lumbar cauda equina and estimated thoracic nerves. Review the five remaining [thoracic gaps](anatomy-audit.md) and donor overlaps before grading fine spatial relationships.
 

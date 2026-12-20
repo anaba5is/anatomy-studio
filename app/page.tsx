@@ -74,6 +74,7 @@ import {
   initial,
   lessonScene,
   reviewScene,
+  linkedLesson,
   matchRecallAnswer,
   sourceLesson,
   mixedSet,
@@ -497,15 +498,13 @@ export default function Home() {
             : PRACTICALS.find((l) => l.id === param);
         if (lesson) {
           const linked = practice && lesson.id !== 'mixed' ? practice.linkedPractice(lesson, urlParams, startMaleOnly) : null;
-          const next = linked && practice ? practice.practiceSession(linked.item) : begin(
-            lesson,
-            lesson.id === 'mixed' || urlParams.has('quiz') ? 'quiz' : 'learn',
-            Number(urlParams.get('step')) - 1,
-          );
+          const next = linked && practice ? practice.practiceSession(linked.item) : linkedLesson(lesson, urlParams);
+          const recall = next.recallRound != null;
+          setRecallMode(recall);
           setRun(next);
           setDrill(linked);
           if (urlParams.has('practice')) setLink(next, linked);
-          setScene(lessonScene(next, 0, { randomizeAngle: true }));
+          setScene(lessonScene(next, 0, { recallMode: recall, randomizeAngle: true }));
         } else {
           setLink(null);
           setNotice('This lab is unavailable. Open Course to choose another.');
@@ -1135,7 +1134,7 @@ export default function Home() {
     setPins(next);
     writeLocal('pins', next);
   };
-  const setLink = (next: Session | null, practice: DrillState | null = null) => {
+  const setLink = (next: Session | null, practice: DrillState | null = null, recall = false) => {
     const url = new URL(location.href);
     for (const name of [
       'structure',
@@ -1162,7 +1161,7 @@ export default function Home() {
       if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
       if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
       if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
-      else url.searchParams.set('quiz', '1');
+      else url.searchParams.set('quiz', recall && next.lesson.id !== 'mixed' ? 'recall' : '1');
       if (practice && next.phase === 'learn') {
         url.searchParams.set('practice', practice.scope ?? 'step');
         if (practice.slot && practice.slot > 1) url.searchParams.set('landmark', String(practice.slot));
@@ -1181,10 +1180,10 @@ export default function Home() {
     setInspect('');
     setInspectIds([]);
     setCopied(false);
-    setLink(next, practice);
     const { lesson, phase } = next;
     const enteringRecall = next.recallRound != null && run?.recallRound !== next.recallRound;
     const useRecall = enteringRecall || (recallMode && !(run?.recallRound && !next.recallRound));
+    setLink(next, practice, useRecall);
     if (useRecall !== recallMode) setRecallMode(useRecall);
     if (phase !== 'results') {
       const base = lessonScene(next, scene.reset + 1, { recallMode: useRecall, randomizeAngle: true });
@@ -1243,6 +1242,7 @@ export default function Home() {
   };
   const toggleRecallMode = (next: boolean) => {
     setRecallMode(next);
+    if (run?.phase === 'quiz') setLink(run, null, next);
     if (run && run.phase === 'quiz' && !run.attempts[run.index]) {
       const q = run.lesson.questions[run.order[run.index]];
       if (q.correctIds?.length) {
