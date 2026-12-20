@@ -1709,7 +1709,7 @@ export default function Home() {
             setClosed(false);
             if (room || !dualPanels) clear();
           }}
-          aria-label={'Open system layers'}
+          aria-label="Layers · Switch male or female model and manage systems"
         >
           {inventory ? <Grid2x2 /> : <Layers3 />}
           <span>{inventory ? 'Parts' : 'Layers'}</span>
@@ -2207,6 +2207,9 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
+          <p><strong>Switch models.</strong> Open Layers and choose Male or Female at the top.</p>
+          <p><strong>Pull the model apart.</strong> Choose Systems or Parts and adjust the spread slider. Press R or select the Anatomy Studio logo in Explore to reset the view and layers.</p>
+          <p><strong>Quiz yourself.</strong> Open Course and choose Scored quiz to name highlighted structures. Practice landmarks lets you find structures without a score.</p>
           <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">
             <button className="outline" onClick={() => setDark(!dark)}>

@@ -215,6 +215,12 @@ for (const [typed, target] of [
 assert.ok(!matchRecallAnswer('left supraspinatus', 'Supraspinatus', ['Right supraspinatus']));
 const unit = PRACTICALS[0];
 for (const lab of PRACTICALS) {
+  const fresh = beginRecall(lab, {});
+  if (lab.questions.some(q => q.correctIds?.length)) {
+    const target = lab.questions[fresh.order[0]].correctIds;
+    assert.ok(target?.length);
+    assert.deepEqual(lessonScene(fresh, 1, { recallMode: true }).selected, target);
+  }
   const first = beginRecall(lab, {attempts:1});
   const second = beginRecall(lab, {attempts:2});
   const canonical = begin(lab, 'quiz').order;

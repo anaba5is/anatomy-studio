@@ -65,7 +65,7 @@ export function Library({
   const [selected, setSelected] = useState(initial);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
-  const [small, setSmall] = useState(false);
+  const [small, setSmall] = useState(() => !!current && !!chapterFor(current));
   const [backupNote, setBackupNote] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -108,7 +108,7 @@ export function Library({
   const lead = lab ?? shown?.labs[0];
   const roundScope = lab ? 'lab' : 'block';
   const round = lead ? practiceItems(lead, roundScope, maleOnly) : [];
-  const practiceLink = round.length > 1 && (
+  const landmarkLink = round.length > 1 && (
     <button className="practice-round" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
       <Crosshair aria-hidden="true" /> Practice {round.length} landmarks <ArrowRight aria-hidden="true" />
     </button>
@@ -119,6 +119,21 @@ export function Library({
   const retryMixed = filter === 'review' && !needle ? mixedReview : null;
   const startAt = status.read ? 0 : (status.step ?? 0);
   const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
+  const quizLab = lab ?? nextLab;
+  const practiceLink = (
+    <div className="practice-options">
+      {landmarkLink}
+      {quizLab?.questions.some((q) => q.correctIds?.length) && (
+        <button
+          className="practice-round"
+          title={`Scored quiz · ${quizLab.title}. Type the names of highlighted structures.`}
+          onClick={() => start(beginRecall(quizLab, records[quizLab.id] ?? {}))}
+        >
+          {lab ? 'Name highlighted structures' : `Lab ${labNumber(quizLab.id)}`} · Scored quiz <ArrowRight aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
   const choose = (key: string) => {
     setSelected(key);
     setSmall(true);

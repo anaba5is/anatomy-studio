@@ -117,11 +117,17 @@ export function begin(
 // canonical question indices so missed items still open the right teaching step.
 export function beginRecall(lesson: Practical, record: StudyRecord): Session {
   const session = begin(lesson, 'quiz');
-  const round = Math.max(1, Math.trunc(record.attempts ?? 1));
-  const offset = round % session.order.length;
+  const round = Math.max(1, Math.trunc(record.attempts ?? 0) + 1);
+  // Start on a highlight even in labs that mix 3D questions and vignettes.
+  const offset = (round - 1) % session.order.length;
+  const order = [...session.order.slice(offset), ...session.order.slice(0, offset)];
+  const target = order.findIndex((i) => lesson.questions[i].correctIds?.length);
+  if (target > 0) order.unshift(...order.splice(target, 1));
+  // A single 3D target can undo the rotation. Cycle the remaining prompts instead.
+  if (offset && order.every((id, i) => id === i) && order.length > 2) order.push(...order.splice(1, 1));
   return {
     ...session,
-    order: [...session.order.slice(offset), ...session.order.slice(0, offset)],
+    order,
     recallRound: round,
   };
 }
@@ -351,7 +357,7 @@ export function reviewAngleShift(run: Session): number {
     const question = run.lesson.questions[run.order[run.index]];
     if (!question.correctIds?.length) return 0;
     const direction = (run.recallRound + run.order[run.index]) % 2 ? 1 : -1;
-    return direction * (Math.floor((run.recallRound - 1) / 2) % 2 ? 28 : 18);
+    return direction * (Math.floor(run.recallRound / 2) % 2 ? 28 : 18);
   }
   if (!run.retry && !run.lesson.modules) return 0;
   const seed = (run.lesson.round ?? 1) + run.index + (run.retry ? 1 : 0);

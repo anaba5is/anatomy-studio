@@ -2,6 +2,12 @@
 
 [Open the viewer](https://anaba5is.github.io/anatomy-studio/) · [Course map](course-map.md)
 
+## Getting started
+
+- Open **Layers** and use the **Male** or **Female** buttons at the top to switch models.
+- Choose **Systems** or **Parts** and drag the spread slider. In Explore, press **R** or select the Anatomy Studio logo to reset the view and layers.
+- In **Course**, open a lab and choose **Name highlighted structures · Scored quiz**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
+
 ## 3D practice
 
 Try the [22-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [16-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. At the end, **Retry missed** revisits the landmarks you missed or revealed. The lesson link opens the current landmark without revealing the answer.

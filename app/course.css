@@ -1747,6 +1747,7 @@
   background: var(--mint);
 }
 
+.practice-options { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .course-dialog .practice-round {
   display: inline-flex;
   align-items: center;

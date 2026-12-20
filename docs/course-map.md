@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+Open a lab and select **Name highlighted structures · Scored quiz** to start before completing the reading. Type the name of the highlighted structure. Some labs also include multiple-choice questions. From a block overview, the scored quiz opens the lab numbered on the button. Scores use the same history as the lab practical.
+
 Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 
 **Body context** is on by default. Faint outlines show the body and nearby structures during guided steps and practice. Zoom out or rotate the model to see the surrounding anatomy. The outlines cannot be selected. While a practical question is unanswered, only the body contour is added. Use the person icon to hide or restore the outlines. Your browser remembers this setting independently of your scores.

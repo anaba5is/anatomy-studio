@@ -1,5 +1,7 @@
 # Anatomy Studio Roadmap
 
+[Community feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) led to a first-visit naming quiz and clearer model and reset instructions. Next, test whether new mobile users can find Female and start a quiz without help. Check the complete local build offline on Windows before offering a portable download.
+
 [Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The full male reference includes fitted dural sinuses, cord compartments, partial lumbar cauda equina and estimated thoracic nerves. Review the five remaining [thoracic gaps](anatomy-audit.md) and donor overlaps before grading fine spatial relationships.
 
 The [peripheral nerve expansion](peripheral-nerves.md) adds 59 registered meshes to the main male model and four regional views. Seven right shoulder meshes and five forearm and digital selections are integrated from Z-Anatomy. The right neck diagram remains a mirrored teaching aid. Prioritize independent right cervical geometry, continuity with parent nerves and the remaining thoracic gaps.
