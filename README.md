@@ -1,8 +1,14 @@
 # Anatomy Studio
 
-An interactive browser-based 3D human anatomy explorer paired with a structured preclinical gross anatomy curriculum. Inspect, dissect, and slice whole-body 3D models alongside guided regional labs, paired axial thorax CT, active-recall practicals, and structured medical reference cards.
+Explore 3D anatomy in your browser for free. Move individual organs, inspect a cross-section, or test yourself in a guided lab. No account is required.
 
 [Live Demo](https://anaba5is.github.io/anatomy-studio/) · [Start Course](https://anaba5is.github.io/anatomy-studio/?course=1&track=male&block=foundations) · [Compare View](https://anaba5is.github.io/anatomy-studio/?compare=1) · [Course Map](docs/course-map.md) · [Brand Identity](docs/brand-identity.md) · [Roadmap](docs/roadmap.md)
+
+**Try Ghost mode.** In Explore, select a structure and press **G** to fade the surrounding anatomy. Press **G** again to restore it.
+
+**Help improve the atlas.** [Report a confusing view or incorrect label](https://github.com/anaba5is/anatomy-studio/issues/new/choose) or [contribute a fix](CONTRIBUTING.md). Please discuss new controls and interaction changes with @anaba5is before implementation.
+
+Anatomy Studio is a study aid. Some structures are fitted from different donors or reconstructed for teaching. See [model sources and limitations](public/ATTRIBUTION.md).
 
 ## 3D practice
 
