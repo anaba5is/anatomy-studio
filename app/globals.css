@@ -1173,15 +1173,12 @@ h2 {
 }
 .members svg,
 .sources svg,
-.ref-link svg,
-.answer-review summary svg,
-.info-links svg {
+.answer-review summary svg {
   width: 15px;
   height: 15px;
 }
 .ref-link,
-.sources a,
-.info-links a {
+.sources a {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1282,10 +1279,27 @@ h2 {
   font-size: 13px;
   margin-top: 10px;
 }
+.info-modal .dataset-credit,
 .info-links {
-  display: grid;
-  gap: 10px;
-  margin-top: 20px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.info-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 8px;
+}
+.info-links a {
+  padding-block: 6px;
+  color: var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+.info-links a:hover {
+  color: var(--teal);
+  text-decoration-color: currentColor;
 }
 .search-modal {
   width: min(560px, calc(100vw - 28px));
@@ -1543,9 +1557,6 @@ h2 {
   font-size: 12px;
   gap: 8px;
   padding-block: 6px;
-}
-.sources a svg {
-  flex-shrink: 0;
 }
 .study-actions {
   padding-top: 14px;

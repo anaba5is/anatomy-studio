@@ -96,7 +96,7 @@ export default function EarStudy({ start, onClose }: { start: string; onClose: (
             target="_blank"
             rel="noreferrer"
           >
-            Anatomy reference ↗
+            TeachMeAnatomy
           </a>
         </small>
       </section>

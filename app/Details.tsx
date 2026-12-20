@@ -3,7 +3,6 @@ import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  ArrowUpRight,
   Bookmark,
   BookmarkCheck,
   Box,
@@ -377,13 +376,9 @@ export function Details({
       ? ownDescription
       : descParent
         ? explanation(descParent.name, id, atlas.sex)
-        : parentGroup
-          ? `Anatomical subdivision of ${displayName(parentGroup.name)} in ${systemName(id)} (${prov.label.toLowerCase()} source).`
-          : region
-            ? `Individually labeled structure in ${region.title} (${prov.label.toLowerCase()} source).`
-            : syss.size === 1
-              ? explanation(concept.name, id, atlas.sex)
-              : '');
+        : !parentGroup && !region && syss.size === 1
+          ? explanation(concept.name, id, atlas.sex)
+          : '');
   const sourceNotice = illustrated.length
     ? comparison ? 'Source comparison · Overlaps' : 'Teaching diagram · Not to scale'
     : fitSummary(atlas.sex, parts, isBoneHub);
@@ -425,7 +420,7 @@ export function Details({
         </dd>
       </dl>
       <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
-        Sources and licenses <ArrowUpRight />
+        Sources and licenses
       </a>
     </details>
   );
@@ -557,7 +552,7 @@ export function Details({
                       : 'You selected ' + displayName(partLookup.get(scene.selected[0])!.name) + '. Try another landmark.'}</p>}
                   </div>
                   <button type="button" onClick={onRestorePath}>Return to diagram</button>
-                  <a className="ref-link" href={practice.source} target="_blank" rel="noreferrer">Anatomy reference ↗</a>
+                  <a className="ref-link" href={practice.source} target="_blank" rel="noreferrer">Anatomy reference</a>
                 </> : <button type="button" onClick={() => onPractice(practice.options)}>Practice without markers</button>}
               </section>
             )}
@@ -567,13 +562,13 @@ export function Details({
                 <p>{check[1]}</p>
                 {activeTopic && checkSources[activeTopic.id] && (
                   <a className="ref-link" target="_blank" rel="noreferrer" href={checkSources[activeTopic.id]}>
-                    Read the anatomy reference ↗
+                    Anatomy reference
                   </a>
                 )}
               </details>
             )}
             {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
-            {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source} ↗</a>)}
+            {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source}</a>)}
           </>
         ) : card ? (
           <>
@@ -616,7 +611,7 @@ export function Details({
             {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
             {card.reading && (
               <a className="ref-link" href={card.reading.url} target="_blank" rel="noreferrer">
-                {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title} ↗
+                {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title}
               </a>
             )}
             {card.clinical && (
@@ -628,7 +623,7 @@ export function Details({
           </>
         ) : (
           <>
-            {description && !groupText && !note && !ownDescribed && (
+            {(description || parentGroup || region) && !groupText && !note && !ownDescribed && (
               <span className="category">{fallbackContextLabel}</span>
             )}
             {description && <p>{description}</p>}
@@ -636,8 +631,7 @@ export function Details({
         )}
         {note && (
           <a className="ref-link" href={note.url} rel="noreferrer" target="_blank">
-            {note.url.includes('openstax') ? 'Read in OpenStax' : 'Specimen notes'}
-            <ArrowUpRight />
+            {note.url.includes('openstax') ? 'OpenStax' : 'Specimen notes'}
           </a>
         )}
         {!isBoneHub && !illustrated.length && !concept.id.startsWith('SYS:') && atlas.sex && (

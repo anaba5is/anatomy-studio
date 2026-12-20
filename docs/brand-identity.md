@@ -18,6 +18,8 @@ Start with the existing viewer and a real lab. Check the first screen at 1280 ×
 - Use one small, unboxed line for fit or measurement limits. Expand it to show donor names, source IDs and credits. Preserve distinctions between estimated courses, diagrams and measured anatomy when shortening copy.
 - Check keyboard focus, touch access and the route back to the previous view. Confirm the learner can reach every control when the panel scrolls.
 
+Use short text links for sources and credits. Reserve arrows for navigation, keyboard hints and anatomical direction.
+
 ## Color Tokens
 
 | Role | Light | Dark | Usage |

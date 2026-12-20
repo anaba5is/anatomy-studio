@@ -12,7 +12,6 @@ import {
   Search,
   Shuffle,
   Upload,
-  ArrowUpRight,
   Layers3,
   Check,
 } from 'lucide-react';
@@ -110,7 +109,7 @@ export function Library({
   const round = lead ? practiceItems(lead, roundScope, maleOnly) : [];
   const landmarkLink = round.length > 1 && (
     <button className="practice-round" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
-      <Crosshair aria-hidden="true" /> Practice {round.length} landmarks <ArrowRight aria-hidden="true" />
+      <Crosshair aria-hidden="true" /> Practice {round.length} landmarks
     </button>
   );
   const status = records[lead?.id ?? ''] ?? {};
@@ -129,7 +128,7 @@ export function Library({
           title={`Scored quiz · ${quizLab.title}. Type the names of highlighted structures.`}
           onClick={() => start(beginRecall(quizLab, records[quizLab.id] ?? {}))}
         >
-          {lab ? 'Name highlighted structures' : `Lab ${labNumber(quizLab.id)}`} · Scored quiz <ArrowRight aria-hidden="true" />
+          {lab ? 'Name highlighted structures' : `Lab ${labNumber(quizLab.id)}`} · Scored quiz
         </button>
       )}
     </div>
@@ -402,7 +401,6 @@ export function Library({
                             <button onClick={() => start(begin(lab, 'learn', i))}>
                               <span>{ordinal(i)}</span>
                               {s.title}
-                              {!drill && <ArrowRight />}
                             </button>
                             {drill && (
                               <button className="step-practice" aria-label={`Practice in 3D, step ${i + 1}: ${s.title}`}
@@ -456,7 +454,6 @@ export function Library({
                       <button key={u.id} onClick={() => choose(u.id)}>
                         <Layers3 />
                         {u.title}
-                        <ArrowRight />
                       </button>
                     ))}
                   </div>
@@ -552,15 +549,16 @@ export function Library({
         )}
       </div>
       <div className="course-note">
-        <span>
+        <span className="course-scope">
           <a
             href="https://github.com/anaba5is/anatomy-studio/blob/main/docs/course-map.md"
             target="_blank"
             rel="noreferrer"
           >
-            Course map &amp; scope ↗
-          </a>{' '}
-          · Independent U.S. anatomy study guide. Not faculty-reviewed. Progress stays in this browser.
+            Course map
+          </a>
+          <span>Not faculty-reviewed.</span>
+          <span>Progress stays in this browser.</span>
         </span>
         <span className="course-backup">
           {backupNote && (
@@ -604,7 +602,6 @@ function References({ sources }: { sources: { title: string; url: string }[] }) 
       {sources.map((s) => (
         <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
           {s.title}
-          <ArrowUpRight />
         </a>
       ))}
     </div>

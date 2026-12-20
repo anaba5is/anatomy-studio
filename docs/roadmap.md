@@ -14,6 +14,8 @@
 
 ### Changes under review
 
+Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
+
 Explore shows the ♂ and ♀ model controls alongside Layers when the panel is closed. Regional labels keep their space, with model selection inside Layers. Search results now end with the piece count.
 
 Source details now expand from a single line in the inspector. Check the fitted female leg muscles alongside the native model when reviewing credits.

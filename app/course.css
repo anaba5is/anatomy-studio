@@ -713,15 +713,10 @@
 }
 .reading-references a {
   font-size: 13px;
-  display: flex;
-  gap: 7px;
-  align-items: center;
+  display: block;
   padding: 4px 0;
   width: fit-content;
-}
-.reading-references a svg {
-  height: 13px;
-  width: 13px;
+  overflow-wrap: anywhere;
 }
 .block-practice button,
 .step-links button {
@@ -734,9 +729,8 @@
   font-size: 13px;
   border-radius: 7px;
 }
-.block-practice button svg:last-child,
-.step-links button svg {
-  margin-left: auto;
+.block-practice button svg {
+  flex: none;
   width: 15px;
   height: 15px;
 }
@@ -1032,15 +1026,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   text-align: left;
   flex-wrap: wrap;
 }
+.course-scope,
 .course-backup {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 3px 10px;
+}
+.course-backup {
+  column-gap: 6px;
 }
 .course-backup button {
   display: inline-flex;
@@ -1070,7 +1068,9 @@
   font-weight: 540;
 }
 @media (max-width: 730px) {
-  .course-note {
+  .course-note,
+  .course-scope,
+  .course-backup {
     justify-content: center;
     text-align: center;
   }

@@ -120,7 +120,7 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
           target="_blank"
           rel="noreferrer"
         >
-          TeachMeAnatomy · Reference ↗
+          TeachMeAnatomy
         </a>
       )}
     </details>

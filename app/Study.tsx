@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Check,
   CheckCircle2,
@@ -47,7 +46,7 @@ function Sources({ lesson }: { lesson: Practical }) {
       </summary>
       {lesson.sources.map((s) => (
         <a target="_blank" rel="noreferrer" key={s.url} href={s.url}>
-          {s.title} <ArrowUpRight />
+          {s.title}
         </a>
       ))}
     </details>

@@ -128,7 +128,7 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         target="_blank"
         rel="noreferrer"
       >
-        Lin et al. · SPARC 426 v7 · CC BY 4.0 ↗
+        Lin et al. · SPARC 426 v7 · CC BY 4.0
       </a>
     </details>
   );

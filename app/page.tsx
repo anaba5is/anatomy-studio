@@ -4,7 +4,6 @@ import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
-  ArrowUpRight,
   Grid2x2,
   Check,
   ChevronDown,
@@ -2271,48 +2270,23 @@ export default function Home() {
                 adrenal glands come from CT segmentations. The female diaphragm is a dome inferred from female organ boundaries. The costal cartilages are reconstructed from rib and sternum landmarks.
                 These placements are approximate. Neither model has a complete peripheral nerve network.
               </p>
-              <a className="source-route" href={`?body=${body}&region=lungs&layout=explode`}>
-                Move the lungs
-              </a>
-              <a className="source-route" href={`?body=${body}&region=abdomen&layout=explode`}>
-                Explore the abdomen
-              </a>
+              <p>
+                Explore the <a href={`?body=${body}&region=lungs&layout=explode`}>lungs</a> or{' '}
+                <a href={`?body=${body}&region=abdomen&layout=explode`}>abdomen</a> with the layers separated.
+              </p>
             </>
           )}
           <h3>{source.dataset}</h3>
           <p>{source.summary}</p>
           <p>{source.limits}</p>
-          {body === 'female' && !bones && (
-            <p>
-              {
-                'The composite includes registered female CT bones, cartilage, deep back and leg muscles. Native only shows the original HRA structures. Surface opacity changes how much of the body outline you see.'
-              }
-            </p>
-          )}
-          <p>
-            {
-              'Colors and system groupings are designed for exploration. The geometry is simplified for the web, and short explanations provide general educational context. This is an anatomical reference, not a diagnostic or surgical tool.'
-            }
-          </p>
-          <p>{source.credit}</p>
-          <div className="info-links">
-            <a href={source.download} rel="noreferrer" target="_blank">
-              {'View anatomical source'}
-              <ArrowUpRight />
-            </a>
-            <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
-              Sources and licenses
-              <ArrowUpRight />
-            </a>
-            <a href="https://github.com/anaba5is/anatomy-studio" rel="noreferrer" target="_blank">
-              Anatomy Studio on GitHub
-              <ArrowUpRight />
-            </a>
-            <a href="https://github.com/slorksmo/Human-Atlas" rel="noreferrer" target="_blank">
-              Human Atlas · slorksmo
-              <ArrowUpRight />
-            </a>
-          </div>
+          <p>The models are simplified for study. Do not use them for diagnosis or surgical planning.</p>
+          <p className="dataset-credit">{source.credit}</p>
+          <footer className="info-links">
+            <a href={source.download} rel="noreferrer" target="_blank">Dataset</a>
+            <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank" title="Credits and licenses">Credits</a>
+            <a href="https://github.com/anaba5is/anatomy-studio" rel="noreferrer" target="_blank">GitHub</a>
+            <a href="https://github.com/slorksmo/Human-Atlas" rel="noreferrer" target="_blank">Human Atlas</a>
+          </footer>
         </Modal>
       )}
     </main>

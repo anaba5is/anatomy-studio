@@ -101,7 +101,7 @@ export function SanView() {
         target="_blank"
         rel="noreferrer"
       >
-        Chandler et al. · Histology ↗
+        Chandler et al. · Histology
       </a>
       <a
         className="ref-link"
@@ -109,7 +109,7 @@ export function SanView() {
         target="_blank"
         rel="noreferrer"
       >
-        Kharche · Original SAN data · GPLv3 ↗
+        Kharche · Original SAN data · GPLv3
       </a>
     </details>
   );
