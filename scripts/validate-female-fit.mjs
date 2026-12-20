@@ -1,3 +1,4 @@
+import { fitSummary } from '../app/anatomy.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
@@ -251,6 +252,12 @@ function checkFit(female, axis = 0) {
   }
   close('FIT:brachiocephalic-vein-left', 'HRAF0714', 3);
   close('FIT:brachiocephalic-vein-right', 'HRAF0714', 3);
+  const legDonors = source.parts.filter(p => p.id.startsWith('VHF'));
+  assert.ok(legDonors.length);
+  for (const part of legDonors) assert.match(fitSummary('female', [part], false), /Fitted/);
+  assert.equal(fitSummary('female', [skin], false), null);
+  assert.equal(fitSummary('female', legDonors, true), null);
+  assert.match(fitSummary('female', [parts.get('FIT:diaphragm')], false), /Reconstruction/);
   assert.ok(parts.get('FIT:diaphragm').fittedSource.startsWith('Derived from female'));
   assert.ok(!atlas.parts.some(p=>p.system==='borrowed' || p.fittedSource==='BodyParts3D'));
   close('FIT:stomach', 'FIT:esophagus', 6);

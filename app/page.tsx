@@ -2296,7 +2296,7 @@ export default function Home() {
               <ArrowUpRight />
             </a>
             <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
-              {'Source & credits'}
+              Sources and licenses
               <ArrowUpRight />
             </a>
             <a href="https://github.com/anaba5is/anatomy-studio" rel="noreferrer" target="_blank">

@@ -30,6 +30,7 @@ import {
   described,
   explanation,
   provenanceLabel,
+  fitSummary,
   thoraxFitNote,
 } from './anatomy';
 import { displayName, getRegions } from './discovery';
@@ -326,9 +327,6 @@ export function Details({
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
-  const donor = !illustrated.length && !isBoneHub && (fitNote || parts.some((p) => p.id.startsWith('ZA:nerve-digital-') || p.fittedSource || p.id.startsWith('BH:')));
-  const mixed = sources.size > 1;
-  const donorName = actual;
   const derived = parts.find(
     (p) =>
       p.id.startsWith('BH:COSTAL_') ||
@@ -350,7 +348,7 @@ export function Details({
         ? 'Reconstructed arches follow female rib and sternum landmarks. The cartilage was not directly segmented.'
         : derived
           ? 'Estimated from the adjacent organ surface. The shell thickness is illustrative.'
-          : 'Placement is approximate. See the source details below.';
+          : undefined;
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const groupText = groupDescription(concept.id);
   const common = familiar(concept.name, concept.id).label;
@@ -386,6 +384,51 @@ export function Details({
             : syss.size === 1
               ? explanation(concept.name, id, atlas.sex)
               : '');
+  const sourceNotice = illustrated.length
+    ? comparison ? 'Source comparison · Overlaps' : 'Teaching diagram · Not to scale'
+    : fitSummary(atlas.sex, parts, isBoneHub);
+  const limitation = illustrated.length
+    ? comparison
+      ? 'BodyParts3D 4.3 geometry overlaps vessels and the airway. Do not use for measurements.'
+      : 'Positions and paths are illustrative and may overlap nearby structures. Do not use for measurements.'
+    : sourceNotice ? fitNote ?? explanationOfFit : undefined;
+  const sourceDetails = (
+    <details className="structure-source">
+      <summary>{sourceNotice ?? 'Source details'} <ChevronDown aria-hidden="true" /></summary>
+      {limitation && <div>{limitation}</div>}
+      <dl className="meta-grid">
+        <dt>{'Atlas reference'}</dt>
+        <dd dir="ltr">
+          {groupText ? 'Muscle group' : concept.id.startsWith('MUSCLE:') ? 'Combined heads' : concept.id}
+        </dd>
+        <dt>{'Source'}</dt>
+        <dd>{actual}</dd>
+        <dt>{'Provenance'}</dt>
+        <dd>
+          {prov.label}
+          {hdActive && (
+            <span
+              className="hd-tag"
+              title={`High-detail isolated mesh (${hd.hdTris.toLocaleString('en-US')} triangles vs ${hd.baseTris.toLocaleString('en-US')} whole-body)`}
+              style={{
+                marginLeft: '0.45em',
+                fontSize: '0.75em',
+                letterSpacing: '0.04em',
+                opacity: 0.62,
+                fontWeight: 500,
+              }}
+            >
+              HD
+            </span>
+          )}
+          <small>{prov.detail}</small>
+        </dd>
+      </dl>
+      <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
+        Sources and licenses <ArrowUpRight />
+      </a>
+    </details>
+  );
   return (
     <aside key={concept.id} className="details panel reader" data-expanded={expanded} aria-label={'Selected structure'} onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented ||
@@ -488,21 +531,9 @@ export function Details({
             </button>
           </>
         )}
-        {donor && (
-          <div className="organ-origin">
-            <strong>
-              {mixed ? 'Includes fitted anatomy' : derived ? 'Reconstruction' : 'Fitted reference'} ·{' '}
-              {donorName}
-            </strong>
-            <span>{fitNote ?? explanationOfFit}</span>
-          </div>
-        )}
+        {sourceNotice && sourceDetails}
         {illustrated.length ? (
           <>
-            <div className="organ-origin"><strong>{comparison ? 'BodyParts3D 4.3 comparison' : 'Illustrative 3D guide'}</strong>
-              {comparison ? <span>Source geometry aligned to the male model. Overlaps with vessels and the airway limit interpretation. Do not use for measurements.</span> :
-              <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>}
-            </div>
             {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || activeTopic?.id === "guide-cardiac-plexus") && (
               <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={activeTopic?.id === "guide-cardiac-plexus"} />
             )}
@@ -674,33 +705,7 @@ export function Details({
             })}
           </section>
         )}
-        <dl className="meta-grid">
-          <dt>{'Atlas reference'}</dt>
-          <dd dir="ltr">
-            {groupText ? 'Muscle group' : concept.id.startsWith('MUSCLE:') ? 'Combined heads' : concept.id}
-          </dd>
-          <dt>{'Source'}</dt>
-          <dd>{actual}</dd>
-          <dt>{'Provenance'}</dt>
-          <dd title={prov.detail}>
-            {prov.label}
-            {hdActive && (
-              <span
-                className="hd-tag"
-                title={`High-detail isolated mesh (${hd.hdTris.toLocaleString('en-US')} triangles vs ${hd.baseTris.toLocaleString('en-US')} whole-body)`}
-                style={{
-                  marginLeft: '0.45em',
-                  fontSize: '0.75em',
-                  letterSpacing: '0.04em',
-                  opacity: 0.62,
-                  fontWeight: 500,
-                }}
-              >
-                HD
-              </span>
-            )}
-          </dd>
-        </dl>
+        {!sourceNotice && sourceDetails}
         {parts.length > 1 && !(guide && illustrated.length) && (
           <details className="members" open={groupText ? true : undefined}>
             <summary>
@@ -724,10 +729,6 @@ export function Details({
             ))}
           </details>
         )}
-        <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
-          {'Source & credits'}
-          <ArrowUpRight />
-        </a>
       </div>
       <div className="detail-actions">
         {scene.dissection && !scene.isolate && (

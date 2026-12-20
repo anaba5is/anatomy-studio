@@ -430,29 +430,44 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
 
 // Registration limits belong to the selected surfaces, including when
 // the viewer groups both sides or combines the fitted lung with its airway.
-export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
+export function thoraxFitWarning(sex: Sex | undefined, ids: string[]) {
  if (sex !== 'male') return undefined;
  if (ids.includes('ZA:vagus-l') || ids.includes('ZA:vagus-r')) {
-  return 'The fitted vagus intersects the main bronchus in this model. The right-sided crossing also occurs in the source geometry. The left nerve intersects the aortic arch in the assembled view.';
+  return { label: 'Fitted nerve · Intersects bronchus', detail: 'The fitted vagus intersects the main bronchus in this model. The right-sided crossing also occurs in the source geometry. The left nerve intersects the aortic arch in the assembled view.' };
  }
  if (ids.includes('FIT:thoracic-duct') || ids.includes('FIT:cisterna-chyli')) {
-  return 'The lymphatic reconstruction follows estimated landmarks. Its course and dimensions may differ from the specimen.';
+  return { label: 'Reconstruction · Estimated dimensions', detail: 'The lymphatic reconstruction follows estimated landmarks. Its course and dimensions may differ from the specimen.' };
  }
  if (ids.includes('FIT:ligamentum-arteriosum')) {
-  return 'The ligament was reconstructed between vascular landmarks. Its shape and dimensions are approximate.';
+  return { label: 'Reconstruction · Estimated dimensions', detail: 'The ligament was reconstructed between vascular landmarks. Its shape and dimensions are approximate.' };
  }
  if (ids.some(id => id === 'ZA:pleura' || id.startsWith('FIT:visceral-pleura'))) {
-  return 'The pleural surfaces come from different donors and cross in places. Gaps in this model cannot show pleural thickness.';
+  return { label: 'Fitted pleura · Surfaces intersect', detail: 'The pleural surfaces come from different donors and cross in places. Gaps in this model cannot show pleural thickness.' };
  }
  if (ids.some(id => id.startsWith('FIT:lung-'))) {
-  return 'The lungs and airways come from different donors. Some branches cross the fitted segment boundaries.';
+  return { label: 'Fitted lung · Branches cross boundaries', detail: 'The lungs and airways come from different donors. Some branches cross the fitted segment boundaries.' };
  }
  if (ids.some(id => id.startsWith('FIT:phrenic-'))) {
-  return 'This estimated path ends near the diaphragm. The adjacent lung and pleural surfaces were adjusted to fit the nerve.';
+  return { label: 'Estimated path · Ends near diaphragm', detail: 'This estimated path ends near the diaphragm. The adjacent lung and pleural surfaces were adjusted to fit the nerve.' };
  }
  if (ids.some(id => id.startsWith('FIT:recurrent-laryngeal-'))) {
-  return 'This estimated path ends near the cricoid cartilage. The model omits the terminal branches.';
+  return { label: 'Estimated path · Terminal branches omitted', detail: 'This estimated path ends near the cricoid cartilage. The model omits the terminal branches.' };
  }
+}
+
+export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
+ return thoraxFitWarning(sex, ids)?.detail;
+}
+
+export function fitSummary(sex: Sex | undefined, parts: Part[], isBoneHub: boolean) {
+ if (isBoneHub) return null;
+ const ids = parts.map(p => p.id);
+ const warning = thoraxFitWarning(sex, ids);
+ if (warning) return warning.label;
+ const tiers = new Set(ids.map(id => provenanceOf(sex, id)));
+ if (tiers.has('approximate')) return 'Reconstruction · Approximate shape';
+ if (tiers.has('registered') || parts.some(p => p.fittedSource)) return 'Fitted anatomy · Approximate position';
+ return null;
 }
 
 export function provenanceLabel(
