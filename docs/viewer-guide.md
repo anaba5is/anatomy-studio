@@ -28,7 +28,7 @@ Select a structure such as the **right axillary nerve** and open **Explore conne
 
 The [middle and inner ear](https://anaba5is.github.io/anatomy-studio/?model=ear) opens separately because the reference skull lacks the necessary cavities. Select either side and isolate any of six structures. Search for **cochlea**, **stapes** or **ear** from the fitted male viewer.
 
-## Key Features
+## Nerves and diagrams
 
 Explore the [right shoulder](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-shoulder-nerves) and [right forearm and hand](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-hand-nerves) with 12 separately selectable Z-Anatomy meshes. The optional [right cervical diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-right-neck) uses 14 mirrored left-side meshes and is excluded from the model count.
 
@@ -36,12 +36,15 @@ The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cra
 
 Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
 
-- **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
-- **High-density multi-reference anatomy:** 2,457 male records including aliases and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
-- **Paired trunk axial CT (`T1` to `L5`) & layered dissection:** Open `Regions` to peel anatomical layers across Thorax (8 male / 5 female stages), Abdomen (6 male stages), Upper limb (5 male stages), and Lower limb (5 male stages), paired with synchronized axial thorax and abdomen CT views (`T2` to `L5` quick-jump landmarks, `Soft / Lung / Bone` windows, and wheel scrubbing).
-- **Preclinical gross anatomy course** — 8 regional blocks, 57 labs and 285 questions. The default male track contains 50 labs and 250 questions. In Review, choose **Recall from new angles** for a reordered practical with rotated 3D targets and typed answers. **Refocus** returns to the teaching angle. Existing scores and review intervals are preserved.
-- **Spatial relationships** — Nearby structures are ranked using a bounded sample of loaded vertices. Box estimates are used while loading. These distances are approximate and do not prove contact. Every distinct male lab landmark has quick-card text.
-- **Side-by-side compare & instant search:** Synchronized Male vs. Female dual-canvas compare mode, separate 143-segment female CT osteology view, and `/` or `Cmd/Ctrl + K` search by anatomical name, familiar group (`hamstrings`, `kneecap`, `windpipe`), abbreviation, or FMA ID.
+## Dissect and compare
+
+Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *hamstrings*, *kneecap* or *windpipe*. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
+
+Choose **System**, **Organ** or **Part** to set what moves together. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
+
+Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross-section, choose **Slice** and select an axial, coronal or sagittal plane.
+
+In **Regions**, peel back the thorax, abdomen or limbs one layer at a time. Use the paired thorax and abdomen CT views to compare levels from T2 to L5. Scroll through slices and switch between the Soft, Lung and Bone windows.
 
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
 

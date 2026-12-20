@@ -31,9 +31,8 @@ import {
   type SystemId,
   systemName,
   edition,
-  provenanceOf,
 } from './anatomy';
-import { displayName, searchAtlas } from './discovery';
+import { displayName, searchBySource, type SearchSource } from './discovery';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import type { Region } from './studio';
@@ -509,28 +508,17 @@ export function SearchDialog({
   const [query, setQuery] = useState('');
   const [row, setRow] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'native' | 'registered' | 'approximate' | 'diagrams'>('all');
+  const [sourceFilter, setSourceFilter] = useState<SearchSource>('all');
   const list = useRef<HTMLDivElement>(null);
   const matches = useMemo(() => {
-    const base = bookmarked
-      ? pins
-      : (() => {
-          const found = searchAtlas(atlas, query);
-          return includeEar ? [...earMatches(query), ...found] : found;
-        })();
-    if (sourceFilter === 'all') return base;
-    return base.filter((c) => {
-      if (sourceFilter === 'diagrams') return isGuide(c.id) || isComparison(c.id);
-      if (isGuide(c.id) || isComparison(c.id)) return false;
-      const tiers = new Set(c.elements.map((el) => provenanceOf(atlas.sex, el)));
-      if (sourceFilter === 'native') return tiers.has('native') || tiers.has('mirrored');
-      if (sourceFilter === 'registered') return tiers.has('registered');
-      return tiers.has('approximate') || isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id);
-    });
+    const found = searchBySource(atlas, query, sourceFilter, bookmarked ? pins : undefined);
+    return includeEar && !bookmarked && (sourceFilter === 'all' || sourceFilter === 'registered')
+      ? [...earMatches(query), ...found]
+      : found;
   }, [atlas, query, bookmarked, pins, includeEar, sourceFilter]);
   useEffect(() => {
     list.current?.children[row]?.scrollIntoView({ block: 'nearest' });
-  }, [row, query, bookmarked]);
+  }, [row, query, bookmarked, sourceFilter]);
   return (
     <Modal kind="search-modal" label={'Find anatomy'} onClose={onClose}>
       <div className="search-input">
@@ -538,7 +526,7 @@ export function SearchDialog({
         <input
           type="search"
           data-autofocus
-          placeholder={'Try hamstrings, kneecap or ACL'}
+          placeholder={'Try kneecap or ACL'}
           value={query}
           aria-label={'Search named anatomical structures'}
           autoComplete="off"
@@ -566,7 +554,20 @@ export function SearchDialog({
         <Close onClick={onClose} label={'Close search'} />
       </div>
       <div className="search-subhead">
-        <span>{bookmarked ? 'Saved structures' : query ? 'Results' : 'Suggested structures'}</span>
+        <select
+          aria-label="Filter by source"
+          value={sourceFilter}
+          onChange={(event) => {
+            setSourceFilter(event.target.value as SearchSource);
+            setRow(0);
+          }}
+        >
+          <option value="all">All sources</option>
+          <option value="native">Native and mirrored</option>
+          <option value="registered">Registered</option>
+          <option value="approximate">Approximate</option>
+          {includeEar && <option value="diagrams">Diagrams</option>}
+        </select>
         <button
           aria-pressed={bookmarked}
           onClick={() => {
@@ -577,34 +578,13 @@ export function SearchDialog({
           <Bookmark /> {'Saved'} · {pins.length}
         </button>
       </div>
-      <div className="search-filters" role="group" aria-label="Filter by source provenance">
-        {(
-          [
-            ['all', 'All'],
-            ['native', 'Native'],
-            ['registered', 'Registered'],
-            ['approximate', 'Approx'],
-            ['diagrams', 'Diagrams'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={sourceFilter === id}
-            onClick={() => {
-              setSourceFilter(id);
-              setRow(0);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       {!matches.length && (
         <p className="empty">
-          {bookmarked
-            ? 'Save structures from the details panel for this reference body.'
-            : 'No structures match your search.'}
+          {bookmarked && !pins.length
+            ? 'No saved structures for this model.'
+            : sourceFilter !== 'all'
+              ? 'No matches for this source. Choose All sources to search across the model.'
+              : 'No structures match your search.'}
         </p>
       )}
       <div className="results" id="suggestions" role="listbox" ref={list}>

@@ -475,7 +475,7 @@
   background: var(--over);
 }
 .spread-options button[aria-pressed='true'],
-.dissection-actions .outline[aria-pressed='true'] {
+.detail-actions .outline[aria-pressed='true'] {
   background: var(--mint);
   color: var(--teal);
 }

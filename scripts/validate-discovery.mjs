@@ -10,7 +10,8 @@ import {
   pelvisLayerElements,
   pelvisLayers,
 } from '../app/region-layers.ts';
-import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
+import { withGuides } from '../app/guides.ts';
+import { displayName, getRegions, prepareAtlas, searchAtlas, searchBySource, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
 import { resolveGroup, moveAndSelect, undoMove, redoMove, restoreGroup, clearMoves, holdSelection } from '../app/dissection.ts';
@@ -155,6 +156,17 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     ['LLL', 'Left lower lobe of lung'],
   ]) {
     assert.equal(displayName(find(query).name, 'en'), expected);
+  }
+  assert.deepEqual(searchBySource(atlas, '', 'all'), searchAtlas(atlas, ''));
+  if (!female) {
+    const full = prepareAtlas(withGuides(raw));
+    const diagrams = searchBySource(full, '', 'diagrams');
+    assert.ok(diagrams.length && diagrams.every(c => c.id.startsWith('GUIDE:')));
+    const nerves = searchBySource(full, 'nerve', 'diagrams');
+    assert.ok(nerves.some(c => c.id === 'GUIDE:recurrent-laryngeal'));
+    assert.deepEqual(searchBySource(full, '', 'diagrams', []), []);
+    assert.deepEqual(searchBySource(full, '', 'native', diagrams), []);
+    assert.deepEqual(searchBySource(full, '', 'diagrams', nerves), nerves);
   }
   assert.equal(searchAtlas(raw, '  ', 'en', 3).length, 3);
   assert.deepEqual(searchAtlas(atlas, 'heart', 'en', 0), []);

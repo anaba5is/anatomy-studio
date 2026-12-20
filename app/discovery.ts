@@ -1,7 +1,8 @@
 import { canonicalPart, distinctMaleSurfaces } from './male-duplicates.ts';
 import { correctMaleLaterality } from './male-laterality.ts';
 import { commonGroups, familiar, groupTerms } from './common-names.ts';
-import { nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
+import { isGuide } from './guides.ts';
+import { provenanceOf, nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
 
 // These are view-level corrections. Keep the original files, identifiers, geometry,
@@ -765,6 +766,23 @@ function indexFor(atlas: Atlas): Entry[] {
     indexes.set(atlas, entries);
   }
   return entries;
+}
+
+export type SearchSource = 'all' | 'native' | 'registered' | 'approximate' | 'diagrams';
+
+export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[]) {
+  if (source === 'all') return saved ?? searchAtlas(atlas, query);
+  // A source applies to the full index, including entries beyond the first page.
+  const candidates = saved ?? (query.trim() ? searchAtlas(atlas, query, 'en', Infinity) : atlas.concepts);
+  const matches = candidates.filter((c) => {
+    if (source === 'diagrams') return isGuide(c.id);
+    if (isGuide(c.id)) return false;
+    return c.elements.some((id) => {
+      const tier = provenanceOf(atlas.sex, id);
+      return tier === source || (source === 'native' && tier === 'mirrored');
+    });
+  });
+  return saved ? matches : matches.slice(0, 80);
 }
 
 /** Exact ID/name/alias, phrase prefix, complete word, then partial matches.

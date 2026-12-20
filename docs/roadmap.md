@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-[Reader feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) raised two questions about the first visit. Can a student find the female model and start a naming quiz without help? Keep the 3D model in view while testing both tasks.
+[Reader feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) raised two questions about the first visit. Can a student find the female model and start a naming quiz without help? Open directly into the interactive model. Keep instructions in the viewer guide and leave the first visit free of tours, prompts and overlays.
 
 | Order | Work | Lead | Completion check |
 | --- | --- | --- | --- |

@@ -334,6 +334,10 @@ export default function Home() {
   // Keep the camera aperture stable while the pointer owns the drag.
   const detail = !!selection && !run;
   const showLayers = !run && !closed && !(detail && (room || !dualPanels));
+  const openLayers = () => {
+    setClosed(false);
+    if (room || !dualPanels) clear();
+  };
   const closeLayers = () => {
     setClosed(true);
     if (room) requestAnimationFrame(() => openLayersButton.current?.focus());
@@ -1450,7 +1454,7 @@ export default function Home() {
     if (!run && !compareMode && (e.key === 'l' || e.key === 'L')) {
       e.preventDefault();
       if (showLayers) closeLayers();
-      else setClosed(false);
+      else openLayers();
       return;
     }
     if (!run && !compareMode && (e.key === 'b' || e.key === 'B')) {
@@ -1705,11 +1709,8 @@ export default function Home() {
         <button
           ref={openLayersButton}
           className="open-layers float"
-          onClick={() => {
-            setClosed(false);
-            if (room || !dualPanels) clear();
-          }}
-          aria-label="Layers · Switch male or female model and manage systems"
+          onClick={openLayers}
+          aria-label={inventory ? 'Open Parts' : 'Layers and model selection'}
         >
           {inventory ? <Grid2x2 /> : <Layers3 />}
           <span>{inventory ? 'Parts' : 'Layers'}</span>
@@ -2207,9 +2208,8 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
-          <p><strong>Switch models.</strong> Open Layers and choose Male or Female at the top.</p>
-          <p><strong>Pull the model apart.</strong> Choose Systems or Parts and adjust the spread slider. Press R or select the Anatomy Studio logo in Explore to reset the view and layers.</p>
-          <p><strong>Quiz yourself.</strong> Open Course and choose Scored quiz to name highlighted structures. Practice landmarks lets you find structures without a score.</p>
+          <p>Open <strong>Layers</strong> to switch between Male and Female. In Explore, press R or select the Anatomy Studio logo to reset the view and layers.</p>
+          <p>In <strong>Course</strong>, open a lab and choose <strong>Scored quiz</strong>. After your first score, choose <strong>Recall from new angles</strong>. Landmark practice is unscored.</p>
           <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">
             <button className="outline" onClick={() => setDark(!dark)}>
@@ -2250,7 +2250,7 @@ export default function Home() {
             }
           </p>
           <p>
-            Systems and Parts separate anatomy in 3D space. Drag a part away to see its original position, or
+            Choose Systems or Parts and adjust the spread slider. Drag a part away to see its original position, or
             click it to hold it still while its neighbors move. Use Body to reassemble the view.
           </p>
           {!bones && (

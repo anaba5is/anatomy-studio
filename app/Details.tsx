@@ -735,9 +735,9 @@ export function Details({
             {scene.explode === 1 && !scene.isolate ? 'In body' : 'Focus'}
           </button>
           {ghost && !scene.isolate && (
-            <button className="outline" onClick={ghost} aria-pressed={!!scene.ghost} title="Make surrounding anatomy translucent (G)">
+            <button className="outline" onClick={ghost} aria-pressed={!!scene.ghost} title={scene.ghost ? 'Restore surrounding anatomy (G)' : 'Fade surrounding anatomy (G)'}>
               <Layers3 />
-              {scene.ghost ? 'Solid' : 'Ghost'}
+              Ghost
             </button>
           )}
           <button className="outline" onClick={hide}>
