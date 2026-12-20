@@ -1,34 +1,33 @@
 # Contributing to Anatomy Studio
 
-Students, instructors, artists and developers are welcome. You can help by describing a single moment in a lab where the model, label or question led you astray.
+[Report a problem or suggest a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose). You can report a missing structure or a confusing lab step without writing code.
 
-[Report a problem or propose a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose)
+## Anatomy and teaching
 
-## Choose a starting point
+Copy the structure or lesson link and tell us which model and side you were looking at. Describe what you saw and what you expected. A reference image or citation helps us check a label, a spatial relationship or a quiz answer.
 
-- **Anatomy or teaching correction** — Include the view link, model, side and structure. Explain what you expected and cite a source when possible. A diagram, fitted surface and native structure can represent different levels of evidence. Preserve that distinction in labels and assessments.
-- **Small fix** — Send a focused pull request directly for a typo, broken link, reproducible bug or accessibility fix that preserves the existing interaction.
-- **New interface or changed interaction** — Open a design proposal first. Describe the learner’s task and show why the existing controls fall short. Wait for @anaba5is to agree on the direction before implementing it. The maintainer makes the final design decision.
-- **New geometry or media** — Discuss the source, reuse terms, registration and known limitations before importing files. Update [attribution](public/ATTRIBUTION.md) for accepted assets. The code license does not cover all datasets.
+For new models, include the source, license and any changes to the geometry. Discuss the fit with the maintainer before importing files. Record accepted sources in [Attribution](public/ATTRIBUTION.md). The code license does not cover every dataset.
 
-Use public examples. Keep patient information, private records and personal progress exports out of issues and pull requests.
+Keep patient information, private records and personal progress exports out of public issues and pull requests.
 
-## Design review
+## Interface changes
 
-Read the [brand guide](docs/brand-identity.md). Keep the model visible from the first frame. Reuse existing theme variables, compact controls and solid reading panels. For example, if a learner misses Ghost mode, first try improving the existing control’s label or shortcut hint. A new floating toolbar needs a design proposal.
+You can submit a small bug fix, typo correction or accessibility fix directly. For a new control or a change in how the viewer works, [open a design proposal](https://github.com/anaba5is/anatomy-studio/issues/new?template=design.md) and wait for @anaba5is to agree on the approach before building it.
 
-For visible changes, show the same task before and after at 1280 × 720 and a narrow phone width, in light and dark themes. Include the viewport sizes. Check focus order, touch access, long labels and the way back to the previous view. Mention any checks you could not perform.
+Follow the [brand guide](docs/brand-identity.md). Keep the model ready to use when the page opens. Reuse the existing controls, colors and type. The structure inspector uses frosted glass so the anatomy stays visible behind it.
 
-## Test a change
+For visible changes, include before and after screenshots of the same task at 1280 × 720 and a narrow phone width. Show both themes and list the screen sizes. Check keyboard focus, touch controls, long labels and the way back to the previous view. Mention anything you could not test.
 
-Fork the repository and work on a branch. Use Node.js 24 as in CI.
+## Run the project
+
+Fork the repository and work on a branch. Use Node.js 24 to match CI.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run dev
 ```
 
-Open http://127.0.0.1:3016/ and reproduce the task. In a second terminal run the checks used by CI.
+Open [the local viewer](http://127.0.0.1:3016/) and reproduce the issue. Run the checks in a second terminal.
 
 ```sh
 npm test
@@ -36,4 +35,4 @@ npm run build
 node scripts/validate-discovery.mjs --exhaustive
 ```
 
-Keep shared URLs, structure IDs and saved lesson progress compatible. For a lab change, verify that each graded target is visible and selectable in the intended model. Update the [course map](docs/course-map.md) if the curriculum changes. Leave generated dist files out of commits.
+Keep existing links, structure IDs and saved progress working. For lab changes, check that students can see and select every graded target in the intended model. Update the [course map](docs/course-map.md) if the curriculum changes. Leave `dist/` out of commits.

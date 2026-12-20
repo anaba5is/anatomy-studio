@@ -14,6 +14,8 @@
 
 ### Changes under review
 
+The phone inspector opens at a smaller height. Drag or tap the handle to expand it. Check that the selected structure stays visible and that reading text does not rotate the model.
+
 The first scored naming quiz is available from Course. A direct lab link opens its detail view on phones. Completed labs retain one recall action. Shared lab quizzes reopen in the selected answer mode. See the [course map](course-map.md) for scoring and practice behavior.
 
 ### Download measurements

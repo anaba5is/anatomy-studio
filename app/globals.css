@@ -1032,7 +1032,10 @@ button.model-caption:hover {
   z-index: 3;
 }
 .details.reader {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.detail-grip {
+  display: none;
 }
 .details .parent-return {
   display: inline-flex;
@@ -1985,7 +1988,37 @@ h2 {
     --read: 100%;
   }
   .studio.has-detail {
-    --floor: min(43dvh, 360px);
+    --floor: clamp(218px, 32dvh, 290px);
+  }
+  .studio.has-detail:has(.details[data-expanded="true"]) {
+    --floor: min(55dvh, 540px);
+  }
+  .has-detail:has(.details[data-expanded="true"]) .tools {
+    max-height: calc(100dvh - var(--floor) - var(--head) - 62px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .has-detail .tools .icon-button {
+    flex-shrink: 0;
+  }
+  .detail-grip {
+    display: flex;
+    flex: 0 0 24px;
+    width: 100%;
+    touch-action: none;
+    cursor: ns-resize;
+    user-select: none;
+  }
+  .detail-grip::before {
+    content: '';
+    width: 38px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.65;
+  }
+  .detail-grip:focus-visible {
+    outline-offset: -4px;
   }
   .reader {
     top: auto;

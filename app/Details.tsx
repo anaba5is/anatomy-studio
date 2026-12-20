@@ -1,7 +1,7 @@
 import { landmarkCases } from './landmark-practice';
 import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -128,6 +128,9 @@ export function Details({
   pinned: boolean;
   pin: () => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const dragStart = useRef<number | null>(null);
+  const swiped = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingSelection = useRef<string | null>(null);
   const memberParent = useRef<{ group: Concept; memberId: string; atlas: Atlas } | null>(null);
@@ -384,7 +387,7 @@ export function Details({
               ? explanation(concept.name, id, atlas.sex)
               : '');
   return (
-    <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'} onKeyDown={(event) => {
+    <aside key={concept.id} className="details panel reader" data-expanded={expanded} aria-label={'Selected structure'} onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented ||
           event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
           event.target instanceof HTMLSelectElement) return;
@@ -392,6 +395,31 @@ export function Details({
       event.stopPropagation();
       closeInspector();
     }}>
+      <button
+        type="button"
+        className="detail-grip"
+        aria-label={expanded ? 'Collapse details' : 'Expand details'}
+        aria-expanded={expanded}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragStart.current = event.clientY;
+          swiped.current = false;
+        }}
+        onPointerUp={(event) => {
+          if (!event.isPrimary || dragStart.current === null) return;
+          const distance = dragStart.current - event.clientY;
+          dragStart.current = null;
+          if (Math.abs(distance) < 18) return;
+          swiped.current = true;
+          setExpanded(distance > 0);
+        }}
+        onPointerCancel={() => { dragStart.current = null; }}
+        onClick={(event) => {
+          if (!swiped.current || event.detail === 0) setExpanded((open) => !open);
+          swiped.current = false;
+        }}
+      />
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />

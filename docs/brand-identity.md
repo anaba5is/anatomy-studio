@@ -12,7 +12,7 @@ Anatomy Studio is a precision scientific instrument for interactive 3D human ana
 
 Start with the existing viewer and a real lab. Check the first screen at 1280 × 720 and at a narrow phone width in both themes.
 
-- Keep the anatomy visible. Use compact controls over the canvas and solid reading surfaces for longer explanations. Reuse the existing theme variables for selected states, dividers and text.
+- Keep the anatomy visible. Use frosted glass for the structure inspector and compact controls over the canvas. Keep course readings on solid surfaces. On phones, open structure details at the smaller height and let the reader expand them. Reuse the existing theme variables for selected states, dividers and text.
 - Show progress once. Put the current task before optional objectives. Keep the structure and the action in view when instructions wrap.
 - Name the action in the label. “Trace the left coronary artery” gives the learner a starting point. Remove generic encouragement and repeated instructions. Use “Select” for actions shared by mouse and touch.
 - Keep uncertainty visible beside the affected structure. Preserve distinctions between estimated courses, diagrams and measured anatomy when shortening copy.
