@@ -1,3 +1,4 @@
+import { ToolMenu } from './ToolMenu';
 import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
@@ -8,7 +9,8 @@ import {
   Grid2x2,
   Check,
   ChevronDown,
-  CircleHelp,
+  BookOpen,
+  Ellipsis,
   Columns2,
   Compass,
   Copy,
@@ -21,9 +23,7 @@ import {
   Minimize,
   Minus,
   Moon,
-  Mouse,
   Move,
-  Orbit,
   Pause,
   Plus,
   RotateCcw,
@@ -1604,20 +1604,24 @@ export default function Home() {
                 disabled={!atlas}
               >
                 <Search />
-                <span>{'Search anatomy'}</span>
-                <kbd>/</kbd>
               </button>
             ))}
-          <IconButton
-            className="theme"
-            title={dark ? 'Light theme' : 'Dark theme'}
-            onClick={() => setDark(!dark)}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </IconButton>
-        <IconButton title="Help and sources (?)" label="Help and sources" onClick={() => setOverlay('info')}>
-            <CircleHelp />
-          </IconButton>
+          <ToolMenu className="viewer-menu" label="More options" trigger={<Ellipsis aria-hidden="true" />}>
+            <button onClick={() => setDark(!dark)}>
+              {dark ? <Sun /> : <Moon />} {dark ? 'Light mode' : 'Dark mode'}
+            </button>
+            {!compareMode && !grid && (
+              <button onClick={spinning}>
+                {scene.rotate ? <Pause /> : <RotateCw />} {scene.rotate ? 'Pause rotation' : 'Auto rotate'}
+              </button>
+            )}
+            {document.fullscreenEnabled && (
+              <button onClick={full}>
+                {fullscreen ? <Minimize /> : <Maximize />} {fullscreen ? 'Exit full screen' : 'Full screen'}
+              </button>
+            )}
+            <button onClick={() => setOverlay('info')}><BookOpen /> Help and sources <kbd aria-hidden="true">?</kbd></button>
+          </ToolMenu>
         </div>
       </header>
       {compareMode ? (
@@ -1777,15 +1781,6 @@ export default function Home() {
         )}
         <IconButton
           tooltip
-          title={scene.rotate ? 'Pause rotation' : 'Auto rotate'}
-          disabled={grid}
-          onClick={spinning}
-          active={scene.rotate}
-        >
-          {scene.rotate ? <Pause /> : <RotateCw />}
-        </IconButton>
-        <IconButton
-          tooltip
           className="reset-view"
           title={run ? 'Reset camera (R)' : 'Reset view and layers (R)'}
           label={run ? 'Reset camera' : 'Reset view and layers'}
@@ -1794,19 +1789,6 @@ export default function Home() {
           <RotateCcw />
           {!run && <span>Reset</span>}
         </IconButton>
-        {document.fullscreenEnabled && (
-          <>
-            <i className="wide" />
-            <IconButton
-              tooltip
-              className="wide"
-              title={fullscreen ? 'Exit full screen' : 'Full screen'}
-              onClick={full}
-            >
-              {fullscreen ? <Minimize /> : <Maximize />}
-            </IconButton>
-          </>
-        )}
       </nav>
       {!run && chosen && catalog && (
         <Suspense fallback={<div className="loading" role="status">Opening structure…</div>}>
@@ -2092,31 +2074,6 @@ export default function Home() {
             )}
           </div>
         )}
-        {run?.phase !== 'learn' && !scene.clip && (
-          <div className="gestures">
-            <span>
-              <Orbit />
-              {scene.pan || grid
-                ? 'Drag to pan'
-                : dissect && scene.moveParts
-                  ? 'Drag a part to move it'
-                  : 'Drag to orbit'}
-            </span>
-            <i />
-            <span>
-              <Mouse />
-              {grid ? 'Scroll to browse' : 'Scroll to zoom'}
-            </span>
-            <i />
-            <span>
-              {grid
-                ? 'Pinch or + / − to zoom'
-                : dissect && scene.moveParts
-                  ? 'Drag background to orbit'
-                  : 'Shift + drag to pan'}
-            </span>
-          </div>
-        )}
       </div>
       {!run && !detail && (
         <button className="model-caption" onClick={() => setOverlay('info')}>
@@ -2204,7 +2161,7 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
-          <p>Choose <strong>Male</strong> or <strong>Female</strong> in Explore. If the buttons are hidden, open <strong>Layers</strong>. Select <strong>Reset</strong> or press R to restore the view and layers.</p>
+          <p>Use the magnifying glass or press / to search. Choose <strong>Male</strong> or <strong>Female</strong> in Explore. If the buttons are hidden, open <strong>Layers</strong>. Select <strong>Reset</strong> or press R to restore the view and layers.</p>
           <p>Select a structure and choose <strong>Pin label</strong> beside its name. Tap a label to remove it. Reset clears all labels.</p>
           <p>In <strong>Course</strong>, open a lab and choose <strong>Scored quiz</strong>. After your first score, choose <strong>Recall from new angles</strong>. Landmark practice is unscored.</p>
           <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
@@ -2247,8 +2204,9 @@ export default function Home() {
             }
           </p>
           <p>
-            Choose Systems or Parts and drag Pull apart. Drag a part away to see its original position, or
-            click it to hold it still while its neighbors move. Choose Reassemble to bring the parts back together.
+            Choose Systems or Parts and drag Pull apart. Open the movement menu beside Parts to choose what moves
+            when you drag, undo a move or restore moved parts. Drag the background to orbit. Choose Reassemble
+            to bring the parts back together.
           </p>
           {!bones && (
             <>

@@ -209,7 +209,7 @@ details[open] > summary svg:last-child {
   --start: 26px;
   --end: 91px;
   --top-edge: calc(var(--head) + 12px);
-  --floor: 99px;
+  --floor: 78px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -433,9 +433,6 @@ h1 {
 }
 .top-actions {
   justify-self: end;
-}
-.top-actions .icon-button {
-  color: var(--muted);
 }
 .top-actions svg {
   width: 18px;
@@ -966,14 +963,13 @@ h1 {
   gap: 15px;
   pointer-events: none;
 }
-.stage-bottom > *:not(.gestures) {
+.stage-bottom > * {
   pointer-events: auto;
 }
 .restore-dock {
   position: relative;
   max-width: 100%;
 }
-.gestures,
 .model-caption {
   display: flex;
   align-items: center;
@@ -983,18 +979,6 @@ h1 {
   line-height: 1.4;
   font-weight: 405;
 }
-.gestures span {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.gestures i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-.gestures svg,
 .model-caption svg {
   width: 14px;
   height: 14px;
@@ -1741,10 +1725,6 @@ h2 {
     max-width: 140px;
     font-size: 10.5px;
   }
-  .gestures {
-    font-size: 11px;
-    gap: 7px;
-  }
   .has-detail .model-caption,
   .is-studying .model-caption {
     display: none;
@@ -1767,9 +1747,6 @@ h2 {
   .cube-space {
     --half: 16px;
     height: 51px;
-  }
-  .tools .wide {
-    display: none;
   }
   .model-caption {
     bottom: 10px;
@@ -1879,9 +1856,6 @@ h2 {
     gap: 1px;
     inset-inline-end: var(--tools-edge);
   }
-  .tools .wide {
-    display: none;
-  }
   .tools .icon-button {
     width: 36px;
     height: 37px;
@@ -1912,8 +1886,7 @@ h2 {
   }
   .has-detail .stage-bottom,
   .is-studying .stage-bottom,
-  .model-caption,
-  .gestures {
+  .model-caption {
     display: none;
   }
   .reader .reader-scroll {
@@ -1962,11 +1935,7 @@ h2 {
     width: 16px;
     height: 16px;
   }
-  .theme {
-    display: none;
-  }
-  .open-search,
-  .top-actions .icon-button {
+  .open-search {
     width: 37px;
     height: 38px;
   }
@@ -2211,9 +2180,6 @@ h2 {
   }
 }
 @media (max-height: 710px) and (max-width: 700px) {
-  :is(.has-detail, .is-studying) .tools .icon-button:nth-child(6) {
-    display: none;
-  }
   :is(.has-detail, .is-studying) .tools .icon-button {
     height: 32px;
     width: 31px;
@@ -2412,7 +2378,6 @@ h2 {
 
 /* Keep labels legible over a close-up */
 .view-select,
-.gestures,
 .model-caption {
   color: var(--body);
   background: color-mix(in srgb, var(--paper) 86%, transparent);
@@ -2420,7 +2385,6 @@ h2 {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
-.gestures,
 .model-caption {
   padding: 3px 8px;
 }

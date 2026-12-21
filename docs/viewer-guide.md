@@ -4,6 +4,8 @@
 
 ## Getting started
 
+Use the magnifying glass to search. **More options** (•••) opens appearance, automatic rotation, full screen when supported, and help.
+
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
 - Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, then **CT skeleton** in Layers.
@@ -47,7 +49,7 @@ Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/
 
 Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Open search with an empty field to revisit up to three recent selections for this model. Choose **Saved** to search bookmarks. If a filter hides the result, **Search all structures** keeps the query and clears the filters. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
 
-Choose **System**, **Organ** or **Part** to set what moves together. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
+Open the movement menu beside **Parts**. Choose **Move system**, **Move organ** or **Move part** to set what moves together. Choose **Orbit** to rotate the view by dragging a structure. After a move, the same menu offers undo, redo and restore. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
 
 Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross-section, choose **Slice** and select an axial, coronal or sagittal plane.
 
@@ -63,7 +65,7 @@ Select **Copy structure link** in the inspector to share the structure and its i
 
 ## Inspect while moving
 
-Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. On a laptop the right panel follows the grab and stays open after release. Use **Organ** for a whole structure, **Part** for one component or **System** for a layer. On narrow screens the panel opens after release to keep the target visible.
+Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. On a laptop the right panel follows the grab and stays open after release. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. On narrow screens the panel opens after release to keep the target visible.
 
 Use **Cmd/Ctrl + Z** to undo a drag or return. Add **Shift** to redo. A new move starts a new sequence.
 

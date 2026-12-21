@@ -89,93 +89,49 @@
    be narrow even on a laptop when both side panels are open. */
 .dissection-tools {
   container-type: inline-size;
-  display: grid;
-  width: min(100%, clamp(548px, 44vw, 594px));
-  gap: 6px;
+  width: min(100%, 600px);
 }
-.separation,
-.spread-options {
+.separation {
   position: relative;
   display: grid;
-  grid-template-columns: 57% minmax(0, 1fr);
+  grid-template-columns: 249px minmax(0, 1fr) 124px;
+  grid-template-areas: 'layout spread movement';
   align-items: center;
   min-width: 0;
   padding: 5px;
 }
-.layout-modes,
-.movement,
-.move-history {
+.layout-modes {
+  grid-area: layout;
   display: grid;
-  align-items: center;
+  grid-template-columns: 1.25fr 1fr .75fr;
   gap: 2px;
 }
-.layout-modes {
-  grid-template-columns: 1.18fr 1fr .82fr;
-  padding-right: 6px;
-}
-.movement {
-  grid-template-columns: 1fr 1fr 2.5fr;
-  padding-right: 10px;
-}
-.move-history {
-  grid-template-columns: 1fr 1fr 2.2fr;
-  padding-inline: 8px;
-}
-.spread-options button,
 .layout-choice {
   width: 100%;
-  height: 37px;
+  height: 38px;
   min-width: 0;
   padding: 0;
   gap: 5px;
   font-size: 12.5px;
   line-height: 1.15;
-  color: var(--body);
   white-space: nowrap;
 }
-.spread-options button svg,
-.layout-choice svg {
-  width: 16px;
-  height: 16px;
-}
-.layout-choice[aria-pressed='false']:hover,
-.spread-options button:hover:not(:disabled) {
-  background: var(--over);
-}
-.movement > button[aria-pressed='true'],
+.layout-choice svg { width: 15px; height: 15px; }
+.layout-choice[aria-pressed=false] svg { display: none; }
+.layout-choice[aria-pressed='false']:hover { background: var(--over); }
 .detail-actions .outline[aria-pressed='true'] {
   background: var(--mint);
   color: var(--teal);
 }
-.spread-method {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  padding: 2px;
-}
-.spread-method button {
-  height: 33px;
-  font-size: 12px;
-}
-.move-history,
+.movement-menu { grid-area: movement; }
 .spacing {
-  min-width: 0;
-  position: relative;
-}
-.move-history::before,
-.spacing::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  height: 22px;
-  width: 1px;
-  background: var(--line-strong);
-}
-.spacing {
+  grid-area: spread;
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 9px;
-  padding-inline: 12px 9px;
+  padding-inline: 13px;
+  border-inline: 1px solid var(--line);
 }
 .spacing label {
   font-size: 12px;
@@ -210,98 +166,28 @@
   width: 0;
   height: 36px;
 }
-@container (max-width: 510px) {
-  .layout-choice svg,
-  .movement > button svg,
-  .restore-parts svg {
-    display: none;
-  }
-  .layout-choice,
-  .spread-options button {
-    font-size: 12px;
-  }
-  .movement {
-    padding-right: 6px;
-    grid-template-columns: 1fr 1fr 2.8fr;
-  }
-  .spacing {
-    padding-inline: 8px 5px;
-    gap: 6px;
-  }
+@container (min-width: 426px) {
+  .spacing output { display: none; }
 }
-@container (max-width: 430px) {
-  .moved-count {
-    display: none;
-  }
-  .movement {
-    grid-template-columns: 1fr 1fr 3fr;
-  }
-  .movement button {
-    font-size: 11.5px;
-  }
-  .movement .spread-method {
-    display: flex;
-  }
-  /* The sliding highlight assumes equal cell widths. */
-  .movement .spread-method::before {
-    display: none;
-  }
-  .spread-method button {
-    flex: 1 0 auto;
-    width: auto;
-    min-width: 30px;
-  }
+@container (max-width: 579px) {
+  .separation { grid-template-columns: 202px minmax(0, 1fr) 50px; }
+  .movement-menu .tool-trigger span, .layout-choice svg { display: none; }
+  .spacing { padding-inline: 9px; gap: 6px; }
+  .layout-choice { font-size: 12px; }
+  .layout-modes { grid-template-columns: 1.28fr 1fr .72fr; }
 }
-@container (max-width: 380px) {
+@container (max-width: 425px) {
   .separation {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    grid-template-areas: 'layout movement' 'spread spread';
   }
-  .layout-modes {
-    grid-template-columns: repeat(3, 1fr);
-    padding-right: 0;
-  }
-  .layout-choice[aria-pressed='true'] svg {
-    display: block;
-  }
-  .spacing {
-    padding-inline: 8px;
-    gap: 10px;
-  }
-  .spacing::before {
-    display: none;
-  }
-  .spread-options {
-    grid-template-columns: minmax(0, 1fr) 122px;
-  }
-  .move-history {
-    grid-template-columns: 1fr 1fr 1.6fr;
-    padding-inline: 4px 0;
-    gap: 0;
-  }
-  .move-history .restore-parts {
-    font-size: 11.5px;
-  }
+  .layout-modes { grid-template-columns: 1.15fr 1fr .76fr; }
+  .spacing { border: 0; padding-inline: 10px; gap: 10px; }
+  .movement-menu { border-left: 1px solid var(--line); }
+  .layout-choice[aria-pressed='true'] svg { display: block; }
 }
-@container (max-width: 350px) {
-  .spread-options {
-    grid-template-columns: minmax(0, 1fr) 100px;
-  }
-  .movement {
-    gap: 0;
-    padding-right: 4px;
-  }
-  .movement button {
-    font-size: 11px;
-  }
-  .move-history {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .restore-parts svg {
-    display: block;
-  }
-  .restore-parts span {
-    display: none;
-  }
+@container (max-width: 325px) {
+  .layout-choice[aria-pressed='true'] svg { display: none; }
 }
 .opacity-control {
   display: flex;
@@ -440,9 +326,6 @@
 }
 .studio:not(.has-layers) .inventory-status {
   left: 120px;
-}
-.has-inventory .gestures {
-  font-size: 11px;
 }
 .has-inventory .stage-grain {
   display: none;
@@ -598,9 +481,6 @@
   color: var(--muted);
 }
 /* Part manipulation */
-.studio.dissecting {
-  --floor: 154px;
-}
 .slicing .stage-bottom {
   gap: 8px;
   bottom: 14px;
@@ -642,33 +522,18 @@
   font-size: 12px;
   padding-inline: 8px;
 }
-@media (max-width: 1050px) {
-  .has-layers .gestures :nth-child(2),
-  .has-layers .gestures :nth-child(3) {
-    display: none;
-  }
-  .has-layers .model-caption {
-    bottom: 7px;
-  }
-}
 @media (max-width: 1220px) {
-  .has-detail.has-layers .gestures :nth-child(2),
-  .has-detail.has-layers .gestures :nth-child(3) {
-    display: none;
-  }
+  .has-layers .model-caption { display: none; }
   .dissection-notice {
     max-width: 260px;
   }
 }
 @media (max-width: 850px), (max-height: 550px) {
-  .studio.dissecting {
-    --floor: 124px;
-  }
   .dissection-notice {
     inset-inline: 12px;
     top: auto;
     margin: auto;
-    bottom: 125px;
+    bottom: var(--floor);
     max-width: max-content;
   }
   .has-detail.dissecting .dissection-notice {
@@ -740,9 +605,6 @@
 /* 3-axis slice plane bar */
 .studio.slicing {
   --floor: 132px;
-}
-.studio.dissecting.slicing {
-  --floor: 174px;
 }
 .slice-bar.float {
   position: relative;
@@ -827,9 +689,6 @@
   .studio.slicing {
     --floor: 124px;
   }
-  .studio.dissecting.slicing {
-    --floor: 164px;
-  }
   .slice-bar.float {
     flex-wrap: wrap;
     justify-content: center;
@@ -852,10 +711,7 @@
 @media (max-width: 550px) {
   .studio:not(.is-studying, .has-detail, .has-inventory) {
     --top-edge: calc(var(--head) + 44px);
-    --floor: calc(105px + var(--move-space, 0px) + var(--slice-space, 0px) + env(safe-area-inset-bottom));
-  }
-  .studio.dissecting {
-    --move-space: 55px;
+    --floor: calc(105px + var(--slice-space, 0px) + env(safe-area-inset-bottom));
   }
   .studio.slicing {
     --slice-space: 54px;
@@ -937,7 +793,6 @@
 
 /* Keep hit targets stationary while the selected surface moves. */
 @media (prefers-reduced-motion: no-preference) {
-  .spread-options.float,
   .slice-bar.float {
     transform-origin: bottom center;
     animation: dock-open 160ms ease-out;
@@ -956,7 +811,7 @@
 
 @media (min-width: 980px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports selector(:has(button)) {
-    :is(.spread-method, .slice-axes, .course-nav .track-select) {
+    :is(.slice-axes, .course-nav .track-select) {
       --slots: 2;
       --pad: 2px;
       --space: 1px;
@@ -965,9 +820,9 @@
       display: grid;
       grid-template-columns: repeat(var(--slots), 1fr);
     }
-    .spread-method.grab-scope, .slice-bar .slice-axes { --slots: 3; }
+    .slice-bar .slice-axes { --slots: 3; }
     .course-nav .track-select { --pad: 3px; --space: 3px; }
-    :is(.spread-method, .slice-axes, .course-nav .track-select)::before {
+    :is(.slice-axes, .course-nav .track-select)::before {
       content: '';
       position: absolute;
       inset: var(--pad) auto var(--pad) var(--pad);
@@ -979,13 +834,13 @@
       z-index: -1;
       transition: transform 190ms cubic-bezier(.2,.8,.2,1);
     }
-    :is(.spread-method, .slice-axes, .course-nav .track-select):has(> :nth-child(2)[aria-pressed=true])::before {
+    :is(.slice-axes, .course-nav .track-select):has(> :nth-child(2)[aria-pressed=true])::before {
       transform: translateX(calc(100% + var(--space)));
     }
-    :is(.grab-scope, .slice-axes):has(> :nth-child(3)[aria-pressed=true])::before {
+    .slice-axes:has(> :nth-child(3)[aria-pressed=true])::before {
       transform: translateX(calc(200% + 2 * var(--space)));
     }
-    :is(.spread-method, .slice-axes, .course-nav .track-select) > button[aria-pressed=true] {
+    :is(.slice-axes, .course-nav .track-select) > button[aria-pressed=true] {
       background: transparent;
       box-shadow: none;
     }
