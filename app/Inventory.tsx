@@ -1,7 +1,6 @@
 import { ToolMenu } from './ToolMenu';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
-  Boxes,
   Move,
   Orbit,
   Hand,
@@ -208,13 +207,12 @@ export function SeparationDock({
   const grouped = scene.regionLayout === 'back' ? 'Sides' : scene.regionLayout === 'lungs' ? 'Lungs' : scene.regionLayout ? 'Organs' : 'Systems';
   const canGroup = !!scene.regionLayout || systems > 1;
   const groupHint = !canGroup
-    ? 'Only one system is visible'
+    ? 'Separate visible structures in 3D'
     : grouped === 'Sides' ? 'Move each side away from the spine' : grouped === 'Lungs'
       ? 'Separate intact lungs from the central airways'
       : grouped === 'Organs'
         ? 'Separate intact organs in 3D'
         : 'Separate systems in 3D';
-  const bySystem = canGroup && scene.spreadBy === 'system';
   const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
@@ -235,22 +233,12 @@ export function SeparationDock({
           <button
             className="layout-choice"
             title={groupHint + ' (2)'}
-            aria-pressed={!!open && bySystem}
-            disabled={!available || !canGroup}
-            onClick={() => change(SYSTEM_SPREAD, 'system')}
+            aria-pressed={open}
+            disabled={!available}
+            onClick={() => change(SYSTEM_SPREAD, canGroup ? 'system' : 'part')}
           >
             <Layers3 />
-            <span>{grouped}</span>
-          </button>
-          <button
-            className="layout-choice"
-            title="Separate individual parts (3)"
-            aria-pressed={!!open && !bySystem}
-            disabled={!available}
-            onClick={() => change(EXPLORE_END, 'part')}
-          >
-            <Boxes />
-            <span>Parts</span>
+            <span>{canGroup ? grouped : 'Separate'}</span>
           </button>
         </div>
         <ToolMenu className="movement-menu" label={'Movement controls · ' + mode} trigger={
@@ -277,21 +265,23 @@ export function SeparationDock({
             </>
           )}
         </ToolMenu>
-        <div className="spacing">
-          <label htmlFor="spread-anatomy">Pull apart</label>
-          <input
-            id="spread-anatomy"
-            type="range"
-            aria-valuetext={percent + '% spread'}
-            min="0"
-            max="100"
-            value={percent}
-            onChange={(e) => slide(Number(e.target.value))}
-            disabled={!available}
-            style={{ '--spread': percent + '%' } as CSSProperties}
-          />
-          <output>{percent}%</output>
-        </div>
+        {(open || percent > 0) && (
+          <div className="spacing">
+            <label htmlFor="spread-anatomy">Spread</label>
+            <input
+              id="spread-anatomy"
+              type="range"
+              aria-valuetext={percent + '% spread'}
+              min="0"
+              max="100"
+              value={percent}
+              onChange={(e) => slide(Number(e.target.value))}
+              disabled={!available}
+              style={{ '--spread': percent + '%' } as CSSProperties}
+            />
+            <output>{percent}%</output>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronDown,
   ChevronRight,
+  Eye,
   EyeOff,
   Layers3,
   LocateFixed,
@@ -39,6 +40,7 @@ import { Close, IconButton, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import { visibleIds, type Region } from './studio';
+import { buildInaccuracyUrl } from './report-issue';
 
 import type { Practical } from './practicals';
 const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
@@ -79,6 +81,7 @@ export function Details({
   thoraxTopic,
   returnToThorax,
   copyLink,
+  shareUrl,
   openLab,
   openQuiz,
   changeContext,
@@ -116,6 +119,7 @@ export function Details({
   openQuiz: (lesson: Practical) => void;
   openLab: (lesson: Practical, step: number) => void;
   copyLink?: () => void;
+  shareUrl?: string;
   changeContext?: () => void;
   onSelect: (id: string) => void;
   onReturnGroup?: (group: Concept) => void;
@@ -134,6 +138,29 @@ export function Details({
   pin: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [selfTest, setSelfTest] = useState(() => {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem('anatomy-studio:self-test') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [revealedFacts, setRevealedFacts] = useState(false);
+  useEffect(() => {
+    setRevealedFacts(false);
+  }, [concept.id]);
+  const toggleSelfTest = () => {
+    setSelfTest((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('anatomy-studio:self-test', next ? '1' : '0');
+      } catch {
+        // Ignore private browsing storage errors.
+      }
+      if (!next) setRevealedFacts(false);
+      return next;
+    });
+  };
   const dragStart = useRef<number | null>(null);
   const swiped = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -424,9 +451,27 @@ export function Details({
           <small>{prov.detail}</small>
         </dd>
       </dl>
-      <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
-        Sources and licenses
-      </a>
+      <div className="source-links">
+        <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
+          Sources and licenses
+        </a>
+        <a
+          className="ref-link"
+          href={buildInaccuracyUrl({
+            kind: 'structure',
+            body: atlas.sex,
+            model: source.dataset,
+            structureId: concept.id,
+            structureName: displayName(concept.name),
+            provenance: `${prov.label} · ${actual}`,
+            deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
+          })}
+          rel="noreferrer"
+          target="_blank"
+        >
+          Report an inaccuracy
+        </a>
+      </div>
     </details>
   );
   return (
@@ -594,32 +639,56 @@ export function Details({
             )}
             <p className="medical-summary">{card.summary}</p>
             {(card.function || card.attachments || card.innervation || card.bloodSupply) && (
-              <dl className="medical-facts">
-                {card.function && (
-                  <div className="medical-fact">
-                    <dt>Function</dt>
-                    <dd>{card.function}</dd>
-                  </div>
+              <div className="self-test-section">
+                <div className="self-test-bar">
+                  <button
+                    type="button"
+                    className="self-test-toggle"
+                    aria-pressed={selfTest}
+                    onClick={toggleSelfTest}
+                  >
+                    {selfTest ? <EyeOff /> : <Eye />}
+                    <span>{selfTest ? 'Self-test on' : 'Self-test'}</span>
+                  </button>
+                </div>
+                {selfTest && !revealedFacts ? (
+                  <button
+                    type="button"
+                    className="self-test-reveal"
+                    onClick={() => setRevealedFacts(true)}
+                  >
+                    <Eye />
+                    <span>Reveal details</span>
+                  </button>
+                ) : (
+                  <dl className="medical-facts">
+                    {card.function && (
+                      <div className="medical-fact">
+                        <dt>Function</dt>
+                        <dd>{card.function}</dd>
+                      </div>
+                    )}
+                    {card.attachments && (
+                      <div className="medical-fact">
+                        <dt>Attachments</dt>
+                        <dd>{card.attachments}</dd>
+                      </div>
+                    )}
+                    {card.innervation && (
+                      <div className="medical-fact">
+                        <dt>Innervation</dt>
+                        <dd>{card.innervation}</dd>
+                      </div>
+                    )}
+                    {card.bloodSupply && (
+                      <div className="medical-fact">
+                        <dt>Vascular</dt>
+                        <dd>{card.bloodSupply}</dd>
+                      </div>
+                    )}
+                  </dl>
                 )}
-                {card.attachments && (
-                  <div className="medical-fact">
-                    <dt>Attachments</dt>
-                    <dd>{card.attachments}</dd>
-                  </div>
-                )}
-                {card.innervation && (
-                  <div className="medical-fact">
-                    <dt>Innervation</dt>
-                    <dd>{card.innervation}</dd>
-                  </div>
-                )}
-                {card.bloodSupply && (
-                  <div className="medical-fact">
-                    <dt>Vascular</dt>
-                    <dd>{card.bloodSupply}</dd>
-                  </div>
-                )}
-              </dl>
+              </div>
             )}
             {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
             {card.reading && (

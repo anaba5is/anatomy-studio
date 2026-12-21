@@ -17,6 +17,7 @@ import {
   Keyboard,
   ListChecks,
   MousePointer2,
+  Move,
   RotateCcw,
   User,
   X,
@@ -28,6 +29,7 @@ import { medicalCard } from './medical-notes';
 import type { Practical } from './practicals';
 import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
+import { buildInaccuracyUrl } from './report-issue';
 import { begin, sourceLesson, mixedSet, recallNeedsSide, recallPrompt, reviewDemonstration, type Session } from './studio';
 
 type StructureGroup = {
@@ -78,6 +80,8 @@ export function Study({
   onFocusIds,
   onResetView,
   onWidenView,
+  labMove,
+  onToggleLabMove,
   bodyContext,
   onToggleBodyContext,
   unselect,
@@ -102,6 +106,8 @@ export function Study({
   onFocusIds: (ids: string[], label: string) => void;
   onResetView: () => void;
   onWidenView?: () => void;
+  labMove?: boolean;
+  onToggleLabMove?: () => void;
   bodyContext: boolean;
   onToggleBodyContext?: () => void;
   unselect: () => void;
@@ -228,9 +234,14 @@ export function Study({
     if (inspectIsTarget) setFoundIn3d(true);
   }, [inspectIsTarget]);
 
+  const [collapsed, setCollapsed] = useState(false);
+  const dragStart = useRef<number | null>(null);
+  const swiped = useRef(false);
+
   useEffect(() => {
     setRecallInput('');
-    if (phase === 'quiz' && !response && !!q?.correctIds?.length && recallMode && ready) {
+    const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+    if (!coarse && phase === 'quiz' && !response && !!q?.correctIds?.length && recallMode && ready) {
       recallInputRef.current?.focus();
     }
   }, [lesson, phase, index, recallMode, ready, response, q]);
@@ -300,8 +311,44 @@ export function Study({
     );
   }
 
+  const reportUrl = buildInaccuracyUrl({
+    kind: 'lab',
+    body: referenced.sex,
+    labId: referenced.id,
+    labTitle: referenced.title,
+    phase,
+    step: isResult ? undefined : index + 1,
+    stepTitle: isLearn ? step?.title : q?.answer,
+    deepLink: typeof location !== 'undefined' ? location.href : '',
+  });
+
   return (
-    <aside className="study reader panel" dir="ltr" lang="en" aria-label="Practical">
+    <aside className="study reader panel" data-collapsed={collapsed} dir="ltr" lang="en" aria-label="Practical">
+      <button
+        type="button"
+        className="detail-grip"
+        aria-label={collapsed ? 'Expand study panel' : 'Collapse study panel'}
+        aria-expanded={!collapsed}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragStart.current = event.clientY;
+          swiped.current = false;
+        }}
+        onPointerUp={(event) => {
+          if (!event.isPrimary || dragStart.current === null) return;
+          const distance = dragStart.current - event.clientY;
+          dragStart.current = null;
+          if (Math.abs(distance) < 18) return;
+          swiped.current = true;
+          setCollapsed(distance < 0);
+        }}
+        onPointerCancel={() => { dragStart.current = null; }}
+        onClick={(event) => {
+          if (!swiped.current || event.detail === 0) setCollapsed((c) => !c);
+          swiped.current = false;
+        }}
+      />
       <header className="panel-head">
         <button className="back-link" onClick={() => onLibrary()}>
           <ChevronLeft /> Course outline
@@ -382,6 +429,19 @@ export function Study({
             >
               <User />
               <span>{onWidenView ? 'Context' : 'Body context'}</span>
+            </button>
+          )}
+          {onToggleLabMove && (
+            <button
+              type="button"
+              className="lab-move-mobile"
+              aria-pressed={labMove}
+              disabled={!ready}
+              onClick={onToggleLabMove}
+              title="Move parts in this step (M)"
+            >
+              <Move />
+              <span>{labMove ? 'Done' : 'Move'}</span>
             </button>
           )}
         </div>
@@ -628,6 +688,9 @@ export function Study({
               </details>
             )}
             <Sources lesson={lesson} />
+            <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+              Report an inaccuracy
+            </a>
           </div>
         ) : isResult ? (
           <>
@@ -668,6 +731,9 @@ export function Study({
               </details>
             ))}
             {!lesson.modules && <Sources lesson={lesson} />}
+            <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+              Report an inaccuracy
+            </a>
             {!lesson.modules && !nextUnit && (
               <button className="next-unit" onClick={() => transition(begin(mixedSet(path), 'quiz'))}>
                 Cumulative practical <ArrowRight />
@@ -730,6 +796,8 @@ export function Study({
                           aria-label={recallNeedsSide(q.answer) ? 'Structure name and side' : 'Structure name'}
                           autoComplete="off"
                           autoCorrect="off"
+                          autoCapitalize="none"
+                          enterKeyHint="done"
                           spellCheck={false}
                           disabled={!ready}
                         />
@@ -796,7 +864,14 @@ export function Study({
                 )}
               </div>
             )}
-            {response && <Sources lesson={referenced} />}
+            {response && (
+              <>
+                <Sources lesson={referenced} />
+                <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+                  Report an inaccuracy
+                </a>
+              </>
+            )}
           </>
         )}
       </div>

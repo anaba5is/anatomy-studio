@@ -1703,7 +1703,7 @@ export default function Home() {
       </div>
       {!run && !showLayers && atlas && (
         <div className="layer-launcher float">
-          {!inventory && !guide && !region && !detail && (
+          {!inventory && !guide && (
             <ModelPicker sex={sex} setSex={changeSex} />
           )}
           <button
@@ -1806,6 +1806,11 @@ export default function Home() {
               if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
               await copyLink(shareURL.href);
             } : undefined}
+            shareUrl={linkKey ? (() => {
+              const u = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
+              if (regionId === 'thorax' && thoraxTopicFor(chosen)) u.searchParams.set('region', 'thorax');
+              return u.href;
+            })() : undefined}
             labelControl={labels.control}
             concept={chosen}
             guide={guide}
@@ -1903,6 +1908,8 @@ export default function Home() {
                 : { ...s, selected: ids, focus: ids, focusBounds: undefined, rotate: false, reset: s.reset + 1 });
             }}
             onResetView={reset}
+            labMove={labMove}
+            onToggleLabMove={run.phase === 'learn' && !drill ? toggleStudyMove : undefined}
             onWidenView={run.phase === 'learn' && !labMove && run.lesson.steps[run.index].focusBounds
               ? () => {
                   const step = run.lesson.steps[run.index];
@@ -2179,7 +2186,7 @@ export default function Home() {
           <div className="shortcuts">
             {[
               ['Select a structure', 'Click or tap'],
-              ['Body · Systems · Parts', '1  ·  2  ·  3'],
+              ['Body · Systems', '1  ·  2'],
               ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
               ['Redo move', 'Cmd/Ctrl + Shift + Z'],
               ['Lessons · Multiple choice', 'Enter to advance · A to D'],
@@ -2209,7 +2216,8 @@ export default function Home() {
             }
           </p>
           <p>
-            Choose Systems or Parts and drag Pull apart. Open the movement menu beside Parts to choose what moves
+            Choose Systems to separate layers in 3D and adjust the Spread slider. Open the movement menu to pull
+            a system, organ, or individual part by hand.
             when you drag, undo a move or restore moved parts. Drag the background to orbit. Choose Reassemble
             to bring the parts back together.
           </p>

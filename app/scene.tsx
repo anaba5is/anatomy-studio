@@ -1486,7 +1486,7 @@ export default function AnatomyScene(props: Props) {
         panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
         const { state, onMovePart, onMoveGroup } = latest.current;
         if (!panMode && (onMoveGroup || onMovePart) && moveEnabled(state) && amount <= EXPLORE_END) {
-          const hit = pick(start.x, start.y);
+          const hit = pick(start.x, start.y, e.pointerType === 'touch' ? 24 : 0);
           if (hit) {
             nav.hold();
             const scope = state.hideHints ? 'part' : (state.grabScope ?? 'organ');
