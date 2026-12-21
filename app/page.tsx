@@ -1420,6 +1420,48 @@ export default function Home() {
       }));
       return;
     }
+    if (!run && !scene.isolate && !inventory) {
+      const k = e.key.toLowerCase();
+      if (k === 'o') {
+        e.preventDefault();
+        setScene((s) => ({ ...s, moveParts: false, pan: false }));
+        return;
+      }
+      if (k === 'q' || k === 'w' || k === 'e') {
+        e.preventDefault();
+        const scope = k === 'q' ? 'system' : k === 'w' ? 'organ' : 'part';
+        setScene((s) => ({ ...s, grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false }));
+        return;
+      }
+      if (k === 'z' && scene.moveHistory?.length) {
+        e.preventDefault();
+        setScene(undoMove);
+        return;
+      }
+      if (k === 'y' && scene.redoHistory?.length) {
+        e.preventDefault();
+        setScene(redoMove);
+        return;
+      }
+      if (k === 'x' && (Object.keys(scene.offsets ?? {}).length || scene.anchor?.length)) {
+        e.preventDefault();
+        restoreAll();
+        return;
+      }
+    }
+    if (labMove) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && scene.moveHistory?.length) {
+        e.preventDefault();
+        setScene(undoMove);
+        return;
+      }
+      if (k === 'y' && scene.redoHistory?.length) {
+        e.preventDefault();
+        setScene(redoMove);
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       if (drill) changeDrill(null);
       else if (labMove) toggleStudyMove();
@@ -2259,6 +2301,8 @@ export default function Home() {
             {[
               ['Select a structure', 'Click or tap'],
               ['Body · Systems', '1  ·  2'],
+              ['Orbit · Move system / organ / part', 'O  ·  Q / W / E'],
+              ['Undo · Redo · Restore moved', 'Z  ·  Y  ·  X'],
               ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
               ['Redo move', 'Cmd/Ctrl + Shift + Z'],
               ['Lessons · Multiple choice', 'Enter to advance · A to D'],

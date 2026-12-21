@@ -1376,38 +1376,6 @@ export default function AnatomyScene(props: Props) {
       if (fallback >= 0) return { index: fallback, point: translated[fallback].getCenter(point) };
     }
 
-    const hover = document.createElement('div');
-    hover.className = 'part-hover';
-    hover.setAttribute('role', 'tooltip');
-    hover.hidden = true;
-    el.appendChild(hover);
-    let hoverTimer = 0;
-    let hoverFrame = 0;
-    let pendingTarget: number | null = null;
-    let settleTimer = 0;
-    function cancelPendingTarget() {
-      window.clearTimeout(settleTimer);
-      pendingTarget = null;
-    }
-    let refreshHover: ((confirmed?: number) => void) | undefined;
-    let hoveredIndices = new Set<number>();
-    function clearHoverHighlight() {
-      hoveredIndices.clear();
-    }
-    function cancelHoverCheck() {
-      window.clearTimeout(hoverTimer);
-      cancelAnimationFrame(hoverFrame);
-    }
-    function hideHover() {
-      cancelHoverCheck();
-      cancelPendingTarget();
-      refreshHover = undefined;
-      hover.hidden = true;
-      board.hover();
-      clearHoverHighlight();
-      if (canvas.style.cursor === 'pointer' || (canvas.style.cursor === 'move' && !latest.current.state.pan))
-        canvas.style.cursor = '';
-    }
     let canvasRect: DOMRect | null = null;
     function invalidateCanvasRect() {
       canvasRect = null;
@@ -1419,61 +1387,6 @@ export default function AnatomyScene(props: Props) {
     function position(e: MouseEvent, target = pointerNdc) {
       if (!canvasRect) canvasRect = canvas.getBoundingClientRect();
       return target.set(e.clientX - canvasRect.left, e.clientY - canvasRect.top);
-    }
-    function showHover(e: PointerEvent) {
-      const { state } = latest.current;
-      if (e.pointerType === 'touch' || e.buttons || state.hideHints || state.rotate) return hideHover();
-      cancelHoverCheck();
-      const { x, y } = position(e);
-      const cell = amount === 1 ? pick(x, y) : undefined;
-      if (amount === 1) {
-        board.hover(cell ? parts[cell.index].id : undefined);
-        canvas.style.cursor = cell ? 'pointer' : '';
-      }
-
-      function updateHover(confirmed?: number) {
-        const current = latest.current.state;
-        if (disposed || current.hideHints || current.rotate || touches.size) return hideHover();
-        const hit = cell ?? pick(x, y, 12);
-        // Tiny exposed slivers of adjacent muscles can briefly win the ray
-        // test. Only change an established hover after a stable hit. Taps
-        // and drags continue to use the unfiltered raycast.
-        const target = hit?.index ?? -1;
-        if (!hover.hidden && !cell && target !== confirmed && !hoveredIndices.has(target)) {
-          if (pendingTarget !== target) {
-            cancelPendingTarget();
-            pendingTarget = target;
-            settleTimer = window.setTimeout(() => {
-              pendingTarget = null;
-              refreshHover?.(target);
-            }, hit ? 100 : 65);
-          }
-          return;
-        }
-        cancelPendingTarget();
-        if (!hit) return hideHover();
-        if (!cell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
-        if (!hoveredIndices.has(hit.index)) {
-          const group = !cell && !current.isolate && amount <= EXPLORE_END
-            ? resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds())
-            : undefined;
-          hoveredIndices = new Set([hit.index]);
-          for (const id of group?.ids ?? []) {
-            const index = indexById.get(id);
-            if (index !== undefined) hoveredIndices.add(index);
-          }
-          hover.textContent = displayName(group?.concept.name ?? parts[hit.index].name, 'en');
-          hover.hidden = false;
-        }
-        hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
-        hover.style.top =
-          Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
-      }
-
-      // Recheck the latest pointer location when the dwell timer expires.
-      refreshHover = updateHover;
-      if (hover.hidden) hoverTimer = window.setTimeout(updateHover, cell ? 260 : 130);
-      else hoverFrame = requestAnimationFrame(() => updateHover());
     }
 
     const tap = new PointerTap();
@@ -1529,7 +1442,6 @@ export default function AnatomyScene(props: Props) {
       }
     }
     function down(e: PointerEvent) {
-      hideHover();
       updateCanvasRect();
       canvas.setPointerCapture(e.pointerId);
       tap.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch' ? 12 : 5);
@@ -1578,10 +1490,7 @@ export default function AnatomyScene(props: Props) {
     }
     function move(e: PointerEvent) {
       const previous = touches.get(e.pointerId);
-      if (!previous) {
-        showHover(e);
-        return;
-      }
+      if (!previous) return;
       tap.move(e.pointerId, e.clientX, e.clientY);
       const current = position(e);
       // Tolerate the same finger drift as PointerTap. A tap should never
@@ -1638,7 +1547,6 @@ export default function AnatomyScene(props: Props) {
       if (!e.deltaY && !e.deltaX) return;
       e.preventDefault();
       if (grab) return;
-      hideHover();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? nav.viewport.height : 1;
       if (amount === 1 && !e.ctrlKey && !e.metaKey) {
         nav.pan(-(e.shiftKey ? e.deltaY : e.deltaX) * unit, e.shiftKey ? 0 : -e.deltaY * unit);
@@ -1662,7 +1570,6 @@ export default function AnatomyScene(props: Props) {
     canvas.addEventListener('pointerup', up, { signal });
     canvas.addEventListener('pointercancel', cancel, { signal });
     canvas.addEventListener('lostpointercapture', cancel, { signal });
-    canvas.addEventListener('pointerleave', hideHover, { signal });
     canvas.addEventListener('wheel', wheel, { passive: false, signal });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
     window.addEventListener('scroll', invalidateCanvasRect, { passive: true, capture: true, signal });
@@ -1783,20 +1690,11 @@ export default function AnatomyScene(props: Props) {
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
       const geometryChanged = partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty;
-      // A newly loaded mesh invalidates the pick list even with a stationary
-      // pointer. Recheck after updating the list without flashing the body.
-      const streaming = !lastParts && !wasMoving && !reframe && !dragDirty && !s.hideHints && !s.rotate;
-      if (geometryChanged && !streaming) hideHover();
       if (geometryChanged) {
         updateParts(s, wasMoving || animating || previewChanged || (reframe && amount > 0) || fitAll || locating, previewSet);
         contacts.sync(!s.hideHints && !s.clip && !s.isolate && !s.ghost);
         dragDirty = false;
-        if (streaming && refreshHover && !hover.hidden) {
-          cancelHoverCheck();
-          hoverFrame = requestAnimationFrame(() => refreshHover?.());
-        }
       }
-      if (s.hideHints && !hover.hidden) hideHover();
       if (!touches.size && canvas.style.cursor !== 'pointer')
         canvas.style.cursor = s.pan || amount > 0.8 ? 'move' : '';
 
@@ -1872,7 +1770,6 @@ export default function AnatomyScene(props: Props) {
       viewKey = nextView;
       if (adjust) {
         wheelTime = -Infinity;
-        hideHover();
         canvas.style.clipPath = inventory
           ? 'inset(' +
             [framing.top, framing.right, framing.bottom, framing.left].map((v) => v + 'px').join(' ') +
@@ -1929,8 +1826,6 @@ export default function AnatomyScene(props: Props) {
       abort.abort();
       cancelAnimationFrame(frame);
       observer.disconnect();
-      hideHover();
-      hover.remove();
       for (const geometry of geometries) geometry.dispose();
       for (const entry of hdEntries.values()) entry.geometry.dispose();
       hdEntries.clear();

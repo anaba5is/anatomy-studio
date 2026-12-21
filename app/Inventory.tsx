@@ -267,21 +267,27 @@ export function SeparationDock({
               <span>{mode}</span><ChevronDown /></>
           }>
             <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
-              <Orbit /> Orbit {mode === 'Orbit' && <Check />}
+              <Orbit /> Orbit {mode === 'Orbit' ? <Check /> : <kbd>O</kbd>}
             </button>
-            {(['system', 'organ', 'part'] as const).map(scope => (
+            {(
+              [
+                ['system', 'Q'],
+                ['organ', 'W'],
+                ['part', 'E'],
+              ] as const
+            ).map(([scope, key]) => (
               <button key={scope} aria-pressed={mode === 'Move ' + scope}
                 onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
-                <Move /> Move {scope} {mode === 'Move ' + scope && <Check />}
+                <Move /> Move {scope} {mode === 'Move ' + scope ? <Check /> : <kbd>{key}</kbd>}
               </button>
             ))}
             {!!(scene.moveHistory?.length || scene.redoHistory?.length || moved || scene.anchor?.length) && (
               <>
                 <hr />
-                <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> Undo move</button>
-                <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> Redo move</button>
+                <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> Undo move <kbd>Z</kbd></button>
+                <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> Redo move <kbd>Y</kbd></button>
                 <button disabled={!moved && !scene.anchor?.length} onClick={restore}>
-                  <RotateCcw /> Restore moved parts
+                  <RotateCcw /> Restore moved parts <kbd>X</kbd>
                 </button>
               </>
             )}
