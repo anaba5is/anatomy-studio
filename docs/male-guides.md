@@ -29,7 +29,7 @@ The validator checks every packed teaching tube ring, proximity to the ipsilater
 
 ### Phrenic branches and connected views
 
-In the [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157), open **Inspect diagram and landmarks** to select a branch. The two pericardial meshes (FJ4156 right, FJ4226 left) and two abdominal branch sets (FJ4291 right, FJ4279 left) use sides inferred from the coordinate frame. FJ4279 is a provisional identification based on the original object filename, shape and location. The exported label duplicates the trunk name. No second trunk was created.
+In the [phrenic comparison](https://anatomystudio.org/?body=male&region=guide-bp43-FJ4157), open **Inspect diagram and landmarks** to select a branch. The two pericardial meshes (FJ4156 right, FJ4226 left) and two abdominal branch sets (FJ4291 right, FJ4279 left) use sides inferred from the coordinate frame. FJ4279 is a provisional identification based on the original object filename, shape and location. The exported label duplicates the trunk name. No second trunk was created.
 
 The two left branches approach the source trunk within 0.5 mm in the packed model. This is a geometry check only. The abdominal branches on the left sit above the diaphragm and the right trunk is absent. The derived fibrous pericardium is shown for orientation. The inspector warns about source mismatches. These comparisons remain outside the graded inventory.
 

@@ -74,7 +74,7 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Thorax practice and dissection
 
-The [layer review](thorax-layer-review.md) covers coronary vessels, the thymus and descending aorta. Use the [thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block) to practice 22 landmarks across both references. Two more chest-wall exercises are in Foundations. The [coverage audit](learning-coverage.md) counts all 44 optional exercises separately from the scored practicals.
+The [layer review](thorax-layer-review.md) covers coronary vessels, the thymus and descending aorta. Use the [thorax round](https://anatomystudio.org/?practical=bronchial-tree&practice=block) to practice 22 landmarks across both references. Two more chest-wall exercises are in Foundations. The [coverage audit](learning-coverage.md) counts all 44 optional exercises separately from the scored practicals.
 
 ## Next review
 

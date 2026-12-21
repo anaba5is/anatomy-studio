@@ -2,17 +2,17 @@
 
 A free, open-source 3D human anatomy atlas and preclinical gross anatomy course for the browser.
 
-**[Open Anatomy Studio](https://anaba5is.github.io/anatomy-studio/)** · [Course](https://anaba5is.github.io/anatomy-studio/?course=1) · [Compare models](https://anaba5is.github.io/anatomy-studio/?compare=1)
+**[Open Anatomy Studio](https://anatomystudio.org/)** · [Course](https://anatomystudio.org/?course=1) · [Compare models](https://anatomystudio.org/?compare=1)
 
-[![Anatomy Studio with the anatomical systems pulled apart in 3D](docs/viewer-preview.jpg)](https://anaba5is.github.io/anatomy-studio/?body=male&layout=explode)
+[![Anatomy Studio with the anatomical systems pulled apart in 3D](docs/viewer-preview.jpg)](https://anatomystudio.org/?body=male&layout=explode)
 
 ## Explore and study
 
-Explore the [male](https://anaba5is.github.io/anatomy-studio/?body=male) and [female](https://anaba5is.github.io/anatomy-studio/?body=female) models, separate anatomical systems and move individual structures. The viewer includes layered dissection, three-dimensional slicing and axial CT images of the trunk.
+Explore the [male](https://anatomystudio.org/?body=male) and [female](https://anatomystudio.org/?body=female) models, separate anatomical systems and move individual structures. The viewer includes layered dissection, three-dimensional slicing and axial CT images of the trunk.
 
-The course includes 57 labs and 285 questions, with guided dissection and spaced review. Study progress is stored in the browser.
+The course includes 57 labs and 285 questions, with guided dissection and spaced review. Study progress is stored in the browser. If you used the [GitHub Pages fallback](https://anaba5is.github.io/anatomy-studio/), use **Backup** in Course there and **Restore** on the new domain to transfer your progress.
 
-[Naming quiz](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&quiz=recall) · [Landmark practice](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block) · [Viewer guide](docs/viewer-guide.md) · [Course map](docs/course-map.md)
+[Naming quiz](https://anatomystudio.org/?practical=bronchial-tree&quiz=recall) · [Landmark practice](https://anatomystudio.org/?practical=bronchial-tree&practice=block) · [Viewer guide](docs/viewer-guide.md) · [Course map](docs/course-map.md)
 
 ## Run locally
 

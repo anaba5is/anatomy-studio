@@ -1,6 +1,6 @@
 # Anatomy Studio · Viewer guide
 
-[Open the viewer](https://anaba5is.github.io/anatomy-studio/) · [Course map](course-map.md)
+[Open the viewer](https://anatomystudio.org/) · [Course map](course-map.md)
 
 ## Getting started
 
@@ -19,15 +19,15 @@ If your browser blocks clipboard access, **Copy structure link** and **Copy less
 
 ## 3D practice
 
-Try the [22-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [16-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. At the end, **Retry missed** revisits the landmarks you missed or revealed. The lesson link opens the current landmark without revealing the answer.
+Try the [22-landmark thorax round](https://anatomystudio.org/?practical=bronchial-tree&practice=block), [16-landmark male round](https://anatomystudio.org/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anatomystudio.org/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. At the end, **Retry missed** revisits the landmarks you missed or revealed. The lesson link opens the current landmark without revealing the answer.
 
 ## Spatial orientation
 
-In [Mediastinal nerve injury](https://anaba5is.github.io/anatomy-studio/?practical=mediastinal-nerve-routes&step=3), choose **Wider view** to compare the nerve and bronchus, then **Close-up** to inspect a short segment. In Explore, search for `RS6` to see the right lower lobe segment and its grouped branches separately. See the [course map](course-map.md) for the naming convention and model limits.
+In [Mediastinal nerve injury](https://anatomystudio.org/?practical=mediastinal-nerve-routes&step=3), choose **Wider view** to compare the nerve and bronchus, then **Close-up** to inspect a short segment. In Explore, search for `RS6` to see the right lower lobe segment and its grouped branches separately. See the [course map](course-map.md) for the naming convention and model limits.
 
 ## Male thorax
 
-Open **Regions → Thorax → Inspect in thorax** to study the [phrenic nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Aphrenic), [recurrent laryngeal nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Arecurrent-laryngeal), [thoracic duct](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Athoracic-duct), cisterna chyli and ligamentum arteriosum. All five reconstructions are approximate. For the five diagram-only topics, **Practice without markers** hides the illustration so you can locate the surrounding anatomy. [Geometry and limits](male-guides.md#reconstructed-thoracic-surfaces)
+Open **Regions → Thorax → Inspect in thorax** to study the [phrenic nerves](https://anatomystudio.org/?body=male&region=thorax&structure=FIT%3Aphrenic), [recurrent laryngeal nerves](https://anatomystudio.org/?body=male&region=thorax&structure=FIT%3Arecurrent-laryngeal), [thoracic duct](https://anatomystudio.org/?body=male&region=thorax&structure=FIT%3Athoracic-duct), cisterna chyli and ligamentum arteriosum. All five reconstructions are approximate. For the five diagram-only topics, **Practice without markers** hides the illustration so you can locate the surrounding anatomy. [Geometry and limits](male-guides.md#reconstructed-thoracic-surfaces)
 
 The male lung and pleural surfaces come from different donors. They cross in places, particularly near the diaphragm. See the [axial sections and fit measurements](pleural-fit.md) before interpreting the spacing between surfaces.
 
@@ -35,15 +35,15 @@ The male lung and pleural surfaces come from different donors. They cross in pla
 
 Select a structure such as the **right axillary nerve** and open **Explore connections** in its inspector. Follow the stages, predict the effect of a lesion and reveal the muscle targets. Closing the activity restores the original dissection. The 50 guided views cover 20 nerve cases, 12 blood-flow routes and 18 muscle attachment views. Attachment steps highlight the whole bone and describe the site in words. Where a matching structure exists, compare the two sides in the same pose.
 
-The [middle and inner ear](https://anaba5is.github.io/anatomy-studio/?model=ear) opens separately because the reference skull lacks the necessary cavities. Select either side and isolate any of six structures. Search for **cochlea**, **stapes** or **ear** from the fitted male viewer.
+The [middle and inner ear](https://anatomystudio.org/?model=ear) opens separately because the reference skull lacks the necessary cavities. Select either side and isolate any of six structures. Search for **cochlea**, **stapes** or **ear** from the fitted male viewer.
 
 ## Nerves and diagrams
 
-Explore the [right shoulder](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-shoulder-nerves) and [right forearm and hand](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-hand-nerves) with 12 separately selectable Z-Anatomy meshes. The optional [right cervical diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-right-neck) uses 14 mirrored left-side meshes and is excluded from the model count.
+Explore the [right shoulder](https://anatomystudio.org/?body=male&region=right-shoulder-nerves) and [right forearm and hand](https://anatomystudio.org/?body=male&region=right-hand-nerves) with 12 separately selectable Z-Anatomy meshes. The optional [right cervical diagram](https://anatomystudio.org/?body=male&region=guide-right-neck) uses 14 mirrored left-side meshes and is excluded from the model count.
 
-The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cranial nerves III, VI and VIII](https://anaba5is.github.io/anatomy-studio/?body=male&region=cranial-nerve-trunks), [face and jaw](https://anaba5is.github.io/anatomy-studio/?body=male&region=facial-sensation), [left cervical and shoulder nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=cervical-nerves) or [left forearm and hand](https://anaba5is.github.io/anatomy-studio/?body=male&region=hand-nerves). The default fitted view includes these nerves. See [source and coverage limits](peripheral-nerves.md).
+The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cranial nerves III, VI and VIII](https://anatomystudio.org/?body=male&region=cranial-nerve-trunks), [face and jaw](https://anatomystudio.org/?body=male&region=facial-sensation), [left cervical and shoulder nerves](https://anatomystudio.org/?body=male&region=cervical-nerves) or [left forearm and hand](https://anatomystudio.org/?body=male&region=hand-nerves). The default fitted view includes these nerves. See [source and coverage limits](peripheral-nerves.md).
 
-Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
+Open the [male phrenic nerve diagram](https://anatomystudio.org/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anatomystudio.org/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anatomystudio.org/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
 
 ## Dissect and compare
 
@@ -59,13 +59,13 @@ The female thorax includes five dissection stages. Its diaphragm is an inferred 
 
 ## Open a structure
 
-Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anaba5is.github.io/anatomy-studio/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anaba5is.github.io/anatomy-studio/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance. When a related lab tests the selected structure, **Scored quiz** opens the full lab quiz in naming mode.
+Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anatomystudio.org/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anatomystudio.org/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance. When a related lab tests the selected structure, **Scored quiz** opens the full lab quiz in naming mode.
 
 [Male reference quality checks](male-quality-checks.md) document corrected labels, repeated source meshes, eye fragments and foot registration.
 
 ## Inspect while moving
 
-Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. Releasing a dragged structure selects it and opens its details. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. Use the return button to put it back.
+Open the [male thorax](https://anatomystudio.org/?body=male&region=thorax&layout=explode) and drag a structure. Releasing a dragged structure selects it and opens its details. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. Use the return button to put it back.
 
 Use **Cmd/Ctrl + Z** to undo a drag or return. Add **Shift** to redo. A new move starts a new sequence.
 

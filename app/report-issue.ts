@@ -1,5 +1,5 @@
 const REPO_ISSUES = 'https://github.com/anaba5is/anatomy-studio/issues/new';
-const LIVE_BASE = 'https://anaba5is.github.io/anatomy-studio/';
+const LIVE_BASE = 'https://anatomystudio.org/';
 
 export interface IssueContext {
   kind: 'structure' | 'lab';
