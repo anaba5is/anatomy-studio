@@ -81,7 +81,7 @@ export async function decodeModelResponse(response: Response, expectedBytes: num
   let buffer = payload;
   if (gzip && typeof DecompressionStream === 'undefined') {
     // The source and production bundles both omit raw .bin files.
-    const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js');
+    const { gunzipSync } = await import('fflate');
     buffer = gunzipSync(new Uint8Array(payload)).slice().buffer;
   } else if (gzip) {
     const stream = new ReadableStream<Uint8Array<ArrayBuffer>>({
