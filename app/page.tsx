@@ -212,6 +212,9 @@ export default function Home() {
   const [scene, setScene] = useState<SceneState>(() => initial(sex));
   const [recallMode, setRecallMode] = useState(false);
   const [chosen, setChosen] = useState<Concept | null>(null);
+  useEffect(() => {
+    if (chosen && !hintDismissed) dismissHint();
+  }, [chosen, hintDismissed]);
   const [draggingPart, setDraggingPart] = useState(false);
   const [hoverPreview, setHoverPreview] = useState<string[] | null>(null);
   const [selectionHistory, setSelectionHistory] = useState<{ items: Concept[]; index: number }>({
@@ -2146,6 +2149,23 @@ export default function Home() {
               <X />
               <span>Clear</span>
             </button>
+            {(body !== 'male' || scene.clip.axis !== 'y') && (
+              <span className="slice-ct-note" role="status">
+                {body !== 'male' ? 'CT: Male Axial' : 'CT: Axial only'}
+              </span>
+            )}
+          </div>
+        )}
+        {!run && !deferExplorer && ready && !chosen && !hintDismissed && !issue && !overlay && !scene.clip && (
+          <div className="explore-hint float" role="status">
+            <span>
+              {isTouch
+                ? 'Tap a structure · Drag to orbit · Pinch to zoom'
+                : 'Click a structure · Drag to orbit · Scroll to zoom'}
+            </span>
+            <button type="button" aria-label="Dismiss navigation hint" onClick={dismissHint}>
+              <X />
+            </button>
           </div>
         )}
         {!run && !scene.isolate && (
@@ -2201,18 +2221,6 @@ export default function Home() {
           </div>
         )}
       </div>
-      {!run && !deferExplorer && ready && !chosen && !hintDismissed && !issue && !overlay && !scene.clip && (
-        <div className="explore-hint float" role="status">
-          <span>
-            {isTouch
-              ? 'Tap a structure · Drag to orbit · Pinch to zoom'
-              : 'Click a structure · Drag to orbit · Scroll to zoom'}
-          </span>
-          <button type="button" aria-label="Dismiss navigation hint" onClick={dismissHint}>
-            <X />
-          </button>
-        </div>
-      )}
       {!run && !detail && (
         <button className="model-caption" onClick={() => setOverlay('info')}>
           <Info />

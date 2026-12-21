@@ -28,7 +28,17 @@ export function ToolMenu({ label, trigger, children, className }: {
     <div className={'tool-menu ' + className} ref={root}
       onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       onKeyDown={event => {
-        if (!open) return;
+        if (!open) {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+            requestAnimationFrame(() => {
+              const items = Array.from(panel.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+              (event.key === 'ArrowDown' ? items[0] : items[items.length - 1])?.focus();
+            });
+          }
+          return;
+        }
         event.stopPropagation();
         if (event.key === 'Escape') {
           event.preventDefault();
