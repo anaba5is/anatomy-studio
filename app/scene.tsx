@@ -763,8 +763,7 @@ export default function AnatomyScene(props: Props) {
         !s.isolate ||
         s.hideHints ||
         !s.selected.length ||
-        s.selected.length > 8 ||
-        typeof DecompressionStream === 'undefined'
+        s.selected.length > 8
       ) {
         return;
       }
@@ -1149,7 +1148,7 @@ export default function AnatomyScene(props: Props) {
           selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
         } else if (previewSet.size && data[i * 4 + 3] > 0 && previewSet.has(parts[i].id)) {
           selectedData[i * 4 + 2] = 215;
-        } else if (hoveredIndices.length && data[i * 4 + 3] > 0 && hoveredIndices.includes(i)) {
+        } else if (hoveredIndices.size && data[i * 4 + 3] > 0 && hoveredIndices.has(i)) {
           selectedData[i * 4 + 2] = 145;
         }
         delta.toArray(data, i * 4);
@@ -1315,7 +1314,7 @@ export default function AnatomyScene(props: Props) {
     }
     // Check nearest bounding boxes first. Distant triangles cannot displace a
     // closer true hit, and hidden anatomy never competes for a quiz answer.
-    function pick(x: number, y: number, nearby = 0) {
+    function pick(x: number, y: number, nearby = 0, touchGrab = false): { index: number; point: T.Vector3 } | undefined {
       if (!pickableIndices.length || signal.aborted || latest.current.atlas !== atlas) return;
       if (!ready && (!latest.current.progressivePicking || latest.current.state.hideHints)) return;
       if (amount === 1 && collection) {
@@ -1341,10 +1340,10 @@ export default function AnatomyScene(props: Props) {
             distance: box.containsPoint(camera.position) ? 0 : hitPoint.distanceTo(camera.position),
           });
         }
-        if (nearby && amount > EXPLORE_END) {
+        if (nearby && (touchGrab || amount > EXPLORE_END)) {
           box.getCenter(projected).project(camera);
           const score = Math.hypot(((projected.x - pointer.x) * w) / 2, ((projected.y - pointer.y) * h) / 2);
-          if (score < best && Math.abs(projected.z) <= 1) {
+          if (score <= best && Math.abs(projected.z) <= 1) {
             best = score;
             fallback = i;
           }
@@ -1366,6 +1365,13 @@ export default function AnatomyScene(props: Props) {
         }
       }
       if (index >= 0) return { index, point };
+      if (fallback >= 0 && touchGrab) {
+        // Use a real visible hit at the nearby projected center. A bounding
+        // box alone may be clipped, hollow or concealed behind another mesh.
+        translated[fallback].getCenter(projected).project(camera);
+        const hit = pick((projected.x + 1) * w / 2, (1 - projected.y) * h / 2);
+        return hit?.index === fallback ? hit : undefined;
+      }
       if (fallback >= 0) return { index: fallback, point: translated[fallback].getCenter(point) };
     }
 
@@ -1375,11 +1381,11 @@ export default function AnatomyScene(props: Props) {
     hover.hidden = true;
     el.appendChild(hover);
     let hoverTimer = 0;
-    let hoveredIndices: number[] = [];
+    let hoveredIndices = new Set<number>();
     let hoverChanged = false;
     function clearHoverHighlight() {
-      if (!hoveredIndices.length) return;
-      hoveredIndices = [];
+      if (!hoveredIndices.size) return;
+      hoveredIndices.clear();
       hoverChanged = true;
       requestDraw();
     }
@@ -1430,7 +1436,7 @@ export default function AnatomyScene(props: Props) {
               .filter((idx): idx is number => idx !== undefined);
             if (resolved.length) nextHover = resolved;
           }
-          hoveredIndices = nextHover;
+          hoveredIndices = new Set(nextHover);
           hoverChanged = true;
           requestDraw();
           hover.textContent = displayName(hoverName, 'en');
@@ -1505,7 +1511,8 @@ export default function AnatomyScene(props: Props) {
         panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
         const { state, onMovePart, onMoveGroup } = latest.current;
         if (!panMode && (onMoveGroup || onMovePart) && moveEnabled(state) && amount <= EXPLORE_END) {
-          const hit = pick(start.x, start.y, e.pointerType === 'touch' ? 24 : 0);
+          const assist = e.pointerType === 'touch' && !!latest.current.progressivePicking && !state.hideHints;
+          const hit = pick(start.x, start.y, assist ? 24 : 0, assist);
           if (hit) {
             nav.hold();
             const scope = state.hideHints ? 'part' : (state.grabScope ?? 'organ');
@@ -1747,12 +1754,13 @@ export default function AnatomyScene(props: Props) {
       if (!inventory || locating) overview = false;
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
-      if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty) {
+      const geometryChanged = partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty;
+      if (geometryChanged) hideHover();
+      if (geometryChanged || hoverChanged) {
         const hoveredDirty = hoverChanged;
         hoverChanged = false;
         updateParts(s, wasMoving || animating || previewChanged || hoveredDirty || (reframe && amount > 0) || fitAll || locating, previewSet);
         dragDirty = false;
-        hideHover();
       }
       if (s.hideHints && !hover.hidden) hideHover();
       if (!touches.size && canvas.style.cursor !== 'pointer')

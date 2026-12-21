@@ -1880,24 +1880,14 @@ h2 {
     inset-inline-start: 114px;
     max-width: calc(100vw - 203px);
   }
-  .studio:has(.layer-launcher .body-picker) .region-label {
-    top: calc(var(--head) + 52px);
-    inset-inline-start: 12px;
-    max-width: calc(100vw - 80px);
-  }
   .stage-bottom {
     bottom: calc(16px + env(safe-area-inset-bottom));
     inset-inline: 20px;
   }
   .has-detail .stage-bottom > :not(.slice-bar),
+  .has-detail:not(.slicing) .stage-bottom,
   .is-studying .stage-bottom,
   .model-caption {
-    display: none;
-  }
-  .has-detail .stage-bottom:has(.slice-bar) {
-    bottom: calc(var(--floor) + 6px);
-  }
-  .has-detail .stage-bottom:not(:has(.slice-bar)) {
     display: none;
   }
   .reader .reader-scroll {
@@ -1935,6 +1925,7 @@ h2 {
   justify-content: flex-end;
 }
 .self-test-toggle {
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2429,8 +2420,15 @@ h2 {
 .studio:not(.has-layers) .region-label {
   inset-inline-start: calc(var(--gap) + 103px);
 }
-.studio:not(.has-layers):has(.layer-launcher .body-picker) .region-label {
+.studio:not(.has-layers) .region-label:not(.guide-label) {
   inset-inline-start: calc(var(--gap) + 276px);
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .studio:not(.has-layers) .region-label:not(.guide-label) {
+    top: calc(var(--head) + 54px);
+    inset-inline-start: 12px;
+    max-width: calc(100vw - 80px);
+  }
 }
 @media (max-width: 850px) and (min-width: 701px) and (min-height: 551px) {
   .studio.has-detail,

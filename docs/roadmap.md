@@ -14,13 +14,13 @@
 
 ### Changes under review
 
-The local preview uses 20 px corners on floating bars, 13 px on buttons and 10 px on compact dissection controls. The inspector retains its 16 px corners and denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
+The local preview uses compact glass controls. The inspector retains its 16 px corners and denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
 
-The single bottom bar keeps layout and spread visible. In Explore, dragging moves anatomy without changing the current selection. A tap opens the inspector. Test both gestures in Systems and Parts, including undo, redo and a canceled touch. Its movement menu holds drag modes and shows history actions after a move. Search stays in the header alongside More options. Desktop menus use the same keyboard controls across Explore, Compare and labs. Touch and forced-color modes keep native selection. Inspector headings retain programmatic focus for announcements without a rectangle around the name. Interactive buttons keep the keyboard focus ring.
+The bottom bar starts with Body and Systems. Systems reveals the spread slider. In Explore, a completed drag selects the moved anatomy. Check undo, redo and canceled touches. Its movement menu holds drag modes and shows history actions after a move. Search stays in the header alongside More options. Desktop menus use the same keyboard controls across Explore, Compare and labs. Touch and forced-color modes keep native selection. Inspector headings retain programmatic focus for announcements without a rectangle around the name. Interactive buttons keep the keyboard focus ring.
 
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
-Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms. Saved stays active while typing. Empty search shows up to three recent selections from this model.
+Explore shows Male and Female beside Layers when space allows. Spread has a dedicated row on phones. Body preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms. Saved stays active while typing. Empty search shows up to three recent selections from this model.
 
 Explore loads requested structures and visible bones first. Labels follow parts as the camera or anatomy moves. In local Chrome tests at 375 × 812 and 1280 × 720, selection and pinning worked with only the first three model files available on both references. The same label remained after downloads resumed. This checks early interaction, not overall download speed. Physical phone testing remains open.
 
@@ -42,7 +42,7 @@ Compared the local production build with commit `4a6600d` on Node 24.14. Each ro
 
 Explore started receiving usable geometry at 1.94 s for the male model and 1.70 s for the female model. Direct lab links still skip the full model. Compare again on physical phones after release. Network conditions and host compression affect the result.
 
-The build tests lossless geometry packing and retains a packed download only when it beats the original gzip file. It decodes every new file with the viewer code and checks the original bytes. The larger deployment directory retains the previous gzip and raw versions for older clients and recovery.
+The build tests lossless geometry packing and retains a packed download only when it beats the original gzip file. It decodes every new file with the viewer code and checks the original bytes. Stable gzip files remain available for cached manifests, offline tools and recovery. Raw model binaries are omitted.
 
 ### Contributor tasks
 

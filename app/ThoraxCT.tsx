@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ScanLine } from 'lucide-react';
-import type { Atlas, Concept, Part } from './anatomy';
+import type { Atlas, Concept } from './anatomy';
 import { isThoraxFit } from './thorax-fit';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves';
-import { ctFootprint } from './ct-reference';
+import { axialBounds, ctFootprint } from './ct-reference';
 import { displayName } from './discovery';
 
 interface SliceEntry {
@@ -81,35 +81,6 @@ const LEVEL_LANDMARKS: Record<string, string> = {
   L5: 'Common iliac vessels, IVC confluence, lumbosacral junction',
 };
 
-const MAMMARY_IDS = new Set([
-  'HRAF0004',
-  'HRAF0005',
-  'HRAF0006',
-  'HRAF0007',
-  'HRAF0008',
-  'HRAF0009',
-  'HRAF0010',
-  'HRAF0011',
-  'HRAF0012',
-  'HRAF0013',
-  'HRAF0014',
-  'HRAF0015',
-  'HRAF0016',
-  'HRAF0017',
-  'HRAF0018',
-  'HRAF0019',
-]);
-
-function isOuterSkin(part: Part): boolean {
-  if (MAMMARY_IDS.has(part.id)) return false;
-  return (
-    part.id === 'HRAF0003' ||
-    part.id === 'FJ2810' ||
-    /^skin$/i.test(part.name) ||
-    part.system === 'integumentary'
-  );
-}
-
 let cachedThorax: CTManifest | null = null;
 let cachedAbdomen: CTManifest | null = null;
 let loadedOnce = false;
@@ -167,7 +138,7 @@ export function ThoraxCT({
   const [thorax, setThorax] = useState<CTManifest | null>(cachedThorax);
   const [abdomen, setAbdomen] = useState<CTManifest | null>(cachedAbdomen);
   const [failed, setFailed] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => matchMedia('(max-width: 1100px), (max-height: 550px)').matches);
   const [windowMode, setWindowMode] = useState<WindowMode>('soft');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const wheelAccumRef = useRef(0);
@@ -199,26 +170,8 @@ export function ThoraxCT({
 
   const partMap = useMemo(() => new Map(atlas.parts.map((p) => [p.id, p])), [atlas]);
 
-  // Compute exact Y clipping bounds matching app/scene.tsx
-  const yBounds = useMemo(() => {
-    const visParts: Part[] = [];
-    for (const id of visible) {
-      const p = partMap.get(id);
-      if (p) visParts.push(p);
-    }
-    if (!visParts.length) return null;
-    const hasSolid = visParts.some((p) => !isOuterSkin(p));
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (const p of visParts) {
-      if (hasSolid && isOuterSkin(p)) continue;
-      if (p.bounds[0][1] < minY) minY = p.bounds[0][1];
-      if (p.bounds[1][1] > maxY) maxY = p.bounds[1][1];
-    }
-    if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
-    const pad = Math.max(0.002, (maxY - minY) * 0.01);
-    return { lo: minY - pad, hi: maxY + pad };
-  }, [visible, partMap]);
+  const yBounds = useMemo(() => axialBounds(partMap, visible), [visible, partMap]);
+
 
   const cutY = useMemo(() => {
     if (!yBounds) return null;

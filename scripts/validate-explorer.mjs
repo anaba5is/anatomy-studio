@@ -4,7 +4,7 @@ import { basename } from "node:path";
 import { readChunk } from "./lib/read-chunk.mjs";
 import { Box3, Vector3 } from "three";
 import { prepareAtlas, getRegions, searchAtlas, nativeCatalog } from "../app/discovery.ts";
-import { initial, visibleIds } from "../app/studio.ts";
+import { initial, visibleIds, spotterSet, recallPrompt, verifiedScene, missedReviewSet } from "../app/studio.ts";
 import { withGuides, guides, guideFor } from "../app/guides.ts";
 import { maleAliases, maleOverlapAliases, distinctMaleSurfaces } from "../app/male-duplicates.ts";
 import { relatedStudy } from "../app/related-study.ts";
@@ -19,6 +19,8 @@ import {
   resolvePin,
   sanitizePins,
   selectionKey,
+  resolveSpotter,
+  spotterURL,
   structureURL,
 } from "../app/explorer-state.ts";
 const src = new URL("../public/models/", import.meta.url);
@@ -224,7 +226,7 @@ for (const sex of ["male", "female"]) {
 }
 assert.deepEqual(relatedStudy(PRACTICALS, "male", ["GUIDE:thoracic-duct"]), []);
 
-const { canPairCT, ctFootprint } = await import("../app/ct-reference.ts");
+const { canPairCT, ctFootprint, initialCut, axialBounds } = await import("../app/ct-reference.ts");
 assert.equal(canPairCT(moved, false), false);
 assert.equal(canPairCT({ ...moved, explode: 0 }, false), false);
 assert.equal(canPairCT({ ...moved, isolate: true }, false), true);
@@ -264,3 +266,36 @@ for (const name of ["thorax", "abdomen"]) {
 console.log(
   "Verified CT reference pose, image cropping, side orientation and both windows for all 60 slices.",
 );
+
+// Shared quizzes preserve complete structures and the reference used to create them.
+for (const [atlas, key, bones] of [
+  [full, 'FMA7088', false],
+  [female, 'HRA:uterus', false],
+  [load('bonehub.json'), 'BH:FEMUR_LEFT', true],
+]) {
+  const targets = resolveSpotter(atlas, key + ',' + key);
+  assert.equal(targets.length, 1);
+  const quiz = spotterSet(atlas, targets);
+  assert.ok(verifiedScene(quiz, atlas));
+  const url = new URL(spotterURL('https://example.org/?course=1', quiz.spotterKeys, quiz.sex, true, bones));
+  assert.equal(url.searchParams.get('model'), bones ? 'bonehub' : null);
+  assert.equal(url.searchParams.get('quiz'), 'recall');
+  assert.deepEqual(resolveSpotter(atlas, url.searchParams.get('spotter')), targets);
+  assert.deepEqual(resolveSpotter(atlas, key + ',invalid'), []);
+  assert.equal(quiz.steps.length, 0);
+  assert.ok(!recallPrompt(quiz.questions[0]).includes(quiz.questions[0].answer));
+}
+const reviewLab = PRACTICALS[0];
+const reviewSet = missedReviewSet([reviewLab], { [reviewLab.id]: { misses: [0, 0, -1, 999] } });
+assert.deepEqual(reviewSet.questions, [reviewLab.questions[0]]);
+assert.equal(reviewSet.modules[0], reviewLab);
+
+const heartIds = lookupSelection(full, 'FMA7088').elements;
+const view = initial('male');
+const allVisible = visibleIds(full, view);
+const cut = initialCut(parts(full), allVisible, { ...view, selected: heartIds });
+const bounds = axialBounds(parts(full), allVisible);
+const level = bounds.lo + cut * (bounds.hi - bounds.lo);
+const heartBounds = axialBounds(parts(full), heartIds);
+assert.ok(heartBounds.lo < level && level < heartBounds.hi);
+assert.equal(initialCut(parts(full), allVisible, view), 0.55);

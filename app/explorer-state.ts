@@ -118,16 +118,35 @@ export function structureURL(
   return url.href;
 }
 
+// Resolve shared IDs once, before building any neighbor lists. An invalid
+// entry must not quietly turn a shared assessment into a different one.
+export function resolveSpotter(atlas: Atlas, raw: string): Concept[] {
+  const keys = [...new Set(raw.split(',').map(key => key.trim()).filter(Boolean))];
+  if (keys.length > atlas.parts.length + atlas.concepts.length) return [];
+  const result: Concept[] = [];
+  const seen = new Set<string>();
+  for (const key of keys) {
+    const c = lookupSelection(atlas, key);
+    if (!c) return [];
+    const identity = c.elements.join(',');
+    if (!seen.has(identity)) result.push(c);
+    seen.add(identity);
+  }
+  return result;
+}
+
 export function spotterURL(
   href: string,
   keys: string[],
   sex: Sex,
   recall = false,
+  bones = false,
 ) {
   const url = new URL(href);
   url.search = "";
   url.hash = "";
   url.searchParams.set("body", sex);
+  if (bones) url.searchParams.set("model", "bonehub");
   url.searchParams.set("spotter", keys.join(","));
   if (recall) url.searchParams.set("quiz", "recall");
   return url.href;

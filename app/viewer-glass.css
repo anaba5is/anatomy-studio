@@ -96,7 +96,7 @@
     background: transparent;
     --thumb-shadow: 0 0 0 2px var(--surface), 0 1px 3px #0004;
   }
-  .spacing input {
+  .spacing input, .slice-range input {
     --track: linear-gradient(to right, color-mix(in srgb, var(--ink) 78%, transparent) var(--spread), var(--line-strong) var(--spread));
   }
   .opacity-control input {
@@ -109,6 +109,7 @@
     border-radius: 2px;
   }
   .slice-range input::-webkit-slider-runnable-track {
+    background: var(--track);
     height: 2px;
     border-radius: 2px;
   }
@@ -137,6 +138,7 @@
     border-radius: 2px;
   }
   .slice-range input::-moz-range-track {
+    background: var(--track);
     height: 2px;
     border-radius: 2px;
   }
@@ -151,14 +153,13 @@
     box-shadow: var(--thumb-shadow);
   }
   @media (pointer: coarse) {
+    .spacing input, .opacity-control input, .slice-range input { min-height: 36px; }
     .spacing input::-webkit-slider-runnable-track,
-    .spacing input::-moz-range-track,
     .opacity-control input::-webkit-slider-runnable-track,
+    .slice-range input::-webkit-slider-runnable-track { height: 3px; }
+    .spacing input::-moz-range-track,
     .opacity-control input::-moz-range-track,
-    .slice-range input::-webkit-slider-runnable-track,
-    .slice-range input::-moz-range-track {
-      height: 3px;
-    }
+    .slice-range input::-moz-range-track { height: 3px; }
     .spacing input::-webkit-slider-thumb,
     .opacity-control input::-webkit-slider-thumb,
     .slice-range input::-webkit-slider-thumb {

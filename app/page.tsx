@@ -3,7 +3,7 @@ import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Grid2x2,
@@ -91,7 +91,7 @@ import {
   canReuseExplorer,
 } from './studio';
 import AnatomyScene from './scene';
-import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
+import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -114,7 +114,7 @@ import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from '
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { ModelProgress, useModel } from './model-resource';
-import { canPairCT } from './ct-reference';
+import { canPairCT, initialCut } from './ct-reference';
 
 const EarStudy = lazy(() => import('./EarStudy'));
 const Details = lazy(() => import('./Details'));
@@ -130,7 +130,7 @@ const startMaleOnly =
   (!hasPracticalParam && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
 const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
 const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
-const initialStructure = !hasPracticalParam && !initialCompare && !urlParams.has('course')
+const initialStructure = !urlParams.get('spotter') && !hasPracticalParam && !initialCompare && !urlParams.has('course')
   ? urlParams.get('structure') : null;
 const initialSpotter = !hasPracticalParam && !initialCompare && !urlParams.has('course')
   ? urlParams.get('spotter') : null;
@@ -187,7 +187,7 @@ export default function Home() {
   const body = unit?.sex ?? sex;
   const [reuseExplorer, setReuseExplorer] = useState(false);
   const pack = !!run && run.lesson.id !== 'spotter' && !reuseExplorer && import.meta.env.PROD;
-  const bones = boneMode && !run && sex === 'female';
+  const bones = boneMode && (!run || run.lesson.id === 'spotter') && sex === 'female';
   const studyBlock = pack && !run?.lesson.modules ? unit?.blockId : undefined;
   const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
   const deferExplorer =
@@ -306,7 +306,7 @@ export default function Home() {
   const grid = inventory && !scene.isolate;
   const pendingStructure = useRef(initialStructure);
   const pendingSpotter = useRef(initialSpotter);
-  const requestedLayout = useRef(!hasPracticalParam ? urlParams.get('layout') : null);
+  const requestedLayout = useRef(!initialSpotter && !hasPracticalParam ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
     if (rangeRef.current)
@@ -493,6 +493,11 @@ export default function Home() {
     saved, current: resolvePin(catalog, saved),
   })) : [], [pins, sex, catalog]);
   const compatiblePins = useMemo(() => pinEntries.flatMap(({current}) => current ? [current] : []), [pinEntries]);
+  const pinKeys = useMemo(() => {
+    if (!catalog || !compatiblePins.length) return null;
+    const keys = compatiblePins.map(c => selectionKey(catalog, c));
+    return keys.every((key): key is string => !!key) ? keys : null;
+  }, [compatiblePins, catalog]);
   const pinnedEntry = chosen && pinEntries.find(({ current }) =>
     current?.id === chosen.id && current.elements.join() === chosen.elements.join());
   const pinned = !!pinnedEntry;
@@ -609,7 +614,7 @@ export default function Home() {
     setScene((s) => ({
       ...s,
       rotate: false,
-      clip: s.clip ? undefined : { axis: 'y', position: 0.55, flip: false },
+      clip: s.clip ? undefined : { axis: 'y', position: initialCut(parts, visible, s), flip: false },
     }));
   const reset = () => {
     labels.clear();
@@ -1035,12 +1040,13 @@ export default function Home() {
     const raw = pendingSpotter.current;
     if (!catalog || !raw || run || compareMode) return;
     pendingSpotter.current = null;
-    const keys = raw.split(',').map((k) => k.trim()).filter(Boolean);
-    const resolved = keys
-      .map((k) => lookupSelection(catalog, k))
-      .filter((c): c is Concept => !!c);
+    const resolved = resolveSpotter(catalog, raw);
     if (!resolved.length) {
-      setNotice('None of the shared spotter structures are available in this reference.');
+      setNotice('This spotter includes unavailable structures. Check the shared link and model.');
+      const url = new URL(location.href);
+      url.searchParams.delete('spotter');
+      url.searchParams.delete('quiz');
+      history.replaceState(null, '', url);
       return;
     }
     const lesson = spotterSet(catalog, resolved);
@@ -1167,14 +1173,11 @@ export default function Home() {
     ])
       url.searchParams.delete(name);
     if (next) {
-      if (next.lesson.id === 'spotter' && catalog) {
-        const keys = next.lesson.questions
-          .map((q) => q.correctIds?.[0])
-          .filter((k): k is string => !!k);
-        if (keys.length) {
-          url.searchParams.set('body', next.lesson.sex);
-          url.searchParams.set('spotter', keys.join(','));
-          if (recall) url.searchParams.set('quiz', 'recall');
+      if (next.lesson.id === 'spotter') {
+        const keys = next.lesson.spotterKeys;
+        if (keys?.length) {
+          history.replaceState(null, '', spotterURL(url.href, keys, next.lesson.sex, recall, bones));
+          return;
         }
       } else if (next.lesson.id !== 'missed-review') {
         url.searchParams.set('practical', next.lesson.id);
@@ -1257,7 +1260,7 @@ export default function Home() {
   const syncCompareUrl = (preset: ComparePresetId | null) => {
     const url = new URL(location.href);
     if (preset) {
-      for (const name of ['structure', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
+      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
         url.searchParams.delete(name);
       }
       url.searchParams.set('compare', preset);
@@ -1643,7 +1646,8 @@ export default function Home() {
           </button>
         </nav>
         <div className="top-actions">
-          {!compareMode &&
+          {!compareMode && run?.lesson.id !== 'missed-review' &&
+            !(run?.lesson.id === 'spotter' && !run.lesson.spotterKeys) &&
             (run ? (
               <button
                 className="open-search link-copy"
@@ -2069,9 +2073,7 @@ export default function Home() {
                   const position = Number(e.target.value) / 100;
                   setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s));
                 }}
-                style={{
-                  background: `linear-gradient(to right,var(--ink) ${Math.round(scene.clip.position * 100)}%,var(--line-strong) ${Math.round(scene.clip.position * 100)}%)`,
-                }}
+                style={{ '--spread': Math.round(scene.clip.position * 100) + '%' } as CSSProperties}
               />
               <output>{Math.round(scene.clip.position * 100)}%</output>
             </div>
@@ -2227,13 +2229,9 @@ export default function Home() {
             if (!lesson.questions.length) return;
             transition(begin(lesson, 'quiz'), false);
           } : undefined}
-          onCopySpotter={compatiblePins.length && location.protocol !== 'file:' ? async () => {
-            const keys = compatiblePins
-              .map((c) => selectionKey(catalog, c))
-              .filter((k): k is string => !!k);
-            if (!keys.length) return;
-            await copyLink(spotterURL(location.href, keys, sex, recallMode));
-          } : undefined}
+          onCopySpotter={pinKeys && location.protocol !== 'file:'
+            ? () => copyLink(spotterURL(location.href, pinKeys, sex, recallMode, bones))
+            : undefined}
           onClose={closeOverlay}
         />
       )}
@@ -2291,9 +2289,8 @@ export default function Home() {
           </p>
           <p>
             Choose Systems to separate layers in 3D and adjust the Spread slider. Open the movement menu to pull
-            a system, organ, or individual part by hand.
-            when you drag, undo a move or restore moved parts. Drag the background to orbit. Choose Reassemble
-            to bring the parts back together.
+            a system, organ, or individual part by hand, undo a move or restore moved parts.
+            Drag the background to orbit. Choose Body to bring the parts back together.
           </p>
           {!bones && (
             <>

@@ -4,7 +4,9 @@ Open a lab and select **Name highlighted structures · Scored quiz** to start be
 
 In Explore, the inspector offers a scored quiz when a related lab uses a selected mesh as an answer. For example, select the right kidney on the male model and scroll to **Study in a lab**. The quiz covers the full lab. Opening it leaves the saved reading position intact.
 
-Explore labels clear when you enter a lab. Moving a structure during a guided lesson identifies the target in the study panel. In Explore, tap to identify it. A quiz waits for its complete model before accepting answers.
+Explore labels clear when you enter a lab. Moving a structure during a guided lesson identifies the target in the study panel. In Explore, tapping or completing a drag selects the structure. A quiz waits for its complete model before accepting answers.
+
+Saved spotters use the selected model and keep their original structure IDs when shared. Review all missed removes correct responses from each source lab’s missed list while preserving scores and reading progress.
 
 Course styles load with the first course or study view. Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 

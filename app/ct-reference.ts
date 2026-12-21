@@ -1,4 +1,4 @@
-import type { SceneState } from "./anatomy.ts";
+import { isOuterSkin, type Part, type SceneState } from "./anatomy.ts";
 
 // CT is registered to an assembled reference. Never imply a displaced
 // structure or an illustrative marker was segmented in the scan.
@@ -29,4 +29,29 @@ export function ctFootprint(
     cx: (left + right) / 2,
     cy: (top + bottom) / 2,
   };
+}
+
+// Match the renderer's axial bounds for assembled anatomy. Both the CT
+// viewer and the initial cut need the same padding and skin exclusions.
+export function axialBounds(parts: Map<string, Part>, ids: string[]) {
+  const visible = ids.map(id => parts.get(id)).filter((p): p is Part => !!p);
+  const solid = visible.some(p => !isOuterSkin(p));
+  let lo = Infinity, hi = -Infinity;
+  for (const p of visible) {
+    if (solid && isOuterSkin(p)) continue;
+    lo = Math.min(lo, p.bounds[0][1]);
+    hi = Math.max(hi, p.bounds[1][1]);
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+  const pad = Math.max(0.002, (hi - lo) * 0.01);
+  return { lo: lo - pad, hi: hi + pad };
+}
+
+export function initialCut(parts: Map<string, Part>, visible: string[], scene: SceneState) {
+  if (!scene.selected.length || !canPairCT(scene, false)) return 0.55;
+  const body = axialBounds(parts, visible);
+  const target = axialBounds(parts, scene.selected);
+  if (!body || !target) return 0.55;
+  const center = (target.lo + target.hi) / 2;
+  return Math.min(1, Math.max(0, (center - body.lo) / (body.hi - body.lo)));
 }

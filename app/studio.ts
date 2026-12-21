@@ -2,6 +2,7 @@ import { searchView } from './common-names.ts';
 import type { Concept } from './anatomy';
 import { defaultVisible, explanation, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
 import { displayName } from './discovery.ts';
+import { selectionKey } from './explorer-state.ts';
 import { findNeighbors } from './neighbors.ts';
 import type { Practical, PracticalStep, PracticalQuestion } from './practicals';
 
@@ -69,7 +70,7 @@ export function visibleIds(atlas: Atlas, scene: SceneState) {
     .map((p) => p.id);
 }
 export type Attempt = { ok: boolean; label: string; option?: number };
-export type LessonSet = Practical & { modules?: Practical[]; round?: number };
+export type LessonSet = Practical & { modules?: Practical[]; round?: number; spotterKeys?: string[] };
 export type Session = {
   lesson: LessonSet;
   phase: 'learn' | 'quiz' | 'results';
@@ -191,6 +192,7 @@ export function spotterSet(atlas: Atlas, concepts: Concept[]): LessonSet {
   const partMap = new Map(atlas.parts.map((p) => [p.id, p]));
   const visible = new Set(defaultVisible(sex));
   const valid = concepts.filter((c) => c.elements.length > 0 && c.elements.every((id) => partMap.has(id)));
+  const keys = valid.map(c => selectionKey(atlas, c));
   const allSaved = [...new Set(valid.flatMap((c) => c.elements))];
   const questions = valid.map((c) => {
     const label = displayName(c.name);
@@ -201,6 +203,7 @@ export function spotterSet(atlas: Atlas, concepts: Concept[]): LessonSet {
     const angle = view === 'back' ? 180 : view === 'front' ? 0 : 25;
     return {
       prompt: `Identify the ${label}.`,
+      recallPrompt: 'Name the highlighted structure.',
       answer: label,
       correctIds: c.elements,
       only,
@@ -211,6 +214,7 @@ export function spotterSet(atlas: Atlas, concepts: Concept[]): LessonSet {
   });
   return {
     id: 'spotter',
+    spotterKeys: keys.every((key): key is string => !!key) ? keys : undefined,
     title: 'Saved structures spotter',
     summary: `${questions.length} saved structure${questions.length === 1 ? '' : 's'}`,
     minutes: Math.max(2, Math.ceil(questions.length * 0.75)),
@@ -231,7 +235,7 @@ export function missedReviewSet(
   for (const unit of units) {
     const misses = records[unit.id]?.misses;
     if (!Array.isArray(misses) || !misses.length) continue;
-    for (const qIdx of misses) {
+    for (const qIdx of new Set(misses)) {
       if (Number.isInteger(qIdx) && qIdx >= 0 && qIdx < unit.questions.length) {
         pairs.push({ unit, qIdx });
       }

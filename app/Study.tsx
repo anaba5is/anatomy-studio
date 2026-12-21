@@ -120,7 +120,7 @@ export function Study({
   const referenced = sourceLesson(run);
   const path = orderedLabs.filter((u) => !maleOnly || u.sex === 'male');
   const block = chapterFor(referenced.id);
-  const nextUnit = lesson.modules ? undefined : path[path.indexOf(lesson) + 1];
+  const nextUnit = !lesson.steps.length || lesson.modules ? undefined : path[path.indexOf(lesson) + 1];
   const nextBlock = chapterFor(nextUnit?.id);
   const newBlock = nextBlock?.id !== block?.id;
   const [reviewing, setReviewing] = useState(false);
@@ -317,9 +317,11 @@ export function Study({
     labId: referenced.id,
     labTitle: referenced.title,
     phase,
-    step: isResult ? undefined : index + 1,
+    step: isResult ? undefined : isLearn ? index + 1 : questionIndex + 1,
     stepTitle: isLearn ? step?.title : q?.answer,
-    deepLink: typeof location !== 'undefined' ? location.href : '',
+    deepLink: lesson.modules
+      ? new URL('?practical=' + encodeURIComponent(referenced.id) + '&quiz=1', location.href).href
+      : location.href,
   });
 
   return (
@@ -454,7 +456,7 @@ export function Study({
                 ? isResult
                   ? lesson.title
                   : referenced.region
-                : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
+                : !lesson.steps.length ? lesson.title : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
             </span>
             {drills.length > 0 && (
               <button ref={practiceButton} className="drill-launch" disabled={!ready}
@@ -736,7 +738,7 @@ export function Study({
             <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
               Report an inaccuracy
             </a>
-            {!lesson.modules && !nextUnit && (
+            {!!lesson.steps.length && !lesson.modules && !nextUnit && (
               <button className="next-unit" onClick={() => transition(begin(mixedSet(path), 'quiz'))}>
                 Cumulative practical <ArrowRight />
               </button>
@@ -907,7 +909,7 @@ export function Study({
             onClick={() =>
               transition(
                 begin(
-                  lesson.modules && !missed.length ? mixedSet(path, (lesson.round ?? 0) + 1) : lesson,
+                  lesson.id === 'mixed' && !missed.length ? mixedSet(path, (lesson.round ?? 0) + 1) : lesson,
                   'quiz',
                   0,
                   missed.length ? missed : undefined,
@@ -918,9 +920,9 @@ export function Study({
             <RotateCcw />{' '}
             {missed.length
               ? `Retry ${missed.length} missed`
-              : lesson.modules
+              : lesson.id === 'mixed'
                 ? 'New cumulative round'
-                : 'Retake practical'}
+                : lesson.id === 'missed-review' ? 'Repeat review' : 'Retake practical'}
           </button>
         ) : (
           <>

@@ -151,18 +151,16 @@ export function Details({
   const [revealedFacts, setRevealedFacts] = useState(false);
   useEffect(() => {
     setRevealedFacts(false);
-  }, [concept.id]);
+  }, [concept]);
   const toggleSelfTest = () => {
-    setSelfTest((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('anatomy-studio:self-test', next ? '1' : '0');
-      } catch {
-        // Ignore private browsing storage errors.
-      }
-      if (!next) setRevealedFacts(false);
-      return next;
-    });
+    const next = !selfTest;
+    setSelfTest(next);
+    setRevealedFacts(false);
+    try {
+      localStorage.setItem('anatomy-studio:self-test', next ? '1' : '0');
+    } catch {
+      // Self-test remains usable when storage is disabled.
+    }
   };
   const dragStart = useRef<number | null>(null);
   const swiped = useRef(false);
