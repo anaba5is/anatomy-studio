@@ -38,6 +38,7 @@
   }
   .studio .separation {
     background-color: color-mix(in srgb, var(--glass-base), var(--ink) 4%);
+    border-radius: 14px;
   }
 }
 
@@ -55,9 +56,12 @@
 .mode-tabs {
   padding: 3px;
 }
-.studio :is(.mode-tabs, .body-picker, .top-actions, .tools, .lab-tools, .slice-bar) button,
-.studio .layout-choice {
+.studio :is(.mode-tabs, .body-picker, .top-actions, .tools, .lab-tools, .slice-bar) button {
   border-radius: 13px;
+}
+.studio .separation button,
+.studio .layout-choice {
+  border-radius: 10px;
 }
 .studio .mode-tabs button,
 .studio .layout-choice,
@@ -82,41 +86,61 @@
 .studio :is(.mode-tabs, .body-picker, .separation) button[aria-pressed='true'] svg {
   color: var(--accent);
 }
-/* Preserve the full hit area while drawing a thinner track. */
+/* Precision hairline track (Geist / Linear) with generous touch thumb on coarse pointers. */
 @media (forced-colors: none) {
   .spacing input {
     appearance: none;
     -webkit-appearance: none;
     background: transparent;
-    --track: linear-gradient(to right, var(--teal) var(--spread), var(--line-strong) var(--spread));
-    --thumb-shadow: 0 1px 4px #0003, 0 0 0 1px #0001;
+    --track: linear-gradient(to right, color-mix(in srgb, var(--ink) 78%, transparent) var(--spread), var(--line-strong) var(--spread));
+    --thumb-shadow: 0 0 0 2px var(--surface), 0 1px 3px #0004;
   }
   .spacing input::-webkit-slider-runnable-track {
-    height: 5px;
+    height: 2px;
     background: var(--track);
-    border-radius: 5px;
+    border-radius: 2px;
   }
   .spacing input::-webkit-slider-thumb {
     -webkit-appearance: none;
-    margin-top: -7px;
-    width: 19px;
-    height: 19px;
+    margin-top: -5px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: white;
+    background: var(--ink);
     box-shadow: var(--thumb-shadow);
+    transition: transform 0.12s ease;
+  }
+  .spacing input:hover::-webkit-slider-thumb,
+  .spacing input:active::-webkit-slider-thumb {
+    transform: scale(1.18);
   }
   .spacing input::-moz-range-track {
-    height: 5px;
+    height: 2px;
     background: var(--track);
-    border-radius: 5px;
+    border-radius: 2px;
   }
   .spacing input::-moz-range-thumb {
-    width: 19px;
-    height: 19px;
+    width: 12px;
+    height: 12px;
     border: none;
     border-radius: 50%;
-    background: white;
+    background: var(--ink);
     box-shadow: var(--thumb-shadow);
+  }
+  @media (pointer: coarse) {
+    .spacing input::-webkit-slider-runnable-track,
+    .spacing input::-moz-range-track {
+      height: 3px;
+    }
+    .spacing input::-webkit-slider-thumb {
+      margin-top: -7.5px;
+      width: 18px;
+      height: 18px;
+    }
+    .spacing input::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 @media (max-width: 1050px) {

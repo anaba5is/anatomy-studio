@@ -218,18 +218,19 @@ export function SeparationDock({
   const moved = Object.keys(scene.offsets ?? {}).length;
   const mode = scene.pan ? 'Pan' : open && scene.moveParts ? 'Move ' + grabScope : 'Orbit';
   const expanded = open || percent > 0;
+  const canUndo = !!scene.moveHistory?.length;
   return (
     <div className="dissection-tools">
       <div className={`separation float${expanded ? ' is-spread' : ' is-compact'}`} role="group" aria-label="Anatomy layout">
         <div className="layout-modes">
           <button
             className="layout-choice"
-            title="Reassemble and restore all parts (1)"
+            title={open ? 'Reassemble body and restore moved parts (1)' : 'Assembled body (1)'}
             aria-pressed={!open && scene.explode === 0}
             onClick={() => change(0)}
           >
-            {open ? <RotateCcw /> : <Box />}
-            <span>{open ? 'Reassemble' : 'Body'}</span>
+            <Box />
+            <span>Body</span>
           </button>
           <button
             className="layout-choice"
@@ -242,36 +243,13 @@ export function SeparationDock({
             <span>{canGroup ? grouped : 'Separate'}</span>
           </button>
         </div>
-        <ToolMenu className="movement-menu" label={'Movement controls · ' + mode} trigger={
-          <>{scene.pan ? <Hand /> : open && scene.moveParts ? <Move /> : <Orbit />}
-            <span>{mode}</span><ChevronDown /></>
-        }>
-          <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
-            <Orbit /> Orbit {mode === 'Orbit' && <Check />}
-          </button>
-          {(['system', 'organ', 'part'] as const).map(scope => (
-            <button key={scope} aria-pressed={mode === 'Move ' + scope}
-              onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
-              <Move /> Move {scope} {mode === 'Move ' + scope && <Check />}
-            </button>
-          ))}
-          {!!(scene.moveHistory?.length || scene.redoHistory?.length || moved || scene.anchor?.length) && (
-            <>
-              <hr />
-              <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> Undo move</button>
-              <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> Redo move</button>
-              <button disabled={!moved && !scene.anchor?.length} onClick={restore}>
-                <RotateCcw /> Restore moved parts
-              </button>
-            </>
-          )}
-        </ToolMenu>
         {expanded && (
           <div className="spacing">
-            <label htmlFor="spread-anatomy">Spread</label>
+            <label className="spread-label" htmlFor="spread-anatomy">Spread</label>
             <input
               id="spread-anatomy"
               type="range"
+              aria-label="Spread anatomy"
               aria-valuetext={percent + '% spread'}
               min="0"
               max="100"
@@ -283,6 +261,37 @@ export function SeparationDock({
             <output>{percent}%</output>
           </div>
         )}
+        <div className="dock-actions">
+          <ToolMenu className="movement-menu" label={'Movement controls · ' + mode} trigger={
+            <>{scene.pan ? <Hand /> : open && scene.moveParts ? <Move /> : <Orbit />}
+              <span>{mode}</span><ChevronDown /></>
+          }>
+            <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
+              <Orbit /> Orbit {mode === 'Orbit' && <Check />}
+            </button>
+            {(['system', 'organ', 'part'] as const).map(scope => (
+              <button key={scope} aria-pressed={mode === 'Move ' + scope}
+                onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
+                <Move /> Move {scope} {mode === 'Move ' + scope && <Check />}
+              </button>
+            ))}
+            {!!(scene.moveHistory?.length || scene.redoHistory?.length || moved || scene.anchor?.length) && (
+              <>
+                <hr />
+                <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> Undo move</button>
+                <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> Redo move</button>
+                <button disabled={!moved && !scene.anchor?.length} onClick={restore}>
+                  <RotateCcw /> Restore moved parts
+                </button>
+              </>
+            )}
+          </ToolMenu>
+          {canUndo && (
+            <IconButton className="dock-undo" title="Undo last move" onClick={undo}>
+              <Undo2 />
+            </IconButton>
+          )}
+        </div>
       </div>
     </div>
   );
