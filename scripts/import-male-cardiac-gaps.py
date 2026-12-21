@@ -11,7 +11,10 @@ Coordinates use millimeters in the shipped BodyParts3D frame (+X left,
 import gzip
 import json
 import sys
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 import trimesh
@@ -26,7 +29,7 @@ parts = {p["id"]: p for p in atlas["parts"]}
 
 def points(key):
     p = parts["FJ" + str(key)]
-    data = (base / Path(atlas["chunks"][p["chunk"]]["url"]).name).read_bytes()
+    data = read_chunk(base / Path(atlas["chunks"][p["chunk"]]["url"]).name)
     return (
         np.frombuffer(data, "<f4", 3 * p["vertexCount"], p["positions"])
         .reshape(-1, 3)

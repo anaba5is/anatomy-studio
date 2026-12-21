@@ -13,7 +13,10 @@ All fitting calculations use millimeters. No source mesh is overwritten.
 import argparse
 import json
 from itertools import pairwise
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt, map_coordinates
@@ -33,7 +36,7 @@ def get(p):
     q = parts[p]
     k = q["chunk"]
     if k not in cached:
-        cached[k] = (base / Path(meta["chunks"][k]["url"]).name).read_bytes()
+        cached[k] = read_chunk(base / Path(meta["chunks"][k]["url"]).name)
     return cached[k]
 
 

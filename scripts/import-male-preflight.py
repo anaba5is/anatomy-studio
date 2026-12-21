@@ -6,7 +6,10 @@ stress test, not anatomical evidence for a placement or a donor sex.
 """
 
 import json
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import bpy
 import numpy as np
@@ -18,7 +21,7 @@ atlas = json.loads((models / "atlas.json").read_text())
 
 def mesh(number):
     p = next(part for part in atlas["parts"] if part["id"] == f"FJ{number}")
-    raw = (models / Path(atlas["chunks"][p["chunk"]]["url"]).name).read_bytes()
+    raw = read_chunk(models / Path(atlas["chunks"][p["chunk"]]["url"]).name)
     v = (
         np.frombuffer(raw, "<f4", 3 * p["vertexCount"], p["positions"])
         .reshape(-1, 3)
@@ -150,7 +153,7 @@ def splanchnic():
 
     @lru_cache(None)
     def chunk(url):
-        return (models / Path(url).name).read_bytes()
+        return read_chunk(models / Path(url).name)
 
     def tree(p, c):
         raw = chunk(c["url"])

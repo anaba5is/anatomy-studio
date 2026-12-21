@@ -9,7 +9,10 @@ import hashlib
 import json
 import struct
 import sys
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import nibabel as nib
 import numpy as np
@@ -35,9 +38,7 @@ class Model:
         p = self.parts[key]
         i = p["chunk"]
         if i not in self.buffers:
-            self.buffers[i] = (
-                base / Path(self.atlas["chunks"][i]["url"]).name
-            ).read_bytes()
+            self.buffers[i] = read_chunk(base / Path(self.atlas["chunks"][i]["url"]).name)
         data = self.buffers[i]
         pos = np.frombuffer(data, "<f4", 3 * p["vertexCount"], p["positions"]).reshape(
             -1, 3

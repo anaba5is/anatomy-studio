@@ -6,9 +6,11 @@
 Run after import-zanatomy-knee-source.py with uv run scripts/import-zanatomy-joints.py /tmp/knees.npz.
 """
 
-from pathlib import Path
-import sys
 import runpy
+from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
+import sys
 import gzip
 import json
 import numpy as np
@@ -36,7 +38,7 @@ names = {
 
 def load_mesh(number):
     p = next(p for p in atlas["parts"] if p["id"] == f"FJ{number}")
-    buf = (BASE / Path(atlas["chunks"][p["chunk"]]["url"]).name).read_bytes()
+    buf = read_chunk(BASE / Path(atlas["chunks"][p["chunk"]]["url"]).name)
     v = (
         np.frombuffer(buf, "<f4", 3 * p["vertexCount"], p["positions"])
         .reshape(-1, 3)

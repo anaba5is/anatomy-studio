@@ -2,7 +2,10 @@
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/validate-knee-surfaces.py [-- --built]
 """
 import json
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 import sys
 import numpy as np
 from mathutils.bvhtree import BVHTree
@@ -18,7 +21,7 @@ if not built:
 
 def surface(part):
     chunk=atlas['chunks'][part['chunk']]
-    raw=(models/Path(chunk['url']).name).read_bytes()
+    raw=read_chunk(models/Path(chunk['url']).name)
     def array(kind,count,offset):
         return np.frombuffer(raw,kind,count,offset).reshape(-1,3)
     xyz=array('<f4',part['vertexCount']*3,part['positions'])

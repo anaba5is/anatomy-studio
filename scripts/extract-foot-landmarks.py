@@ -4,7 +4,10 @@ Run from the project root. No scene data is saved.
 """
 
 import bpy, runpy, numpy as np, json
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 z = runpy.run_path("scripts/import-zanatomy-nerves.py")
 for n in ("Oesophagus", "Oesophagus-profile"):
@@ -12,7 +15,7 @@ for n in ("Oesophagus", "Oesophagus-profile"):
     if o:
         bpy.data.objects.remove(o, do_unlink=True)
 a = json.loads(z["ATLAS_PATH"].read_text())
-bs = [(z["MODELS_DIR"] / Path(c["url"]).name).read_bytes() for c in a["chunks"]]
+bs = [read_chunk(z["MODELS_DIR"] / Path(c["url"]).name) for c in a["chunks"]]
 deps = bpy.context.evaluated_depsgraph_get()
 src = []
 dst = []

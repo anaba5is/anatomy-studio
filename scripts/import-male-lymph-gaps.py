@@ -14,7 +14,10 @@ points below are traced from BP3D mesh cross-sections in mm (+X patient left,
 import gzip
 import json
 import sys
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 import trimesh
@@ -33,7 +36,7 @@ def mesh(key):
     p = lookup[key]
     i = p["chunk"]
     if i not in buffers:
-        buffers[i] = (base / Path(atlas["chunks"][i]["url"]).name).read_bytes()
+        buffers[i] = read_chunk(base / Path(atlas["chunks"][i]["url"]).name)
     return np.frombuffer(
         buffers[i], "<f4", 3 * p["vertexCount"], p["positions"]
     ).reshape(-1, 3).astype(float) * 1000, np.frombuffer(

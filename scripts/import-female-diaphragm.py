@@ -16,6 +16,8 @@ import json
 import runpy
 from pathlib import Path
 
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
+
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import Delaunay
@@ -216,7 +218,7 @@ def main():
         assert part["indices"] + part["indexCount"] * 4 == old["bytes"]
         if args.apply:
             path = models / "organs-female.bin"
-            trimmed = path.read_bytes()[: part["positions"]]
+            trimmed = read_chunk(path)[: part["positions"]]
             packed = gzip.compress(trimmed, mtime=0)
             old.update(bytes=len(trimmed), gzipBytes=len(packed))
             path.write_bytes(trimmed)

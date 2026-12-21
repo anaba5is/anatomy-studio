@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import gzip
 import json
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import bmesh
 import bpy
@@ -700,7 +703,7 @@ def main():
             bpy.data.objects.remove(o, do_unlink=True)
 
     atlas = json.loads(ATLAS_PATH.read_text())
-    chunk_bufs = [(MODELS_DIR / Path(c["url"]).name).read_bytes() for c in atlas["chunks"]]
+    chunk_bufs = [read_chunk(MODELS_DIR / Path(c["url"]).name) for c in atlas["chunks"]]
     depsgraph = bpy.context.evaluated_depsgraph_get()
 
     # 1. Compute landmark alignment (exact same 10 thoracic landmarks as import-zanatomy-thorax.py)

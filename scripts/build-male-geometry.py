@@ -6,7 +6,10 @@ import json
 import subprocess
 import tempfile
 from functools import lru_cache
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 import trimesh
@@ -23,7 +26,7 @@ chunks = atlas["chunks"] + [thorax["chunk"]]
 
 @lru_cache(None)
 def buffer(i):
-    return (models / Path(chunks[i]["url"]).name).read_bytes()
+    return read_chunk(models / Path(chunks[i]["url"]).name)
 
 
 @lru_cache(None)

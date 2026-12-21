@@ -16,7 +16,10 @@ BodyParts3D, © The Database Center for Life Science, CC BY 4.0.
 import gzip
 import json
 import sys
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 import trimesh
@@ -55,7 +58,7 @@ def points(number):
     file = Path(atlas["chunks"][p["chunk"]]["url"]).name
     return (
         np.frombuffer(
-            (models / file).read_bytes(), "<f4", 3 * p["vertexCount"], p["positions"]
+            read_chunk(models / file), "<f4", 3 * p["vertexCount"], p["positions"]
         )
         .reshape(-1, 3)
         .astype(float)

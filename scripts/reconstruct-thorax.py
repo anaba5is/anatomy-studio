@@ -8,7 +8,10 @@ Widths and attachment sites are modelling choices, not measurements.
 See docs/male-guides.md for sources and limitations.
 """
 
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 import json, gzip
 import numpy as np
 import trimesh
@@ -24,7 +27,7 @@ records = {p["id"]: p for p in atlas["parts"]}
 
 def mesh(key):
     p = records["FJ" + str(key)]
-    buf = (base / Path(atlas["chunks"][p["chunk"]]["url"]).name).read_bytes()
+    buf = read_chunk(base / Path(atlas["chunks"][p["chunk"]]["url"]).name)
     v = np.frombuffer(buf, "<f4", p["vertexCount"] * 3, p["positions"]).reshape(-1, 3)
     f = np.frombuffer(buf, "<u4", p["indexCount"], p["indices"]).reshape(-1, 3)
     return trimesh.Trimesh(v.astype(float) * 1000, f, process=False)

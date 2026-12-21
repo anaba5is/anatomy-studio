@@ -16,7 +16,10 @@ import sys
 import gzip
 import json
 import re
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 from scipy import ndimage as nd
@@ -885,7 +888,7 @@ def main():
     atlas = json.loads(atlas_path.read_text())
 
     chunk_bytes = [
-        bytearray((MODELS_DIR / Path(c["url"]).name).read_bytes())
+        bytearray(read_chunk(MODELS_DIR / Path(c["url"]).name))
         for c in atlas["chunks"]
     ]
 

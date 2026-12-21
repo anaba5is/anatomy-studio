@@ -20,7 +20,10 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt, map_coordinates
@@ -45,7 +48,7 @@ class AtlasReader:
     def _buf(self, chunk_idx: int) -> bytes:
         if chunk_idx not in self._bufs:
             fname = Path(self.data["chunks"][chunk_idx]["url"]).name
-            self._bufs[chunk_idx] = (MODELS / fname).read_bytes()
+            self._bufs[chunk_idx] = read_chunk(MODELS / fname)
         return self._bufs[chunk_idx]
 
     def mesh_mm(self, pid: str) -> tuple[np.ndarray, np.ndarray]:

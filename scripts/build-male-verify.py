@@ -5,7 +5,10 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python sc
 import gzip
 import json
 from functools import lru_cache
+import runpy
 from pathlib import Path
+
+read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
 import numpy as np
 from mathutils.bvhtree import BVHTree
@@ -17,7 +20,7 @@ atlas = json.loads((folder / "atlas.json").read_text())
 
 @lru_cache(None)
 def chunk(url):
-    return (folder / Path(url).name).read_bytes()
+    return read_chunk(folder / Path(url).name)
 
 
 def read(p, path=None):
