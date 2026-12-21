@@ -1,0 +1,15 @@
+{
+  "name": "anatomy-studio",
+  "compatibility_date": "2026-12-21",
+  "assets": {
+    "directory": "./dist"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "anatomystudio.org",
+      "custom_domain": true
+    }
+  ]
+}
