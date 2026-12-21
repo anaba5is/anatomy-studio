@@ -99,7 +99,7 @@ export function SanView() {
         className="ref-link"
         href="https://doi.org/10.1002/ar.21379"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
       >
         Chandler et al. · Histology
       </a>
@@ -107,7 +107,7 @@ export function SanView() {
         className="ref-link"
         href="https://github.com/mccsssk2/Human-Sinoatrial-Node-Anatomical-Model/tree/c902033916f3fdec96b9a0653ceed6602577dc5f"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
       >
         Kharche · Original SAN data · GPLv3
       </a>

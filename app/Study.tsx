@@ -48,7 +48,7 @@ function Sources({ lesson }: { lesson: Practical }) {
         <BookOpen /> Reading &amp; references <ChevronDown />
       </summary>
       {lesson.sources.map((s) => (
-        <a target="_blank" rel="noreferrer" key={s.url} href={s.url}>
+        <a target="_blank" rel="noopener noreferrer" key={s.url} href={s.url}>
           {s.title}
         </a>
       ))}
@@ -690,7 +690,7 @@ export function Study({
               </details>
             )}
             <Sources lesson={lesson} />
-            <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+            <a className="ref-link" href={reportUrl} target="_blank" rel="noopener noreferrer">
               Report an inaccuracy
             </a>
           </div>
@@ -735,7 +735,7 @@ export function Study({
               </details>
             ))}
             {!lesson.modules && lesson.sources.length > 0 && <Sources lesson={lesson} />}
-            <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+            <a className="ref-link" href={reportUrl} target="_blank" rel="noopener noreferrer">
               Report an inaccuracy
             </a>
             {!!lesson.steps.length && !lesson.modules && !nextUnit && (
@@ -871,7 +871,7 @@ export function Study({
             {response && (
               <>
                 {referenced.sources.length > 0 && <Sources lesson={referenced} />}
-                <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
+                <a className="ref-link" href={reportUrl} target="_blank" rel="noopener noreferrer">
                   Report an inaccuracy
                 </a>
               </>

@@ -6,6 +6,7 @@ import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
+import { readProgressRecords } from '../app/curriculum.ts';
 import {
   begin,
   beginRecall,
@@ -284,6 +285,7 @@ try {
   writeLocal('lessons', records);
   assert.equal(data.get('lessons'), 'unrelated');
   assert.deepEqual(JSON.parse(data.get('atlas.studio.lessons')), records);
+  assert.deepEqual(readProgressRecords(), records);
   const local = readLocal('lessons', {});
   local[first].misses.pop();
   assert.deepEqual(readLocal('lessons', {}), records);
@@ -292,8 +294,15 @@ try {
   assert.deepEqual(readLocal('pins', {}), { male: ['m'], female: ['f'] });
   writeLocal('dark', false);
   assert.equal(readLocal('dark', true), false);
+  writeLocal('lessons', { [first]: { score: '<invalid>' }, [second]: { step: 2 }, removed: { score: 1 } });
+  assert.deepEqual(readProgressRecords(), { [second]: { step: 2 } });
+  writeLocal('lessons', { app: 'other', records });
+  assert.deepEqual(readProgressRecords(), {});
+  writeLocal('lessons', []);
+  assert.deepEqual(readProgressRecords(), {});
   data.set('atlas.studio.lessons', '{');
   assert.deepEqual(readLocal('lessons', {}), {});
+  assert.deepEqual(readProgressRecords(), {});
   mockStorage({
     getItem() {
       throw new Error('Storage disabled');
@@ -304,6 +313,7 @@ try {
   });
   assert.doesNotThrow(() => writeLocal('lessons', records));
   assert.deepEqual(readLocal('lessons', {}), {});
+  assert.deepEqual(readProgressRecords(), {});
 } finally {
   if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
   else delete globalThis.localStorage;

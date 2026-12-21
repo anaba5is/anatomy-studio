@@ -114,7 +114,7 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
           className="ref-link"
           href={"https://teachmeanatomy.info/" + route.source}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
         >
           TeachMeAnatomy
         </a>

@@ -9,8 +9,15 @@
 .vercel/
 .wrangler/
 
-# Keep local agent instructions and review prompts out of the public repo
+# Private cross-agent workspace. Keep legacy note paths ignored if recreated.
+/.studio-local/
 AGENTS.md
 CLAUDE.md
+CLAUDE.local.md
 GEMINI.md
-docs/gemini-review.md
+/docs/gemini-review.md
+/docs/male-perfection-split-plan.md
+
+# Private development configuration
+/.claude/settings.local.json
+/.dev.vars*

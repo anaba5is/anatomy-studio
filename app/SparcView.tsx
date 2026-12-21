@@ -126,7 +126,7 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         className="ref-link"
         href="https://doi.org/10.26275/tjzi-muqm"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
       >
         Lin et al. · SPARC 426 v7 · CC BY 4.0
       </a>

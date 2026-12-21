@@ -190,6 +190,10 @@ export function Library({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !onRestore) return;
+    if (file.size > 512 * 1024) {
+      showBackupNote('Backup file exceeds 512 KB');
+      return;
+    }
     try {
       const parsed = parseProgressBackup(JSON.parse(await file.text()));
       if (!parsed) throw new Error('Invalid');
@@ -566,7 +570,7 @@ export function Library({
           <a
             href="https://github.com/anaba5is/anatomy-studio/blob/main/docs/course-map.md"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             Course map
           </a>
@@ -613,7 +617,7 @@ function References({ sources }: { sources: { title: string; url: string }[] }) 
     <div className="reading-references">
       <h3>Further reading</h3>
       {sources.map((s) => (
-        <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+        <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">
           {s.title}
         </a>
       ))}

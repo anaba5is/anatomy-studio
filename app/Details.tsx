@@ -453,7 +453,7 @@ export function Details({
         </dd>
       </dl>
       <div className="source-links">
-        <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
+        <a className="ref-link" href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank">
           Sources and licenses
         </a>
         <a
@@ -467,7 +467,7 @@ export function Details({
             provenance: `${prov.label} · ${actual}`,
             deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
           })}
-          rel="noreferrer"
+          rel="noopener noreferrer"
           target="_blank"
         >
           Report an inaccuracy
@@ -641,7 +641,7 @@ export function Details({
                       : 'You selected ' + displayName(partLookup.get(scene.selected[0])!.name) + '. Try another landmark.'}</p>}
                   </div>
                   <button type="button" onClick={onRestorePath}>Return to diagram</button>
-                  <a className="ref-link" href={practice.source} target="_blank" rel="noreferrer">Anatomy reference</a>
+                  <a className="ref-link" href={practice.source} target="_blank" rel="noopener noreferrer">Anatomy reference</a>
                 </> : <button type="button" onClick={() => onPractice(practice.options)}>Practice without markers</button>}
               </section>
             )}
@@ -650,14 +650,14 @@ export function Details({
                 <summary>{check[0]}</summary>
                 <p>{check[1]}</p>
                 {activeTopic && checkSources[activeTopic.id] && (
-                  <a className="ref-link" target="_blank" rel="noreferrer" href={checkSources[activeTopic.id]}>
+                  <a className="ref-link" target="_blank" rel="noopener noreferrer" href={checkSources[activeTopic.id]}>
                     Anatomy reference
                   </a>
                 )}
               </details>
             )}
             {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
-            {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source}</a>)}
+            {readings.map(n=><a className="ref-link" target="_blank" rel="noopener noreferrer" key={n.url} href={n.url}>{n.source}</a>)}
           </>
         ) : card ? (
           <>
@@ -723,7 +723,7 @@ export function Details({
             )}
             {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
             {card.reading && (
-              <a className="ref-link" href={card.reading.url} target="_blank" rel="noreferrer">
+              <a className="ref-link" href={card.reading.url} target="_blank" rel="noopener noreferrer">
                 {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title}
               </a>
             )}
@@ -743,7 +743,7 @@ export function Details({
           </>
         )}
         {note && (
-          <a className="ref-link" href={note.url} rel="noreferrer" target="_blank">
+          <a className="ref-link" href={note.url} rel="noopener noreferrer" target="_blank">
             {note.url.includes('openstax') ? 'OpenStax' : 'Specimen notes'}
           </a>
         )}

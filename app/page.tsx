@@ -115,6 +115,7 @@ import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { ModelProgress, useModel } from './model-resource';
 import { canPairCT, initialCut } from './ct-reference';
+import { readProgressRecords } from './curriculum';
 
 const EarStudy = lazy(() => import('./EarStudy'));
 const Details = lazy(() => import('./Details'));
@@ -182,7 +183,7 @@ export default function Home() {
   );
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
-  const [records, setRecords] = useState<RecordsByLesson>(() => readLocal('lessons', {}));
+  const [records, setRecords] = useState<RecordsByLesson>(readProgressRecords);
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
   const [reuseExplorer, setReuseExplorer] = useState(false);
@@ -2361,10 +2362,10 @@ export default function Home() {
           <p>The models are simplified for study. Do not use them for diagnosis or surgical planning.</p>
           <p className="dataset-credit">{source.credit}</p>
           <footer className="info-links">
-            <a href={source.download} rel="noreferrer" target="_blank">Dataset</a>
-            <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank" title="Credits and licenses">Credits</a>
-            <a href="https://github.com/anaba5is/anatomy-studio" rel="noreferrer" target="_blank">GitHub</a>
-            <a href="https://github.com/slorksmo/Human-Atlas" rel="noreferrer" target="_blank">Human Atlas</a>
+            <a href={source.download} rel="noopener noreferrer" target="_blank">Dataset</a>
+            <a href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank" title="Credits and licenses">Credits</a>
+            <a href="https://github.com/anaba5is/anatomy-studio" rel="noopener noreferrer" target="_blank">GitHub</a>
+            <a href="https://github.com/slorksmo/Human-Atlas" rel="noopener noreferrer" target="_blank">Human Atlas</a>
           </footer>
         </Modal>
       )}
