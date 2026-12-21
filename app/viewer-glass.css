@@ -250,9 +250,10 @@
 }
 .viewer-menu .tool-panel { top: calc(100% + 8px); }
 .movement-menu .tool-panel { bottom: calc(100% + 8px); }
-.studio .tool-panel button {
+.studio .tool-panel :is(button, a) {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: start;
   padding: 7px 10px;
   gap: 9px;
@@ -260,14 +261,16 @@
   min-height: 34px;
   font-size: 12.5px;
   color: var(--body);
+  text-decoration: none;
 }
-.tool-panel button:focus-visible { outline-offset: -2px; }
+.tool-panel :is(button, a):focus-visible { outline-offset: -2px; }
 .tool-panel hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
-.tool-panel button:hover:not(:disabled) { background: var(--over); color: var(--ink); }
+.tool-panel :is(button:not(:disabled), a):hover { background: var(--over); color: var(--ink); }
 .studio .tool-panel button[aria-pressed=true] { background: var(--glass-well); color: var(--ink); font-weight: 520; }
 .studio .tool-panel button[aria-pressed=true] svg:last-child { color: var(--accent); }
-.studio .tool-panel button svg { height: 16px; width: 16px; stroke-width: 1.65; color: inherit; }
-.tool-panel button svg + svg, .tool-panel kbd { margin-left: auto; }
+.studio .tool-panel :is(button, a) svg { height: 16px; width: 16px; stroke-width: 1.65; color: inherit; flex-shrink: 0; }
+.tool-panel :is(button, a) svg + svg, .tool-panel kbd { margin-left: auto; }
+.tool-panel .menu-ext { width: 13px; height: 13px; opacity: 0.55; }
 .studio .top-actions { gap: 2px; }
 .studio .top-actions .open-search {
   margin: 0;
@@ -289,7 +292,7 @@
 }
 .viewer-menu .tool-trigger svg { stroke-width: 2.5; }
 @media (pointer: coarse) {
-  .studio .tool-panel button { min-height: 42px; }
+  .studio .tool-panel :is(button, a) { min-height: 42px; }
   .tool-panel kbd { display: none; }
 }
 @media (max-height: 480px) {

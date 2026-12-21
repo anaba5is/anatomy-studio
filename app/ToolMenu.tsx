@@ -33,7 +33,7 @@ export function ToolMenu({ label, trigger, children, className }: {
             event.preventDefault();
             setOpen(true);
             requestAnimationFrame(() => {
-              const items = Array.from(panel.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+              const items = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []);
               (event.key === 'ArrowDown' ? items[0] : items[items.length - 1])?.focus();
             });
           }
@@ -45,8 +45,8 @@ export function ToolMenu({ label, trigger, children, className }: {
           dismiss();
         } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault();
-          const items = Array.from(panel.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
-          const index = items.indexOf(document.activeElement as HTMLButtonElement);
+          const items = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []);
+          const index = items.indexOf(document.activeElement as HTMLElement);
           const next = event.key === 'ArrowDown' ? index + 1 : index < 0 ? items.length - 1 : index - 1;
           items[(next + items.length) % items.length]?.focus();
         }
@@ -57,7 +57,7 @@ export function ToolMenu({ label, trigger, children, className }: {
       </button>
       {open && (
         <div ref={panel} id={id} className="tool-panel" role="group" aria-label={label}
-          onClick={event => { if ((event.target as Element).closest('button')) dismiss(); }}>
+          onClick={event => { if ((event.target as Element).closest('button, a')) dismiss(); }}>
           {children}
         </div>
       )}

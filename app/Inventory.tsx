@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Move,
   Orbit,
-  Hand,
   Check,
   Undo2,
   Redo2,
@@ -223,7 +222,7 @@ export function SeparationDock({
   const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
-  const mode = scene.pan ? 'Pan' : open && scene.moveParts ? 'Move ' + grabScope : 'Orbit';
+  const mode = open && scene.moveParts ? 'Move ' + grabScope : 'Orbit';
   const expanded = open || percent > 0;
   const canUndo = !!scene.moveHistory?.length;
   return (
@@ -270,14 +269,11 @@ export function SeparationDock({
         )}
         <div className="dock-actions">
           <ToolMenu className={`movement-menu${mode !== 'Orbit' ? ' is-active' : ''}`} label={'Movement controls · ' + mode} trigger={
-            <>{scene.pan ? <Hand /> : open && scene.moveParts ? <Move /> : <Orbit />}
+            <>{open && scene.moveParts ? <Move /> : <Orbit />}
               <span>{mode}</span><ChevronDown /></>
           }>
             <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
               <Orbit /> Orbit {mode === 'Orbit' ? <Check /> : <kbd>O</kbd>}
-            </button>
-            <button aria-pressed={mode === 'Pan'} onClick={() => update({ pan: true, moveParts: false, rotate: false })}>
-              <Hand /> Pan {mode === 'Pan' ? <Check /> : null}
             </button>
             {(
               [

@@ -10,7 +10,10 @@ import {
   Check,
   ChevronDown,
   BookOpen,
+  CircleHelp,
+  Code2,
   Ellipsis,
+  ExternalLink,
   Columns2,
   Compass,
   Copy,
@@ -184,11 +187,16 @@ export default function Home() {
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
   const [records, setRecords] = useState<RecordsByLesson>(readStoredProgressRecords);
-  const [hintDismissed, setHintDismissed] = useState(() => readLocal('hint', false));
+  const [showHint, setShowHint] = useState(() => readLocal('controlsHint', true));
+  const [infoTab, setInfoTab] = useState<'controls' | 'sources'>('controls');
   const [isTouch] = useState(() => matchMedia('(pointer: coarse)').matches);
-  const dismissHint = () => {
-    setHintDismissed(true);
-    writeLocal('hint', true);
+  const toggleHint = (next: boolean) => {
+    setShowHint(next);
+    writeLocal('controlsHint', next);
+  };
+  const openInfo = (tab: 'controls' | 'sources' = 'controls') => {
+    setInfoTab(tab);
+    setOverlay('info');
   };
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
@@ -212,9 +220,6 @@ export default function Home() {
   const [scene, setScene] = useState<SceneState>(() => initial(sex));
   const [recallMode, setRecallMode] = useState(false);
   const [chosen, setChosen] = useState<Concept | null>(null);
-  useEffect(() => {
-    if (chosen && !hintDismissed) dismissHint();
-  }, [chosen, hintDismissed]);
   const [draggingPart, setDraggingPart] = useState(false);
   const [hoverPreview, setHoverPreview] = useState<string[] | null>(null);
   const [selectionHistory, setSelectionHistory] = useState<{ items: Concept[]; index: number }>({
@@ -619,7 +624,7 @@ export default function Home() {
     }
   };
   const spinning = () => setScene((s) => ({ ...s, rotate: !s.rotate, pan: false }));
-  const panning = () => setScene((s) => ({ ...s, rotate: false, pan: !s.pan }));
+  const panning = () => setScene((s) => ({ ...s, rotate: false, moveParts: false, pan: !s.pan }));
   const toggleSlice = () =>
     setScene((s) => ({
       ...s,
@@ -1389,7 +1394,7 @@ export default function Home() {
     )
       return;
     if (compareMode) {
-      if (e.key === '?') setOverlay('info');
+      if (e.key === '?') openInfo('controls');
       return;
     }
     if (catalog && !run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
@@ -1504,7 +1509,7 @@ export default function Home() {
       }
     }
     if (e.key === '?') {
-      setOverlay('info');
+      openInfo('controls');
       return;
     }
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
@@ -1735,7 +1740,18 @@ export default function Home() {
                 {fullscreen ? <Minimize /> : <Maximize />} {fullscreen ? 'Exit full screen' : 'Full screen'}
               </button>
             )}
-            <button onClick={() => setOverlay('info')}><BookOpen /> Help and sources <kbd aria-hidden="true">?</kbd></button>
+            {!compareMode && !run && (
+              <button aria-pressed={showHint} onClick={() => toggleHint(!showHint)}>
+                <Info /> On-screen hint {showHint ? <Check /> : null}
+              </button>
+            )}
+            {compareMode && (
+              <button onClick={() => openInfo('sources')}><BookOpen /> About</button>
+            )}
+            <hr />
+            <a href="https://github.com/anaba5is/anatomy-studio" target="_blank" rel="noopener noreferrer">
+              <Code2 /> GitHub <ExternalLink className="menu-ext" aria-hidden="true" />
+            </a>
           </ToolMenu>
         </div>
       </header>
@@ -1803,7 +1819,7 @@ export default function Home() {
           preset={preset}
           selectedPreset={presetId}
           onClose={closeLayers}
-          onInfo={() => setOverlay('info')}
+          onInfo={() => openInfo('sources')}
           hidden={hidden.length}
           restore={() => setHidden([])}
           visibleCount={visible.length}
@@ -1871,11 +1887,11 @@ export default function Home() {
           <ChevronDown aria-hidden="true" />
         </label>
       </div>
-      <nav className="tools float" aria-label={'Camera controls'}>
-        <IconButton tooltip title="Zoom in (+)" onClick={() => command('in')}>
+      <nav className="tools float" aria-label={'Viewer controls'}>
+        <IconButton className="zoom-step" tooltip title="Zoom in (+)" onClick={() => command('in')}>
           <Plus />
         </IconButton>
-        <IconButton tooltip title="Zoom out (-)" onClick={() => command('out')}>
+        <IconButton className="zoom-step" tooltip title="Zoom out (-)" onClick={() => command('out')}>
           <Minus />
         </IconButton>
         <IconButton tooltip title="Fit to view (0)" onClick={() => command('fit')}>
@@ -1904,6 +1920,16 @@ export default function Home() {
         >
           <RotateCcw />
           {!run && <span>Reset</span>}
+        </IconButton>
+        <i />
+        <IconButton
+          tooltip
+          title="Controls & guide (?)"
+          label="Controls and guide"
+          onClick={() => openInfo('controls')}
+          active={overlay === 'info'}
+        >
+          <CircleHelp />
         </IconButton>
       </nav>
       {!run && chosen && catalog && (
@@ -2156,14 +2182,24 @@ export default function Home() {
             )}
           </div>
         )}
-        {!run && !deferExplorer && ready && !chosen && !hintDismissed && !issue && !overlay && !scene.clip && (
+        {!run && !deferExplorer && ready && !chosen && showHint && !issue && !overlay && !scene.clip && (
           <div className="explore-hint float" role="status">
             <span>
-              {isTouch
-                ? 'Tap a structure · Drag to orbit · Pinch to zoom'
-                : 'Click a structure · Drag to orbit · Scroll to zoom'}
+              {scene.pan
+                ? isTouch
+                  ? 'Drag to pan · Pinch to zoom · Tap hand icon to orbit'
+                  : 'Drag to pan · Scroll to zoom · Press O to orbit'
+                : scene.dissection && scene.moveParts
+                  ? isTouch
+                    ? 'Drag a structure to move · Drag empty space to orbit'
+                    : 'Drag a structure to move · Drag empty space to orbit · Z undo'
+                  : scene.dissection
+                    ? 'Drag slider to spread · Open Orbit menu to move parts'
+                    : isTouch
+                      ? 'Tap a part to inspect · Drag to orbit · Pinch to zoom'
+                      : 'Click a part to inspect · Drag to orbit · Scroll to zoom'}
             </span>
-            <button type="button" aria-label="Dismiss navigation hint" onClick={dismissHint}>
+            <button type="button" aria-label="Hide on-screen hint" title="Hide on-screen hint" onClick={() => toggleHint(false)}>
               <X />
             </button>
           </div>
@@ -2193,7 +2229,7 @@ export default function Home() {
               <Move />
               {labMove ? 'Finish moving' : 'Move parts'}
             </button>
-            {labMove ? (
+            {labMove && (
               <>
                 <span>Drag a structure or orbit on empty space</span>
                 <IconButton
@@ -2215,14 +2251,12 @@ export default function Home() {
                   Restore
                 </button>
               </>
-            ) : (
-              <span>Drag to orbit · Scroll to zoom</span>
             )}
           </div>
         )}
       </div>
       {!run && !detail && (
-        <button className="model-caption" onClick={() => setOverlay('info')}>
+        <button className="model-caption" onClick={() => openInfo('sources')}>
           <Info />
           {source.dataset}
         </button>
@@ -2309,91 +2343,152 @@ export default function Home() {
         <EarStudy start={earStart} onClose={closeOverlay} />
       </Suspense>}
       {overlay === 'info' && (
-        <Modal label={'About this atlas'} kind="info-modal" onClose={closeOverlay}>
-          <div className="dialog-heading">
-            <span className="overline">{'Anatomy Studio'}</span>
+        <Modal label={infoTab === 'controls' ? 'Controls' : 'About'} kind="info-modal" onClose={closeOverlay}>
+          <div className="info-head">
+            <div className="info-tabs" role="tablist" aria-label="Guide sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={infoTab === 'controls'}
+                onClick={() => setInfoTab('controls')}
+              >
+                Controls
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={infoTab === 'sources'}
+                onClick={() => setInfoTab('sources')}
+              >
+                About
+              </button>
+            </div>
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
-          <h2>{'Viewer guide'}</h2>
-          <p>Use the magnifying glass or press / to search. Choose <strong>Male</strong> or <strong>Female</strong> in Explore. If the buttons are hidden, open <strong>Layers</strong>. Select <strong>Reset</strong> or press R to restore the view and layers.</p>
-          <p>Select a structure and choose <strong>Pin label</strong> beside its name. Tap a label to remove it. Reset clears all labels.</p>
-          <p>In <strong>Course</strong>, open a lab and choose <strong>Scored quiz</strong>. After your first score, choose <strong>Recall from new angles</strong>. Landmark practice is unscored.</p>
-          <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
-          <div className="appearance-row">
-            <button className="outline" onClick={() => setDark(!dark)}>
-              {dark ? <Sun /> : <Moon />}
-              {dark ? 'Light theme' : 'Dark theme'}
-            </button>
-          </div>
-          <div className="shortcuts">
-            {[
-              ['Select a structure', 'Click or tap'],
-              ['Body · Systems', '1  ·  2'],
-              ['Orbit · Move system / organ / part', 'O  ·  Q / W / E'],
-              ['Undo · Redo · Restore moved', 'Z  ·  Y  ·  X'],
-              ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
-              ['Redo move', 'Cmd/Ctrl + Shift + Z'],
-              ['Lessons · Multiple choice', 'Enter to advance · A to D'],
-              ['Orbit', 'Drag or arrow keys'],
-              ['Zoom', 'Scroll, pinch, + / −'],
-              ['Pan', 'Shift + drag, two fingers or P'],
-              ['Search · Focus · Hide', '/  ·  F  ·  H'],
-              ['Isolate · Ghost · Slice · Layers', 'I  ·  G  ·  S  ·  L'],
-              ['Bookmark · History', 'B  ·  Alt + ← / →'],
-              ['Peel region layers', '[  ·  ]'],
-              ['Fit · Reset · Close', '0  ·  R  ·  Esc'],
-            ].map(([label, key]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <span>{key}</span>
+          {infoTab === 'controls' ? (
+            <div className="info-pane" role="tabpanel">
+              <div className="control-rows">
+                {(isTouch
+                  ? [
+                      ['Inspect', 'Tap'],
+                      ['Orbit', 'One-finger drag'],
+                      ['Zoom & pan', 'Pinch or two-finger drag'],
+                      ['Move part', 'Move mode + drag'],
+                      ['Slice & CT', 'Scissors · Swipe CT'],
+                    ]
+                  : [
+                      ['Inspect', 'Click'],
+                      ['Orbit', 'Drag'],
+                      ['Zoom', 'Scroll or pinch'],
+                      ['Pan', 'Shift + drag or right-drag'],
+                      ['Move part', 'Move mode + drag'],
+                      ['Slice & CT', 'Scissors · Scroll CT'],
+                    ]
+                ).map(([label, action]) => (
+                  <div key={label} className="control-row">
+                    <span>{label}</span>
+                    <span>{action}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <p>
-            {
-              'Click a system name to show it alone. Use the eye to toggle individual layers. On the orientation cube, L and R refer to the patient.'
-            }
-          </p>
-          <p>
-            {
-              'Striped teal shows the focused structure behind other layers. Use Isolate for an unobstructed view.'
-            }
-          </p>
-          <p>
-            Choose Systems to separate layers in 3D and adjust the Spread slider. Open the movement menu to pull
-            a system, organ, or individual part by hand, undo a move or restore moved parts.
-            Drag the background to orbit. Choose Body to bring the parts back together.
-          </p>
-          {!bones && (
-            <>
-              <h3>Missing a structure?</h3>
-              <p>
-                Regions show selected structures. Return to Whole body and check the system eyes and hidden
-                parts. Reproductive anatomy starts hidden on both models.
+              {isTouch ? (
+                <details className="info-keys-disclosure">
+                  <summary>Keyboard shortcuts</summary>
+                  <div className="key-grid">
+                    {[
+                      ['Search', ['/', '⌘K']],
+                      ['Layers', ['L']],
+                      ['Slice', ['S']],
+                      ['Focus', ['F']],
+                      ['Isolate', ['I']],
+                      ['Ghost', ['G']],
+                      ['Hide', ['H']],
+                      ['Body / Systems', ['1', '2']],
+                      ['Orbit / Move', ['O', 'M']],
+                      ['Undo / Redo', ['Z', 'Y']],
+                      ['Fit / Reset', ['0', 'R']],
+                      ['Close', ['Esc']],
+                    ].map(([label, keys]) => (
+                      <div key={label as string} className="key-item">
+                        <span>{label as string}</span>
+                        <span className="key-caps">
+                          {(keys as string[]).map((k) => <kbd key={k}>{k}</kbd>)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <div className="key-grid" aria-label="Keyboard shortcuts">
+                  {[
+                    ['Search', ['/', '⌘K']],
+                    ['Layers', ['L']],
+                    ['Focus', ['F']],
+                    ['Fit view', ['0']],
+                    ['Isolate', ['I']],
+                    ['Ghost', ['G']],
+                    ['Hide', ['H']],
+                    ['Slice', ['S']],
+                    ['Pan', ['P']],
+                    ['Zoom', ['+', '-']],
+                    ['Layouts', ['1', '2', '3']],
+                    ['Orbit / Move', ['O', 'M']],
+                    ['Move scope', ['Q', 'W', 'E']],
+                    ['Undo / Redo', ['Z', 'Y']],
+                    ['Restore moved', ['X']],
+                    ['Peel region', ['[', ']']],
+                    ['Bookmark', ['B']],
+                    ['Reset', ['R']],
+                    ['Guide', ['?']],
+                    ['Close', ['Esc']],
+                  ].map(([label, keys]) => (
+                    <div key={label as string} className="key-item">
+                      <span>{label as string}</span>
+                      <span className="key-caps">
+                        {(keys as string[]).map((k) => <kbd key={k}>{k}</kbd>)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p className="info-note">
+                Click a system name in Layers to solo it, or the eye to toggle. Striped teal marks a selected structure behind other layers.
               </p>
-              <p>
-                Both bodies include lungs and a stomach. Fitted organs come from additional donors. The male
-                model adds HuBMAP lung surfaces. Both thyroid glands and the female stomach, esophagus and
-                adrenal glands come from CT segmentations. The female diaphragm is a dome inferred from female organ boundaries. The costal cartilages are reconstructed from rib and sternum landmarks.
-                These placements are approximate. Neither model has a complete peripheral nerve network.
-              </p>
-              <p>
-                Explore the <a href={`?body=${body}&region=lungs&layout=explode`}>lungs</a> or{' '}
-                <a href={`?body=${body}&region=abdomen&layout=explode`}>abdomen</a> with the layers separated.
-              </p>
-            </>
+            </div>
+          ) : (
+            <div className="info-pane" role="tabpanel">
+              {!bones && (
+                <>
+                  <h3>Coverage</h3>
+                  <p>
+                    Regions show selected structures. Return to Whole body and check the system eyes and hidden
+                    parts. Reproductive anatomy starts hidden on both models.
+                  </p>
+                  <p>
+                    Both bodies include lungs and a stomach. Fitted organs come from additional donors. The male
+                    model adds HuBMAP lung surfaces. Both thyroid glands and the female stomach, esophagus and
+                    adrenal glands come from CT segmentations. The female diaphragm is inferred from female organ boundaries, and costal cartilages are reconstructed from rib and sternum landmarks.
+                    Placements are approximate. Neither model has a complete peripheral nerve network.
+                  </p>
+                  <p>
+                    Open separated <a href={`?body=${body}&region=lungs&layout=explode`}>lungs</a> or{' '}
+                    <a href={`?body=${body}&region=abdomen&layout=explode`}>abdomen</a>.
+                  </p>
+                </>
+              )}
+              <h3>{source.dataset}</h3>
+              <p>{source.summary}</p>
+              <p>{source.limits}</p>
+              <p>Simplified for study. Not for diagnosis or surgical planning.</p>
+              <p className="dataset-credit">{source.credit}</p>
+              <footer className="info-links">
+                <a href={source.download} rel="noopener noreferrer" target="_blank">Dataset</a>
+                <a href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank" title="Credits and licenses">Credits</a>
+                <a href="https://github.com/anaba5is/anatomy-studio" rel="noopener noreferrer" target="_blank">GitHub</a>
+                <a href="https://github.com/slorksmo/Human-Atlas" rel="noopener noreferrer" target="_blank">Human Atlas</a>
+              </footer>
+            </div>
           )}
-          <h3>{source.dataset}</h3>
-          <p>{source.summary}</p>
-          <p>{source.limits}</p>
-          <p>The models are simplified for study. Do not use them for diagnosis or surgical planning.</p>
-          <p className="dataset-credit">{source.credit}</p>
-          <footer className="info-links">
-            <a href={source.download} rel="noopener noreferrer" target="_blank">Dataset</a>
-            <a href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank" title="Credits and licenses">Credits</a>
-            <a href="https://github.com/anaba5is/anatomy-studio" rel="noopener noreferrer" target="_blank">GitHub</a>
-            <a href="https://github.com/slorksmo/Human-Atlas" rel="noopener noreferrer" target="_blank">Human Atlas</a>
-          </footer>
         </Modal>
       )}
     </main>

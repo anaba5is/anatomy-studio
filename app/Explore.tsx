@@ -116,16 +116,11 @@ function RegionLayerPeel({
     <div className="thorax-peel" role="group" aria-label={cfg.heading}>
       <div className="thorax-peel-head">
         <span>{cfg.heading}</span>
-        <button
-          type="button"
-          className="thorax-peel-name"
-          title={cfg.nextTitle}
-          onClick={() => onChange(depth === undefined ? 0 : (depth + 1) % layers.length)}
-        >
+        <span className="thorax-peel-name">
           {depth !== undefined
             ? `${depth + 1}/${layers.length} ${layers[depth].title}`
             : `0/${layers.length} Default`}
-        </button>
+        </span>
       </div>
       <input
         type="range"
@@ -207,10 +202,12 @@ export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) =>
         <button
           key={s}
           aria-pressed={s === sex}
+          aria-label={edition(s).label}
+          title={edition(s).label}
           onClick={() => setSex(s)}
         >
           {s === 'male' ? <Mars aria-hidden="true" /> : <Venus aria-hidden="true" />}
-          {edition(s).label}
+          <span className="body-label">{edition(s).label}</span>
         </button>
       ))}
     </div>
@@ -385,21 +382,6 @@ export function Layers({
               </IconButton>
             </div>
           )}
-          {sex === 'female' && !regionTab && (
-            <div className="coverage">
-              <button
-                onClick={() => preset(fitted ? 'native' : 'default')}
-                aria-pressed={fitted}
-                title={'Toggle registered anatomy and fitted references'}
-              >
-                {fitted ? <Check /> : <Layers3 />}
-                {fitted ? 'Composite anatomy' : 'Show composite anatomy'}
-              </button>
-              <IconButton title={'Model coverage & sources'} onClick={onInfo}>
-                <Info />
-              </IconButton>
-            </div>
-          )}
           {!regionTab && systems.includes('integumentary') && systems.length > 1 && (
             <label className="opacity-control">
               Surface
@@ -509,7 +491,6 @@ export function Layers({
             {visibleCount === 1 ? 'visible part' : 'visible parts'}
           </span>
         )}
-        <button onClick={() => preset('default')}>{'Reset'}</button>
       </footer>
     </aside>
   );
