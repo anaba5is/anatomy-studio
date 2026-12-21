@@ -1880,6 +1880,11 @@ h2 {
     inset-inline-start: 114px;
     max-width: calc(100vw - 203px);
   }
+  .studio:has(.layer-launcher .body-picker) .region-label {
+    top: calc(var(--head) + 52px);
+    inset-inline-start: 12px;
+    max-width: calc(100vw - 80px);
+  }
   .stage-bottom {
     bottom: calc(16px + env(safe-area-inset-bottom));
     inset-inline: 20px;
@@ -2413,6 +2418,9 @@ h2 {
 }
 .studio:not(.has-layers) .region-label {
   inset-inline-start: calc(var(--gap) + 103px);
+}
+.studio:not(.has-layers):has(.layer-launcher .body-picker) .region-label {
+  inset-inline-start: calc(var(--gap) + 276px);
 }
 @media (max-width: 850px) and (min-width: 701px) and (min-height: 551px) {
   .studio.has-detail,

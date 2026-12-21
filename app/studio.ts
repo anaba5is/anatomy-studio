@@ -223,6 +223,7 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
 const RECALL_ARTICLES = new Set(['the', 'a', 'an', 'of']);
 const RECALL_SPELLING: Record<string, string> = {
   oesophagus: 'esophagus',
+  oesophageal: 'esophageal',
   caecum: 'cecum',
   coeliac: 'celiac',
   calix: 'calyx',
@@ -232,6 +233,13 @@ const RECALL_SPELLING: Record<string, string> = {
   '2nd': 'second',
   '3rd': 'third',
   '4th': 'fourth',
+  '5th': 'fifth',
+  '6th': 'sixth',
+  '7th': 'seventh',
+  '8th': 'eighth',
+  '9th': 'ninth',
+  '10th': 'tenth',
+  '11th': 'eleventh',
   '12th': 'twelfth',
 };
 const RECALL_SYNONYMS: readonly (readonly string[])[] = [
@@ -312,9 +320,9 @@ function normalizeRecallTokens(value: string): string[] {
 // for "left circumflex artery". Match explicit aliases first, and allow
 // conventional muscle/bone suffixes only for known structures.
 const optionalMuscle =
-  /^(?:right )?(?:trapezius|erector spinae|supraspinatus|infraspinatus|subscapularis|biceps brachii|pronator teres|flexor carpi ulnaris|gluteus maximus|gluteus medius|rectus femoris|gastrocnemius|rectus abdominis|lateral rectus|inferior rectus|superior oblique|diaphragm|left internal (?:abdominal )?oblique)$/;
+  /^(?:(?:left|right) )?(?:trapezius|erector spinae|supraspinatus|infraspinatus|subscapularis|biceps brachii|deltoid|pronator teres|flexor carpi ulnaris|gluteus maximus|gluteus medius|rectus femoris|gastrocnemius|rectus abdominis|lateral rectus|inferior rectus|superior oblique|diaphragm|internal (?:abdominal )?oblique)$/;
 const optionalBone =
-  /^(?:right )?(?:atlas|axis|sacrum|scaphoid|trapezium|clavicle|humerus|scapula|femur|tibia|talus|calcaneus|temporal|occipital)$/;
+  /^(?:(?:left|right) )?(?:atlas|axis|sacrum|scaphoid|trapezium|clavicle|humerus|scapula|femur|tibia|fibula|patella|talus|calcaneus|temporal|occipital)$/;
 
 function recallTokensMatch(a: string[], b: string[]): boolean {
   const canonical = (tokens: string[]) => {

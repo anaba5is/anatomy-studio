@@ -1,6 +1,4 @@
 import { landmarkCases } from './landmark-practice';
-import { SparcView } from "./SparcView";
-import { SanView } from "./SanView";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Pin,
@@ -45,6 +43,8 @@ import { buildInaccuracyUrl } from './report-issue';
 import type { Practical } from './practicals';
 const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
 const RelatedStudy = lazy(() => import('./RelatedStudy'));
+const SparcView = lazy(() => import('./SparcView').then(m => ({ default: m.SparcView })));
+const SanView = lazy(() => import('./SanView').then(m => ({ default: m.SanView })));
 
 const GENERIC_PARENT_CONCEPT =
   /^(body|human body|organ|organ system|organ component|organ part|anatomical|subdivision of|segment of|set of|zone of|portion of|tree organ|vascular tree|arterial tree|venous tree|systemic|blood vasculature|vasculature|cardiovascular|musculoskeletal|skeletal system|muscular system|nervous system|respiratory system|digestive system|urinary system|reproductive system|endocrine system|lymphatic system|integumentary system|connective tissue|wall of|cavity of|trunk of|branch of|tributary of)/i;
@@ -588,9 +588,13 @@ export function Details({
         {illustrated.length ? (
           <>
             {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || activeTopic?.id === "guide-cardiac-plexus") && (
-              <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={activeTopic?.id === "guide-cardiac-plexus"} />
+              <Suspense fallback={null}>
+                <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={activeTopic?.id === "guide-cardiac-plexus"} />
+              </Suspense>
             )}
-            {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && <SanView />}
+            {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && (
+              <Suspense fallback={null}><SanView /></Suspense>
+            )}
             {practice?.options.every(id => partLookup.has(id)) && (
               <section className="landmark-practice" aria-label="Landmark practice">
                 <strong>Find the landmarks</strong>

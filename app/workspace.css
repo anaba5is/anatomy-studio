@@ -89,29 +89,43 @@
    be narrow even on a laptop when both side panels are open. */
 .dissection-tools {
   container-type: inline-size;
-  width: min(100%, 600px);
+  width: min(100%, 540px);
+  display: flex;
+  justify-content: center;
 }
 .separation {
   position: relative;
   display: grid;
-  grid-template-columns: 269px minmax(0, 1fr) 124px;
+  width: 100%;
+  grid-template-columns: 196px minmax(0, 1fr) 124px;
   grid-template-areas: 'layout spread movement';
   align-items: center;
   min-width: 0;
   padding: 5px;
 }
+.separation:not(:has(.spacing)) {
+  width: fit-content;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'layout movement';
+  gap: 4px;
+}
 .layout-modes {
   grid-area: layout;
   display: grid;
-  grid-template-columns: 1.14fr 1fr .86fr;
+  grid-template-columns: 1fr 1fr;
   padding-inline-end: 6px;
   gap: 2px;
+}
+.separation:not(:has(.spacing)) .layout-modes {
+  grid-template-columns: repeat(2, minmax(84px, auto));
+  padding-inline-end: 6px;
+  border-inline-end: 1px solid var(--line);
 }
 .layout-choice {
   width: 100%;
   height: 38px;
   min-width: 0;
-  padding: 0;
+  padding: 0 10px;
   gap: 5px;
   font-size: 12.5px;
   line-height: 1.15;
@@ -171,20 +185,26 @@
   .spacing output { display: none; }
 }
 @container (max-width: 579px) {
-  .separation { grid-template-columns: 216px minmax(0, 1fr) 50px; }
+  .separation { grid-template-columns: 168px minmax(0, 1fr) 50px; }
+  .separation:not(:has(.spacing)) { grid-template-columns: auto auto; }
   .movement-menu .tool-trigger span, .layout-choice svg { display: none; }
   .spacing { padding-inline: 6px; gap: 6px; }
-  .layout-choice { font-size: 12px; }
-  .layout-modes { grid-template-columns: 1.28fr 1fr .72fr; }
+  .layout-choice { font-size: 12px; padding: 0 8px; }
+  .layout-modes { grid-template-columns: 1fr 1fr; }
 }
 @container (max-width: 425px) {
   .separation {
     grid-template-columns: minmax(0, 1fr) 52px;
     grid-template-areas: 'layout movement' 'spread spread';
   }
-  .layout-modes { grid-template-columns: 1.15fr 1fr .85fr; }
+  .separation:not(:has(.spacing)) {
+    grid-template-columns: auto auto;
+    grid-template-areas: 'layout movement';
+  }
+  .layout-modes { grid-template-columns: 1fr 1fr; }
   .spacing { border: 0; padding-inline: 10px; gap: 10px; }
   .movement-menu { border-left: 1px solid var(--line); }
+  .separation:not(:has(.spacing)) .movement-menu { border-left: 0; }
   .layout-choice[aria-pressed='true'] svg { display: block; }
 }
 @container (max-width: 325px) {

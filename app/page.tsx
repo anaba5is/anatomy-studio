@@ -2099,7 +2099,7 @@ export default function Home() {
         </div>
       )}
       {!run && atlas && !visible.length && ready && (
-        <button className="empty-stage float" onClick={() => (grid ? applyFilter(emptyFilter) : reset)}>
+        <button className="empty-stage float" onClick={() => (grid ? applyFilter(emptyFilter) : reset())}>
           <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show default layers'}
         </button>
       )}
