@@ -118,6 +118,21 @@ export function structureURL(
   return url.href;
 }
 
+export function spotterURL(
+  href: string,
+  keys: string[],
+  sex: Sex,
+  recall = false,
+) {
+  const url = new URL(href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("body", sex);
+  url.searchParams.set("spotter", keys.join(","));
+  if (recall) url.searchParams.set("quiz", "recall");
+  return url.href;
+}
+
 // Leave room for labels without consuming nearly the entire pane on a phone.
 export function comparisonFraming(width: number, height: number) {
   const side = Math.min(16, width * 0.05);

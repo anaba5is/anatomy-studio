@@ -39,7 +39,6 @@ import {
 import {
   clearMoves,
   moveAndSelect,
-  moveGroup,
   holdSelection,
   resolveGroup,
   restoreGroup,
@@ -81,6 +80,7 @@ import {
   matchRecallAnswer,
   sourceLesson,
   mixedSet,
+  spotterSet,
   recordSession,
   readLocal,
   writeLocal,
@@ -91,7 +91,7 @@ import {
   canReuseExplorer,
 } from './studio';
 import AnatomyScene from './scene';
-import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, selectionKey, structureURL, type ComparePresetId } from './explorer-state';
+import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -132,6 +132,8 @@ const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
 const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
 const initialStructure = !hasPracticalParam && !initialCompare && !urlParams.has('course')
   ? urlParams.get('structure') : null;
+const initialSpotter = !hasPracticalParam && !initialCompare && !urlParams.has('course')
+  ? urlParams.get('spotter') : null;
 const startingSex: Sex = startBones
   ? 'female'
   : (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female'
@@ -173,7 +175,7 @@ export default function Home() {
   const exploreTab = useRef<HTMLButtonElement>(null);
   const lastFocusInLayers = useRef(false);
   const wasMobileLayersOpen = useRef(false);
-  const [dualPanels, setDualPanels] = useState(() => window.innerWidth >= 1120);
+  const [dualPanels, setDualPanels] = useState(() => window.innerWidth >= 960);
   const [earStart, setEarStart] = useState(urlParams.get('ear') ?? 'ZA:ear-l');
   const [overlay, setOverlay] = useState<Overlay>(
     startEar ? 'ear' : urlParams.has('course') && !hasPracticalParam && !initialCompare ? 'library' : null,
@@ -184,7 +186,7 @@ export default function Home() {
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
   const [reuseExplorer, setReuseExplorer] = useState(false);
-  const pack = !!run && !reuseExplorer && import.meta.env.PROD;
+  const pack = !!run && run.lesson.id !== 'spotter' && !reuseExplorer && import.meta.env.PROD;
   const bones = boneMode && !run && sex === 'female';
   const studyBlock = pack && !run?.lesson.modules ? unit?.blockId : undefined;
   const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
@@ -303,6 +305,7 @@ export default function Home() {
     latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const grid = inventory && !scene.isolate;
   const pendingStructure = useRef(initialStructure);
+  const pendingSpotter = useRef(initialSpotter);
   const requestedLayout = useRef(!hasPracticalParam ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
@@ -550,7 +553,7 @@ export default function Home() {
         requestAnimationFrame(() => openLayersButton.current?.focus());
       }
     };
-    const wide = matchMedia('(min-width: 1120px)');
+    const wide = matchMedia('(min-width: 960px)');
     const onWide = () => setDualPanels(wide.matches);
     wide.addEventListener('change', onWide);
     const full = () => setFullscreen(!!document.fullscreenElement);
@@ -717,7 +720,7 @@ export default function Home() {
       if (!inventory) setFilter(emptyFilter);
       if (!room) setClosed(false);
     } else if (value > 0 && !sliding) {
-      setClosed(true);
+      if (room) setClosed(true);
     } else if (!sliding && !room) {
       setClosed(false);
     }
@@ -730,12 +733,12 @@ export default function Home() {
   function onMoveGroup(target: Concept, delta: Offset) {
     if (run && run.phase !== 'learn') return;
     if (!target.elements.length || !target.elements.every(id => parts.has(id))) return;
-    // Explore drags only reposition geometry. A tap owns selection and the
-    // inspector. Guided study still identifies the moved teaching target.
-    setScene(s => run ? moveAndSelect(s, target, delta) : moveGroup(s, target.elements, delta));
+    setScene(s => moveAndSelect(s, target, delta));
     if (run) {
       setInspect(displayName(target.name));
       setInspectIds(target.elements);
+    } else {
+      setChosen(target);
     }
   }
   function restoreSelection(ids: string[]) {
@@ -1028,6 +1031,23 @@ export default function Home() {
     } else showSearchResult(match);
     if (urlParams.get('isolate') === '1') setScene(s => ({...s, isolate: true}));
   }, [catalog, run, compareMode]);
+  useEffect(() => {
+    const raw = pendingSpotter.current;
+    if (!catalog || !raw || run || compareMode) return;
+    pendingSpotter.current = null;
+    const keys = raw.split(',').map((k) => k.trim()).filter(Boolean);
+    const resolved = keys
+      .map((k) => lookupSelection(catalog, k))
+      .filter((c): c is Concept => !!c);
+    if (!resolved.length) {
+      setNotice('None of the shared spotter structures are available in this reference.');
+      return;
+    }
+    const lesson = spotterSet(catalog, resolved);
+    if (!lesson.questions.length) return;
+    const useRecall = urlParams.get('quiz') === 'recall';
+    transition(useRecall ? beginRecall(lesson, {}) : begin(lesson, 'quiz'), false);
+  }, [catalog, run, compareMode]);
   const setRegionLayer = (target: PeelRegion, depth?: number) => {
     if (!baseAtlas || !catalog || bones || regionId !== target) return;
     const layers =
@@ -1127,6 +1147,7 @@ export default function Home() {
     const url = new URL(location.href);
     for (const name of [
       'structure',
+      'spotter',
       'isolate',
       'practical',
       'practice',
@@ -1146,14 +1167,25 @@ export default function Home() {
     ])
       url.searchParams.delete(name);
     if (next) {
-      url.searchParams.set('practical', next.lesson.id);
-      if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
-      if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
-      if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
-      else url.searchParams.set('quiz', recall && next.lesson.id !== 'mixed' ? 'recall' : '1');
-      if (practice && next.phase === 'learn') {
-        url.searchParams.set('practice', practice.scope ?? 'step');
-        if (practice.slot && practice.slot > 1) url.searchParams.set('landmark', String(practice.slot));
+      if (next.lesson.id === 'spotter' && catalog) {
+        const keys = next.lesson.questions
+          .map((q) => q.correctIds?.[0])
+          .filter((k): k is string => !!k);
+        if (keys.length) {
+          url.searchParams.set('body', next.lesson.sex);
+          url.searchParams.set('spotter', keys.join(','));
+          if (recall) url.searchParams.set('quiz', 'recall');
+        }
+      } else if (next.lesson.id !== 'missed-review') {
+        url.searchParams.set('practical', next.lesson.id);
+        if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
+        if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
+        if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
+        else url.searchParams.set('quiz', recall && next.lesson.id !== 'mixed' ? 'recall' : '1');
+        if (practice && next.phase === 'learn') {
+          url.searchParams.set('practice', practice.scope ?? 'step');
+          if (practice.slot && practice.slot > 1) url.searchParams.set('landmark', String(practice.slot));
+        }
       }
     }
     history.replaceState(null, '', url);
@@ -1181,7 +1213,29 @@ export default function Home() {
     }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
-    if (!save || practice) return;
+    if (!save || practice || lesson.id === 'spotter') return;
+    if (lesson.id === 'missed-review') {
+      if (phase !== 'results' || !lesson.modules) return;
+      const updated = { ...records };
+      let changed = false;
+      next.order.forEach((n, i) => {
+        if (!next.attempts[i]?.ok) return;
+        const parent = lesson.modules![n];
+        const qIdx = parent.questions.indexOf(lesson.questions[n]);
+        const prev = updated[parent.id];
+        if (!prev?.misses?.length || qIdx < 0) return;
+        const remaining = prev.misses.filter((m) => m !== qIdx);
+        if (remaining.length !== prev.misses.length) {
+          updated[parent.id] = { ...prev, misses: remaining };
+          changed = true;
+        }
+      });
+      if (changed) {
+        setRecords(updated);
+        writeLocal('lessons', updated);
+      }
+      return;
+    }
     const recordKey =
       lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
     const record = recordSession(records[recordKey], next);
@@ -1806,6 +1860,14 @@ export default function Home() {
               if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
               await copyLink(shareURL.href);
             } : undefined}
+            copyAnki={async (tsv) => {
+              try {
+                await navigator.clipboard.writeText(tsv);
+                setNotice('Anki card copied (TSV)');
+              } catch {
+                setNotice('Copy failed — clipboard blocked');
+              }
+            }}
             shareUrl={linkKey ? (() => {
               const u = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
               if (regionId === 'thorax' && thoraxTopicFor(chosen)) u.searchParams.set('region', 'thorax');
@@ -2160,6 +2222,18 @@ export default function Home() {
           pins={compatiblePins}
           includeEar={sex === 'male' && !native && !bones}
           onSelect={showSearchResult}
+          onQuizPins={compatiblePins.length ? () => {
+            const lesson = spotterSet(catalog, compatiblePins);
+            if (!lesson.questions.length) return;
+            transition(begin(lesson, 'quiz'), false);
+          } : undefined}
+          onCopySpotter={compatiblePins.length && location.protocol !== 'file:' ? async () => {
+            const keys = compatiblePins
+              .map((c) => selectionKey(catalog, c))
+              .filter((k): k is string => !!k);
+            if (!keys.length) return;
+            await copyLink(spotterURL(location.href, keys, sex, recallMode));
+          } : undefined}
           onClose={closeOverlay}
         />
       )}

@@ -217,9 +217,10 @@ export function SeparationDock({
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
   const mode = scene.pan ? 'Pan' : open && scene.moveParts ? 'Move ' + grabScope : 'Orbit';
+  const expanded = open || percent > 0;
   return (
     <div className="dissection-tools">
-      <div className="separation float" role="group" aria-label="Anatomy layout">
+      <div className={`separation float${expanded ? ' is-spread' : ' is-compact'}`} role="group" aria-label="Anatomy layout">
         <div className="layout-modes">
           <button
             className="layout-choice"
@@ -265,7 +266,7 @@ export function SeparationDock({
             </>
           )}
         </ToolMenu>
-        {(open || percent > 0) && (
+        {expanded && (
           <div className="spacing">
             <label htmlFor="spread-anatomy">Spread</label>
             <input

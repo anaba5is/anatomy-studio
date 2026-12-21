@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronDown,
   ChevronRight,
+  Copy,
   Eye,
   EyeOff,
   Layers3,
@@ -81,6 +82,7 @@ export function Details({
   thoraxTopic,
   returnToThorax,
   copyLink,
+  copyAnki,
   shareUrl,
   openLab,
   openQuiz,
@@ -119,6 +121,7 @@ export function Details({
   openQuiz: (lesson: Practical) => void;
   openLab: (lesson: Practical, step: number) => void;
   copyLink?: () => void;
+  copyAnki?: (tsv: string) => void;
   shareUrl?: string;
   changeContext?: () => void;
   onSelect: (id: string) => void;
@@ -515,6 +518,32 @@ export function Details({
           {syss.size === 1 ? systemName(id) : 'Anatomy'}
         </span>
         {copyLink && <IconButton title="Copy structure link" onClick={copyLink}><Link2 /></IconButton>}
+        {copyAnki && (
+          <IconButton
+            title="Copy Anki card (TSV)"
+            onClick={() => {
+              const clean = (s: string) => s.replace(/\t+/g, ' ').replace(/\r?\n+/g, '<br>');
+              const front = clean(`${displayName(concept.name)}${common ? ` (${common})` : ''}`);
+              const backParts: string[] = [];
+              if (card) {
+                backParts.push(card.summary);
+                if (card.function) backParts.push(`<b>Function:</b> ${card.function}`);
+                if (card.attachments) backParts.push(`<b>Attachments:</b> ${card.attachments}`);
+                if (card.innervation) backParts.push(`<b>Innervation:</b> ${card.innervation}`);
+                if (card.bloodSupply) backParts.push(`<b>Vascular:</b> ${card.bloodSupply}`);
+              } else if (description) {
+                backParts.push(description);
+              } else {
+                backParts.push(fallbackContextLabel);
+              }
+              const back = clean(backParts.join('<br>'));
+              const link = shareUrl ?? (typeof location !== 'undefined' ? location.href : '');
+              copyAnki(`${front}\t${back}\t${clean(link)}`);
+            }}
+          >
+            <Copy />
+          </IconButton>
+        )}
         {(canGoBack || canGoForward) && (
           <>
             <IconButton title="Previous structure (Alt+←)" disabled={!canGoBack} onClick={() => onBack?.()}>

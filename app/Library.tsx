@@ -27,6 +27,7 @@ import {
   beginRecall,
   cumulativeRetry,
   isDueForReview,
+  missedReviewSet,
   mixedSet,
   type Session,
   type RecordsByLesson,
@@ -117,6 +118,7 @@ export function Library({
   const results = records[maleOnly ? 'mixed-male' : 'mixed'];
   const mixedReview = cumulativeRetry(path, results);
   const retryMixed = filter === 'review' && !needle ? mixedReview : null;
+  const allMissed = missedReviewSet(path, records);
   const startAt = status.read ? 0 : (status.step ?? 0);
   const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
   const quizLab = lab ?? nextLab;
@@ -336,6 +338,16 @@ export function Library({
               </div>
             )}
           </div>
+          {allMissed && (
+            <button className="mixed-launch" onClick={() => start(begin(allMissed, 'quiz'))}>
+              <RotateCcw />
+              <span>
+                Review all missed
+                <small>{allMissed.questions.length} missed across labs</small>
+              </span>
+              <ArrowRight />
+            </button>
+          )}
           <button className="mixed-launch" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
             {retryMixed ? <RotateCcw /> : <Shuffle />}
             <span>

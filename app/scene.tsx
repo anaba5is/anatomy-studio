@@ -1149,6 +1149,8 @@ export default function AnatomyScene(props: Props) {
           selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
         } else if (previewSet.size && data[i * 4 + 3] > 0 && previewSet.has(parts[i].id)) {
           selectedData[i * 4 + 2] = 215;
+        } else if (hoveredIndices.length && data[i * 4 + 3] > 0 && hoveredIndices.includes(i)) {
+          selectedData[i * 4 + 2] = 145;
         }
         delta.toArray(data, i * 4);
         data[i * 4 + 3] = scale;
@@ -1373,10 +1375,19 @@ export default function AnatomyScene(props: Props) {
     hover.hidden = true;
     el.appendChild(hover);
     let hoverTimer = 0;
+    let hoveredIndices: number[] = [];
+    let hoverChanged = false;
+    function clearHoverHighlight() {
+      if (!hoveredIndices.length) return;
+      hoveredIndices = [];
+      hoverChanged = true;
+      requestDraw();
+    }
     function hideHover() {
       window.clearTimeout(hoverTimer);
       hover.hidden = true;
       board.hover();
+      clearHoverHighlight();
       if (canvas.style.cursor === 'pointer' || (canvas.style.cursor === 'move' && !latest.current.state.pan))
         canvas.style.cursor = '';
     }
@@ -1410,10 +1421,18 @@ export default function AnatomyScene(props: Props) {
           if (!hit) return;
           if (!currentCell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
           let hoverName = parts[hit.index].name;
+          let nextHover: number[] = [hit.index];
           if (!currentCell && !current.isolate && amount <= EXPLORE_END) {
-            hoverName = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds())
-              .concept.name;
+            const group = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds());
+            hoverName = group.concept.name;
+            const resolved = group.ids
+              .map((id) => indexById.get(id))
+              .filter((idx): idx is number => idx !== undefined);
+            if (resolved.length) nextHover = resolved;
           }
+          hoveredIndices = nextHover;
+          hoverChanged = true;
+          requestDraw();
           hover.textContent = displayName(hoverName, 'en');
           hover.hidden = false;
           hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
@@ -1729,7 +1748,9 @@ export default function AnatomyScene(props: Props) {
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
       if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty) {
-        updateParts(s, wasMoving || animating || previewChanged || (reframe && amount > 0) || fitAll || locating, previewSet);
+        const hoveredDirty = hoverChanged;
+        hoverChanged = false;
+        updateParts(s, wasMoving || animating || previewChanged || hoveredDirty || (reframe && amount > 0) || fitAll || locating, previewSet);
         dragDirty = false;
         hideHover();
       }

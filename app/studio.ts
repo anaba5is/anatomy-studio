@@ -1,6 +1,8 @@
 import { searchView } from './common-names.ts';
 import type { Concept } from './anatomy';
-import { defaultVisible, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
+import { defaultVisible, explanation, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
+import { displayName } from './discovery.ts';
+import { findNeighbors } from './neighbors.ts';
 import type { Practical, PracticalStep, PracticalQuestion } from './practicals';
 
 export function readLocal<T>(key: string, fallback: T): T {
@@ -182,6 +184,74 @@ export function cumulativeRetry(units: Practical[], saved: StudyRecord | undefin
     return null;
   const retry = begin(mixedSet(units, saved.round), 'quiz', 0, saved.misses);
   return retry.order.length === saved.misses.length && retry.retry ? retry : null;
+}
+
+export function spotterSet(atlas: Atlas, concepts: Concept[]): LessonSet {
+  const sex: Sex = atlas.sex ?? 'male';
+  const partMap = new Map(atlas.parts.map((p) => [p.id, p]));
+  const visible = new Set(defaultVisible(sex));
+  const valid = concepts.filter((c) => c.elements.length > 0 && c.elements.every((id) => partMap.has(id)));
+  const allSaved = [...new Set(valid.flatMap((c) => c.elements))];
+  const questions = valid.map((c) => {
+    const label = displayName(c.name);
+    const first = partMap.get(c.elements[0])!;
+    const neighborIds = findNeighbors(atlas, c, visible, 8).flatMap((n) => n.concept.elements);
+    const only = [...new Set([...c.elements, ...neighborIds, ...allSaved])];
+    const view = searchView(c.id, c.name);
+    const angle = view === 'back' ? 180 : view === 'front' ? 0 : 25;
+    return {
+      prompt: `Identify the ${label}.`,
+      answer: label,
+      correctIds: c.elements,
+      only,
+      focus: c.elements,
+      angle,
+      explanation: explanation(c.name, first.system, sex),
+    };
+  });
+  return {
+    id: 'spotter',
+    title: 'Saved structures spotter',
+    summary: `${questions.length} saved structure${questions.length === 1 ? '' : 's'}`,
+    minutes: Math.max(2, Math.ceil(questions.length * 0.75)),
+    region: 'Saved list',
+    sex,
+    objectives: [],
+    steps: [],
+    sources: [],
+    questions,
+  };
+}
+
+export function missedReviewSet(
+  units: Practical[],
+  records: Record<string, StudyRecord>,
+): LessonSet | null {
+  const pairs: { unit: Practical; qIdx: number }[] = [];
+  for (const unit of units) {
+    const misses = records[unit.id]?.misses;
+    if (!Array.isArray(misses) || !misses.length) continue;
+    for (const qIdx of misses) {
+      if (Number.isInteger(qIdx) && qIdx >= 0 && qIdx < unit.questions.length) {
+        pairs.push({ unit, qIdx });
+      }
+    }
+  }
+  if (!pairs.length) return null;
+  pairs.sort((a, b) => a.unit.sex.localeCompare(b.unit.sex));
+  return {
+    id: 'missed-review',
+    title: 'Review all missed',
+    summary: `${pairs.length} missed question${pairs.length === 1 ? '' : 's'} across labs`,
+    minutes: Math.max(2, Math.ceil(pairs.length * 0.75)),
+    region: 'Review',
+    sex: pairs[0].unit.sex,
+    objectives: [],
+    steps: [],
+    sources: [],
+    modules: pairs.map((p) => p.unit),
+    questions: pairs.map((p) => p.unit.questions[p.qIdx]),
+  };
 }
 
 export function recordSession(old: StudyRecord | undefined, run: Session, now = Date.now()): StudyRecord {
@@ -432,7 +502,8 @@ export function reviewScene(run: Session, stepIndex: number, reset: number): Sce
 export function canReuseExplorer(
   lesson: LessonSet, activeKey: string, atlas: Atlas | null, ready: boolean,
 ): boolean {
-  return ready && !lesson.modules && activeKey === lesson.sex && !!atlas && verifiedScene(lesson, atlas);
+  const sameSex = !lesson.modules || lesson.modules.every((m) => m.sex === activeKey);
+  return ready && sameSex && activeKey === lesson.sex && !!atlas && verifiedScene(lesson, atlas);
 }
 
 export function verifiedScene(lesson: Practical, atlas: Atlas) {

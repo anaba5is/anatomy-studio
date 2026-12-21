@@ -511,6 +511,8 @@ export function SearchDialog({
   history,
   includeEar,
   onSelect,
+  onQuizPins,
+  onCopySpotter,
   onClose,
 }: {
   atlas: Atlas;
@@ -518,6 +520,8 @@ export function SearchDialog({
   history: Concept[];
   includeEar: boolean;
   onSelect: (c: Concept) => void;
+  onQuizPins?: () => void;
+  onCopySpotter?: () => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
@@ -608,6 +612,20 @@ export function SearchDialog({
           <Bookmark /> {'Saved'} · {pins.length}
         </button>
       </div>
+      {bookmarked && pins.length > 0 && (onQuizPins || onCopySpotter) && (
+        <div className="saved-spotter-bar">
+          {onQuizPins && (
+            <button type="button" className="primary" onClick={onQuizPins}>
+              Quiz saved ({pins.length})
+            </button>
+          )}
+          {onCopySpotter && (
+            <button type="button" className="outline" onClick={onCopySpotter}>
+              Copy spotter link
+            </button>
+          )}
+        </div>
+      )}
       {!matches.length && (
         <div className="empty">
           <p role="status">{bookmarked && !pins.length

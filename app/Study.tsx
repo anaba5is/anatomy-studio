@@ -146,7 +146,7 @@ export function Study({
   const response = attempts[index];
   const questionIndex = lesson.modules ? referenced.questions.indexOf(q) : order[index];
   const stepIndex = isLearn || isResult ? 0 : reviewIndex(referenced, questionIndex);
-  const reviewStep = response && !isResult ? reviewDemonstration(referenced.steps[stepIndex], q) : undefined;
+  const reviewStep = response && !isResult && referenced.steps[stepIndex] ? reviewDemonstration(referenced.steps[stepIndex], q) : undefined;
   const review = () => {
     onReview(reviewing ? undefined : stepIndex);
     setReviewing(!reviewing);
@@ -264,9 +264,9 @@ export function Study({
     else transition({ ...run, phase: 'results' });
   };
 
-  const phases = lesson.modules
+  const phases = lesson.modules || !lesson.steps.length
     ? [
-        { id: 'quiz', num: 1, label: 'Cumulative' },
+        { id: 'quiz', num: 1, label: lesson.id === 'spotter' ? 'Spotter' : lesson.id === 'missed-review' ? 'Review' : 'Cumulative' },
         { id: 'results', num: 2, label: 'Summary' },
       ]
     : [
@@ -711,26 +711,28 @@ export function Study({
                 <strong>{lesson.questions[n].prompt}</strong>
                 {!attempts[i].ok && <p>Your answer · {attempts[i].label}</p>}
                 <p>{lesson.questions[n].explanation}</p>
-                <button
-                  className="review-step"
-                  onClick={() => {
-                    const parent = lesson.modules?.[n] ?? lesson;
-                    transition(
-                      begin(
-                        parent,
-                        'learn',
-                        reviewIndex(parent, parent.questions.indexOf(lesson.questions[n])),
-                      ),
-                    );
-                  }}
-                >
-                  <BookOpen />
-                  Revisit the demonstration
-                  <ArrowRight />
-                </button>
+                {(lesson.modules?.[n] ?? lesson).steps.length > 0 && (
+                  <button
+                    className="review-step"
+                    onClick={() => {
+                      const parent = lesson.modules?.[n] ?? lesson;
+                      transition(
+                        begin(
+                          parent,
+                          'learn',
+                          reviewIndex(parent, parent.questions.indexOf(lesson.questions[n])),
+                        ),
+                      );
+                    }}
+                  >
+                    <BookOpen />
+                    Revisit the demonstration
+                    <ArrowRight />
+                  </button>
+                )}
               </details>
             ))}
-            {!lesson.modules && <Sources lesson={lesson} />}
+            {!lesson.modules && lesson.sources.length > 0 && <Sources lesson={lesson} />}
             <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
               Report an inaccuracy
             </a>
@@ -866,7 +868,7 @@ export function Study({
             )}
             {response && (
               <>
-                <Sources lesson={referenced} />
+                {referenced.sources.length > 0 && <Sources lesson={referenced} />}
                 <a className="ref-link" href={reportUrl} target="_blank" rel="noreferrer">
                   Report an inaccuracy
                 </a>
