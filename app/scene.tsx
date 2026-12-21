@@ -1382,7 +1382,13 @@ export default function AnatomyScene(props: Props) {
     el.appendChild(hover);
     let hoverTimer = 0;
     let hoverFrame = 0;
-    let refreshHover: (() => void) | undefined;
+    let pendingTarget: number | null = null;
+    let settleTimer = 0;
+    function cancelPendingTarget() {
+      window.clearTimeout(settleTimer);
+      pendingTarget = null;
+    }
+    let refreshHover: ((confirmed?: number) => void) | undefined;
     let hoveredIndices = new Set<number>();
     let hoverChanged = false;
     function clearHoverHighlight() {
@@ -1397,6 +1403,7 @@ export default function AnatomyScene(props: Props) {
     }
     function hideHover() {
       cancelHoverCheck();
+      cancelPendingTarget();
       refreshHover = undefined;
       hover.hidden = true;
       board.hover();
@@ -1427,10 +1434,26 @@ export default function AnatomyScene(props: Props) {
         canvas.style.cursor = cell ? 'pointer' : '';
       }
 
-      function updateHover() {
+      function updateHover(confirmed?: number) {
         const current = latest.current.state;
         if (disposed || current.hideHints || current.rotate || touches.size) return hideHover();
         const hit = cell ?? pick(x, y, 12);
+        // Tiny exposed slivers of adjacent muscles can briefly win the ray
+        // test. Only change an established hover after a stable hit. Taps
+        // and drags continue to use the unfiltered raycast.
+        const target = hit?.index ?? -1;
+        if (!hover.hidden && !cell && target !== confirmed && !hoveredIndices.has(target)) {
+          if (pendingTarget !== target) {
+            cancelPendingTarget();
+            pendingTarget = target;
+            settleTimer = window.setTimeout(() => {
+              pendingTarget = null;
+              refreshHover?.(target);
+            }, hit ? 100 : 65);
+          }
+          return;
+        }
+        cancelPendingTarget();
         if (!hit) return hideHover();
         if (!cell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
         if (!hoveredIndices.has(hit.index)) {
@@ -1452,11 +1475,10 @@ export default function AnatomyScene(props: Props) {
           Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
       }
 
-      // Delay initial discovery only. Once visible, replace the target in one
-      // frame instead of clearing the overlay on every pointer movement.
+      // Recheck the latest pointer location when the dwell timer expires.
       refreshHover = updateHover;
       if (hover.hidden) hoverTimer = window.setTimeout(updateHover, cell ? 260 : 130);
-      else hoverFrame = requestAnimationFrame(updateHover);
+      else hoverFrame = requestAnimationFrame(() => updateHover());
     }
 
     const tap = new PointerTap();
@@ -1777,7 +1799,7 @@ export default function AnatomyScene(props: Props) {
         dragDirty = false;
         if (streaming && refreshHover && !hover.hidden) {
           cancelHoverCheck();
-          hoverFrame = requestAnimationFrame(refreshHover);
+          hoverFrame = requestAnimationFrame(() => refreshHover?.());
         }
       }
       if (s.hideHints && !hover.hidden) hideHover();
