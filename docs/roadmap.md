@@ -14,6 +14,8 @@
 
 ### Changes under review
 
+The local preview uses a floating header and translucent viewer controls in both themes. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
+
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
 Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms.

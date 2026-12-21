@@ -6,4 +6,5 @@ import { ViewerBoundary } from '../app/ViewerBoundary';
 import '../app/globals.css';
 import '../app/workspace.css';
 import '../app/course.css';
+import '../app/viewer-glass.css';
 createRoot(document.getElementById('root')!).render(<ViewerBoundary><Home /></ViewerBoundary>);

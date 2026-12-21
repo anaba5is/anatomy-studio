@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Boxes,
   Move,
@@ -315,9 +315,7 @@ export function SeparationDock({
             value={percent}
             onChange={(e) => slide(Number(e.target.value))}
             disabled={!available}
-            style={{
-              background: `linear-gradient(to right,var(--ink) ${percent}%,var(--line-strong) ${percent}%)`,
-            }}
+            style={{ '--spread': percent + '%' } as CSSProperties}
           />
           <output>{percent}%</output>
         </div>
