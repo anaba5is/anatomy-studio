@@ -1216,6 +1216,9 @@
   .recall-input-row input {
     font-size: 16px;
   }
+  .recall-toggle button {
+    min-height: 36px;
+  }
 }
 @media (max-width: 850px), (max-height: 550px) {
   .lab-view-toolbar .lab-move-mobile {
