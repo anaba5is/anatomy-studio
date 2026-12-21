@@ -16,6 +16,10 @@ assert.match(globalHeaders, /\bscript-src 'self';/);
 assert.match(globalHeaders, /\bframe-ancestors 'none';/);
 assert.match(globalHeaders, /X-Frame-Options: DENY/);
 assert.match(globalHeaders, /X-Content-Type-Options: nosniff/);
+for (const page of ['/', '/index.html']) {
+  const rule = headers.split(`\n${page}\n`)[1]?.split(/\r?\n\S/)[0];
+  assert(rule?.includes('no-transform'), `${page}: prevent automatic edge script injection`);
+}
 
 const html = read(built ? 'dist/index.html' : 'web/index.html');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
