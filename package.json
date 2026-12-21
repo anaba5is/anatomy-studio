@@ -39,5 +39,5 @@
   },
   "type": "module",
   "license": "MIT",
-  "description": "Interactive 3D dissection and a sequenced gross anatomy course with eight blocks and 31 regional labs."
+  "description": "Free, open-source 3D human anatomy atlas with interactive dissection, cross-sectional CT views, and a preclinical gross anatomy course."
 }
