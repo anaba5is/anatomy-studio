@@ -1381,6 +1381,8 @@ export default function AnatomyScene(props: Props) {
     hover.hidden = true;
     el.appendChild(hover);
     let hoverTimer = 0;
+    let hoverFrame = 0;
+    let refreshHover: (() => void) | undefined;
     let hoveredIndices = new Set<number>();
     let hoverChanged = false;
     function clearHoverHighlight() {
@@ -1389,8 +1391,13 @@ export default function AnatomyScene(props: Props) {
       hoverChanged = true;
       requestDraw();
     }
-    function hideHover() {
+    function cancelHoverCheck() {
       window.clearTimeout(hoverTimer);
+      cancelAnimationFrame(hoverFrame);
+    }
+    function hideHover() {
+      cancelHoverCheck();
+      refreshHover = undefined;
       hover.hidden = true;
       board.hover();
       clearHoverHighlight();
@@ -1410,43 +1417,46 @@ export default function AnatomyScene(props: Props) {
       return target.set(e.clientX - canvasRect.left, e.clientY - canvasRect.top);
     }
     function showHover(e: PointerEvent) {
-      hideHover();
       const { state } = latest.current;
-      if (e.pointerType === 'touch' || e.buttons || state.hideHints || state.rotate) return;
+      if (e.pointerType === 'touch' || e.buttons || state.hideHints || state.rotate) return hideHover();
+      cancelHoverCheck();
       const { x, y } = position(e);
-      const currentCell = amount === 1 ? pick(x, y) : undefined;
-      if (currentCell) {
-        board.hover(parts[currentCell.index].id);
-        canvas.style.cursor = 'pointer';
+      const cell = amount === 1 ? pick(x, y) : undefined;
+      if (amount === 1) {
+        board.hover(cell ? parts[cell.index].id : undefined);
+        canvas.style.cursor = cell ? 'pointer' : '';
       }
-      hoverTimer = window.setTimeout(
-        () => {
-          const current = latest.current.state;
-          if (disposed || current.hideHints || current.rotate || touches.size) return;
-          const hit = currentCell ?? pick(x, y, 12);
-          if (!hit) return;
-          if (!currentCell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
-          let hoverName = parts[hit.index].name;
-          let nextHover: number[] = [hit.index];
-          if (!currentCell && !current.isolate && amount <= EXPLORE_END) {
-            const group = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds());
-            hoverName = group.concept.name;
-            const resolved = group.ids
-              .map((id) => indexById.get(id))
-              .filter((idx): idx is number => idx !== undefined);
-            if (resolved.length) nextHover = resolved;
+
+      function updateHover() {
+        const current = latest.current.state;
+        if (disposed || current.hideHints || current.rotate || touches.size) return hideHover();
+        const hit = cell ?? pick(x, y, 12);
+        if (!hit) return hideHover();
+        if (!cell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
+        if (!hoveredIndices.has(hit.index)) {
+          const group = !cell && !current.isolate && amount <= EXPLORE_END
+            ? resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds())
+            : undefined;
+          hoveredIndices = new Set([hit.index]);
+          for (const id of group?.ids ?? []) {
+            const index = indexById.get(id);
+            if (index !== undefined) hoveredIndices.add(index);
           }
-          hoveredIndices = new Set(nextHover);
           hoverChanged = true;
           requestDraw();
-          hover.textContent = displayName(hoverName, 'en');
+          hover.textContent = displayName(group?.concept.name ?? parts[hit.index].name, 'en');
           hover.hidden = false;
-          hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
-          hover.style.top =
-            Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
-        },
-        currentCell ? 260 : 130,
-      );
+        }
+        hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
+        hover.style.top =
+          Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
+      }
+
+      // Delay initial discovery only. Once visible, replace the target in one
+      // frame instead of clearing the overlay on every pointer movement.
+      refreshHover = updateHover;
+      if (hover.hidden) hoverTimer = window.setTimeout(updateHover, cell ? 260 : 130);
+      else hoverFrame = requestAnimationFrame(updateHover);
     }
 
     const tap = new PointerTap();
@@ -1745,6 +1755,7 @@ export default function AnatomyScene(props: Props) {
         lastParts?.skinOpacity !== s.skinOpacity ||
         lastParts?.regionLayout !== s.regionLayout ||
         lastParts?.spreadBy !== s.spreadBy ||
+        lastParts?.grabScope !== s.grabScope ||
         lastParts?.anchor !== s.anchor ||
         lastParts?.dissection !== s.dissection ||
         lastParts?.offsets !== s.offsets ||
@@ -1755,12 +1766,19 @@ export default function AnatomyScene(props: Props) {
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
       const geometryChanged = partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty;
-      if (geometryChanged) hideHover();
+      // A newly loaded mesh invalidates the pick list even with a stationary
+      // pointer. Recheck after updating the list without flashing the body.
+      const streaming = !lastParts && !wasMoving && !reframe && !dragDirty && !s.hideHints && !s.rotate;
+      if (geometryChanged && !streaming) hideHover();
       if (geometryChanged || hoverChanged) {
         const hoveredDirty = hoverChanged;
         hoverChanged = false;
         updateParts(s, wasMoving || animating || previewChanged || hoveredDirty || (reframe && amount > 0) || fitAll || locating, previewSet);
         dragDirty = false;
+        if (streaming && refreshHover && !hover.hidden) {
+          cancelHoverCheck();
+          hoverFrame = requestAnimationFrame(refreshHover);
+        }
       }
       if (s.hideHints && !hover.hidden) hideHover();
       if (!touches.size && canvas.style.cursor !== 'pointer')
