@@ -1,8 +1,9 @@
 // Read-only verification of the shipped body-context silhouettes.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 import { PRACTICALS } from "../app/practicals.ts";
 import { prepareAtlas } from "../app/discovery.ts";
 import { provenanceOf } from "../app/anatomy.ts";
@@ -72,12 +73,12 @@ for (const sex of ["male", "female"]) {
   assert.ok(!pack.parts.some((p) => p.id === other), "Wrong body skin in " + sex + " pack");
   const fullChunk = full.chunks[source.chunk],
     packChunk = pack.chunks[target.chunk];
-  const fullBuffer = readFileSync(join(dir, basename(fullChunk.url)));
-  const packBuffer = readFileSync(join(dir, basename(packChunk.url)));
+  const fullBuffer = readChunk(dir, fullChunk.url);
+  const packBuffer = readChunk(dir, packChunk.url);
   assert.equal(fullBuffer.length, fullChunk.bytes);
   assert.equal(packBuffer.length, packChunk.bytes);
   assert.ok(
-    gunzipSync(readFileSync(join(dir, basename(packChunk.gzip)))).equals(packBuffer),
+    gunzipSync(readChunkGzip(dir, packChunk.gzip)).equals(packBuffer),
     id + " compressed chunk",
   );
   sameSkin(source, target, fullBuffer, packBuffer);

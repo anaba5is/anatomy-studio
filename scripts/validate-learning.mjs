@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 import { assembleMaleJoints } from "../app/male-joints.ts";
 import { assembleMaleCns } from "../app/male-cns.ts";
 import { assembleMaleThoraxNerves } from "../app/male-thorax-nerves.ts";
@@ -16,7 +17,12 @@ import { PRACTICALS } from "../app/practicals.ts";
 import { provenanceOf } from "../app/anatomy.ts";
 
 const root = new URL("../public/models/", import.meta.url);
-const data = (name) => readFileSync(new URL(name.split("/").pop(), root));
+const data = (name) =>
+  name.endsWith(".bin")
+    ? readChunk(root, name)
+    : name.endsWith(".bin.gz")
+      ? readChunkGzip(root, name)
+      : readFileSync(new URL(name.split("/").pop(), root));
 const raw = JSON.parse(data("atlas.json"));
 const atlas = withGuides(
   prepareAtlas(assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(assembleThorax(raw))))),

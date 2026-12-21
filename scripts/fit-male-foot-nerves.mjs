@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { Box3, Matrix3, Triangle, Vector3 } from "three";
 import fits from "./foot-landmarks.json" with { type: "json" };
+import { readChunk } from "./lib/read-chunk.mjs";
 
 const src = realpathSync(fileURLToPath(new URL("../public/models/", import.meta.url)));
 const chunkName = "zanatomy-nerves-male.bin";
@@ -31,7 +32,7 @@ function mapPoint(v, rows, tip) {
 // fore and aft, consistent with scripts/validate-female-fit.mjs.
 function skinTest(atlas) {
   const p = atlas.parts.find((p) => p.id === "FJ2810");
-  const b = source(basename(atlas.chunks[p.chunk].url));
+  const b = readChunk(src, atlas.chunks[p.chunk].url);
   const xyz = new Float32Array(b.buffer, b.byteOffset + p.positions, p.vertexCount * 3);
   const ids = new Uint32Array(b.buffer, b.byteOffset + p.indices, p.indexCount);
   const buckets = new Map(),
@@ -134,7 +135,7 @@ export function fitFeet(atlas, dir, write = false) {
   }
   const hdIndex = "hd/index.json",
     hd = JSON.parse(source(hdIndex));
-  const raw = source(chunkName),
+  const raw = readChunk(src, chunkName),
     chunk = atlas.chunks.findIndex((c) => basename(c.url) === chunkName);
   let count = 0,
     hdCount = 0;
@@ -158,7 +159,6 @@ export function fitFeet(atlas, dir, write = false) {
   assert.equal(hdCount, 3);
   const packed = gzipSync(raw, { level: 9 });
   atlas.chunks[chunk].gzipBytes = packed.length;
-  output(chunkName, raw);
   output(chunkName + ".gz", packed);
   output(hdIndex, Buffer.from(JSON.stringify(hd, null, 2) + "\n"));
   console.log(

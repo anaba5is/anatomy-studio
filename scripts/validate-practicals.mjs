@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readChunk } from './lib/read-chunk.mjs';
 import {
   Box3,
   BufferAttribute,
@@ -149,7 +150,7 @@ const targets = new Map([
 function getMesh(id) {
   if (meshes.has(id)) return meshes.get(id);
   const p = parts.get(id);
-  if (!chunks.has(p.file)) chunks.set(p.file, readFileSync(new URL(p.file, models)));
+  if (!chunks.has(p.file)) chunks.set(p.file, readChunk(models, p.file));
   const file = chunks.get(p.file);
   const geometry = new BufferGeometry();
   geometry.setAttribute(

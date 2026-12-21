@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { Vector3, Triangle } from "three";
 import fs from "node:fs";
+import { readChunk } from "./lib/read-chunk.mjs";
 import { assembleThorax } from "../app/thorax-fit.ts";
 import { assembleMaleJoints } from "../app/male-joints.ts";
 import { assembleMaleCns } from "../app/male-cns.ts";
@@ -30,7 +31,7 @@ export function loadFit({ includePhrenic = true, fixture = {} } = {}) {
       return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) };
     }
     const file = atlas.chunks[p.chunk].url.split("/").pop();
-    if (!buffers.has(file)) buffers.set(file, fs.readFileSync(new URL(file, models)));
+    if (!buffers.has(file)) buffers.set(file, readChunk(models, file));
     const b = buffers.get(file);
     return {
       pos: new Float32Array(b.buffer, b.byteOffset + p.positions, p.vertexCount * 3),

@@ -2,6 +2,7 @@
 // the viewer. Run with node scripts/render-plates.mjs [plate-name ...].
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
+import { readChunk } from './lib/read-chunk.mjs';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 import { fitFemaleChunk } from '../app/female-fit.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
@@ -177,7 +178,7 @@ function project(
     .filter((p) => visible.has(p.id))
     .map((p) => {
       if (!files[p.chunk]) {
-        const buffer = readFileSync(new URL(atlas.chunks[p.chunk].url.split('/').pop(), models));
+        const buffer = readChunk(models, atlas.chunks[p.chunk].url);
         fitFemaleChunk(atlas, p.chunk, buffer.buffer, buffer.byteOffset);
         files[p.chunk] = buffer;
       }

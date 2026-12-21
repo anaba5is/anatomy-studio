@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 import { assembleMaleJoints } from "../app/male-joints.ts";
 import { assembleMaleCns } from "../app/male-cns.ts";
 import { assembleMaleThoraxNerves } from "../app/male-thorax-nerves.ts";
@@ -86,10 +87,10 @@ function pack(sex, filename) {
   required.add(skinId);
 
   const chunks = new Map();
-  function readChunk(index) {
+  function readChunkCached(index) {
     if (!chunks.has(index)) {
       const info = atlas.chunks[index];
-      const bytes = readFileSync(join(source, basename(info.url)));
+      const bytes = readChunk(source, info.url);
       assert.equal(bytes.length, info.bytes, info.url);
       chunks.set(index, bytes);
     }
@@ -122,7 +123,7 @@ function pack(sex, filename) {
     let offset = 0;
     for (const p of group) {
       const original = originals.get(p.id);
-      const sourceBytes = readChunk(original.chunk);
+      const sourceBytes = readChunkCached(original.chunk);
       p.chunk = packedChunks.length;
       for (const [field, size] of sections(original)) {
         const padding = (4 - (offset % 4)) % 4;
@@ -137,7 +138,6 @@ function pack(sex, filename) {
     const compressed = gzipSync(binary, { level: 9 });
     const url = stem + "-" + (key || "shared") + ".bin";
     const gzip = url + ".gz";
-    writeFileSync(join(output, url), binary);
     writeFileSync(join(output, gzip), compressed);
     packedChunks.push({
       url,
@@ -176,11 +176,10 @@ function pack(sex, filename) {
   // source array lengths. Every geometry stream must be byte-identical.
   const saved = JSON.parse(readFileSync(path, "utf8"));
   const serialized = saved.chunks.map((info) => {
-    const raw = readFileSync(join(output, info.url));
-    const zipped = readFileSync(join(output, info.gzip));
+    const zipped = readChunkGzip(join(output, "models"), info.gzip);
+    const raw = gunzipSync(zipped);
     assert.equal(raw.length, info.bytes);
     assert.equal(zipped.length, info.gzipBytes);
-    assert(gunzipSync(zipped).equals(raw), info.url + " compressed geometry differs");
     return raw;
   });
   const total = saved.chunks.reduce((n, c) => n + c.gzipBytes, 0);
@@ -216,7 +215,7 @@ function pack(sex, filename) {
   for (const p of saved.parts) {
     const raw = serialized[p.chunk];
     const original = originals.get(p.id);
-    const chunk = readChunk(original.chunk);
+    const chunk = readChunkCached(original.chunk);
     for (const [field, size] of sections(original)) {
       const label = p.id + " " + field;
       assert.equal(p[field] % 4, 0, label + " misaligned");

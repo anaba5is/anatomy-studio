@@ -1,11 +1,13 @@
 // Run after correcting meshes and generating study packs. Never touch the
-// source assets or replace the existing raw and gzip fallback downloads.
+// source assets; prune superseded raw/gzip chunks from dist/models so Pages
+// ships only the single best compressed download per chunk.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { loadModelChunk, PACKED_TAG } from '../app/model-download.ts';
+import { readChunk } from './lib/read-chunk.mjs';
 
 const dir = realpathSync(process.argv[2] ?? new URL('../dist/models/', import.meta.url));
 assert.notEqual(dir, realpathSync(new URL('../public/models/', import.meta.url)));
@@ -37,13 +39,16 @@ function pack(raw, parts, positionStride) {
   return { compressed: gzipSync(bytes), bytes: bytes.length };
 }
 
+const needed = new Set();
+const superseded = new Set();
+
 for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bonehub']) {
   const manifest = file(name + '.json');
   const atlas = JSON.parse(readFileSync(manifest));
   let original = 0;
   let transfer = 0;
   for (const [index, chunk] of atlas.chunks.entries()) {
-    const raw = readFileSync(file(chunk.url));
+    const raw = readChunk(dir, chunk.url);
     assert.equal(raw.length, chunk.bytes);
     const parts = atlas.parts.filter((p) => p.chunk === index);
     // Some sources have neighboring xyz triplets. Others compress better
@@ -52,8 +57,10 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
     const predicted = pack(raw, parts, 3);
     const { bytes, compressed } = predicted.compressed.length < plain.compressed.length ? predicted : plain;
     original += chunk.gzipBytes;
+    superseded.add(basename(chunk.url));
     if (compressed.length >= chunk.gzipBytes) {
       delete chunk.packed;
+      if (chunk.gzip) needed.add(basename(chunk.gzip));
       transfer += chunk.gzipBytes;
       continue;
     }
@@ -62,6 +69,8 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
     assert.notEqual(url, chunk.url);
     writeFileSync(file(url), compressed);
     chunk.packed = { url, bytes, gzipBytes: compressed.length };
+    needed.add(basename(url));
+    if (chunk.gzip) superseded.add(basename(chunk.gzip));
     transfer += compressed.length;
     // Exercise the same decompression, range decoder and relative paths as
     // the browser. A successful fallback must not mask a broken pack.
@@ -74,3 +83,14 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
   writeFileSync(manifest, JSON.stringify(atlas));
   console.log(name, original, '→', transfer, 'bytes, lossless model downloads');
 }
+
+let removedFiles = 0;
+for (const name of superseded) {
+  if (needed.has(name)) continue;
+  const target = join(dir, name);
+  if (existsSync(target)) {
+    unlinkSync(target);
+    removedFiles++;
+  }
+}
+console.log('Pruned', removedFiles, 'superseded chunk files from', dir);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { readChunk } from './lib/read-chunk.mjs';
 import { performance } from 'node:perf_hooks';
 import {
   Box3,
@@ -126,7 +127,7 @@ function mesh(part) {
   const meshKey = `${part.sex}:${part.id}`;
   if (meshes.has(meshKey)) return meshes.get(meshKey);
   if (!chunks.has(part.file)) {
-    const bytes = readFileSync(new URL(part.file, root));
+    const bytes = readChunk(root, part.file);
     if (part.sex === 'female') fitFemaleChunk(models.female, part.chunk, bytes.buffer, bytes.byteOffset);
     chunks.set(part.file, bytes);
   }
@@ -268,7 +269,7 @@ if (args.has('--spotters')) {
       geometryHash
         .update(file)
         .update('\0')
-        .update(readFileSync(new URL(file, root)));
+        .update(readChunk(root, file));
     }
     console.log(`Sampled packed chunks SHA-256 (${chunks.size} files): ${geometryHash.digest('hex')}`);
   }

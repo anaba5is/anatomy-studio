@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
+import { readChunk } from "./lib/read-chunk.mjs";
 import { Box3, Vector3 } from "three";
 import { prepareAtlas, getRegions, searchAtlas, nativeCatalog } from "../app/discovery.ts";
 import { initial, visibleIds } from "../app/studio.ts";
@@ -32,7 +33,7 @@ const before = parts(raw),
 const buffers = new Map();
 function bytes(p, field) {
   if (!buffers.has(p.chunk))
-    buffers.set(p.chunk, readFileSync(new URL(basename(raw.chunks[p.chunk].url), src)));
+    buffers.set(p.chunk, readChunk(src, basename(raw.chunks[p.chunk].url)));
   const length =
     field === "indices" ? 4 * p.indexCount : p.vertexCount * (field === "positions" ? 12 : 6);
   return buffers.get(p.chunk).subarray(p[field], p[field] + length);

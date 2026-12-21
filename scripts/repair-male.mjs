@@ -12,6 +12,7 @@ import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 
 const src = realpathSync(fileURLToPath(new URL("../public/models/", import.meta.url)));
 const dir = realpathSync(resolve(process.argv[3] || "dist/models"));
@@ -165,9 +166,9 @@ let total = 0,
   stale = 0;
 for (const [chunk, info] of atlas.chunks.entries()) {
   if (!/^body-\d+\.bin$/.test(basename(info.url))) continue;
-  const raw = readFileSync(source(info.url));
+  const raw = readChunk(src, info.url);
   assert.equal(raw.length, info.bytes);
-  const gz = readFileSync(source(info.gzip));
+  const gz = readChunkGzip(src, info.gzip);
   assert.equal(gz.length, info.gzipBytes);
   assert.ok(raw.equals(gunzipSync(gz)), info.url);
   const parts = atlas.parts.filter((p) => p.chunk === chunk).sort((a, b) => a.indices - b.indices);
@@ -209,7 +210,7 @@ for (const [chunk, info] of atlas.chunks.entries()) {
   assert.ok(next.equals(gunzipSync(packed)));
   info.bytes = next.length;
   info.gzipBytes = packed.length;
-  changes.push([info.url, next], [info.gzip, packed]);
+  changes.push([info.gzip, packed]);
 }
 atlas.triangles -= total;
 assert.equal(
@@ -232,9 +233,9 @@ for (const chunk of built.chunks) delete chunk.packed;
 assert.deepEqual(built, atlas);
 for (const [ci, info] of built.chunks.entries()) {
   if (!/^body-\d+\.bin$/.test(basename(info.url))) continue;
-  const after = readFileSync(file(info.url));
-  const before = readFileSync(source(info.url));
-  const zipped = readFileSync(file(info.gzip));
+  const after = readChunk(dir, info.url);
+  const before = readChunk(src, info.url);
+  const zipped = readChunkGzip(dir, info.gzip);
   assert.equal(after.length, info.bytes);
   assert.equal(zipped.length, info.gzipBytes);
   assert.ok(after.equals(gunzipSync(zipped)), info.gzip);
@@ -293,8 +294,9 @@ if (!write) {
   const pack = JSON.parse(readFileSync(file("study-male.json")));
   const lookup = new Map(built.parts.map((p) => [p.id, p]));
   const lessons = pack.chunks.map(chunk => {
-    const buffer = readFileSync(file(chunk.url));
-    assert.ok(gunzipSync(readFileSync(file(chunk.gzip))).equals(buffer));
+    const zipped = readChunkGzip(dir, chunk.gzip);
+    const buffer = gunzipSync(zipped);
+    assert.equal(buffer.length, chunk.bytes);
     return buffer;
   });
   const chunks = new Map();
@@ -303,7 +305,7 @@ if (!write) {
     const base = lookup.get(p.id);
     assert.equal(p.indexCount, base.indexCount, p.id + " has stale lesson geometry");
     if (!chunks.has(base.chunk))
-      chunks.set(base.chunk, readFileSync(file(built.chunks[base.chunk].url)));
+      chunks.set(base.chunk, readChunk(dir, built.chunks[base.chunk].url));
     assert.deepEqual(p.bounds, base.bounds, p.id + " has stale lesson bounds");
     const bytes = p.indexCount * 4;
     assert.ok(

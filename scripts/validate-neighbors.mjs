@@ -1,6 +1,7 @@
 import { medicalCard } from '../app/medical-notes.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readChunk } from './lib/read-chunk.mjs';
 import { prepareAtlas, searchAtlas } from '../app/discovery.ts';
 import { withGuides } from '../app/guides.ts';
 import { findNeighbors, neighborPartId, registerNeighborSurface } from '../app/neighbors.ts';
@@ -193,7 +194,7 @@ for (const p of male.parts) {
   if (p.id.startsWith('GUIDE:')) continue;
   if (!chunks.has(p.chunk)) {
     const file = male.chunks[p.chunk].url.split('/').pop();
-    chunks.set(p.chunk, readFileSync(new URL('../public/models/' + file, import.meta.url)));
+    chunks.set(p.chunk, readChunk(new URL('../public/models/', import.meta.url), file));
   }
   const b = chunks.get(p.chunk);
   registerNeighborSurface(p, new Float32Array(b.buffer, b.byteOffset + p.positions, p.vertexCount * 3));

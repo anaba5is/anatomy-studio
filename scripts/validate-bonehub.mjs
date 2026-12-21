@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { readChunk, readChunkGzip } from './lib/read-chunk.mjs';
 import files from './build-bonehub-source.json' with { type: 'json' };
 import { digest, directory, revision } from './build-bonehub-source.mjs';
 
@@ -53,8 +54,9 @@ assert.equal(atlas.chunks.length, hashes.length);
 const buffers = atlas.chunks.map((chunk, i) => {
   assert.equal(chunk.url, 'models/bonehub-' + i + '.bin');
   assert.equal(chunk.gzip, chunk.url + '.gz');
-  const b = readFileSync(new URL(chunk.url, root));
-  const compressed = readFileSync(new URL(chunk.gzip, root));
+  const modelsDir = new URL('models/', root);
+  const b = readChunk(modelsDir, chunk.url);
+  const compressed = readChunkGzip(modelsDir, chunk.gzip);
   assert.equal(b.length, chunk.bytes);
   assert.equal(compressed.length, chunk.gzipBytes);
   assert.equal(sha256(b), chunk.sha256);

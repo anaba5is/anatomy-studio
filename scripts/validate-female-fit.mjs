@@ -7,6 +7,7 @@ import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { readChunk, readChunkGzip } from './lib/read-chunk.mjs';
 import { Triangle, Vector3 } from 'three';
 import { withGuides } from '../app/guides.ts';
 import { getRegions } from '../app/discovery.ts';
@@ -31,9 +32,9 @@ function checkFit(female, axis = 0) {
   const population = (id) => atlas.concepts.find((c) => c.id === id).elements;
   const transformed = (p) => ['borrowed', 'donor-muscle'].includes(p.system);
   for (const [i, chunk] of atlas.chunks.entries()) {
-    const file = readFileSync(new URL(chunk.url.split('/').at(-1), folder));
+    const file = readChunk(folder, chunk.url);
     if (/\/(organs-|brachiocephalic-female|diaphragm-female)/.test(chunk.url)) {
-      const compressed = readFileSync(new URL(chunk.gzip.split('/').at(-1), folder));
+      const compressed = readChunkGzip(folder, chunk.gzip);
       assert.equal(compressed.length, chunk.gzipBytes);
       assert.ok(gunzipSync(compressed).equals(file), 'Fitted organ gzip differs from the mesh buffer');
       assert.ok(
@@ -41,7 +42,7 @@ function checkFit(female, axis = 0) {
       );
     }
     if (chunk.url.endsWith('/bp43-peripheral.bin')) {
-      const gz = readFileSync(new URL(chunk.gzip.split('/').at(-1), folder));
+      const gz = readChunkGzip(folder, chunk.gzip);
       assert.equal(gz.length, chunk.gzipBytes);
       assert.ok(gunzipSync(gz).equals(file));
       const added = atlas.parts.filter(p => p.chunk === i);

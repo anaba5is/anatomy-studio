@@ -10,6 +10,7 @@ import { assembleMaleThoraxNerves, isEstimatedThoraxNerve } from '../app/male-th
 // The audit combines public/models with the thoracic reconstruction chunk used in the build. It does not establish anatomical
 // correctness; it makes coverage gaps, mixed sources and mesh defects visible and repeatable.
 import fs from 'node:fs';
+import { readChunk } from './lib/read-chunk.mjs';
 import { assembleThorax, isThoraxFit } from '../app/thorax-fit.ts';
 import { COVERAGE } from './anatomy-coverage.mjs';
 
@@ -23,7 +24,7 @@ function load(file) {
   const atlas = assembleMaleThoraxNerves(
     assembleMaleCns(assembleMaleJoints(assembleThorax(JSON.parse(fs.readFileSync(new URL(file, models)))))),
   );
-  const buffers = atlas.chunks.map((c) => fs.readFileSync(new URL(c.url.split('/').pop(), models)));
+  const buffers = atlas.chunks.map((c) => readChunk(models, c.url));
   const geometry = (p) => {
     const b = buffers[p.chunk];
     return {

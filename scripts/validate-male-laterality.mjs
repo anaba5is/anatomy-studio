@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
+import { readChunk } from "./lib/read-chunk.mjs";
 import { nativeCatalog, prepareAtlas, searchAtlas } from "../app/discovery.ts";
 import { correctMaleLaterality } from "../app/male-laterality.ts";
 
@@ -17,7 +18,7 @@ const native = nativeCatalog(atlas);
 const cache = new Map();
 function coordinates(p) {
   if (!cache.has(p.chunk))
-    cache.set(p.chunk, readFileSync(new URL(basename(raw.chunks[p.chunk].url), root)));
+    cache.set(p.chunk, readChunk(root, basename(raw.chunks[p.chunk].url)));
   const b = cache.get(p.chunk);
   return new Float32Array(b.buffer, b.byteOffset + p.positions, p.vertexCount * 3);
 }

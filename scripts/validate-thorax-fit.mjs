@@ -4,6 +4,7 @@ import { assembleMaleThoraxNerves, maleThoraxNerveIds } from "../app/male-thorax
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 import assert from "node:assert/strict";
 import { Box3, BoxGeometry, Triangle, Vector3, Ray } from "three";
 import { crossingPoints } from "./thorax-contact-tools.mjs";
@@ -33,7 +34,12 @@ for (const id of maleThoraxNerveIds) assert.match(thoraxFitNote('male', [id]), /
 const built = process.argv.includes("--built");
 const pub = new URL("../public/models/", import.meta.url);
 const root = built ? new URL("../dist/models/", import.meta.url) : pub;
-const read = (name, dir = root) => readFileSync(new URL(basename(name), dir));
+const read = (name, dir = root) =>
+  name.endsWith(".bin")
+    ? readChunk(dir, name)
+    : name.endsWith(".bin.gz")
+      ? readChunkGzip(dir, name)
+      : readFileSync(new URL(basename(name), dir));
 const raw = JSON.parse(read("atlas.json"));
 const full = built ? raw : assembleThorax(raw);
 assert.equal(assembleThorax(full), full);
