@@ -259,6 +259,8 @@ export function moveGroup(scene: SceneState, ids: string[], delta: Offset): Scen
     batch.length === 1
       ? { id: batch[0].id, previous: batch[0].previous }
       : { id: batch[0].id, previous: batch[0].previous, batch };
+  // The user can change drag mode before inspecting or replaying this move.
+  entry.scope = scene.grabScope ?? 'organ';
   const moveHistory = [...(scene.moveHistory ?? []), entry].slice(-80);
   return { ...scene, offsets, moveHistory, redoHistory: undefined, rotate: false };
 }
@@ -300,7 +302,8 @@ function replayMove(scene: SceneState, from: 'moveHistory' | 'redoHistory'): Sce
     if (previous) offsets[id] = previous;
     else delete offsets[id];
   }
-  const entry = inverse.length === 1 ? inverse[0] : { ...inverse[0], batch: inverse };
+  const entry: MoveHistoryEntry = inverse.length === 1 ? inverse[0] : { ...inverse[0], batch: inverse };
+  if (event.scope) entry.scope = event.scope;
   return { ...scene, offsets, [from]: scene[from]?.slice(0, -1), [to]: [...(scene[to] ?? []), entry].slice(-80) };
 }
 
@@ -325,6 +328,7 @@ export function holdSelection(scene: SceneState): SceneState {
   const moveHistory = scene.moveHistory?.flatMap((h) => {
     if (h.batch?.length) {
       const remaining = h.batch.filter((item) => !selectedSet.has(item.id));
+      if (remaining.length === h.batch.length) return [h];
       if (!remaining.length) return [];
       return [
         remaining.length === 1

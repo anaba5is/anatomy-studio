@@ -65,7 +65,7 @@ Select **Copy structure link** in the inspector to share the structure and its i
 
 ## Inspect while moving
 
-Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. On a laptop the right panel follows the grab and stays open after release. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. On narrow screens the panel opens after release to keep the target visible.
+Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. Dragging leaves the layout controls in place. Click or tap a structure to inspect it. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. Select the name of the last moved structure to inspect it, or use the return button to put it back.
 
 Use **Cmd/Ctrl + Z** to undo a drag or return. Add **Shift** to redo. A new move starts a new sequence.
 

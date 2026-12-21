@@ -39,6 +39,7 @@ import {
 import {
   clearMoves,
   moveAndSelect,
+  moveGroup,
   holdSelection,
   resolveGroup,
   restoreGroup,
@@ -201,9 +202,8 @@ export default function Home() {
     ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, pack, body]);
   const [scene, setScene] = useState<SceneState>(() => initial(sex));
   const [recallMode, setRecallMode] = useState(false);
-  const [selection, setChosen] = useState<Concept | null>(null);
-  const [dragTarget, setDragTarget] = useState<Concept | null>(null);
-  const chosen = dragTarget ?? selection;
+  const [chosen, setChosen] = useState<Concept | null>(null);
+  const [draggingPart, setDraggingPart] = useState(false);
   const [hoverPreview, setHoverPreview] = useState<string[] | null>(null);
   const [selectionHistory, setSelectionHistory] = useState<{ items: Concept[]; index: number }>({
     items: [],
@@ -212,22 +212,22 @@ export default function Home() {
   const skipHistoryRef = useRef(false);
   useEffect(() => {
     setHoverPreview(null);
-  }, [selection, !!run, compareMode, body]);
+  }, [chosen, !!run, compareMode, body]);
   useEffect(() => {
-    if (!selection || run || compareMode) return;
+    if (!chosen || run || compareMode) return;
     if (skipHistoryRef.current) {
       skipHistoryRef.current = false;
       return;
     }
-    const key = `${selection.id}:${selection.elements.join(',')}`;
+    const key = `${chosen.id}:${chosen.elements.join(',')}`;
     setSelectionHistory((prev) => {
       const current = prev.items[prev.index];
       if (current && `${current.id}:${current.elements.join(',')}` === key) return prev;
       const base = prev.items.slice(0, prev.index + 1);
-      const next = [...base, selection].slice(-25);
+      const next = [...base, chosen].slice(-25);
       return { items: next, index: next.length - 1 };
     });
-  }, [selection, !!run, compareMode]);
+  }, [chosen, !!run, compareMode]);
   useEffect(() => {
     setSelectionHistory({ items: [], index: -1 });
   }, [body, bones]);
@@ -257,7 +257,7 @@ export default function Home() {
   const activePreview = preview && preview.owner === chosen && !run && !compareMode ? preview : null;
   useEffect(() => {
     setPreview(null);
-  }, [selection, !!run, compareMode, body]);
+  }, [chosen, !!run, compareMode, body]);
   const [drill, setDrill] = useState<DrillState | null>(null);
   function changeDrill(next: DrillState | null, destination?: Session) {
     if (destination && next) return transition(destination, false, next);
@@ -316,7 +316,6 @@ export default function Home() {
         : '';
   };
   const [fullscreen, setFullscreen] = useState(false);
-  const draggingPart = !!dragTarget;
   const [manualLink, setManualLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
@@ -335,7 +334,7 @@ export default function Home() {
   );
 
   // Keep the camera aperture stable while the pointer owns the drag.
-  const detail = !!selection && !run;
+  const detail = !!chosen && !run;
   const showLayers = !run && !closed && !(detail && (room || !dualPanels));
   const openLayers = () => {
     setClosed(false);
@@ -390,8 +389,8 @@ export default function Home() {
     () => catalog ? (bones ? boneRegions(catalog) : getRegions(catalog)).filter(r => r.elements.length) : [],
     [catalog, bones],
   );
-  const linkKey = useMemo(() => catalog && chosen && !run && !dragTarget
-    ? selectionKey(catalog, chosen) : null, [catalog, chosen, run, dragTarget]);
+  const linkKey = useMemo(() => catalog && chosen && !run
+    ? selectionKey(catalog, chosen) : null, [catalog, chosen, run]);
   const guide = sex === 'male' && !run ? guides.find(g=>g.id===regionId) : undefined;
   const linkedThorax = guide && thoraxTopics.find(t => t.guide.id === guide.id);
   const region = guide ?? regions.find((r) => r.id === regionId);
@@ -483,6 +482,10 @@ export default function Home() {
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
+  // Model progress already occupies the loading position during cold starts.
+  const opening = (name: string) => ready || deferExplorer
+    ? <div className="loading" role="status">Opening {name}…</div>
+    : null;
   const pinEntries = useMemo(() => catalog ? pins[sex].map(saved => ({
     saved, current: resolvePin(catalog, saved),
   })) : [], [pins, sex, catalog]);
@@ -727,11 +730,13 @@ export default function Home() {
   function onMoveGroup(target: Concept, delta: Offset) {
     if (run && run.phase !== 'learn') return;
     if (!target.elements.length || !target.elements.every(id => parts.has(id))) return;
-    setScene(s => moveAndSelect(s, target, delta));
+    // Explore drags only reposition geometry. A tap owns selection and the
+    // inspector. Guided study still identifies the moved teaching target.
+    setScene(s => run ? moveAndSelect(s, target, delta) : moveGroup(s, target.elements, delta));
     if (run) {
       setInspect(displayName(target.name));
       setInspectIds(target.elements);
-    } else setChosen(target);
+    }
   }
   function restoreSelection(ids: string[]) {
     setScene((s) => restoreGroup(s, ids));
@@ -838,7 +843,7 @@ export default function Home() {
     if (!scene.isolate && scene.focus?.length) showSearchResult(member);
     else choose(member, scene.isolate);
   };
-  const selectPart = (id: string) => {
+  const selectPart = (id: string, scope = scene.grabScope ?? 'organ') => {
     const p = parts.get(id);
     if (!p) return;
     if (run) {
@@ -867,7 +872,7 @@ export default function Home() {
       selectExactPart(id);
       return;
     }
-    const group = resolveGroup(atlas, id, scene.grabScope ?? 'organ', new Set(visible));
+    const group = resolveGroup(atlas, id, scope, new Set(visible));
     if (scene.dissection || scene.explode > 0) {
       setChosen(group.concept);
       setScene((s) => ({ ...s, selected: group.ids, rotate: false }));
@@ -1209,7 +1214,7 @@ export default function Home() {
   };
   const enterCompare = () => {
     if (run) leaveStudy();
-    setDragTarget(null);
+    setDraggingPart(false);
     setOverlay(null);
     setCompareMode(true);
     syncCompareUrl(comparePreset);
@@ -1535,7 +1540,7 @@ export default function Home() {
           onInventoryRange={updateRange}
           onSelect={selectPart}
           onMoveGroup={onMoveGroup}
-          onDraggingPart={setDragTarget}
+          onDraggingPart={setDraggingPart}
           onProgress={progress.update}
           onError={setError}
         />
@@ -1791,7 +1796,7 @@ export default function Home() {
         </IconButton>
       </nav>
       {!run && chosen && catalog && (
-        <Suspense fallback={<div className="loading" role="status">Opening structure…</div>}>
+        <Suspense fallback={opening('structure')}>
           <Details
             atlas={catalog}
             openQuiz={(lesson) => transition(beginRecall(lesson, records[lesson.id] ?? {}), false)}
@@ -1801,7 +1806,7 @@ export default function Home() {
               if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
               await copyLink(shareURL.href);
             } : undefined}
-            labelControl={dragTarget ? undefined : labels.control}
+            labelControl={labels.control}
             concept={chosen}
             guide={guide}
             returnToThorax={linkedThorax ? () => inspectThorax(linkedThorax.id) : undefined}
@@ -1811,7 +1816,7 @@ export default function Home() {
             scene={sceneState}
             onClose={clear}
             geometryReady={ready}
-            onShowPath={grid || guide || dragTarget ? undefined : (ids, highlight) => {
+            onShowPath={grid || guide ? undefined : (ids, highlight) => {
               const unique = [...new Set(ids)];
               if (!unique.length || !unique.every(id => parts.has(id)) ||
                   !highlight.every(id => unique.includes(id))) return;
@@ -1830,7 +1835,7 @@ export default function Home() {
             canGoForward={canGoForward}
             onBack={() => stepSelectionHistory(-1)}
             onForward={() => stepSelectionHistory(1)}
-            onReturnGroup={ready && !guide && !grid && !activePreview && !dragTarget && !bones && !scene.isolate
+            onReturnGroup={ready && !guide && !grid && !activePreview && !bones && !scene.isolate
               ? (group) => {
                   if (!chosen || chosen.elements.length !== 1 || !group.elements.includes(chosen.elements[0]) ||
                       !group.elements.every((id) => visible.includes(id))) return;
@@ -1865,7 +1870,7 @@ export default function Home() {
         </Suspense>
       )}
       {run && (
-        <Suspense fallback={<div className="loading" role="status">Opening lab…</div>}>
+        <Suspense fallback={opening('lab')}>
           <Study
             key={run.lesson.id}
             run={run}
@@ -1927,10 +1932,10 @@ export default function Home() {
       )}
       {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
         <div className="dissection-notice float">
-          <button title="Inspect moved structure" onClick={() => selectPart(lastPart)}>
+          <button title="Inspect moved structure" onClick={() => selectPart(lastPart, latestEntry?.scope)}>
             {displayName(
               atlas && lastMovedIds.length > 1
-                ? resolveGroup(atlas, lastPart, scene.grabScope ?? 'organ', new Set(visible)).concept.name
+                ? resolveGroup(atlas, lastPart, latestEntry?.scope ?? 'organ', new Set(lastMovedIds)).concept.name
                 : parts.get(lastPart)!.name,
             )}
           </button>
@@ -2114,7 +2119,7 @@ export default function Home() {
         </>
       )}
       {overlay === 'library' && (
-        <Suspense fallback={<div className="loading" role="status">Opening course…</div>}>
+        <Suspense fallback={opening('course')}>
           <Library
             current={courseSelection}
             records={records}
@@ -2151,7 +2156,7 @@ export default function Home() {
           onClose={closeOverlay}
         />
       )}
-      {overlay === 'ear' && <Suspense fallback={<div className="loading" role="status">Opening ear study…</div>}>
+      {overlay === 'ear' && <Suspense fallback={opening('ear study')}>
         <EarStudy start={earStart} onClose={closeOverlay} />
       </Suspense>}
       {overlay === 'info' && (

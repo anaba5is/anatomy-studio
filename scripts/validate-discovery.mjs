@@ -14,7 +14,7 @@ import { withGuides } from '../app/guides.ts';
 import { displayName, getRegions, prepareAtlas, searchAtlas, searchBySource, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
-import { resolveGroup, moveAndSelect, undoMove, redoMove, restoreGroup, clearMoves, holdSelection } from '../app/dissection.ts';
+import { resolveGroup, moveGroup, moveAndSelect, undoMove, redoMove, restoreGroup, clearMoves, holdSelection } from '../app/dissection.ts';
 
 import { medicalCard } from '../app/medical-notes.ts';
 import { familiar } from '../app/common-names.ts';
@@ -310,8 +310,6 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.ok(whole.id.startsWith('MUSCLE:'));
     for (const piece of partNames(whole)) assert.equal(familiar(piece).label, familiar(whole.name).label);
   }
-  // A drag from any member should inspect the original target and retain
-  // one-step undo even when only a subset is visible.
   const cards = ['heart', 'brain', 'spinal cord', 'small intestine'];
   if (!female) cards.push('brainstem', 'ventricular system', 'left visceral pleura', 'right visceral pleura');
   for (const query of cards) {
@@ -325,6 +323,17 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   for (const scope of ['organ', 'system', 'part']) {
     const target = resolveGroup(atlas, hit, scope, subset).concept;
     const start = { ...initial(atlas.sex), selected: ['prior'], dissection: true, moveParts: true };
+    // Moving anatomy in Explore must preserve both an empty selection and an
+    // existing inspector. Undo and redo must not select the dropped group.
+    for (const selected of [[], start.selected]) {
+      const drag = moveGroup({ ...start, selected, grabScope: scope }, target.elements, [0.1, 0, 0]);
+      assert.deepEqual(drag.selected, selected);
+      assert.equal(redoMove(undoMove(drag)).moveHistory.at(-1).scope, scope);
+      assert.deepEqual(Object.keys(drag.offsets), target.elements);
+      assert.deepEqual(undoMove(drag).selected, selected);
+      assert.deepEqual(redoMove(undoMove(drag)).selected, selected);
+    }
+    // A guided study drag also identifies the original target.
     const moved = moveAndSelect(start, target, [0.1, 0, 0]);
     assert.ok(moved.selected.includes(hit));
     assert.deepEqual(moved.selected, target.elements);

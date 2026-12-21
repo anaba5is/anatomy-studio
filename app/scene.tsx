@@ -113,7 +113,7 @@ interface Props {
   onSelect: (id: string) => void;
   onMovePart?: (id: string, offset: [number, number, number]) => void;
   onMoveGroup?: (concept: Concept, delta: [number, number, number]) => void;
-  onDraggingPart?: (target: Concept | null) => void;
+  onDraggingPart?: (dragging: boolean) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
@@ -1433,7 +1433,7 @@ export default function AnatomyScene(props: Props) {
     function releasePart(commit = false) {
       const held = grab;
       grab = undefined;
-      if (held?.moved) latest.current.onDraggingPart?.(null);
+      if (held?.moved) latest.current.onDraggingPart?.(false);
       if (!held?.moved) return;
       dragDirty = true;
       if (commit) {
@@ -1458,7 +1458,7 @@ export default function AnatomyScene(props: Props) {
       const x = T.MathUtils.clamp(current.x, 6, Math.max(6, w - 6));
       const y = T.MathUtils.clamp(current.y, 6, Math.max(6, h - 6));
       grab.delta = grab.translate(x - dragStart.x, y - dragStart.y);
-      if (!grab.moved) latest.current.onDraggingPart?.(grab.concept);
+      if (!grab.moved) latest.current.onDraggingPart?.(true);
       grab.moved = dragDirty = true;
     }
     function syncPointers() {
@@ -1561,7 +1561,14 @@ export default function AnatomyScene(props: Props) {
       requestDraw();
       if (!isTap || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
       const { x, y } = position(e);
-      const hit = pick(x, y, e.pointerType === 'touch' ? 24 : 14);
+      const touch = e.pointerType === 'touch';
+      let hit = pick(x, y, touch ? 24 : 14);
+      // A fine vessel can cover only part of a CSS pixel. Only Explore taps
+      // may sample the pixel edges. Never widen a quiz or drag target.
+      if (!hit && touch && latest.current.progressivePicking && amount <= EXPLORE_END) {
+        hit = pick(x + 0.5, y + 0.5) ?? pick(x - 0.5, y - 0.5)
+          ?? pick(x + 0.5, y - 0.5) ?? pick(x - 0.5, y + 0.5);
+      }
       if (hit) latest.current.onSelect(parts[hit.index].id);
     }
     function cancel(e: PointerEvent) {
@@ -1849,7 +1856,7 @@ export default function AnatomyScene(props: Props) {
     observer.observe(el);
     requestDraw();
     return () => {
-      if (grab?.moved) latest.current.onDraggingPart?.(null);
+      if (grab?.moved) latest.current.onDraggingPart?.(false);
       disposed = true;
       redraw.current = null;
       orbitHandler.current = null;

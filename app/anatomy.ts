@@ -66,6 +66,7 @@ export type ClipAxis = 'x'|'y'|'z';
 export type GrabScope = 'system'|'organ'|'part';
 export type MoveHistoryEntry = {
  id:string;
+ scope?: GrabScope;
  previous?:[number,number,number];
  batch?:{id:string;previous?:[number,number,number]}[];
 };
