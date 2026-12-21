@@ -11,6 +11,10 @@ On a phone, select a structure and swipe up on the handle above its name to read
 - Select a structure and choose **Pin label** beside its name to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
 - In **Course**, open a lab and choose **Name highlighted structures · Scored quiz**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
 
+In desktop menus such as **Views**, use the arrow keys or type the start of an option, then press Enter. Escape closes the list without changing the view. Touch devices use their own selection menu.
+
+If your browser blocks clipboard access, **Copy structure link** and **Copy lesson link** open a selected address you can copy manually.
+
 ## 3D practice
 
 Try the [22-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [16-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. At the end, **Retry missed** revisits the landmarks you missed or revealed. The lesson link opens the current landmark without revealing the answer.

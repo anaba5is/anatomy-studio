@@ -6,7 +6,7 @@ In Explore, the inspector offers a scored quiz when a related lab uses a selecte
 
 Explore labels clear when you enter a lab. A quiz waits for its complete model before accepting answers.
 
-Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
+Course styles load with the first course or study view. Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 
 **Body context** is on by default. Faint outlines show the body and nearby structures during guided steps and practice. Zoom out or rotate the model to see the surrounding anatomy. The outlines cannot be selected. While a practical question is unanswered, only the body contour is added. Use the person icon to hide or restore the outlines. Your browser remembers this setting independently of your scores.
 

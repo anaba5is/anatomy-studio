@@ -1,3 +1,4 @@
+import { Picker } from './Picker';
 import { useMemo, useState } from "react";
 import type { Atlas, Concept } from "./anatomy";
 import { pathwaysFor, routeIds } from "./pathways-data";
@@ -44,17 +45,12 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
         {routes.length > 1 && <span> · {routes.length} views</span>}
       </summary>
       {routes.length > 1 && (
-        <select
-          aria-label="Anatomy view"
-          value={choice}
-          onChange={(e) => show(0, Number(e.currentTarget.value))}
-        >
-          {routes.map((r, i) => (
-            <option key={r.name} value={i}>
-              {r.kind} · {r.name}
-            </option>
-          ))}
-        </select>
+        <Picker
+          label="Anatomy view"
+          value={String(choice)}
+          onChange={value => show(0, Number(value))}
+          options={routes.map((route, i) => ({ value: String(i), label: route.kind + " · " + route.name }))}
+        />
       )}
       {routes.length === 1 && !compareOnly && (
         <strong>

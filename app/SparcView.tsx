@@ -1,3 +1,4 @@
+import { Picker } from './Picker';
 import { useState } from "react";
 import models from "./sparc.json";
 
@@ -63,13 +64,12 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
       {donor && (
         <label>
           Source · {branch.length} points
-          <select value={current.key} onChange={(e) => setSubject(e.currentTarget.value)}>
-            {options.map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.name}
-              </option>
-            ))}
-          </select>
+          <Picker
+            label="Donor source"
+            value={current.key}
+            onChange={setSubject}
+            options={options.map(o => ({ value: o.key, label: o.name }))}
+          />
         </label>
       )}
       <svg

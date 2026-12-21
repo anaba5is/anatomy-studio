@@ -1,0 +1,151 @@
+/* The native touch picker and the desktop trigger share the same footprint. */
+button.picker-trigger {
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 500;
+  text-align: start;
+  background: var(--surface);
+}
+.picker-trigger .picker-caption {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-trigger::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  opacity: .7;
+  flex-shrink: 0;
+}
+.picker-trigger[aria-expanded=true]::after {
+  transform: rotate(225deg);
+  margin-top: 3px;
+}
+:is(.presets, .view-select, .compare-view-select) .picker-trigger::after { display: none; }
+:is(.presets, .view-select, .compare-view-select) .picker-trigger[aria-expanded=true] + .picker-list + svg {
+  transform: rotate(180deg);
+}
+.view-select .picker-trigger, .presets .picker-trigger {
+  width: 100%;
+  height: 100%;
+  color: var(--body);
+  background: transparent;
+  border: 0;
+  padding-inline: 31px 24px;
+}
+.view-select .picker-trigger {
+  min-height: 28px;
+  font-size: 11.5px;
+  justify-content: center;
+  padding: 4px 15px 4px 3px;
+}
+.guide-choice .picker-trigger, .drill-picker .picker-trigger { flex: 1; }
+.thorax-topics .picker-trigger {
+  width: 100%;
+  margin: 5px 0 7px;
+  font-weight: 450;
+}
+.search-subhead .picker-trigger { max-width: 60%; border-color: transparent; }
+.compare-view-select button.picker-trigger {
+  min-width: 116px;
+  width: auto;
+  color: var(--ink);
+  background: var(--surface);
+  padding-inline: 10px 26px;
+  box-shadow: var(--shadow-float);
+}
+.compare-view-select .picker-trigger .picker-caption { display: block; }
+.drill-picker .picker-trigger { font-size: 13px; }
+.pathways button.picker-trigger, .sparc .picker-trigger {
+  width: 100%;
+  border-color: var(--line-strong);
+}
+.sparc .picker-trigger { margin: 4px 0 10px; }
+.studio .picker-trigger:is(:hover, [aria-expanded=true]) {
+  background: var(--over);
+  color: var(--ink);
+}
+@media (max-width: 850px) {
+  .view-select .picker-trigger { min-height: 32px; }
+}
+
+/* A top-layer popover avoids clipping by the viewer panels and modal dialog. */
+.picker-list[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  width: max-content;
+  min-width: min(max(var(--trigger-width, 0px), 164px), 100vw - 16px);
+  max-width: min(340px, 100vw - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: 500 13px/1.35 'Geist Variable', system-ui, sans-serif;
+  letter-spacing: 0;
+  text-align: start;
+  white-space: normal;
+  user-select: none;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .picker-list[popover] {
+      background: var(--top);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+    }
+  }
+}
+.picker-list .picker-group, .picker-list .picker-heading { display: block; }
+.picker-list .picker-group:not(:first-child) {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.picker-list .picker-heading {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 10px 11px 4px;
+}
+.picker-list .picker-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  padding: 8px 32px 8px 11px;
+  min-height: 35px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.picker-choice[data-active=true] {
+  color: var(--teal);
+  background: var(--mint);
+}
+.picker-choice[aria-selected=true]::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--teal);
+  border-width: 0 1.7px 1.7px 0;
+  transform: translateY(-1px) rotate(45deg);
+}

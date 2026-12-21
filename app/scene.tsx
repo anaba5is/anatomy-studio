@@ -3,7 +3,7 @@ import { registerNeighborSurface } from './neighbors';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { batchGeometry } from './scene-batch';
 import {
   CELL,
   EXPLORE_END,
@@ -835,7 +835,6 @@ export default function AnatomyScene(props: Props) {
           'normal',
           new T.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true),
         );
-        g.setAttribute('partIndex', new T.BufferAttribute(new Float32Array(p.vertexCount).fill(i), 1));
         g.setIndex(new T.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1));
         g.boundingBox = bounds[i].clone();
         // The atlas already supplies the fitted bounds. A conservative sphere
@@ -852,11 +851,7 @@ export default function AnatomyScene(props: Props) {
         groups.set(bucket, group);
       }
       for (const [bucket, indices] of groups) {
-        const geometry = mergeGeometries(
-          indices.map((i) => pickers[i]!.geometry),
-          false,
-        );
-        if (!geometry) throw new Error('Could not assemble anatomy geometry.');
+        const geometry = batchGeometry(indices, basePickerGeoms);
         geometries.push(geometry);
         const mesh = new T.Mesh(geometry, materials.get(bucket));
         const mask = new T.Mesh(geometry, maskMaterial),
@@ -887,11 +882,11 @@ export default function AnatomyScene(props: Props) {
         if (disposed || latest.current.atlas !== atlas) return;
         ready = true;
         requestDraw();
-      } catch (error) {
+      } catch {
         // Stop sibling workers before they can report progress after failure.
         abort.abort();
         if (!disposed && latest.current.atlas === atlas)
-          latest.current.onError(error instanceof Error ? error.message : 'Could not load the anatomy.');
+          latest.current.onError('The model did not finish loading. Reload to try again.');
       }
     })();
 

@@ -138,6 +138,12 @@ select:disabled {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* Focus these reading targets for announcements without boxing their text.
+   Interactive controls retain the visible keyboard ring above. */
+.structure-heading h2:focus,
+.study .feedback[role="status"]:focus {
+  outline: none;
+}
 svg {
   width: 18px;
   height: 18px;
@@ -2458,3 +2464,22 @@ h2 {
   color: var(--ink);
 }
 .landmark-practice button[aria-pressed=true] { background: #11675e; color: white; }
+
+.copy-dialog {
+  width: min(410px, calc(100vw - 28px));
+}
+.copy-dialog .dialog-inner {
+  padding: 16px 20px 22px;
+}
+.copy-dialog input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 11px;
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-size: 16px;
+}
+.copy-dialog p { color: var(--body); font-size: 13px; }

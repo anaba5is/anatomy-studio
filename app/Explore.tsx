@@ -33,6 +33,7 @@ import {
 } from './anatomy';
 import { displayName, searchBySource, type SearchSource } from './discovery';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
+import { Picker } from './Picker';
 import { resolvePin } from './explorer-state';
 import { boneSource } from './osteology';
 import type { Region } from './studio';
@@ -290,17 +291,20 @@ export function Layers({
       {sex === 'male' && selectedPreset !== 'native' && (
         <label className="guide-choice">
           <span>3D diagrams</span>
-          <select aria-label="Anatomy diagrams and source comparisons" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
-            onChange={e => e.target.value === 'ear' ? openEar() : setRegion(guides.find(g=>g.id===e.target.value))}>
-            <option value="">Choose a topic</option>
-            <optgroup label="Focused anatomy"><option value="ear">Middle and inner ear</option></optgroup>
-            <optgroup label="Teaching diagrams">
-              {guides.filter(g => !isComparison(g.target.id)).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
-            </optgroup>
-            <optgroup label="BodyParts3D 4.3 comparisons">
-              {guides.filter(g => isComparison(g.target.id)).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
-            </optgroup>
-          </select>
+          <Picker
+            label="Anatomy diagrams and source comparisons"
+            value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
+            onChange={value => value === 'ear' ? openEar() : setRegion(guides.find(g => g.id === value))}
+            options={[
+              { value: '', label: 'Choose a topic' },
+              { value: 'ear', label: 'Middle and inner ear', group: 'Focused anatomy' },
+              ...guides.map(g => ({
+                value: g.id,
+                label: g.title,
+                group: isComparison(g.target.id) ? 'BodyParts3D 4.3 comparisons' : 'Teaching diagrams',
+              })),
+            ]}
+          />
         </label>
       )}
       {bones ? (
@@ -347,29 +351,24 @@ export function Layers({
             <div className="presets">
               <label>
                 <Layers3 />
-                <select
-                  aria-label={'Layer preset'}
+                <Picker
+                  label="Layer preset"
                   value={selectedPreset}
-                  onChange={(e) => preset(e.target.value)}
-                >
-                  <option value="default">{sex === 'female' ? 'Composite model' : 'Default layers'}</option>
-                  <option value="all">All systems</option>
-                  <option value="organs">{'Internal organs'}</option>
-                  <option value="skeleton">{'Skeleton'}</option>
-                  <option value="vascular">{'Blood vessels'}</option>
-                  <option value="native">Native only</option>
-                  {selectedPreset === 'custom' && (
-                    <option disabled value="custom">
-                      {'Custom layers'}
-                    </option>
-                  )}
-                  {selectedPreset === 'region' && (
-                    <option disabled value="region">
-                      {regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram'}
-                    </option>
-                  )}
-                </select>
-                <ChevronDown />
+                  onChange={preset}
+                  options={[
+                    { value: 'default', label: sex === 'female' ? 'Composite model' : 'Default layers' },
+                    { value: 'all', label: 'All systems' },
+                    { value: 'organs', label: 'Internal organs' },
+                    { value: 'skeleton', label: 'Skeleton' },
+                    { value: 'vascular', label: 'Blood vessels' },
+                    { value: 'native', label: 'Native only' },
+                    ...(selectedPreset === 'custom' ? [{ value: 'custom', label: 'Custom layers', disabled: true }] : []),
+                    ...(selectedPreset === 'region' ? [{
+                      value: 'region', label: regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram', disabled: true,
+                    }] : []),
+                  ]}
+                />
+                <ChevronDown aria-hidden="true" />
               </label>
               <IconButton
                 title={visibleCount > 0 ? 'Hide all' : 'Show all'}
@@ -427,17 +426,19 @@ export function Layers({
                     {activeRegion === 'thorax' && r.id === 'thorax' && sex === 'male' && fitted && (
                       <div className="thorax-topics">
                         <label>Inspect in thorax
-                          <select aria-label="Inspect in thorax" value={thoraxTarget ?? ''}
-                            onChange={e=>onThoraxTarget(e.target.value)}>
-                            <option value="">Choose a structure</option>
-                            {[true,false].map(modeled => (
-                              <optgroup key={String(modeled)} label={modeled ? 'Reconstructed surfaces' : 'Illustrative overlays'}>
-                                {thoraxTopics.filter(t=>t.modeled===modeled).map(t=>(
-                                  <option value={t.id} key={t.id}>{t.title}</option>
-                                ))}
-                              </optgroup>
-                            ))}
-                          </select>
+                          <Picker
+                            label="Inspect in thorax"
+                            value={thoraxTarget ?? ''}
+                            onChange={onThoraxTarget}
+                            options={[
+                              { value: '', label: 'Choose a structure' },
+                              ...thoraxTopics.map(t => ({
+                                value: t.id,
+                                label: t.title,
+                                group: t.modeled ? 'Reconstructed surfaces' : 'Illustrative overlays',
+                              })),
+                            ]}
+                          />
                         </label>
                         <small>{thoraxTopics.filter(t => t.modeled).length} reconstructed topics and {thoraxTopics.filter(t => !t.modeled).length} diagram-only topics. Positions are approximate.</small>
                       </div>
@@ -582,20 +583,21 @@ export function SearchDialog({
         <Close onClick={onClose} label={'Close search'} />
       </div>
       <div className="search-subhead">
-        <select
-          aria-label="Filter by source"
+        <Picker
+          label="Filter by source"
           value={sourceFilter}
-          onChange={(event) => {
-            setSourceFilter(event.target.value as SearchSource);
+          onChange={(value) => {
+            setSourceFilter(value as SearchSource);
             setRow(0);
           }}
-        >
-          <option value="all">All sources</option>
-          <option value="native">Native and mirrored</option>
-          <option value="registered">Registered</option>
-          <option value="approximate">Approximate</option>
-          {includeEar && <option value="diagrams">Diagrams</option>}
-        </select>
+          options={[
+            { value: 'all', label: 'All sources' },
+            { value: 'native', label: 'Native and mirrored' },
+            { value: 'registered', label: 'Registered' },
+            { value: 'approximate', label: 'Approximate' },
+            ...(includeEar ? [{ value: 'diagrams', label: 'Diagrams' }] : []),
+          ]}
+        />
         <button
           aria-pressed={bookmarked}
           onClick={() => {

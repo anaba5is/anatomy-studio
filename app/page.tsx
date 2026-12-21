@@ -61,10 +61,11 @@ import {
   nativeExclusions,
 } from './anatomy';
 
-import { displayName, getRegions, prepareAtlas, nativeCatalog } from './discovery';
+import { displayName, getRegions, nativeCatalog } from './discovery';
 import { SYSTEM_SPREAD, EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
+import { Picker } from './Picker';
 import { Layers, ModelPicker, SearchDialog, type PeelRegion, type RegionDepthState } from './Explore';
 import {
   type Session,
@@ -111,7 +112,7 @@ import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
-import { studyPackFor } from './study-pack';
+import { ModelProgress, useModel } from './model-resource';
 import { canPairCT } from './ct-reference';
 
 const EarStudy = lazy(() => import('./EarStudy'));
@@ -137,7 +138,7 @@ const startingSex: Sex = startBones
     : 'male';
 const compactQuery = '(max-width: 850px), (max-height: 550px)';
 const startEar = !hasPracticalParam && !initialCompare && urlParams.get('model') === 'ear';
-type Overlay = 'search' | 'library' | 'info' | 'ear' | null;
+type Overlay = 'copy' | 'search' | 'library' | 'info' | 'ear' | null;
 const cache = new Map<string, Atlas>();
 
 export default function Home() {
@@ -188,15 +189,16 @@ export default function Home() {
   const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
   const deferExplorer =
     compareMode || bootingPractical || (startEar && overlay === 'ear') || (!run && overlay === 'library' && urlParams.has('course'));
-  const [asset, setAsset] = useState<Atlas | null>(null);
-  const baseAtlas = !compareMode && asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
+  const [reload, setReload] = useState(0);
+  const source = bones ? boneSource : edition(body);
+  const manifest = pack ? './models/study-' + body + '.json' : source.manifest;
+  const { atlas: baseAtlas, error, setError, progress, ready } = useModel(
+    cache, assetKey, deferExplorer ? null : manifest, reload, studyBlock,
+  );
   // Preserve the WebGL scene when a loaded explorer opens a compatible lab.
   // The lesson's explicit list of visible IDs excludes diagram guides.
   const atlas = useMemo(() => baseAtlas && !pack && body === 'male'
     ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, pack, body]);
-  const [progress, setProgress] = useState(0);
-  const [error, setError] = useState('');
-  const [reload, setReload] = useState(0);
   const [scene, setScene] = useState<SceneState>(() => initial(sex));
   const [recallMode, setRecallMode] = useState(false);
   const [selection, setChosen] = useState<Concept | null>(null);
@@ -315,6 +317,7 @@ export default function Home() {
   };
   const [fullscreen, setFullscreen] = useState(false);
   const draggingPart = !!dragTarget;
+  const [manualLink, setManualLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
   useEffect(() => {
@@ -331,7 +334,6 @@ export default function Home() {
     hasPracticalParam ? undefined : (urlParams.get('region') ?? undefined),
   );
 
-  const source = bones ? boneSource : edition(body);
   // Keep the camera aperture stable while the pointer owns the drag.
   const detail = !!selection && !run;
   const showLayers = !run && !closed && !(detail && (room || !dualPanels));
@@ -381,7 +383,6 @@ export default function Home() {
     }
     wasMobileLayersOpen.current = room && showLayers && !compareMode;
   }, [room, showLayers, overlay, compareMode, !!run, detail]);
-  const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
   const native = presetId === 'native' && !bones && !run;
   const catalog = useMemo(() => atlas && native ? nativeCatalog(atlas) : atlas, [atlas, native]);
@@ -584,32 +585,6 @@ export default function Home() {
       window.removeEventListener('resize', measure);
     };
   }, [showLayers, detail, !!run, room, grid, dissect, slicing, compareMode]);
-  useEffect(() => {
-    if (deferExplorer) return;
-    const abort = new AbortController();
-    setProgress(0);
-    setError('');
-    setAsset(null);
-    const cached = cache.get(assetKey);
-    if (cached) setAsset(cached);
-    else
-      fetch(pack ? './models/study-' + body + '.json' : source.manifest, { signal: abort.signal, cache: 'no-cache' })
-        .then((res) => {
-          if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
-          return res.json();
-        })
-        .then((data) => {
-          if (abort.signal.aborted) return;
-          const catalog = prepareAtlas(studyPackFor(data as Atlas, studyBlock));
-          cache.set(assetKey, catalog);
-          setAsset(catalog);
-        })
-        .catch((e) => {
-          if (!abort.signal.aborted) setError(e.message);
-        });
-    return () => abort.abort();
-  }, [body, assetKey, pack, studyBlock, reload, deferExplorer]);
-
   const command = (type: CameraCommand) => {
     const key = counter.current++;
     setScene((s) => ({ ...s, rotate: false, command: { key, type } }));
@@ -1287,13 +1262,16 @@ export default function Home() {
     setRun({ ...run, attempts: [...run.attempts, { ok, label: trimmed }] });
     setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
   };
-  const share = async () => {
+  const copyLink = async (link: string, lesson = false) => {
     try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(link);
+      if (lesson) {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      } else setNotice('Structure link copied');
     } catch {
-      window.prompt('Link to this practical', location.href);
+      setManualLink(link);
+      setOverlay('copy');
     }
   };
   const full = () => {
@@ -1558,7 +1536,7 @@ export default function Home() {
           onSelect={selectPart}
           onMoveGroup={onMoveGroup}
           onDraggingPart={setDragTarget}
-          onProgress={setProgress}
+          onProgress={progress.update}
           onError={setError}
         />
       )}
@@ -1610,7 +1588,7 @@ export default function Home() {
             (run ? (
               <button
                 className="open-search link-copy"
-                onClick={share}
+                onClick={() => copyLink(location.href, true)}
                 title="Copy lesson link"
                 aria-label="Copy lesson link"
               >
@@ -1751,28 +1729,26 @@ export default function Home() {
       <div className="view-float" hidden={grid}>
         <ViewCube inner={cube} onView={setView} disabled={grid} />
         <label className="view-select">
-          <select
-            aria-label={'View orientation'}
+          <Picker
+            label="View orientation"
             value=""
             disabled={grid}
-            onChange={(e) => {
-              const v = e.target.value;
+            onChange={(v) => {
               if (v === 'right') setView('side', -90);
               else setView(v as View);
             }}
-          >
-            <option value="" disabled>
-              {'Views'}
-            </option>
-            <option value="front">{'Anterior'}</option>
-            <option value="back">{'Posterior'}</option>
-            <option value="side">{'Left lateral'}</option>
-            <option value="right">{'Right lateral'}</option>
-            <option value="superior">{'Superior'}</option>
-            <option value="inferior">{'Inferior'}</option>
-            <option value="three-quarter">{'Three-quarter'}</option>
-          </select>
-          <ChevronDown />
+            options={[
+              { value: '', label: 'Views', disabled: true },
+              { value: 'front', label: 'Anterior' },
+              { value: 'back', label: 'Posterior' },
+              { value: 'side', label: 'Left lateral' },
+              { value: 'right', label: 'Right lateral' },
+              { value: 'superior', label: 'Superior' },
+              { value: 'inferior', label: 'Inferior' },
+              { value: 'three-quarter', label: 'Three-quarter' },
+            ]}
+          />
+          <ChevronDown aria-hidden="true" />
         </label>
       </div>
       <nav className="tools float" aria-label={'Camera controls'}>
@@ -1841,13 +1817,7 @@ export default function Home() {
             copyLink={linkKey && location.protocol !== 'file:' ? async () => {
               const shareURL = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
               if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
-              const link = shareURL.href;
-              try {
-                await navigator.clipboard.writeText(link);
-                setNotice('Structure link copied');
-              } catch {
-                window.prompt('Copy structure link', link);
-              }
+              await copyLink(shareURL.href);
             } : undefined}
             labelControl={dragTarget ? undefined : labels.control}
             concept={chosen}
@@ -2164,40 +2134,26 @@ export default function Home() {
           <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show default layers'}
         </button>
       )}
-      {!deferExplorer && (!ready || issue) && (exploring && progress > 0 && !issue ? (
-        <progress className="stream-progress" aria-label="Loading anatomy" max="100" value={progress} />
-      ) : (
-        <div className={`loading ${issue ? 'issue' : ''}`} role={issue ? 'alert' : 'status'}>
-          {issue ? (
-            <>
-              <strong>{issue}</strong>
-              <button
-                className="primary"
-                onClick={() => {
-                  if (run && !valid) leaveStudy();
-                  else {
-                    cache.delete(assetKey);
-                    setReload((n) => n + 1);
-                  }
-                }}
-              >
-                {run && !valid ? 'Explore' : 'Reload viewer'}
-              </button>
-              {!run && (
-                <button className="outline" onClick={() => changeSex(body === 'male' ? 'female' : 'male')}>
-                  {'Switch reference'}
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <span>Preparing the anatomy</span>
-              <b>{progress}%</b>
-              <progress aria-label="Loading anatomy" max="100" value={progress} />
-            </>
+      {!deferExplorer && !ready && !issue && <ModelProgress progress={progress} streaming={exploring} />}
+      {!deferExplorer && issue && (
+        <div className="loading issue" role="alert">
+          <strong>{issue}</strong>
+          <button className="primary" onClick={() => {
+            if (run && !valid) leaveStudy();
+            else {
+              cache.delete(assetKey);
+              setReload(n => n + 1);
+            }
+          }}>
+            {run && !valid ? 'Explore' : 'Reload viewer'}
+          </button>
+          {!run && (
+            <button className="outline" onClick={() => changeSex(body === 'male' ? 'female' : 'male')}>
+              Switch reference
+            </button>
           )}
         </div>
-      ))}
+      )}
         </>
       )}
       {overlay === 'library' && (
@@ -2216,6 +2172,17 @@ export default function Home() {
             }}
           />
         </Suspense>
+      )}
+      {overlay === 'copy' && (
+        <Modal kind="copy-dialog" label="Copy link" onClose={closeOverlay}>
+          <div className="dialog-heading">
+            <strong>Copy link</strong>
+            <Close onClick={closeOverlay} />
+          </div>
+          <p>Copy the selected address to share this view.</p>
+          <input data-autofocus aria-label="Share link" readOnly value={manualLink}
+            onFocus={event => event.currentTarget.select()} onClick={event => event.currentTarget.select()} />
+        </Modal>
       )}
       {overlay === 'search' && catalog && (
         <SearchDialog

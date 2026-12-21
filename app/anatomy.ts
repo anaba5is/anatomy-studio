@@ -25,7 +25,15 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
 ];
 export interface Part {fittedSource?:string;id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
 export interface Concept {id:string;name:string;elements:string[]}
-export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:{blocks?:string[];url:string;bytes:number;gzip?:string;gzipBytes?:number}[];triangles:number}
+export interface ModelChunk {
+  blocks?: string[];
+  url: string;
+  bytes: number;
+  gzip?: string;
+  gzipBytes?: number;
+  packed?: { url: string; bytes: number; gzipBytes: number };
+}
+export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:ModelChunk[];triangles:number}
 /** Each reference body is a separate dataset with its own scope and credits. */
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [

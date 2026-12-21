@@ -16,6 +16,8 @@
 
 The local preview uses 20 px corners on floating bars, 13 px on buttons and 10 px on compact dissection controls. The inspector retains its 16 px corners and denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
 
+The dissection and layout rows share an outer width. Desktop menus use the same keyboard controls across Explore, Compare and labs. Touch and forced-color modes keep native selection. Inspector headings retain programmatic focus for announcements without a rectangle around the name. Interactive buttons keep the keyboard focus ring.
+
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
 Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms. Saved stays active while typing. Empty search shows up to three recent selections from this model.
@@ -30,15 +32,17 @@ Scored naming quizzes are available from Course and from a structure’s related
 
 ### Download measurements
 
-Local production preview, December 20, 2026. For each route, open a fresh Chrome profile, wait for the model controls or answer field and network idle, then reload once. Sum navigation and resource timing `transferSize` values, grouping files under `/models/` separately. Chrome estimates header sizes. Hosting compression and cache behavior can change the results.
+Compared the local production build with commit `4a6600d` on Node 24.14. Each route opened in a fresh Chrome context with 32 Mbps download throughput and 40 ms latency. Times below are one run per route at 375 × 812 with touch emulation. Model transfer sums resource timing `transferSize` under `/models/`, including the catalogue. Full load ends when the viewer clears its loading indicator.
 
-| Route | First load, models | First load, other | Reload, total |
-| --- | ---: | ---: | ---: |
-| `?body=male` | 39.02 MB | 0.40 MB | 13.2 kB |
-| `?body=female` | 38.25 MB | 0.40 MB | 9.0 kB |
-| `?practical=bronchial-tree&quiz=recall` | 3.38 MB | 0.64 MB | 6.6 kB |
+| Route | Previous transfer | Current transfer | Previous full load | Current full load |
+| --- | ---: | ---: | ---: | ---: |
+| `?body=male` | 39.14 MB | 35.04 MB | 10.22 s | 9.18 s |
+| `?body=female` | 38.25 MB | 30.54 MB | 9.95 s | 7.96 s |
+| `?practical=bronchial-tree&quiz=recall` | 3.41 MB | 2.82 MB | 1.32 s | 1.18 s |
 
-The largest files were `body-7.bin.gz`, `female-bonehub-registered.bin.gz` and `study-male-thorax.bin.gz`, respectively. Share the direct lab link when a learner only needs the quiz.
+Explore started receiving usable geometry at 1.94 s for the male model and 1.70 s for the female model. Direct lab links still skip the full model. Compare again on physical phones after release. Network conditions and host compression affect the result.
+
+The build tests lossless geometry packing and retains a packed download only when it beats the original gzip file. It decodes every new file with the viewer code and checks the original bytes. The larger deployment directory retains the previous gzip and raw versions for older clients and recovery.
 
 ### Contributor tasks
 

@@ -17,6 +17,7 @@ import {
 import { type Atlas, type SceneState, type Part, type SystemId, systemName, SYSTEMS } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 import { SystemGlyph, IconButton } from './controls';
+import { Picker } from './Picker';
 import { SYSTEM_SPREAD, EXPLORE_END, inventoryOrder } from './explosion-layout';
 
 export type PartFilter = { query: string; system: SystemId | '' };
@@ -127,18 +128,15 @@ export function Inventory({
       <div className="presets">
         <label>
           <Layers3 />
-          <select
-            aria-label="Filter inventory by system"
+          <Picker
+            label="Filter inventory by system"
             value={filter.system}
-            onChange={(e) => update({ ...filter, system: e.currentTarget.value as SystemId | '' })}
-          >
-            <option value="">Visible systems ({parts.length.toLocaleString('en-US')})</option>
-            {systems.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.count})
-              </option>
-            ))}
-          </select>
+            onChange={(system) => update({ ...filter, system: system as SystemId | '' })}
+            options={[
+              { value: '', label: `Visible systems (${parts.length.toLocaleString('en-US')})` },
+              ...systems.map((s) => ({ value: s.id, label: `${s.name} (${s.count})` })),
+            ]}
+          />
           <ChevronDown />
         </label>
       </div>
@@ -220,90 +218,95 @@ export function SeparationDock({
   return (
     <div className="dissection-tools">
       {open && (
-        <div className="spread-options float" aria-label="Dissection controls">
-          <button
-            aria-pressed={!!scene.moveParts && !scene.pan}
-            title="Drag structures in 3D (M)"
-            onClick={() => update({ moveParts: true, pan: false, rotate: false })}
-          >
-            <Move />
-            Move
-          </button>
-          <button
-            aria-pressed={!scene.moveParts && !scene.pan}
-            title="Orbit even when dragging over a structure"
-            onClick={() => update({ moveParts: false, pan: false })}
-          >
-            <Orbit />
-            Orbit
-          </button>
-          <i />
-          <div className="spread-method grab-scope" role="group" aria-label="Grab scope">
-            {(
-              [
-                ['system', 'System', 'Move entire system'],
-                ['organ', 'Organ', 'Move whole organ or muscle'],
-                ['part', 'Part', 'Move individual subpart'],
-              ] as const
-            ).map(([scope, label, tip]) => (
-              <button
-                key={scope}
-                title={tip}
-                aria-pressed={grabScope === scope}
-                onClick={() => update({ grabScope: scope })}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="spread-options float" role="group" aria-label="Dissection controls">
+          <div className="movement">
+            <button
+              aria-pressed={!!scene.moveParts && !scene.pan}
+              title="Drag structures in 3D (M)"
+              onClick={() => update({ moveParts: true, pan: false, rotate: false })}
+            >
+              <Move />
+              Move
+            </button>
+            <button
+              aria-pressed={!scene.moveParts && !scene.pan}
+              title="Orbit even when dragging over a structure"
+              onClick={() => update({ moveParts: false, pan: false })}
+            >
+              <Orbit />
+              Orbit
+            </button>
+            <div className="spread-method grab-scope" role="group" aria-label="Grab scope">
+              {(
+                [
+                  ['system', 'System', 'Move entire system'],
+                  ['organ', 'Organ', 'Move whole organ or muscle'],
+                  ['part', 'Part', 'Move individual subpart'],
+                ] as const
+              ).map(([scope, label, tip]) => (
+                <button
+                  key={scope}
+                  title={tip}
+                  aria-pressed={grabScope === scope}
+                  onClick={() => update({ grabScope: scope })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-          <i />
-          <IconButton title="Undo last move (⌘/Ctrl Z)" disabled={!scene.moveHistory?.length} onClick={undo}>
-            <Undo2 />
-          </IconButton>
-          <IconButton title="Redo move (⌘/Ctrl Shift Z)" disabled={!scene.redoHistory?.length} onClick={redo}>
-            <Redo2 />
-          </IconButton>
-          <button
-            className="restore-parts"
-            title="Return all moved parts and remove the anchor"
-            disabled={!moved && !scene.anchor?.length}
-            onClick={restore}
-          >
-            <RotateCcw />
-            Restore{moved ? ' ' + moved : ''}
-          </button>
+          <div className="move-history">
+            <IconButton title="Undo last move (⌘/Ctrl Z)" disabled={!scene.moveHistory?.length} onClick={undo}>
+              <Undo2 />
+            </IconButton>
+            <IconButton title="Redo move (⌘/Ctrl Shift Z)" disabled={!scene.redoHistory?.length} onClick={redo}>
+              <Redo2 />
+            </IconButton>
+            <button
+              className="restore-parts"
+              title="Return all moved parts and remove the anchor"
+              aria-label={moved ? `Restore ${moved} moved ${moved === 1 ? 'part' : 'parts'}` : 'Restore moved parts'}
+              disabled={!moved && !scene.anchor?.length}
+              onClick={restore}
+            >
+              <RotateCcw />
+              <span>Restore{moved ? <span className="moved-count"> {moved}</span> : null}</span>
+            </button>
+          </div>
         </div>
       )}
       <div className="separation float" role="group" aria-label="Anatomy layout">
-        <button
-          className="layout-choice"
-          title="Reassemble and restore all parts (1)"
-          aria-pressed={!open && scene.explode === 0}
-          onClick={() => change(0)}
-        >
-          {open ? <RotateCcw /> : <Box />}
-          <span>{open ? 'Reassemble' : 'Body'}</span>
-        </button>
-        <button
-          className="layout-choice"
-          title={groupHint + ' (2)'}
-          aria-pressed={!!open && bySystem}
-          disabled={!available || !canGroup}
-          onClick={() => change(SYSTEM_SPREAD, 'system')}
-        >
-          <Layers3 />
-          <span>{grouped}</span>
-        </button>
-        <button
-          className="layout-choice"
-          title="Separate individual parts (3)"
-          aria-pressed={!!open && !bySystem}
-          disabled={!available}
-          onClick={() => change(EXPLORE_END, 'part')}
-        >
-          <Boxes />
-          <span>Parts</span>
-        </button>
+        <div className="layout-modes">
+          <button
+            className="layout-choice"
+            title="Reassemble and restore all parts (1)"
+            aria-pressed={!open && scene.explode === 0}
+            onClick={() => change(0)}
+          >
+            {open ? <RotateCcw /> : <Box />}
+            <span>{open ? 'Reassemble' : 'Body'}</span>
+          </button>
+          <button
+            className="layout-choice"
+            title={groupHint + ' (2)'}
+            aria-pressed={!!open && bySystem}
+            disabled={!available || !canGroup}
+            onClick={() => change(SYSTEM_SPREAD, 'system')}
+          >
+            <Layers3 />
+            <span>{grouped}</span>
+          </button>
+          <button
+            className="layout-choice"
+            title="Separate individual parts (3)"
+            aria-pressed={!!open && !bySystem}
+            disabled={!available}
+            onClick={() => change(EXPLORE_END, 'part')}
+          >
+            <Boxes />
+            <span>Parts</span>
+          </button>
+        </div>
         <div className="spacing">
           <label htmlFor="spread-anatomy">Pull apart</label>
           <input

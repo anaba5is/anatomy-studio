@@ -1,8 +1,10 @@
 import { familiar } from './common-names';
+import { Picker } from './Picker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
 import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
-import { displayName, getRegions, prepareAtlas } from './discovery';
+import { ModelProgress, useModel } from './model-resource';
+import { displayName, getRegions } from './discovery';
 import { medicalCard } from './medical-notes';
 import AnatomyScene from './scene';
 
@@ -87,39 +89,6 @@ function resolveElements(atlas: Atlas | null, preset: ComparePresetId, sex: 'mal
   return ids.filter(id => !bones.has(id));
 }
 
-function useManifest(cache: Map<string, Atlas>, key: string, url: string, reload: number) {
-  const [atlas, setAtlas] = useState<Atlas | null>(() => cache.get(key) ?? null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const abort = new AbortController();
-    setError('');
-    const cached = cache.get(key);
-    if (cached) {
-      setAtlas(cached);
-      return () => abort.abort();
-    }
-    setAtlas(null);
-    fetch(url, { signal: abort.signal, cache: 'no-cache' })
-      .then((res) => {
-        if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
-        return res.json();
-      })
-      .then((data) => {
-        if (abort.signal.aborted) return;
-        const catalog = prepareAtlas(data as Atlas);
-        cache.set(key, catalog);
-        setAtlas(catalog);
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setError(e instanceof Error ? e.message : 'Failed to load model.');
-      });
-    return () => abort.abort();
-  }, [cache, key, url, reload]);
-
-  return { atlas: atlas === cache.get(key) ? atlas : null, error };
-}
-
 interface CompareProps {
   initialPreset?: ComparePresetId;
   onPresetChange?: (preset: ComparePresetId) => void;
@@ -135,10 +104,6 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
 
   const [maleReload, setMaleReload] = useState(0);
   const [femaleReload, setFemaleReload] = useState(0);
-  const [maleProgress, setMaleProgress] = useState(0);
-  const [femaleProgress, setFemaleProgress] = useState(0);
-  const [maleSceneError, setMaleSceneError] = useState('');
-  const [femaleSceneError, setFemaleSceneError] = useState('');
 
   const [maleSelectedId, setMaleSelectedId] = useState<string | null>(null);
   const [femaleSelectedId, setFemaleSelectedId] = useState<string | null>(null);
@@ -151,28 +116,27 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   const femaleManifestUrl =
     preset.femaleSource === 'bonehub' ? './models/bonehub.json' : './models/atlas-female.json';
 
-  const { atlas: maleAtlas, error: maleManifestError } = useManifest(
+  const male = useModel(
     cache,
     'male',
     './models/atlas.json',
     maleReload,
   );
-  const { atlas: femaleAtlas, error: femaleManifestError } = useManifest(
+  const female = useModel(
     cache,
     femaleAssetKey,
     femaleManifestUrl,
     femaleReload,
   );
 
+  const { atlas: maleAtlas, error: maleError, ready: maleReady } = male;
+  const { atlas: femaleAtlas, error: femaleError, ready: femaleReady } = female;
+
   useEffect(() => {
-    setFemaleProgress(0);
-    setFemaleSceneError('');
     setFemaleSelectedId(null);
   }, [femaleAssetKey, femaleReload]);
 
   useEffect(() => {
-    setMaleProgress(0);
-    setMaleSceneError('');
     setMaleSelectedId(null);
   }, [maleReload]);
 
@@ -247,10 +211,6 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
     leftOrbitBridge.current?.(pose);
   }, []);
 
-  const maleError = maleManifestError || maleSceneError;
-  const femaleError = femaleManifestError || femaleSceneError;
-  const maleReady = !!maleAtlas && maleProgress === 100 && !maleError;
-  const femaleReady = !!femaleAtlas && femaleProgress === 100 && !femaleError;
 
   const maleSelectedPart = maleSelectedId ? maleParts.get(maleSelectedId) : undefined;
   const femaleSelectedPart = femaleSelectedId ? femaleParts.get(femaleSelectedId) : undefined;
@@ -274,17 +234,12 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
           </div>
           <div className="compare-controls" role="group" aria-label="Synchronized views">
             <label className="compare-view-select">
-              <select
-                aria-label="Synchronized camera projection"
+              <Picker
+                label="Synchronized camera projection"
                 value={view}
-                onChange={(e) => applyView(e.target.value as View | 'right')}
-              >
-                {VIEWS.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(next) => applyView(next as View | 'right')}
+                options={VIEWS.map(({ id, label }) => ({ value: id, label }))}
+              />
               <ChevronDown aria-hidden="true" />
             </label>
             <button onClick={resetAll} title="Reset both views">
@@ -328,8 +283,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               onSelect={(id) => setMaleSelectedId((prev) => (prev === id ? null : id))}
               onCompareMove={syncOrbit ? handleLeftOrbit : undefined}
               compareBridge={leftOrbitBridge}
-              onProgress={setMaleProgress}
-              onError={setMaleSceneError}
+              onProgress={male.progress.update}
+              onError={male.setError}
             />
           )}
           {!maleReady && (
@@ -350,8 +305,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               ) : (
                 <>
                   <span>Loading male reference</span>
-                  <b>{maleProgress}%</b>
-                  <progress max="100" value={maleProgress} />
+                  <ModelProgress progress={male.progress} comparison />
                 </>
               )}
             </div>
@@ -392,8 +346,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               onSelect={(id) => setFemaleSelectedId((prev) => (prev === id ? null : id))}
               onCompareMove={syncOrbit ? handleRightOrbit : undefined}
               compareBridge={rightOrbitBridge}
-              onProgress={setFemaleProgress}
-              onError={setFemaleSceneError}
+              onProgress={female.progress.update}
+              onError={female.setError}
             />
           )}
           {!femaleReady && (
@@ -421,8 +375,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
                       ? 'Loading female CT skeleton'
                       : 'Loading female reference'}
                   </span>
-                  <b>{femaleProgress}%</b>
-                  <progress max="100" value={femaleProgress} />
+                  <ModelProgress progress={female.progress} comparison />
                 </>
               )}
             </div>

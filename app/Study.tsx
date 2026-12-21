@@ -1,3 +1,4 @@
+import './course.css';
 import { LandmarkPractice } from './LandmarkPractice';
 import { advancePractice, practiceItems, practiceSession, practiceState, retryPractice } from './practice-round';
 import type { DrillState } from './drill-state';

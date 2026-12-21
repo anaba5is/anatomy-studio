@@ -1,3 +1,4 @@
+import { Picker } from './Picker';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, RotateCcw, User } from 'lucide-react';
 import { displayName } from './discovery';
@@ -133,26 +134,18 @@ export function LandmarkPractice({
               if (ready && ids) pick(ids.find((id) => item.ids.includes(id)) ?? ids[0]);
             }}
           >
-            <select
-              aria-label="Structure in this view"
-              aria-describedby="drill-feedback"
-              onKeyDown={(event) => {
-                // Let the browser dismiss an open native menu first.
-                if (event.key !== 'Escape' || event.defaultPrevented) return;
-                if (CSS.supports('selector(:open)') && !event.currentTarget.matches(':open')) {
-                  event.preventDefault();
-                  change(null);
-                }
-              }}
+            <Picker
+              label="Structure in this view"
+              describedBy="drill-feedback"
               value={choice}
               disabled={!ready}
-              onChange={(event) => setChoice(event.target.value)}
-            >
-              <option value="">Choose from list</option>
-              {[...labels.keys()].sort().map((label) => (
-                <option key={label}>{label}</option>
-              ))}
-            </select>
+              onEscape={() => change(null)}
+              onChange={setChoice}
+              options={[
+                { value: '', label: 'Choose from list' },
+                ...[...labels.keys()].sort().map(label => ({ value: label, label })),
+              ]}
+            />
             <button className="outline" disabled={!ready || !choice}>
               Check
             </button>

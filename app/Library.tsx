@@ -1,3 +1,4 @@
+import './course.css';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   ArrowRight,

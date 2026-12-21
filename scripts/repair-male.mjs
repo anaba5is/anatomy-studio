@@ -226,6 +226,9 @@ if (write) {
 // Non-geometry metadata and all unaffected chunks must be identical.
 if (!write) fitFeet(atlas, dir);
 const built = JSON.parse(readFileSync(file("atlas.json")));
+// Optional delivery files are independently round-tripped by pack-geometry.
+// Keep the source metadata, corrected meshes and old gzip variants identical.
+for (const chunk of built.chunks) delete chunk.packed;
 assert.deepEqual(built, atlas);
 for (const [ci, info] of built.chunks.entries()) {
   if (!/^body-\d+\.bin$/.test(basename(info.url))) continue;
