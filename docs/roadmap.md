@@ -14,7 +14,7 @@
 
 ### Changes under review
 
-The local preview matches the floating bars to the inspector’s 16 px corners. Controls use smaller corners and the reading panel has a denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
+The local preview uses 20 px corners on floating bars, 13 px on buttons and 10 px on compact dissection controls. The inspector retains its 16 px corners and denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
 
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
