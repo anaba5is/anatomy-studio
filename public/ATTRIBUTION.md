@@ -11,6 +11,8 @@ BodyParts3D, © The Database Center for Life Science licensed under CC Attributi
 
 Adaptations: axes and units converted from millimeters/Z-up to meters/Y-up; translated to rest at the stage; geometry simplified using meshoptimizer with 0.2% relative error limit per structure; normals quantized to signed 16-bit; packed into binary chunks; curated display system groupings and colors. The source contains 2,234 individual OBJ meshes; all remain represented. The combined hierarchy contains 3,432 named FMA concepts, which may reference multiple meshes. Original source identity is preserved in the manifest.
 
+In the assembled viewer, the abdominal heads of pectoralis major (FJ1446 and FJ1446M) receive a tapered display adjustment of up to 1.15 mm at the external oblique contact. It prevents a small patch from showing through the adjacent surface. The adjustment is disabled for separated layers, isolation, clipping, ghost mode and hidden-hint exercises. Stored meshes are unchanged.
+
 Source OBJ comments mention an older CC BY-SA 2.1 Japan license. The official current database license linked above supersedes that legacy text and explicitly permits redistribution and adaptation under CC BY 4.0.
 
 BodyParts3D represents an adult male reference anatomy based on TARO MRI and anatomical illustration refinements. It is not a complete model of every possible human anatomical structure or variation. This interface is educational and is not a clinical tool.

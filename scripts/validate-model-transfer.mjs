@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { readChunk } from './lib/read-chunk.mjs';
+import { pectoralContacts } from '../app/pectoral-contact.ts';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
-import { BufferAttribute, BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadModelChunk, PACKED_TAG } from '../app/model-download.ts';
 import { batchGeometry } from '../app/scene-batch.ts';
@@ -76,3 +79,44 @@ try {
 } finally {
   globalThis.DecompressionStream = nativeDecoder;
 }
+
+// Project through the two small overlap regions. A pectoral hit here used to
+// light up the whole chest when the pointer was over the abdominal wall.
+const models = new URL('../public/models/', import.meta.url);
+const male = JSON.parse(readFileSync(new URL('atlas.json', models)));
+for (const suffix of ['', 'M']) {
+  const ids = ['FJ1452' + suffix, 'FJ1446' + suffix];
+  const sources = ids.map(id => {
+    const p = male.parts.find(part => part.id === id);
+    const bytes = readChunk(models, male.chunks[p.chunk].url);
+    const g = new BufferGeometry();
+    const view = (ArrayType, offset, count) => new ArrayType(bytes.buffer, bytes.byteOffset + offset, count);
+    g.setAttribute('position', new BufferAttribute(view(Float32Array, p.positions, p.vertexCount * 3), 3));
+    g.setAttribute('normal', new BufferAttribute(view(Int16Array, p.normals, p.vertexCount * 3), 3, true));
+    g.setIndex(new BufferAttribute(view(Uint32Array, p.indices, p.indexCount), 1));
+    return g;
+  });
+  const batch = batchGeometry([0, 1], sources);
+  const original = batch.attributes.position.array.slice();
+  const normals = batch.attributes.normal.array.slice();
+  const transforms = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]);
+  const contact = pectoralContacts(new Map(ids.map((id, i) => [id, i])), transforms);
+  contact.register([0, 1], batch, sources);
+  contact.sync(true);
+  const [wall, chest] = sources.map(g => new Mesh(g, new MeshBasicMaterial({side: DoubleSide})));
+  const ray = new Raycaster(new Vector3(), new Vector3(0, 0, -1));
+  for (let x = 75; x <= 82; x++) {
+    for (let y = 1196; y <= 1216; y++) {
+      ray.ray.origin.set((suffix ? x : -x) / 1000, y / 1000, 1);
+      const surface = ray.intersectObject(wall, false)[0];
+      const under = ray.intersectObject(chest, false)[0];
+      assert(surface && (!under || surface.distance < under.distance), ids[1] + ' exposed at ' + x + ',' + y);
+    }
+  }
+  assert.deepEqual(batch.attributes.position.array.subarray(wall.geometry.attributes.position.array.length), chest.geometry.attributes.position.array);
+  transforms[4] = 0.1;
+  contact.sync(true);
+  assert.deepEqual(batch.attributes.position.array, original);
+  assert.deepEqual(batch.attributes.normal.array, normals);
+}
+console.log('Bilateral chest and oblique hover boundaries and original dissection surfaces verified.');

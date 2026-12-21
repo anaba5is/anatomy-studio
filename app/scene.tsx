@@ -1,3 +1,4 @@
+import { pectoralContacts } from './pectoral-contact';
 import { contextMaterial } from './context-surface';
 import { registerNeighborSurface } from './neighbors';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
@@ -818,6 +819,7 @@ export default function AnatomyScene(props: Props) {
     }
 
     let lastParts: SceneState | undefined;
+    const contacts = pectoralContacts(indexById, data);
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
       const buffer = await loadModelChunk(chunk, signal);
@@ -851,6 +853,7 @@ export default function AnatomyScene(props: Props) {
       }
       for (const [bucket, indices] of groups) {
         const geometry = batchGeometry(indices, basePickerGeoms);
+        contacts.register(indices, geometry, basePickerGeoms);
         geometries.push(geometry);
         const mesh = new T.Mesh(geometry, materials.get(bucket));
         const mask = new T.Mesh(geometry, maskMaterial),
@@ -1148,8 +1151,6 @@ export default function AnatomyScene(props: Props) {
           selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
         } else if (previewSet.size && data[i * 4 + 3] > 0 && previewSet.has(parts[i].id)) {
           selectedData[i * 4 + 2] = 215;
-        } else if (hoveredIndices.size && data[i * 4 + 3] > 0 && hoveredIndices.has(i)) {
-          selectedData[i * 4 + 2] = 145;
         }
         delta.toArray(data, i * 4);
         data[i * 4 + 3] = scale;
@@ -1390,12 +1391,8 @@ export default function AnatomyScene(props: Props) {
     }
     let refreshHover: ((confirmed?: number) => void) | undefined;
     let hoveredIndices = new Set<number>();
-    let hoverChanged = false;
     function clearHoverHighlight() {
-      if (!hoveredIndices.size) return;
       hoveredIndices.clear();
-      hoverChanged = true;
-      requestDraw();
     }
     function cancelHoverCheck() {
       window.clearTimeout(hoverTimer);
@@ -1465,8 +1462,6 @@ export default function AnatomyScene(props: Props) {
             const index = indexById.get(id);
             if (index !== undefined) hoveredIndices.add(index);
           }
-          hoverChanged = true;
-          requestDraw();
           hover.textContent = displayName(group?.concept.name ?? parts[hit.index].name, 'en');
           hover.hidden = false;
         }
@@ -1792,10 +1787,9 @@ export default function AnatomyScene(props: Props) {
       // pointer. Recheck after updating the list without flashing the body.
       const streaming = !lastParts && !wasMoving && !reframe && !dragDirty && !s.hideHints && !s.rotate;
       if (geometryChanged && !streaming) hideHover();
-      if (geometryChanged || hoverChanged) {
-        const hoveredDirty = hoverChanged;
-        hoverChanged = false;
-        updateParts(s, wasMoving || animating || previewChanged || hoveredDirty || (reframe && amount > 0) || fitAll || locating, previewSet);
+      if (geometryChanged) {
+        updateParts(s, wasMoving || animating || previewChanged || (reframe && amount > 0) || fitAll || locating, previewSet);
+        contacts.sync(!s.hideHints && !s.clip && !s.isolate && !s.ghost);
         dragDirty = false;
         if (streaming && refreshHover && !hover.hidden) {
           cancelHoverCheck();
