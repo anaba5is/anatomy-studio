@@ -510,6 +510,44 @@ export function canReuseExplorer(
   return ready && sameSex && activeKey === lesson.sex && !!atlas && verifiedScene(lesson, atlas);
 }
 
+export function readStoredProgressRecords(): RecordsByLesson {
+  const raw = readLocal<unknown>('lessons', null);
+  const object = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!object(raw) || Object.hasOwn(raw, 'records') || Object.hasOwn(raw, 'app') || Object.hasOwn(raw, 'version'))
+    return {};
+  const bounded = (v: unknown, max = Number.MAX_SAFE_INTEGER): v is number =>
+    typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= max;
+  const valid: RecordsByLesson = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype' || !object(value)) continue;
+    const clean: StudyRecord = {};
+    let ok = true;
+    for (const field of [
+      'score', 'best', 'total', 'step', 'round', 'attempts', 'streak', 'lastStudy', 'lastTest', 'nextReview',
+    ] as const) {
+      const v = value[field];
+      if (v === undefined) continue;
+      if (!bounded(v)) { ok = false; break; }
+      clean[field] = v;
+    }
+    if (!ok) continue;
+    if (Object.hasOwn(value, 'read')) {
+      if (typeof value.read !== 'boolean') continue;
+      clean.read = value.read;
+    }
+    if (Object.hasOwn(value, 'misses')) {
+      const misses = value.misses;
+      if (!Array.isArray(misses) || !misses.every((m) => bounded(m, 1000)) || new Set(misses).size !== misses.length)
+        continue;
+      clean.misses = [...misses];
+    }
+    if (clean.score == null && clean.step == null && clean.lastStudy == null && clean.read == null) continue;
+    valid[key] = clean;
+  }
+  return valid;
+}
+
 export function verifiedScene(lesson: Practical, atlas: Atlas) {
   if (lesson.sex !== atlas.sex) return false;
   const ids = new Set(atlas.parts.map((p) => p.id));

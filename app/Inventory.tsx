@@ -57,6 +57,7 @@ export function Inventory({
   reset,
   hidden,
   restore,
+  modal,
 }: {
   browsePage: number;
   parts: Part[];
@@ -70,6 +71,7 @@ export function Inventory({
   reset: () => void;
   hidden: number;
   restore: () => void;
+  modal?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
@@ -100,7 +102,12 @@ export function Inventory({
     if (target) locate(target);
   };
   return (
-    <aside className="panel layers inventory-index" aria-label="Parts index">
+    <aside
+      className="panel layers inventory-index"
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
+      aria-label="Parts index"
+    >
       <div className="index-heading">
         <button className="back-link" onClick={exit}>
           <ChevronLeft /> Back to layers
@@ -262,12 +269,15 @@ export function SeparationDock({
           </div>
         )}
         <div className="dock-actions">
-          <ToolMenu className="movement-menu" label={'Movement controls · ' + mode} trigger={
+          <ToolMenu className={`movement-menu${mode !== 'Orbit' ? ' is-active' : ''}`} label={'Movement controls · ' + mode} trigger={
             <>{scene.pan ? <Hand /> : open && scene.moveParts ? <Move /> : <Orbit />}
               <span>{mode}</span><ChevronDown /></>
           }>
             <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
               <Orbit /> Orbit {mode === 'Orbit' ? <Check /> : <kbd>O</kbd>}
+            </button>
+            <button aria-pressed={mode === 'Pan'} onClick={() => update({ pan: true, moveParts: false, rotate: false })}>
+              <Hand /> Pan {mode === 'Pan' ? <Check /> : null}
             </button>
             {(
               [

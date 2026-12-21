@@ -20,6 +20,7 @@ export function SanView() {
       const points = readSan(await result.text());
       if (request.signal.aborted) return;
       const renderer = new THREE.WebGLRenderer({ canvas: target, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       renderer.setSize(560, 560, false);
       renderer.setClearColor(0x10292e);
       const scene = new THREE.Scene();
@@ -44,7 +45,13 @@ export function SanView() {
         group.rotation.z = (control.valueAsNumber * Math.PI) / 180;
         renderer.render(scene, camera);
       };
+      const onContextLost = (e: Event) => {
+        e.preventDefault();
+        if (!request.signal.aborted) setFailed(true);
+      };
+      target.addEventListener("webglcontextlost", onContextLost);
       cleanup = () => {
+        target.removeEventListener("webglcontextlost", onContextLost);
         control.removeEventListener("input", draw);
         mesh.geometry.dispose();
         mesh.material.dispose();

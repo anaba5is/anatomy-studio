@@ -54,7 +54,7 @@ export function useModel(cache: Map<string, Atlas>, key: string, url: string | n
     }
     const controller = new AbortController();
     const { signal } = controller;
-    fetch(url, { signal, cache: 'no-cache' })
+    fetch(url, { signal })
       .then(response => {
         if (!response.ok) throw new Error('Catalogue unavailable');
         return response.json();

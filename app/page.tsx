@@ -83,6 +83,7 @@ import {
   spotterSet,
   recordSession,
   readLocal,
+  readStoredProgressRecords,
   writeLocal,
   organs,
   searchScene,
@@ -115,7 +116,6 @@ import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { ModelProgress, useModel } from './model-resource';
 import { canPairCT, initialCut } from './ct-reference';
-import { readProgressRecords } from './curriculum';
 
 const EarStudy = lazy(() => import('./EarStudy'));
 const Details = lazy(() => import('./Details'));
@@ -183,7 +183,13 @@ export default function Home() {
   );
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
-  const [records, setRecords] = useState<RecordsByLesson>(readProgressRecords);
+  const [records, setRecords] = useState<RecordsByLesson>(readStoredProgressRecords);
+  const [hintDismissed, setHintDismissed] = useState(() => readLocal('hint', false));
+  const [isTouch] = useState(() => matchMedia('(pointer: coarse)').matches);
+  const dismissHint = () => {
+    setHintDismissed(true);
+    writeLocal('hint', true);
+  };
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
   const [reuseExplorer, setReuseExplorer] = useState(false);
@@ -1739,8 +1745,7 @@ export default function Home() {
       {room && showLayers && atlas && (
         <button className="mobile-shade" aria-hidden="true" tabIndex={-1} onClick={closeLayers} />
       )}
-      <div ref={layersShell} style={{ display: 'contents' }} role={room && showLayers ? 'dialog' : undefined}
-        aria-modal={room && showLayers ? true : undefined} aria-label={room && showLayers ? 'Anatomical layers' : undefined}>
+      <div ref={layersShell} style={{ display: 'contents' }}>
       {inventory && atlas && showLayers && (
         <Inventory
           browsePage={gridStart}
@@ -1755,12 +1760,14 @@ export default function Home() {
           reset={() => applyFilter(emptyFilter)}
           hidden={hidden.length}
           restore={() => setHidden([])}
+          modal={room && showLayers}
         />
       )}
       {!run && !inventory && catalog && (
         <Layers
           atlas={catalog}
           sex={sex}
+          modal={room && showLayers}
 
           systems={active}
           regions={regions}
@@ -2194,6 +2201,18 @@ export default function Home() {
           </div>
         )}
       </div>
+      {!run && !deferExplorer && ready && !chosen && !hintDismissed && !issue && !overlay && !scene.clip && (
+        <div className="explore-hint float" role="status">
+          <span>
+            {isTouch
+              ? 'Tap a structure · Drag to orbit · Pinch to zoom'
+              : 'Click a structure · Drag to orbit · Scroll to zoom'}
+          </span>
+          <button type="button" aria-label="Dismiss navigation hint" onClick={dismissHint}>
+            <X />
+          </button>
+        </div>
+      )}
       {!run && !detail && (
         <button className="model-caption" onClick={() => setOverlay('info')}>
           <Info />
@@ -2217,7 +2236,7 @@ export default function Home() {
           <button className="primary" onClick={() => {
             if (run && !valid) leaveStudy();
             else {
-              cache.delete(assetKey);
+              if (!atlas) cache.delete(assetKey);
               setReload(n => n + 1);
             }
           }}>

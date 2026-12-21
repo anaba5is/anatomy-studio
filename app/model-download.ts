@@ -1,17 +1,37 @@
 import type { Atlas, ModelChunk, SceneState } from './anatomy';
 
+export function neededChunks(atlas: Atlas, state: SceneState): Set<number> {
+  const selected = new Set(state.selected);
+  const scope = state.only ? new Set(state.only) : null;
+  const visible = new Set(state.visible);
+  const hidden = new Set(state.hidden);
+  const needed = new Set<number>();
+  for (const { id, chunk, system } of atlas.parts) {
+    const picked = selected.has(id);
+    if (state.isolate ? !picked : hidden.has(id) || !(scope ? scope.has(id) : picked || visible.has(system))) continue;
+    needed.add(chunk);
+  }
+  return needed;
+}
+
 /** Each worker takes the next unrequested chunk. A shared link or search
  * can change the view mid-download, without restarting in-flight requests.
  * Study and comparison views omit the Explore state for manifest order. */
 export function createChunkQueue(atlas: Atlas) {
   const pending = atlas.chunks.map((_, i) => i);
   let previous: SceneState | undefined;
-  return (state?: SceneState) => {
+  return (state?: SceneState, deferHidden = false) => {
     if (!pending.length) return;
     if (state !== previous) {
       if (state) prioritizeExplore(pending, atlas, state);
       else pending.sort((a, b) => a - b);
       previous = state;
+    }
+    if (state && deferHidden) {
+      const needed = neededChunks(atlas, state);
+      const index = pending.findIndex((chunk) => needed.has(chunk));
+      if (index === -1) return;
+      return pending.splice(index, 1)[0];
     }
     return pending.shift();
   };
@@ -70,6 +90,74 @@ export function unpackGeometry(payload: ArrayBuffer, bytes: number) {
   return result;
 }
 
+type UnpackJob = { resolve: (buffer: ArrayBuffer) => void; reject: (error: Error) => void };
+const unpackPool: Worker[] = [];
+const unpackJobs = new Map<number, UnpackJob>();
+let unpackJobId = 0;
+let unpackNextWorker = 0;
+let unpackWorkerDisabled = false;
+
+function getUnpackWorker(): Worker | null {
+  if (unpackWorkerDisabled || typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.protocol === 'file:')) {
+    return null;
+  }
+  if (unpackPool.length < 2) {
+    try {
+      const worker = new Worker(new URL('./geometry-worker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (event: MessageEvent<{ id: number; buffer?: ArrayBuffer; error?: string }>) => {
+        const job = unpackJobs.get(event.data.id);
+        if (!job) return;
+        unpackJobs.delete(event.data.id);
+        if (event.data.buffer) job.resolve(event.data.buffer);
+        else job.reject(new Error(event.data.error ?? 'Invalid anatomy pack'));
+      };
+      worker.onerror = () => {
+        unpackWorkerDisabled = true;
+        for (const [id, job] of unpackJobs) {
+          unpackJobs.delete(id);
+          job.reject(new Error('Geometry worker unavailable'));
+        }
+        for (const w of unpackPool.splice(0)) w.terminate();
+      };
+      unpackPool.push(worker);
+    } catch {
+      unpackWorkerDisabled = true;
+      return null;
+    }
+  }
+  const worker = unpackPool[unpackNextWorker % unpackPool.length];
+  unpackNextWorker++;
+  return worker;
+}
+
+function unpackGeometryAsync(payload: ArrayBuffer, bytes: number, signal: AbortSignal): Promise<ArrayBuffer> {
+  const worker = getUnpackWorker();
+  if (!worker) return Promise.resolve(unpackGeometry(payload, bytes));
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const id = ++unpackJobId;
+    const onAbort = () => {
+      unpackJobs.delete(id);
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    unpackJobs.set(id, {
+      resolve: (buffer) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(buffer);
+      },
+      reject: (error) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    });
+    worker.postMessage({ id, payload, bytes }, [payload]);
+  });
+}
+
 /** Static hosts may serve .gz as a compressed response or as a gzip file.
  * Fetch already decodes Content-Encoding; inspect the payload to avoid decoding twice.
  */
@@ -115,7 +203,7 @@ export async function loadModelChunk(
     try {
       // The pack name includes its content digest, so a cached copy is safe.
       const payload = await read(chunk.packed.url, true, 'force-cache', chunk.packed.bytes);
-      return unpackGeometry(payload, chunk.bytes);
+      return await unpackGeometryAsync(payload, chunk.bytes, signal);
     } catch {
       signal.throwIfAborted();
       // A mixed-version deploy or unsupported pack can still use ordinary gzip.

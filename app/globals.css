@@ -17,7 +17,11 @@
   --line-strong: rgba(17, 20, 18, 0.16);
   --ink: #171918;
   --body: #3c403e;
-  --muted: #6c716e;
+  --muted: #5c625f;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
   --accent: #9c3e2e;
   --warm: #f6ebe6;
   --teal: #0f6b60;
@@ -469,8 +473,8 @@ h1 {
 }
 /* Layers and regions */
 .layers {
-  inset-block-start: calc(var(--head) + var(--gap));
-  inset-inline-start: var(--gap);
+  inset-block-start: calc(var(--head) + var(--gap) + var(--sat));
+  inset-inline-start: calc(var(--gap) + var(--sal));
   width: var(--side);
   z-index: 2;
 }
@@ -876,7 +880,7 @@ h1 {
   padding: 5px;
   top: calc((100% + var(--head)) /2);
   transform: translateY(-50%);
-  inset-inline-end: var(--tools-edge);
+  inset-inline-end: calc(var(--tools-edge) + var(--sar));
   border-radius: 14px;
 }
 .tools .icon-button {
@@ -891,7 +895,7 @@ h1 {
 }
 .view-float {
   position: absolute;
-  inset-inline-end: calc(var(--tools-edge) - 9px);
+  inset-inline-end: calc(var(--tools-edge) + var(--sar) - 9px);
   top: calc(var(--head) + var(--gap) + 4px);
   display: flex;
   align-items: center;
@@ -2479,12 +2483,12 @@ h2 {
 }
 @media (max-width: 850px), (max-height: 550px) {
   .stage-bottom {
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    bottom: calc(14px + var(--sab));
   }
 }
 @media (max-height: 565px) and (orientation: landscape) {
   .stage-bottom {
-    bottom: 8px;
+    bottom: calc(8px + var(--sab));
   }
 }
 
@@ -2529,3 +2533,47 @@ h2 {
   font-size: 16px;
 }
 .copy-dialog p { color: var(--body); font-size: 13px; }
+.systems-hint {
+  margin: 2px 14px 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.explore-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(74px + var(--sab));
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+  padding: 6px 10px 6px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--body);
+  white-space: nowrap;
+}
+.explore-hint button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.explore-hint button:hover {
+  background: var(--over);
+  color: var(--ink);
+}
+.explore-hint button svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 520px) {
+  .explore-hint {
+    white-space: normal;
+    text-align: center;
+    bottom: calc(82px + var(--sab));
+  }
+}

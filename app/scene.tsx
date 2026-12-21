@@ -1,6 +1,6 @@
 import { pectoralContacts } from './pectoral-contact';
 import { contextMaterial } from './context-surface';
-import { registerNeighborSurface } from './neighbors';
+import { registerNeighborSurface } from './neighbor-surfaces';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -17,7 +17,7 @@ import {
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
-import { createChunkQueue, decodeModelResponse, loadModelChunk } from './model-download';
+import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks } from './model-download';
 import { PointerTap } from './pointer-tap';
 import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
@@ -600,7 +600,6 @@ export default function AnatomyScene(props: Props) {
         antialias: true,
         alpha: true,
         stencil: true,
-        powerPreference: 'high-performance',
       });
     } catch {
       latest.current.onError(
@@ -616,6 +615,7 @@ export default function AnatomyScene(props: Props) {
     const abort = new AbortController();
     const signal = abort.signal;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const coarsePointer = matchMedia('(pointer: coarse)');
     const nav = new Navigation();
     const { camera } = nav;
     const scene = new T.Scene();
@@ -778,7 +778,7 @@ export default function AnatomyScene(props: Props) {
           if (!meta || partIdx === undefined || !wantsHd(id) || hdEntries.has(id) || hdLoading.has(id)) continue;
           if (hdEntries.size >= HD_CAPACITY) break;
           hdLoading.add(id);
-          void fetch(`./models/hd/${meta.file}`, { signal, cache: 'no-cache' })
+          void fetch(`./models/hd/${meta.file}`, { signal })
             .then((response) => decodeModelResponse(response, meta.bytes, true))
             .then((buffer) => {
               hdLoading.delete(id);
@@ -866,31 +866,55 @@ export default function AnatomyScene(props: Props) {
       }
       lastParts = undefined;
       loaded++;
-      latest.current.onProgress(Math.round((loaded / atlas.chunks.length) * 100));
+      loadedChunks.add(ci);
+      reportProgress();
       requestDraw();
     }
-    (async () => {
-      try {
-        const takeChunk = createChunkQueue(atlas);
-        await Promise.all(
-          Array.from({ length: 3 }, async () => {
-            while (!disposed && latest.current.atlas === atlas) {
-              const chunk = takeChunk(latest.current.progressivePicking ? latest.current.state : undefined);
-              if (chunk === undefined) return;
-              await loadChunk(chunk);
-            }
-          }),
-        );
-        if (disposed || latest.current.atlas !== atlas) return;
-        ready = true;
-        requestDraw();
-      } catch {
-        // Stop sibling workers before they can report progress after failure.
-        abort.abort();
-        if (!disposed && latest.current.atlas === atlas)
-          latest.current.onError('The model did not finish loading. Reload to try again.');
+    const loadedChunks = new Set<number>();
+    const takeChunk = createChunkQueue(atlas);
+    let activeWorkers = 0;
+    function reportProgress() {
+      const defer = !!latest.current.progressivePicking;
+      const needed = defer ? neededChunks(atlas, latest.current.state) : null;
+      const total = needed && needed.size > 0 ? needed.size : atlas.chunks.length;
+      let done = 0;
+      if (needed && needed.size > 0) {
+        for (const ci of needed) if (loadedChunks.has(ci)) done++;
+      } else {
+        done = loadedChunks.size;
       }
-    })();
+      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
+      latest.current.onProgress(pct);
+      if (done >= total) ready = true;
+    }
+    function pumpChunks() {
+      while (activeWorkers < 3 && !disposed && latest.current.atlas === atlas) {
+        const defer = !!latest.current.progressivePicking;
+        const chunk = takeChunk(defer ? latest.current.state : undefined, defer);
+        if (chunk === undefined) break;
+        activeWorkers++;
+        void loadChunk(chunk)
+          .catch(() => {
+            // Stop sibling workers before they can report progress after failure.
+            abort.abort();
+            if (!disposed && latest.current.atlas === atlas)
+              latest.current.onError('The model did not finish loading. Reload to try again.');
+          })
+          .finally(() => {
+            activeWorkers--;
+            if (!disposed && latest.current.atlas === atlas) {
+              reportProgress();
+              pumpChunks();
+            }
+          });
+      }
+      if (activeWorkers === 0) reportProgress();
+    }
+    redraw.current = () => {
+      pumpChunks();
+      requestDraw();
+    };
+    pumpChunks();
 
     let amount = 0,
       hasSolid = false,
@@ -1583,6 +1607,16 @@ export default function AnatomyScene(props: Props) {
       },
       { signal },
     );
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        if (disposed || latest.current.atlas !== atlas) return;
+        latest.current.onError('');
+        lastParts = undefined;
+        requestDraw();
+      },
+      { signal },
+    );
 
     let framingKey = '',
       scopeKey = '',
@@ -1600,12 +1634,13 @@ export default function AnatomyScene(props: Props) {
       const { clientWidth, clientHeight } = el;
       if (!clientWidth || !clientHeight) return;
       const restorePractice = nav.practiceTransition(latest.current.guidedStep, !!latest.current.practicing);
-      const resized = w !== clientWidth || h !== clientHeight;
+      const targetDpr = Math.min(devicePixelRatio, clientWidth < 768 || clientHeight < 600 || coarsePointer.matches ? 1.5 : 2);
+      const resized = w !== clientWidth || h !== clientHeight || renderer.getPixelRatio() !== targetDpr;
       if (resized) {
         w = clientWidth;
         h = clientHeight;
         canvasRect = null;
-        renderer.setPixelRatio(Math.min(devicePixelRatio, w < 768 || h < 600 ? 1.5 : 2));
+        renderer.setPixelRatio(targetDpr);
         hatchMaterial.uniforms.dpr.value = renderer.getPixelRatio();
         renderer.setSize(w, h, false);
       }

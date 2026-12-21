@@ -1,4 +1,7 @@
 import { EXPLANATIONS, type Atlas, type Concept, type Part } from './anatomy.ts';
+import { neighborVertices as vertices, registerNeighborSurface } from './neighbor-surfaces.ts';
+
+export { registerNeighborSurface };
 
 export type Direction = 'Anterior' | 'Posterior' | 'Superior' | 'Inferior' | 'Medial' | 'Lateral';
 
@@ -310,29 +313,7 @@ function conflictsAcrossMidline(a: string, b: string) {
   return a.replace(first, '') === b.replace(second, '') && /\b(nerve|hand|foot|finger|toe|kidney)\b/.test(a);
 }
 
-// Copy at most 768 bytes per part. Keeping a subarray here would pin the
-// entire decoded model chunk after switching bodies or leaving a lab.
 type Point = [number, number, number];
-const vertices = new WeakMap<Part, Float32Array>();
-
-export function registerNeighborSurface(part: Part, positions: Float32Array) {
-  if (part.id.startsWith('GUIDE:') || part.system === 'integumentary') return;
-  vertices.delete(part);
-
-  if (positions.length < 3 || positions.length % 3) return;
-  const count = positions.length / 3;
-  const n = Math.min(64, count);
-  const xyz = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const src = 3 * Math.round((i * (count - 1)) / Math.max(1, n - 1));
-    for (let j = 0; j < 3; j++) {
-      const value = positions[src + j];
-      if (!Number.isFinite(value)) return;
-      xyz[i * 3 + j] = value;
-    }
-  }
-  vertices.set(part, xyz);
-}
 
 function sampledGap(sources: Part[], candidates: Part[]) {
   // Limit the expensive pass to the component pairs with the best box bounds.

@@ -218,16 +218,43 @@
   .dock-actions .movement-menu .tool-trigger span {
     display: none;
   }
+  .dock-actions .movement-menu.is-active .tool-trigger span {
+    display: inline;
+  }
 }
 @media (pointer: coarse) {
   .layout-choice,
   .dock-actions .movement-menu .tool-trigger,
-  .dock-actions .dock-undo {
-    height: 36px;
+  .dock-actions .dock-undo,
+  .slice-axes button,
+  .slice-action,
+  .open-search,
+  .tool-trigger {
+    min-height: 44px;
   }
-  .dock-actions .dock-undo {
-    width: 36px;
+  .dock-actions .dock-undo,
+  .slice-action,
+  .open-search,
+  .tool-trigger,
+  .tools .icon-button {
+    min-width: 44px;
+    min-height: 44px;
   }
+  .detail-grip {
+    min-height: 36px;
+  }
+  .piece-filter input {
+    font-size: 16px;
+  }
+  .neighbor-item {
+    min-height: 44px;
+  }
+}
+.neighbor-item {
+  min-height: 34px;
+  padding-block: 5px;
+  gap: 10px;
+  align-items: center;
 }
 .opacity-control {
   display: flex;

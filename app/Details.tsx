@@ -470,7 +470,7 @@ export function Details({
           rel="noopener noreferrer"
           target="_blank"
         >
-          Report an inaccuracy
+          Report an inaccuracy on GitHub
         </a>
       </div>
     </details>
@@ -785,12 +785,7 @@ export function Details({
                   onMouseLeave={() => onHoverPreview?.(null)}
                   onFocus={() => onHoverPreview?.(n.concept.elements)}
                   onBlur={() => onHoverPreview?.(null)}
-                  style={{
-                    minHeight: 32,
-                    paddingBlock: 5,
-                    gap: 10,
-                    alignItems: 'center',
-                  }}
+                  className="neighbor-item"
                 >
                   <span
                     style={{

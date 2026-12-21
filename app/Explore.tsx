@@ -197,6 +197,7 @@ type LayerProps = {
   setSkinOpacity: (value: number) => void;
   regionTab: boolean;
   setTab: (tab: boolean) => void;
+  modal?: boolean;
 };
 
 export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) => void }) {
@@ -246,6 +247,7 @@ export function Layers({
   setSkinOpacity,
   regionTab,
   setTab,
+  modal,
 }: LayerProps) {
   const counts = useMemo(() => {
     const c = new Map<SystemId, number>();
@@ -271,7 +273,12 @@ export function Layers({
     pelvis: pelvisLayers(sex),
   };
   return (
-    <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>
+    <aside
+      className={`layers panel ${collapsed ? 'collapsed' : ''}`}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
+      aria-label={'Anatomical layers'}
+    >
       <div className="model-row">
         <ModelPicker sex={sex} setSex={setSex} />
         <IconButton title="Close layers" className="collapse" onClick={onClose}>
@@ -453,28 +460,31 @@ export function Layers({
                     )}
                   </div>
                 ))
-              : SYSTEMS.map(({ id }) => {
-                  const count = counts.get(id);
-                  if (!count) return null;
-                  const name = systemName(id),
-                    on = systems.includes(id);
-                  return (
-                    <div className={`system-row ${on ? 'enabled' : ''}`} key={id}>
-                      <button
-                        className="system-name"
-                        onClick={() => toggle(id, true)}
-                        title={`${'Show only'} ${name}`}
-                      >
-                        <SystemGlyph id={id} />
-                        <span>{name}</span>
-                        <small>{count}</small>
-                      </button>
-                      <IconButton title={`${on ? 'Hide' : 'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
-                        {on ? <Eye /> : <EyeOff />}
-                      </IconButton>
-                    </div>
-                  );
-                })}
+              : <>
+                  <p className="systems-hint">Tap a name to solo · Eye to toggle</p>
+                  {SYSTEMS.map(({ id }) => {
+                    const count = counts.get(id);
+                    if (!count) return null;
+                    const name = systemName(id),
+                      on = systems.includes(id);
+                    return (
+                      <div className={`system-row ${on ? 'enabled' : ''}`} key={id}>
+                        <button
+                          className="system-name"
+                          onClick={() => toggle(id, true)}
+                          title={`${'Show only'} ${name}`}
+                        >
+                          <SystemGlyph id={id} />
+                          <span>{name}</span>
+                          <small>{count}</small>
+                        </button>
+                        <IconButton title={`${on ? 'Hide' : 'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
+                          {on ? <Eye /> : <EyeOff />}
+                        </IconButton>
+                      </div>
+                    );
+                  })}
+                </>}
           </div>
         </>
       )}
@@ -647,6 +657,7 @@ export function SearchDialog({
         {matches.map((c, i) => (
           <button
             role="option"
+            tabIndex={-1}
             aria-selected={row === i}
             id={`suggestion-${i}`}
             key={c.id + '-' + i}

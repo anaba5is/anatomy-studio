@@ -97,6 +97,11 @@
   width: 100%;
   color: var(--ink);
 }
+@media (pointer: coarse) {
+  .course-search input {
+    font-size: 16px;
+  }
+}
 .course-search svg {
   width: 16px;
 }

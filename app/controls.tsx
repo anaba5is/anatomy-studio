@@ -71,10 +71,14 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     el.showModal();
     const focus = el.querySelector<HTMLElement>('[data-autofocus]');
     focus?.focus();
-    return () => el.close();
+    return () => {
+      el.close();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog

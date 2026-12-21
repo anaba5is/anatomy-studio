@@ -138,6 +138,7 @@ export function ThoraxCT({
   const [thorax, setThorax] = useState<CTManifest | null>(cachedThorax);
   const [abdomen, setAbdomen] = useState<CTManifest | null>(cachedAbdomen);
   const [failed, setFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const [collapsed, setCollapsed] = useState(() => matchMedia('(max-width: 1100px), (max-height: 550px)').matches);
   const [windowMode, setWindowMode] = useState<WindowMode>('soft');
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -145,6 +146,7 @@ export function ThoraxCT({
 
   useEffect(() => {
     if (loadedOnce) return;
+    setFailed(false);
     const abort = new AbortController();
     Promise.all([
       fetchManifest('./ct/thorax-axial.json', abort.signal),
@@ -166,7 +168,7 @@ export function ThoraxCT({
         if (!abort.signal.aborted) setFailed(true);
       });
     return () => abort.abort();
-  }, []);
+  }, [retryKey]);
 
   const partMap = useMemo(() => new Map(atlas.parts.map((p) => [p.id, p])), [atlas]);
 
@@ -257,9 +259,7 @@ export function ThoraxCT({
     if (!stageActive || !el) return;
     wheelAccumRef.current = 0;
 
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+    const stepSlice = (step: number) => {
       const {
         allSlices: list,
         activeGlobalIndex: curIdx,
@@ -269,7 +269,14 @@ export function ThoraxCT({
       if (!list.length || curIdx < 0 || !bounds) return;
       const span = bounds.hi - bounds.lo;
       if (span <= 0) return;
+      const nextIdx = Math.max(0, Math.min(list.length - 1, curIdx + step));
+      if (nextIdx === curIdx) return;
+      jump(clamp01((list[nextIdx].jumpY - bounds.lo) / span));
+    };
 
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
       const dy = e.deltaY;
       if (dy === 0) return;
       if ((wheelAccumRef.current > 0 && dy < 0) || (wheelAccumRef.current < 0 && dy > 0)) {
@@ -277,18 +284,45 @@ export function ThoraxCT({
       }
       wheelAccumRef.current += dy;
       if (Math.abs(wheelAccumRef.current) < 24) return;
-
       // Scroll up (negative deltaY) moves superiorly (+1); scroll down moves inferiorly (-1)
       const step = wheelAccumRef.current < 0 ? 1 : -1;
       wheelAccumRef.current = 0;
-      const nextIdx = Math.max(0, Math.min(list.length - 1, curIdx + step));
-      if (nextIdx === curIdx) return;
-      const nextEntry = list[nextIdx];
-      jump(clamp01((nextEntry.jumpY - bounds.lo) / span));
+      stepSlice(step);
+    };
+
+    let touchPointer: number | null = null;
+    let touchLastY = 0;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      touchPointer = e.pointerId;
+      touchLastY = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerId !== touchPointer) return;
+      const dy = e.clientY - touchLastY;
+      if (Math.abs(dy) < 16) return;
+      e.preventDefault();
+      touchLastY = e.clientY;
+      stepSlice(dy < 0 ? 1 : -1);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerId !== touchPointer) return;
+      touchPointer = null;
     };
 
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    el.addEventListener('pointerdown', onPointerDown);
+    el.addEventListener('pointermove', onPointerMove, { passive: false });
+    el.addEventListener('pointerup', onPointerUp);
+    el.addEventListener('pointercancel', onPointerUp);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('pointerdown', onPointerDown);
+      el.removeEventListener('pointermove', onPointerMove);
+      el.removeEventListener('pointerup', onPointerUp);
+      el.removeEventListener('pointercancel', onPointerUp);
+    };
   }, [stageActive]);
 
   // Preload neighboring slices (including across the T12/L1 seam) for smooth scrubbing
@@ -363,7 +397,16 @@ export function ThoraxCT({
     };
   }, [activeManifest, activeSlice, trunkRange, cutY, selected, partMap, chosen, allLevels]);
 
-  if (failed) return <div className="thorax-ct-pill float ct-paused" role="status">CT unavailable · Reopen Slice to retry</div>;
+  if (failed)
+    return (
+      <button
+        type="button"
+        className="thorax-ct-pill float ct-paused"
+        onClick={() => setRetryKey((k) => k + 1)}
+      >
+        CT unavailable · Tap to retry
+      </button>
+    );
   if (!activeManifest || !trunkRange || !yBounds || cutY === null) return null;
 
   const jumpToY = (targetY: number) => {
