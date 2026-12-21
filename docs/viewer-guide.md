@@ -8,7 +8,7 @@ On a phone, select a structure and swipe up on the handle above its name to read
 
 - Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, then **CT skeleton** in Layers.
 - Choose **Systems** or **Parts** and drag **Pull apart**. **Reassemble** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
-- Select a structure and use the pin beside its name to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
+- Select a structure and choose **Pin label** beside its name to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
 - In **Course**, open a lab and choose **Name highlighted structures · Scored quiz**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
 
 ## 3D practice
@@ -41,7 +41,7 @@ Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/
 
 ## Dissect and compare
 
-Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
+Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Open search with an empty field to revisit up to three recent selections for this model. Choose **Saved** to search bookmarks. If a filter hides the result, **Search all structures** keeps the query and clears the filters. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
 
 Choose **System**, **Organ** or **Part** to set what moves together. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
 
@@ -53,7 +53,7 @@ The female thorax includes five dissection stages. Its diaphragm is an inferred 
 
 ## Open a structure
 
-Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anaba5is.github.io/anatomy-studio/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anaba5is.github.io/anatomy-studio/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance.
+Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anaba5is.github.io/anatomy-studio/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anaba5is.github.io/anatomy-studio/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance. When a related lab tests the selected structure, **Scored quiz** opens the full lab quiz in naming mode.
 
 [Male reference quality checks](male-quality-checks.md) document corrected labels, repeated source meshes, eye fragments and foot registration.
 

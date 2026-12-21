@@ -1155,8 +1155,8 @@
   padding: 8px 20px 7px;
   background: var(--top);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   z-index: 3;
 }
 .compare-bar-row {
@@ -1290,8 +1290,8 @@
   border: 1px solid var(--line);
   background: var(--panel);
   box-shadow: var(--shadow-float);
-  backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   font-size: 11.5px;
   font-weight: 560;
   color: var(--ink);
@@ -1314,8 +1314,8 @@
   padding: 20px;
   text-align: center;
   background: color-mix(in srgb, var(--paper) 72%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   font-size: 12.5px;
   color: var(--muted);
 }
@@ -1349,8 +1349,8 @@
   border: 1px solid var(--line);
   background: var(--panel);
   box-shadow: var(--shadow-float);
-  backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 .compare-chip-body {
   flex: 1;
@@ -1999,3 +1999,21 @@
   font-weight: 450;
 }
 .thorax-topics small { display: block; font-size: 11px; line-height: 1.4; }
+
+.related-study .lab-quiz, .search-modal .search-all {
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px 6px;
+  min-height: 40px;
+  color: var(--teal);
+  font-weight: 550;
+  line-height: 1.4;
+}
+.search-modal .search-all {
+  margin: 6px auto 0;
+  font-size: 13px;
+}
+.search-modal .search-all:hover { text-decoration: underline; }
+@media (pointer: coarse) {
+  .search-keys { display: none; }
+}

@@ -781,6 +781,15 @@ function indexFor(atlas: Atlas): Entry[] {
 export type SearchSource = 'all' | 'native' | 'registered' | 'approximate' | 'diagrams';
 
 export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[]) {
+  if (saved && query.trim()) {
+    // A saved selection can be a single member of a larger atlas concept.
+    // Preserve the saved geometry and order when matching names and aliases.
+    const hits = new Set(searchAtlas(atlas, query, 'en', Infinity).map(c => c.id));
+    const term = normalize(query);
+    saved = saved.filter(c => hits.has(c.id) || (!!term && (
+      normalize(displayName(c.name)).includes(term) || c.elements.some(id => normalize(id) === term)
+    )));
+  }
   if (source === 'all') return saved ?? searchAtlas(atlas, query);
   // A source applies to the full index, including entries beyond the first page.
   const candidates = saved ?? (query.trim() ? searchAtlas(atlas, query, 'en', Infinity) : atlas.concepts);

@@ -14,11 +14,11 @@
 
 ### Changes under review
 
-The local preview uses a floating header and translucent viewer controls in both themes. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
+The local preview matches the floating bars to the inspector’s 16 px corners. Controls use smaller corners and the reading panel has a denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
 
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
-Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms.
+Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms. Saved stays active while typing. Empty search shows up to three recent selections from this model.
 
 Explore loads requested structures and visible bones first. Labels follow parts as the camera or anatomy moves. In local Chrome tests at 375 × 812 and 1280 × 720, selection and pinning worked with only the first three model files available on both references. The same label remained after downloads resumed. This checks early interaction, not overall download speed. Physical phone testing remains open.
 
@@ -26,7 +26,7 @@ Source details now expand from a single line in the inspector. Check the fitted 
 
 The phone inspector opens at a smaller height. Drag or tap the handle to expand it. Check that the selected structure stays visible and that reading text does not rotate the model.
 
-The first scored naming quiz is available from Course. A direct lab link opens its detail view on phones. Completed labs retain one recall action. Shared lab quizzes reopen in the selected answer mode. See the [course map](course-map.md) for scoring and practice behavior.
+Scored naming quizzes are available from Course and from a structure’s related labs when the selected geometry is a quiz target. A direct lab link opens its detail view on phones. Completed labs retain one recall action. Shared lab quizzes reopen in the selected answer mode. See the [course map](course-map.md) for scoring and practice behavior.
 
 ### Download measurements
 

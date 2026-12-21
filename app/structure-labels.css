@@ -30,9 +30,29 @@
 .anatomy-labels button:hover {
   border-color: var(--ink);
 }
+.structure-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.structure-heading h2 { min-width: 0; }
 .reader .label-toggle {
-  float: right;
-  margin-left: 6px;
+  flex: none;
+  margin-bottom: 3px;
+  padding: 0 8px;
+  gap: 4px;
+  min-height: 34px;
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--body);
+  border-radius: 9px;
+  background: var(--glass-well);
+}
+.reader .label-toggle svg { width: 15px; height: 15px; }
+.reader .label-toggle:is(:hover, [aria-pressed="true"]) {
+  color: var(--teal);
+  background: var(--mint);
 }
 .anatomy-labels svg {
   width: 100%;

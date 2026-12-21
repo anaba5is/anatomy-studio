@@ -7,13 +7,18 @@ export default function RelatedStudy({
   sex,
   ids,
   open,
+  quiz,
 }: {
   sex: Sex;
   ids: string[];
+  quiz: (lesson: Practical) => void;
   open: (lesson: Practical, step: number) => void;
 }) {
   const links = relatedStudy(PRACTICALS, sex, ids);
   if (!links.length) return null;
+  const target = links.find(({ lesson }) =>
+    lesson.questions.some(q => q.correctIds?.some(id => ids.includes(id)))
+  )?.lesson;
   return (
     <section className="related-study" aria-label="Related labs">
       <h3>Study in a lab</h3>
@@ -29,6 +34,11 @@ export default function RelatedStudy({
           <ChevronRight aria-hidden="true" />
         </button>
       ))}
+      {target && (
+        <button type="button" className="lab-quiz" onClick={() => quiz(target)}>
+          Scored quiz · {target.title}
+        </button>
+      )}
     </section>
   );
 }

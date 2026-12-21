@@ -80,6 +80,7 @@ export function Details({
   returnToThorax,
   copyLink,
   openLab,
+  openQuiz,
   changeContext,
   compareSource,
   onSelect,
@@ -112,6 +113,7 @@ export function Details({
   thoraxTopic?: Guide;
   returnToThorax?: () => void;
   compareSource: (guide: Guide) => void;
+  openQuiz: (lesson: Practical) => void;
   openLab: (lesson: Practical, step: number) => void;
   copyLink?: () => void;
   changeContext?: () => void;
@@ -484,13 +486,15 @@ export function Details({
         <Close label={'Clear selection'} onClick={closeInspector} />
       </div>
       <div className="reader-scroll">
-        {labelControl && (
-          <IconButton className="label-toggle" active={labelControl.active}
-            title={labelControl.active ? 'Unpin label' : 'Pin label'} onClick={labelControl.toggle}>
-            <Pin />
-          </IconButton>
-        )}
-        <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
+        <div className="structure-heading">
+          <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
+          {labelControl && (
+            <button className="label-toggle" aria-pressed={labelControl.active}
+              aria-label={labelControl.active ? 'Unpin label' : 'Pin label'} onClick={labelControl.toggle}>
+              <Pin aria-hidden="true" /> {labelControl.active ? 'Unpin' : 'Pin label'}
+            </button>
+          )}
+        </div>
         {returnGroup ? (
           <button type="button" className="common-name parent-return"
             aria-label={`Return to ${displayName(returnGroup.name)}`}
@@ -645,7 +649,7 @@ export function Details({
         )}
         {!isBoneHub && !illustrated.length && !concept.id.startsWith('SYS:') && atlas.sex && (
           <Suspense fallback={null}>
-            <RelatedStudy sex={atlas.sex} ids={concept.elements} open={openLab} />
+            <RelatedStudy sex={atlas.sex} ids={concept.elements} open={openLab} quiz={openQuiz} />
           </Suspense>
         )}
         {!illustrated.length && neighbors.length > 0 && (

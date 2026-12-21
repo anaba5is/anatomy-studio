@@ -71,6 +71,7 @@ import {
   type RecordsByLesson,
   type Region,
   begin,
+  beginRecall,
   initial,
   lessonScene,
   reviewScene,
@@ -1835,6 +1836,7 @@ export default function Home() {
         <Suspense fallback={<div className="loading" role="status">Opening structure…</div>}>
           <Details
             atlas={catalog}
+            openQuiz={(lesson) => transition(beginRecall(lesson, records[lesson.id] ?? {}), false)}
             openLab={(lesson, index) => transition(begin(lesson, 'learn', index), false)}
             copyLink={linkKey && location.protocol !== 'file:' ? async () => {
               const shareURL = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
@@ -2218,7 +2220,7 @@ export default function Home() {
       {overlay === 'search' && catalog && (
         <SearchDialog
           atlas={catalog}
-
+          history={selectionHistory.items}
           pins={compatiblePins}
           includeEar={sex === 'male' && !native && !bones}
           onSelect={showSearchResult}

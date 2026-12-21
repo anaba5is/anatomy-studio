@@ -33,6 +33,7 @@ import {
 } from './anatomy';
 import { displayName, searchBySource, type SearchSource } from './discovery';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
+import { resolvePin } from './explorer-state';
 import { boneSource } from './osteology';
 import type { Region } from './studio';
 import { abdomenLayers } from './abdomen-layers';
@@ -506,12 +507,14 @@ export function Layers({
 export function SearchDialog({
   atlas,
   pins,
+  history,
   includeEar,
   onSelect,
   onClose,
 }: {
   atlas: Atlas;
   pins: Concept[];
+  history: Concept[];
   includeEar: boolean;
   onSelect: (c: Concept) => void;
   onClose: () => void;
@@ -520,13 +523,27 @@ export function SearchDialog({
   const [row, setRow] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SearchSource>('all');
+  const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const recent = useMemo(() => {
+    const items: Concept[] = [];
+    for (let i = history.length - 1; i >= 0 && items.length < 3; i--) {
+      const item = history[i];
+      if (item.id.startsWith('SYS:') || items.some(c => c.id === item.id)) continue;
+      const current = resolvePin(atlas, item);
+      if (current && !items.some(c => c.id === current.id)) items.push(current);
+    }
+    return items;
+  }, [atlas, history]);
   const matches = useMemo(() => {
     const found = searchBySource(atlas, query, sourceFilter, bookmarked ? pins : undefined);
+    if (!query.trim() && !bookmarked && sourceFilter === 'all' && recent.length) {
+      return [...recent, ...found.filter(c => !recent.some(item => item.id === c.id))];
+    }
     return includeEar && !bookmarked && (sourceFilter === 'all' || sourceFilter === 'registered')
       ? [...earMatches(query), ...found]
       : found;
-  }, [atlas, query, bookmarked, pins, includeEar, sourceFilter]);
+  }, [atlas, query, bookmarked, pins, includeEar, sourceFilter, recent]);
   useEffect(() => {
     list.current?.children[row]?.scrollIntoView({ block: 'nearest' });
   }, [row, query, bookmarked, sourceFilter]);
@@ -536,8 +553,9 @@ export function SearchDialog({
         <Search />
         <input
           type="search"
+          ref={input}
           data-autofocus
-          placeholder={'Try kneecap or ACL'}
+          placeholder={bookmarked ? 'Search saved structures' : 'Try kneecap or ACL'}
           value={query}
           aria-label={'Search named anatomical structures'}
           autoComplete="off"
@@ -548,7 +566,6 @@ export function SearchDialog({
           onChange={(e) => {
             setQuery(e.target.value);
             setRow(0);
-            setBookmarked(false);
           }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -590,13 +607,21 @@ export function SearchDialog({
         </button>
       </div>
       {!matches.length && (
-        <p className="empty">
-          {bookmarked && !pins.length
-            ? 'No saved structures for this model.'
-            : sourceFilter !== 'all'
-              ? 'No matches for this source. Choose All sources to search across the model.'
-              : 'No structures match your search.'}
-        </p>
+        <div className="empty">
+          <p role="status">{bookmarked && !pins.length
+            ? 'Use the bookmark beside a structure to save it here.'
+            : bookmarked ? 'No saved structures match.'
+              : sourceFilter !== 'all' ? 'No matches in this source.'
+                : 'No structures match your search.'}</p>
+          {(bookmarked || sourceFilter !== 'all') && (
+            <button className="search-all" onClick={() => {
+              setBookmarked(false);
+              setSourceFilter('all');
+              setRow(0);
+              input.current?.focus();
+            }}>Search all structures</button>
+          )}
+        </div>
       )}
       <div className="results" id="suggestions" role="listbox" ref={list}>
         {matches.map((c, i) => (
@@ -618,7 +643,8 @@ export function SearchDialog({
               </small>
             </span>
             <span>
-              {c.elements.length} {c.elements.length === 1 ? 'piece' : 'pieces'}
+              {recent.includes(c) && !bookmarked && !query.trim() && sourceFilter === 'all'
+                ? 'Recent' : c.elements.length + (c.elements.length === 1 ? ' piece' : ' pieces')}
             </span>
           </button>
         ))}
@@ -627,7 +653,7 @@ export function SearchDialog({
         <span>
           {atlas.version === boneSource.dataset ? boneSource.dataset : edition(atlas.sex ?? 'male').dataset}
         </span>
-        <span>{'↑ ↓ Navigate · ↵ Open'}</span>
+        <span className="search-keys">↑ ↓ Navigate · ↵ Open</span>
       </div>
     </Modal>
   );

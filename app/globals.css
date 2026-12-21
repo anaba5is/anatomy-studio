@@ -276,8 +276,8 @@ details[open] > summary svg:last-child {
   border: 1px solid var(--line);
   background: var(--panel);
   box-shadow: var(--shadow);
-  backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 .float {
   box-shadow: var(--shadow-float);
@@ -943,9 +943,10 @@ h1 {
   text-align: center;
   padding-inline: 3px 13px;
   height: 24px;
-  color: var(--muted);
+  color: var(--body);
 }
 .view-select svg {
+  color: var(--body);
   width: 11px;
   inset-inline-end: 6px;
 }
@@ -1071,7 +1072,8 @@ button.model-caption:hover {
   z-index: 3;
 }
 .details.reader {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  --blur: blur(28px) saturate(115%);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
 }
 .detail-grip {
   display: none;
@@ -1245,8 +1247,8 @@ h2 {
 }
 .modal::backdrop {
   background: #16221d42;
-  backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
 .info-modal .dialog-inner {
   padding: 23px 30px 28px;
@@ -2403,12 +2405,18 @@ h2 {
 }
 
 /* Keep labels legible over a close-up */
+.view-select,
 .gestures,
 .model-caption {
-  background: color-mix(in srgb, var(--paper) 78%, transparent);
-  padding: 3px 8px;
+  color: var(--body);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
   border-radius: 8px;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+}
+.gestures,
+.model-caption {
+  padding: 3px 8px;
 }
 .stage-bottom {
   gap: 10px;

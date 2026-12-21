@@ -192,6 +192,11 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.equal(displayName(find(query).name, 'en'), expected);
   }
   assert.deepEqual(searchBySource(atlas, '', 'all'), searchAtlas(atlas, ''));
+  const saved = [find('heart'), find('collarbones')];
+  assert.deepEqual(searchBySource(atlas, 'collarbone', 'all', saved), [saved[1]]);
+  assert.deepEqual(searchBySource(atlas, 'right kidney', 'all', saved), []);
+  assert.deepEqual(searchBySource(atlas, '', 'all', saved), saved);
+  if (female) assert.deepEqual(searchBySource(atlas, 'collarbone', 'native', saved), []);
   if (!female) {
     const full = prepareAtlas(withGuides(raw));
     const diagrams = searchBySource(full, '', 'diagrams');
