@@ -203,12 +203,11 @@ export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) =>
       {(['male', 'female'] as const).map((s) => (
         <button
           key={s}
-          title={edition(s).label}
-          aria-label={edition(s).label}
           aria-pressed={s === sex}
           onClick={() => setSex(s)}
         >
           {s === 'male' ? <Mars aria-hidden="true" /> : <Venus aria-hidden="true" />}
+          {edition(s).label}
         </button>
       ))}
     </div>

@@ -1025,6 +1025,17 @@ button.model-caption:hover {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.stream-progress {
+  position: absolute;
+  inset: var(--head) 0 auto;
+  z-index: 5;
+  pointer-events: none;
+  appearance: none;
+  border: 0;
+  width: 100%;
+  height: 3px;
+  accent-color: var(--accent);
+}
 .loading progress {
   width: 100%;
   height: 5px;
@@ -1033,9 +1044,11 @@ button.model-caption:hover {
   border-radius: 3px;
   overflow: hidden;
 }
+.stream-progress::-webkit-progress-bar,
 .loading progress::-webkit-progress-bar {
   background: var(--fill);
 }
+.stream-progress::-webkit-progress-value,
 .loading progress::-webkit-progress-value {
   background: var(--accent);
   transition: width 0.18s;

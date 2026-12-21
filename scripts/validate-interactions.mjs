@@ -1,5 +1,5 @@
 import { gzipSync } from "node:zlib";
-import { loadModelChunk } from "../app/model-download.ts";
+import { createChunkQueue, loadModelChunk } from "../app/model-download.ts";
 import { HD_CAPACITY } from "../app/scene-math.ts";
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,6 +15,28 @@ import { atlasTools } from '../app/agent-tools.ts';
 
 for (const file of ['atlas.json', 'atlas-female.json']) {
   const atlas = JSON.parse(await readFile(new URL(`../public/models/${file}`, import.meta.url)));
+  const state = { visible: ['skeletal', 'cardiac', 'muscular'], selected: [] };
+  const next = createChunkQueue(atlas);
+  const order = atlas.chunks.map(() => next(state));
+  const natural = atlas.chunks.map((_, i) => i);
+  assert.equal(next(state), undefined);
+  assert.deepEqual(order.toSorted((a, b) => a - b), natural);
+  const study = createChunkQueue(atlas);
+  assert.deepEqual(atlas.chunks.map(() => study()), natural);
+  for (const i of order.slice(0, 3)) {
+    assert.ok(atlas.parts.some((p) => p.chunk === i && p.system === 'skeletal'), 'Load the skeleton early');
+  }
+  const target = atlas.parts.find((p) => p.system === 'cardiac' && !order.slice(0, 3).includes(p.chunk));
+  assert.ok(target);
+  for (const scope of [{ selected: [target.id] }, { only: [target.id] }, { isolate: true, selected: [target.id] }]) {
+    const take = createChunkQueue(atlas);
+    const first = [take(state), take(state), take(state)];
+    assert.equal(take({ ...state, ...scope }), target.chunk, 'Honor a new view mid-download');
+    const rest = atlas.chunks.slice(4).map(() => take(state));
+    assert.deepEqual([...first, target.chunk, ...rest].sort((a, b) => a - b), natural, 'No repeated or lost downloads');
+  }
+  const hidden = createChunkQueue(atlas);
+  assert.equal(hidden({ ...state, hidden: [target.id], selected: [target.id] }), order[0]);
   const groups = [
     atlas.parts,
     ...[...new Set(atlas.parts.map((p) => p.system))].map((system) =>

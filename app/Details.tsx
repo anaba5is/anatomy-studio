@@ -3,6 +3,7 @@ import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  Pin,
   Bookmark,
   BookmarkCheck,
   Box,
@@ -64,6 +65,7 @@ function lookupCard(name: string) {
 }
 
 export function Details({
+  labelControl,
   atlas,
   concept,
   scene,
@@ -99,6 +101,7 @@ export function Details({
   atlas: Atlas;
   concept: Concept;
   scene: SceneState;
+  labelControl?: { active: boolean; toggle: () => void };
   onClose: () => void;
   geometryReady: boolean;
   onShowPath?: (ids: string[], highlight: string[]) => void;
@@ -481,6 +484,12 @@ export function Details({
         <Close label={'Clear selection'} onClick={closeInspector} />
       </div>
       <div className="reader-scroll">
+        {labelControl && (
+          <IconButton className="label-toggle" active={labelControl.active}
+            title={labelControl.active ? 'Unpin label' : 'Pin label'} onClick={labelControl.toggle}>
+            <Pin />
+          </IconButton>
+        )}
         <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
         {returnGroup ? (
           <button type="button" className="common-name parent-return"

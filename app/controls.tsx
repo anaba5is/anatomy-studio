@@ -30,6 +30,7 @@ export function IconButton({
   disabled,
   className = '',
   label,
+  tooltip,
 }: {
   title: string;
   children: ReactNode;
@@ -38,12 +39,14 @@ export function IconButton({
   disabled?: boolean;
   className?: string;
   label?: string;
+  tooltip?: boolean;
 }) {
   return (
     <button
       type="button"
       className={`icon-button ${className}`}
-      title={title}
+      title={tooltip ? undefined : title}
+      data-tooltip={tooltip ? title : undefined}
       aria-label={label || title}
       onClick={onClick}
       disabled={disabled}

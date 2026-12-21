@@ -1,7 +1,8 @@
+import { layoutLabels } from '../app/label-layout.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Box3, Vector3, Euler, PerspectiveCamera, Vector2, Plane, Raycaster } from 'three';
-import { Navigation, dissectionFocus, cubeRotation, partDrag, firstVisibleHit, setPickRay } from '../app/scene-math.ts';
+import { Box3, BufferGeometry, Float32BufferAttribute, Mesh, Vector3, Euler, PerspectiveCamera, Vector2, Plane, Raycaster } from 'three';
+import { Navigation, dissectionFocus, cubeRotation, partDrag, firstVisibleHit, projectPartLabel, setPickRay } from '../app/scene-math.ts';
 import { CELL, createExplosionLayout, inventoryAt, SYSTEM_SPREAD, EXPLORE_END, separation } from '../app/explosion-layout.ts';
 
 const frames = [
@@ -48,6 +49,33 @@ function settle(nav) {
 
 let fits = 0;
 let drags = 0;
+// A hollow mesh's box center is in empty space. Its pinned label must stay
+// on the same real vertex while the part moves, scales or rotates off-axis.
+{
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute([-.2, .1, 0, .2, .1, 0, 0, -.1, 0], 3));
+  geometry.computeBoundingBox();
+  const mesh = new Mesh(geometry);
+  const camera = new PerspectiveCamera(45, 1.5, .01, 10);
+  camera.position.set(.5, .2, 2);
+  camera.lookAt(0, 0, 0);
+  camera.setViewOffset(900, 600, -80, 20, 900, 600);
+  camera.updateMatrixWorld();
+  for (const [x, scale] of [[0, 1], [.25, 1], [-.25, .3]]) {
+    mesh.position.x = x;
+    mesh.scale.setScalar(scale);
+    mesh.updateMatrixWorld();
+    const vertex = new Vector3(0, -.1, 0).applyMatrix4(mesh.matrixWorld);
+    const [u, v] = screenPoint(camera, vertex, [900, 600]);
+    assert.deepEqual(projectPartLabel(mesh, camera, 900, 600), { x: Math.round(u), y: Math.round(v) });
+    assert.equal(projectPartLabel(mesh, camera, 900, 600, new Plane(new Vector3(0, 1, 0), 0)), undefined);
+  }
+  for (const [x,z] of [[10,0],[0,5]]) {
+    mesh.position.set(x, 0, z);
+    mesh.updateMatrixWorld();
+    assert.equal(projectPartLabel(mesh, camera, 900, 600), undefined);
+  }
+}
 for (const frame of frames) {
   const [w, h] = frame;
   const scope = new Box3(new Vector3(-0.18, 0.76, -0.13), new Vector3(0.25, 1.2, 0.15));
@@ -398,4 +426,22 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     const [cx,cy] = screenPoint(nav.camera, center, frame);
     assert.ok(Math.hypot(cx-nav.viewport.x,cy-nav.viewport.y)<1e-4, 'Fit must leave the close-up');
   }
+}
+
+for (const [w, h, insets] of frames) {
+  const anchors = Array.from({length: 6}, (_, i) => ({id: String(i), x: w / 2, y: h / 2}));
+  const labels = layoutLabels(anchors, insets, w, h);
+  assert.equal(labels.length, anchors.length);
+  const boxes = labels.map(({x, y, side, maxWidth}) => {
+    const left = side ? x : x - maxWidth;
+    assert(left >= insets.left && left + maxWidth <= w - Math.max(60, insets.right));
+    assert(y - 20 >= insets.top && y + 20 <= h - insets.bottom);
+    assert(Math.abs(x - w / 2) >= 20, 'Anatomical label obscures its anchor');
+    return {left, right: left + maxWidth, y};
+  });
+  boxes.forEach((a, i) => {
+    for (const b of boxes.slice(i + 1)) {
+      assert(a.right <= b.left || b.right <= a.left || Math.abs(a.y - b.y) >= 40, 'Overlapping labels');
+    }
+  });
 }

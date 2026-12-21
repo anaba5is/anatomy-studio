@@ -274,15 +274,15 @@ export function SeparationDock({
           </button>
         </div>
       )}
-      <div className="separation float" aria-label="Anatomy layout">
+      <div className="separation float" role="group" aria-label="Anatomy layout">
         <button
           className="layout-choice"
           title="Reassemble and restore all parts (1)"
           aria-pressed={!open && scene.explode === 0}
           onClick={() => change(0)}
         >
-          <Box />
-          <span>Body</span>
+          {open ? <RotateCcw /> : <Box />}
+          <span>{open ? 'Reassemble' : 'Body'}</span>
         </button>
         <button
           className="layout-choice"
@@ -294,10 +294,21 @@ export function SeparationDock({
           <Layers3 />
           <span>{grouped}</span>
         </button>
+        <button
+          className="layout-choice"
+          title="Separate individual parts (3)"
+          aria-pressed={!!open && !bySystem}
+          disabled={!available}
+          onClick={() => change(EXPLORE_END, 'part')}
+        >
+          <Boxes />
+          <span>Parts</span>
+        </button>
         <div className="spacing">
+          <label htmlFor="spread-anatomy">Pull apart</label>
           <input
+            id="spread-anatomy"
             type="range"
-            aria-label="Spread anatomy in 3D"
             aria-valuetext={percent + '% spread'}
             min="0"
             max="100"
@@ -310,16 +321,6 @@ export function SeparationDock({
           />
           <output>{percent}%</output>
         </div>
-        <button
-          className="layout-choice"
-          title="Spread all visible structures in 3D space (3)"
-          aria-pressed={!!open && !bySystem}
-          disabled={!available}
-          onClick={() => change(EXPLORE_END, 'part')}
-        >
-          <Boxes />
-          <span>Parts</span>
-        </button>
       </div>
     </div>
   );

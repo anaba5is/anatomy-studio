@@ -1,3 +1,4 @@
+import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
@@ -474,6 +475,9 @@ export default function Home() {
   );
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
+  const exploring = !run && !activePreview && !compareMode;
+  const labels = useStructureLabels(chosen, visible, exploring && !grid && !scene.clip);
+  useEffect(() => { labels.clear(); }, [assetKey, compareMode, !!run]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
@@ -626,6 +630,7 @@ export default function Home() {
       clip: s.clip ? undefined : { axis: 'y', position: 0.55, flip: false },
     }));
   const reset = () => {
+    labels.clear();
     if (drill) {
       setDrill({ ...drill, orientation: undefined });
       setScene(s => ({ ...s, pan: false, rotate: false, reset: s.reset + 1 }));
@@ -732,7 +737,7 @@ export default function Home() {
     if (value === 1) {
       if (!inventory) setFilter(emptyFilter);
       if (!room) setClosed(false);
-    } else if (value > 0) {
+    } else if (value > 0 && !sliding) {
       setClosed(true);
     } else if (!sliding && !room) {
       setClosed(false);
@@ -1540,6 +1545,9 @@ export default function Home() {
           state={sceneState}
           contextIds={contextIds}
           previewIds={hoverPreview ?? undefined}
+          progressivePicking={exploring}
+          labelIds={labels.labelIds}
+          onLabelPositions={labels.onLabelPositions}
           dark={dark}
           guidedStep={run?.phase === 'learn' ? `${run.lesson.id}/${run.index}` : undefined}
           practicing={!!drill}
@@ -1553,6 +1561,7 @@ export default function Home() {
           onError={setError}
         />
       )}
+      {labels.overlay(frame)}
       {notice && <div className="explorer-notice float" role="status">{notice}</div>}
       <header className="app-header">
         <button
@@ -1562,7 +1571,7 @@ export default function Home() {
             else if (run) leaveStudy();
             else reset();
           }}
-          title={'Reset view and layers'}
+          title={compareMode || run ? 'Return to Explore' : 'Reset view and layers (R)'}
         >
           <BrandMark size={22} />
           <h1>Anatomy Studio</h1>
@@ -1611,7 +1620,7 @@ export default function Home() {
               <button
                 className="open-search"
                 onClick={() => setOverlay('search')}
-                title={'Search anatomy'}
+                title="Search anatomy (/)"
                 aria-label={'Search anatomy'}
                 disabled={!atlas}
               >
@@ -1627,7 +1636,7 @@ export default function Home() {
           >
             {dark ? <Sun /> : <Moon />}
           </IconButton>
-          <IconButton title={'Help and sources'} onClick={() => setOverlay('info')}>
+        <IconButton title="Help and sources (?)" label="Help and sources" onClick={() => setOverlay('info')}>
             <CircleHelp />
           </IconButton>
         </div>
@@ -1706,13 +1715,14 @@ export default function Home() {
       </div>
       {!run && !showLayers && atlas && (
         <div className="layer-launcher float">
-          {!inventory && !guide && (!region || detail) && (
+          {!inventory && !guide && !region && !detail && (
             <ModelPicker sex={sex} setSex={changeSex} />
           )}
           <button
             ref={openLayersButton}
             className="open-layers"
             onClick={openLayers}
+            title={inventory ? 'Open parts (L)' : 'Open layers (L)'}
             aria-label={inventory ? 'Open Parts' : 'Layers and model selection'}
           >
             {inventory ? <Grid2x2 /> : <Layers3 />}
@@ -1726,7 +1736,7 @@ export default function Home() {
         </button>
       )}
       {!guide && !run && !grid && region && !detail && (
-        <button className="region-label float" onClick={() => goRegion()} title={'Reset view and layers'}>
+        <button className="region-label float" onClick={() => goRegion()} title="Return to whole body">
           {region.title}
           <X />
         </button>
@@ -1765,22 +1775,23 @@ export default function Home() {
         </label>
       </div>
       <nav className="tools float" aria-label={'Camera controls'}>
-        <IconButton title={'Zoom in (+)'} onClick={() => command('in')}>
+        <IconButton tooltip title="Zoom in (+)" onClick={() => command('in')}>
           <Plus />
         </IconButton>
-        <IconButton title={'Zoom out (-)'} onClick={() => command('out')}>
+        <IconButton tooltip title="Zoom out (-)" onClick={() => command('out')}>
           <Minus />
         </IconButton>
-        <IconButton title={'Fit to view (0)'} onClick={() => command('fit')}>
+        <IconButton tooltip title="Fit to view (0)" onClick={() => command('fit')}>
           <ScanLine />
         </IconButton>
         <i />
-        <IconButton title={'Pan (P)'} onClick={panning} active={!!scene.pan}>
+        <IconButton tooltip title="Pan (P)" onClick={panning} active={!!scene.pan}>
           <Hand />
         </IconButton>
         {!run && !grid && (
           <IconButton
-            title={scene.clip ? 'Close slice plane' : 'Slice plane (Axial / Coronal / Sagittal)'}
+            tooltip
+            title={scene.clip ? 'Close slice plane (S)' : 'Slice plane (S)'}
             onClick={toggleSlice}
             active={!!scene.clip}
           >
@@ -1788,6 +1799,7 @@ export default function Home() {
           </IconButton>
         )}
         <IconButton
+          tooltip
           title={scene.rotate ? 'Pause rotation' : 'Auto rotate'}
           disabled={grid}
           onClick={spinning}
@@ -1795,13 +1807,21 @@ export default function Home() {
         >
           {scene.rotate ? <Pause /> : <RotateCw />}
         </IconButton>
-        <IconButton title={run ? 'Reset camera' : 'Reset view and layers'} onClick={reset}>
+        <IconButton
+          tooltip
+          className="reset-view"
+          title={run ? 'Reset camera (R)' : 'Reset view and layers (R)'}
+          label={run ? 'Reset camera' : 'Reset view and layers'}
+          onClick={reset}
+        >
           <RotateCcw />
+          {!run && <span>Reset</span>}
         </IconButton>
         {document.fullscreenEnabled && (
           <>
             <i className="wide" />
             <IconButton
+              tooltip
               className="wide"
               title={fullscreen ? 'Exit full screen' : 'Full screen'}
               onClick={full}
@@ -1827,6 +1847,7 @@ export default function Home() {
                 window.prompt('Copy structure link', link);
               }
             } : undefined}
+            labelControl={dragTarget ? undefined : labels.control}
             concept={chosen}
             guide={guide}
             returnToThorax={linkedThorax ? () => inspectThorax(linkedThorax.id) : undefined}
@@ -2099,7 +2120,7 @@ export default function Home() {
             )}
           </div>
         )}
-        {run?.phase !== 'learn' && !scene.dissection && !scene.clip && (
+        {run?.phase !== 'learn' && !scene.clip && (
           <div className="gestures">
             <span>
               <Orbit />
@@ -2141,7 +2162,9 @@ export default function Home() {
           <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show default layers'}
         </button>
       )}
-      {!deferExplorer && (!ready || issue) && (
+      {!deferExplorer && (!ready || issue) && (exploring && progress > 0 && !issue ? (
+        <progress className="stream-progress" aria-label="Loading anatomy" max="100" value={progress} />
+      ) : (
         <div className={`loading ${issue ? 'issue' : ''}`} role={issue ? 'alert' : 'status'}>
           {issue ? (
             <>
@@ -2166,13 +2189,13 @@ export default function Home() {
             </>
           ) : (
             <>
-              <span>{'Preparing the anatomy'}</span>
+              <span>Preparing the anatomy</span>
               <b>{progress}%</b>
-              <progress max="100" value={progress} />
+              <progress aria-label="Loading anatomy" max="100" value={progress} />
             </>
           )}
         </div>
-      )}
+      ))}
         </>
       )}
       {overlay === 'library' && (
@@ -2212,7 +2235,8 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
-          <p>Choose ♂ (male) or ♀ (female) at the top of the viewer. In a region, open <strong>Layers</strong> to switch models. In Explore, press R or select the Anatomy Studio logo to reset the view and layers.</p>
+          <p>Choose <strong>Male</strong> or <strong>Female</strong> in Explore. If the buttons are hidden, open <strong>Layers</strong>. Select <strong>Reset</strong> or press R to restore the view and layers.</p>
+          <p>Select a structure and choose <strong>Pin label</strong> beside its name. Tap a label to remove it. Reset clears all labels.</p>
           <p>In <strong>Course</strong>, open a lab and choose <strong>Scored quiz</strong>. After your first score, choose <strong>Recall from new angles</strong>. Landmark practice is unscored.</p>
           <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">
@@ -2254,8 +2278,8 @@ export default function Home() {
             }
           </p>
           <p>
-            Choose Systems or Parts and adjust the spread slider. Drag a part away to see its original position, or
-            click it to hold it still while its neighbors move. Use Body to reassemble the view.
+            Choose Systems or Parts and drag Pull apart. Drag a part away to see its original position, or
+            click it to hold it still while its neighbors move. Choose Reassemble to bring the parts back together.
           </p>
           {!bones && (
             <>

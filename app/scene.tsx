@@ -16,9 +16,9 @@ import {
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
-import { decodeModelResponse, loadModelChunk } from './model-download';
+import { createChunkQueue, decodeModelResponse, loadModelChunk } from './model-download';
 import { PointerTap } from './pointer-tap';
-import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
+import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
@@ -96,9 +96,14 @@ function loadHdIndex(): Promise<HdIndex> {
   return hdIndexPromise;
 }
 
+export type LabelPosition = { id: string; x: number; y: number };
+
 interface Props {
   atlas: Atlas;
   state: SceneState;
+  progressivePicking?: boolean;
+  labelIds?: readonly string[];
+  onLabelPositions?: (points: LabelPosition[]) => void;
   contextIds?: string[];
   previewIds?: string[];
   dark?: boolean;
@@ -576,7 +581,7 @@ export default function AnatomyScene(props: Props) {
   });
   useLayoutEffect(() => {
     redraw.current?.();
-  }, [props.state, props.framing, props.contextIds, props.previewIds, props.dark]);
+  }, [props.state, props.framing, props.contextIds, props.previewIds, props.dark, props.labelIds]);
   useLayoutEffect(() => {
     const ref = props.compareBridge;
     if (!ref) return;
@@ -641,6 +646,9 @@ export default function AnatomyScene(props: Props) {
     scene.add(key, rim, shadow);
 
     const { parts } = atlas;
+    const outerSkin = parts.map(isOuterSkin);
+    const chunkParts = atlas.chunks.map((): number[] => []);
+    parts.forEach((part, i) => chunkParts[part.chunk].push(i));
     const guides = dissectionGuides(scene, parts.length);
     const width = T.MathUtils.ceilPowerOfTwo(parts.length + HD_CAPACITY);
     const data = new Float32Array(width * 4);
@@ -817,8 +825,8 @@ export default function AnatomyScene(props: Props) {
       if (disposed || latest.current.atlas !== atlas) return;
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();
-      parts.forEach((p, i) => {
-        if (p.chunk !== ci) return;
+      for (const i of chunkParts[ci]) {
+        const p = parts[i];
         const g = new T.BufferGeometry();
         const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3);
         if (!latest.current.state.hideHints) registerNeighborSurface(p, positions);
@@ -830,7 +838,9 @@ export default function AnatomyScene(props: Props) {
         g.setAttribute('partIndex', new T.BufferAttribute(new Float32Array(p.vertexCount).fill(i), 1));
         g.setIndex(new T.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1));
         g.boundingBox = bounds[i].clone();
-        g.computeBoundingSphere();
+        // The atlas already supplies the fitted bounds. A conservative sphere
+        // avoids scanning all vertices again for the raycaster's early reject.
+        g.boundingSphere = bounds[i].getBoundingSphere(new T.Sphere());
         const picker = new T.Mesh(g, pickingMaterial);
         picker.matrixAutoUpdate = false;
         pickers[i] = picker;
@@ -840,7 +850,7 @@ export default function AnatomyScene(props: Props) {
         const group = groups.get(bucket) ?? [];
         group.push(i);
         groups.set(bucket, group);
-      });
+      }
       for (const [bucket, indices] of groups) {
         const geometry = mergeGeometries(
           indices.map((i) => pickers[i]!.geometry),
@@ -864,11 +874,13 @@ export default function AnatomyScene(props: Props) {
     }
     (async () => {
       try {
-        let cursor = 0;
+        const takeChunk = createChunkQueue(atlas);
         await Promise.all(
           Array.from({ length: 3 }, async () => {
-            while (!disposed && latest.current.atlas === atlas && cursor < atlas.chunks.length) {
-              await loadChunk(cursor++);
+            while (!disposed && latest.current.atlas === atlas) {
+              const chunk = takeChunk(latest.current.progressivePicking ? latest.current.state : undefined);
+              if (chunk === undefined) return;
+              await loadChunk(chunk);
             }
           }),
         );
@@ -886,6 +898,13 @@ export default function AnatomyScene(props: Props) {
     let amount = 0,
       hasSolid = false,
       visibleIndices: number[] = [];
+    // Keep the layout stable across downloads, but only intersect meshes
+    // that have actually made it into a frame.
+    const pickableIndices: number[] = [];
+    let groupMembership: Set<string> | undefined;
+    function visibleGroupIds() {
+      return groupMembership ??= new Set(visibleIndices.map((i) => parts[i].id));
+    }
     type Grab = {
       concept: Concept;
       pointer: number;
@@ -1001,6 +1020,7 @@ export default function AnatomyScene(props: Props) {
       const selection = new Set(s.selected);
       const systems = new Set(s.visible);
       visibleIndices = [];
+      groupMembership = undefined;
       parts.forEach((p, i) => {
         const shown = s.isolate
           ? selection.has(p.id)
@@ -1013,10 +1033,14 @@ export default function AnatomyScene(props: Props) {
         selectedData[i * 4 + 2] = 0;
         if (shown) visibleIndices.push(i);
       });
-      hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => !isOuterSkin(parts[i]));
+      hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => !outerSkin[i]);
+      pickableIndices.length = 0;
+      for (const i of visibleIndices) {
+        if (pickers[i] && !(hasSolid && outerSkin[i])) pickableIndices.push(i);
+      }
       nav.setVisible(
         visibleIndices
-          .filter((i) => !hasSolid || !isOuterSkin(parts[i]))
+          .filter((i) => !hasSolid || !outerSkin[i])
           .map((i) => translated[i]),
       );
       const members = visibleIndices.join(',');
@@ -1055,7 +1079,7 @@ export default function AnatomyScene(props: Props) {
         layoutKey = '';
       }
       const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
-      const skinAlone = !visibleIndices.some((i) => !isOuterSkin(parts[i]));
+      const skinAlone = !visibleIndices.some((i) => !outerSkin[i]);
       cachedSkinAlone = skinAlone;
       const mammaryFatAlone =
         visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
@@ -1225,7 +1249,7 @@ export default function AnatomyScene(props: Props) {
       clipBounds.makeEmpty();
       if (shouldClip && s.clip) {
         for (const i of visibleIndices) {
-          if (hasSolid && isOuterSkin(parts[i])) continue;
+          if (hasSolid && outerSkin[i]) continue;
           clipBounds.union(translated[i]);
         }
         if (clipBounds.isEmpty()) {
@@ -1268,17 +1292,43 @@ export default function AnatomyScene(props: Props) {
     const projected = new T.Vector3();
     let w = 0,
       h = 0;
+    let reportedLabels: LabelPosition[] | undefined;
+    function updateLabels() {
+      const { labelIds, onLabelPositions, state } = latest.current;
+      if (!onLabelPositions) {
+        reportedLabels = undefined;
+        return;
+      }
+      const points: LabelPosition[] = [];
+      if (labelIds?.length && !state.hideHints) {
+        for (const id of labelIds) {
+          const i = indexById.get(id);
+          if (i === undefined || (!data[i * 4 + 3] && !hdEntries.get(id)?.mesh.visible)) continue;
+          const mesh = pickers[i];
+          if (!mesh || !selectedData[i * 4 + 1] || (outerSkin[i] && !materials.get('integumentary')?.opacity)) continue;
+          const point = projectPartLabel(mesh, camera, w, h, clipActive ? clipPlane : undefined);
+          if (point) points.push({ id, ...point });
+        }
+      }
+      const previous = reportedLabels;
+      if (previous && previous.length === points.length &&
+          points.every(({ id, x, y }, i) => id === previous[i].id && x === previous[i].x && y === previous[i].y)) return;
+      reportedLabels = points;
+      onLabelPositions(points);
+    }
     // Check nearest bounding boxes first. Distant triangles cannot displace a
     // closer true hit, and hidden anatomy never competes for a quiz answer.
     function pick(x: number, y: number, nearby = 0) {
-      if (!ready) return;
+      if (!pickableIndices.length || signal.aborted || latest.current.atlas !== atlas) return;
+      if (!ready && (!latest.current.progressivePicking || latest.current.state.hideHints)) return;
       if (amount === 1 && collection) {
         const frame = nav.viewport;
         if (Math.abs(x - frame.x) > frame.width / 2 || Math.abs(y - frame.y) > frame.height / 2) return;
         const grid = nav.gridProjection();
         const point = new T.Vector3((x - grid.x) / grid.scale, (grid.y - y) / grid.scale, 0);
         const part = inventoryAt(collection, point.x, point.y);
-        if (part) return { index: indexById.get(part.id)!, point };
+        const index = part && indexById.get(part.id);
+        if (index !== undefined && pickableIndices.includes(index)) return { index, point };
         return;
       }
       pointer.set((x / w) * 2 - 1, 1 - (y / h) * 2);
@@ -1286,8 +1336,7 @@ export default function AnatomyScene(props: Props) {
       const candidates: { i: number; distance: number }[] = [];
       let fallback = -1,
         best = nearby;
-      for (const i of visibleIndices) {
-        if (hasSolid && isOuterSkin(parts[i])) continue;
+      for (const i of pickableIndices) {
         const box = translated[i];
         if (raycaster.ray.intersectBox(box, hitPoint)) {
           candidates.push({
@@ -1367,8 +1416,7 @@ export default function AnatomyScene(props: Props) {
           if (!currentCell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
           let hoverName = parts[hit.index].name;
           if (!currentCell && !current.isolate && amount <= EXPLORE_END) {
-            const visibleSet = new Set(visibleIndices.map((i) => parts[i].id));
-            hoverName = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleSet)
+            hoverName = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleGroupIds())
               .concept.name;
           }
           hover.textContent = displayName(hoverName, 'en');
@@ -1446,9 +1494,8 @@ export default function AnatomyScene(props: Props) {
           const hit = pick(start.x, start.y);
           if (hit) {
             nav.hold();
-            const visibleSet = new Set(visibleIndices.map((i) => parts[i].id));
             const scope = state.hideHints ? 'part' : (state.grabScope ?? 'organ');
-            const group = resolveGroup(atlas, parts[hit.index].id, scope, visibleSet);
+            const group = resolveGroup(atlas, parts[hit.index].id, scope, visibleGroupIds());
             const resolvedIndices = group.ids
               .map((id) => indexById.get(id))
               .filter((i): i is number => i !== undefined);
@@ -1797,6 +1844,7 @@ export default function AnatomyScene(props: Props) {
       }
       updateContext(latest.current.contextIds, !!latest.current.dark);
       renderer.render(scene, camera);
+      updateLabels();
       if (moving || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
     }
     const observer = new ResizeObserver(() => {

@@ -4,7 +4,7 @@
 
 [Open the female model](https://anaba5is.github.io/anatomy-studio/?body=female) or [try a naming quiz](https://anaba5is.github.io/anatomy-studio/?course=1&lab=bronchial-tree). In the lab, select **Name highlighted structures · Scored quiz**.
 
-A free, open-source anatomy atlas for the browser. Move organs by hand, inspect cross-sections and practice identifying structures from different angles.
+A free, open-source anatomy atlas for the browser. Pull systems apart, move organs by hand and pin labels as you explore. Practice identifying structures from different angles.
 
 [Open the thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode), select a structure and press **G** to fade its surroundings. Press **G** again to bring them back.
 

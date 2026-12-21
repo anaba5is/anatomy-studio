@@ -556,6 +556,10 @@ const synonyms = new Map<string, string[]>(
     'left lower lobe of lung': ['LLL', 'lower lobe of left lung'],
     thorax: ['chest'],
     'rib cage': ['thoracic cage', 'ribcage'],
+    rib: ['ribs'],
+    eye: ['eyes'],
+    foot: ['feet'],
+    knee: ['knees'],
     sternum: ['breastbone', 'breast bone'],
     'vertebral column': ['spine', 'backbone', 'spinal column'],
     brainstem: ['brain stem'],
@@ -573,15 +577,16 @@ const synonyms = new Map<string, string[]>(
     cecum: ['caecum'],
     ovary: ['ovaries'],
     uterus: ['womb'],
-    'fallopian tube': ['uterine tube', 'fallopian tubes', 'oviduct'],
+    'fallopian tube': ['uterine tube', 'uterine tubes', 'fallopian tubes', 'oviduct'],
     prostate: ['prostate gland'],
-    testis: ['testicle', 'testes'],
+    testis: ['testicle', 'testicles', 'testes'],
     'mammary gland': ['breast', 'breasts'],
     'suspensory ligaments': ["Cooper's ligaments", 'Coopers ligaments'],
     clavicle: ['collarbone', 'collar bone'],
     scapula: ['shoulder blade'],
     humerus: ['upper arm bone'],
     mandible: ['lower jaw', 'jawbone'],
+    'zygomatic bone': ['cheekbone', 'cheek bone', 'cheekbones', 'cheek bones'],
     maxilla: ['upper jaw'],
     coccyx: ['tailbone'],
     pelvis: ['pelvic bones'],
@@ -704,6 +709,7 @@ interface Entry {
 // For a whole region or group without an equivalent source label, offer
 // its named structures individually. A missing organ must never acquire a
 // substitute mesh. Each result still carries the original concept ID.
+const hipBones = ['hip bone', 'left hip bone', 'right hip bone', 'ilium', 'ischium', 'pubis'];
 const collections = new Map<string, string[]>([
   ['thorax', ['thorax', 'heart', 'lungs', 'left lung', 'right lung', 'sternum', 'trachea', 'diaphragm']],
   [
@@ -724,14 +730,18 @@ const collections = new Map<string, string[]>([
       'fourth ventricle',
     ],
   ],
-  [
-    'hip',
-    ['hip bone', 'left hip bone', 'right hip bone', 'ilium', 'ischium', 'pubis', 'muscles of the hip donor'],
-  ],
+  ['hip', [...hipBones, 'muscles of the hip donor']],
+  ['hip bones', hipBones],
   ['forearm', ['right forearm', 'left forearm', 'right radius', 'right ulna', 'left radius', 'left ulna']],
+  ['left lower arm', ['left forearm', 'left radius', 'left ulna']],
+  ['right lower arm', ['right forearm', 'right radius', 'right ulna']],
 ]);
 const collectionNames = new Map([
   ['chest', 'thorax'],
+  ['belly', 'abdomen'],
+  ['hips', 'hip'],
+  ['hip bone', 'hip bones'],
+  ['lower arm', 'forearm'],
   ['valves', 'heart valves'],
   ['heart valve', 'heart valves'],
   ['cardiac valves', 'heart valves'],

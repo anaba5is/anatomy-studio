@@ -10,13 +10,15 @@
 | 2 | Female chest wall | Anatomy review | Review one source for pectoralis major. Document donor, side, source IDs, reuse terms, independent segmentation and coverage from origin to insertion in the [quality plan](model-quality-plan.md). Keep it out of assessments pending registration review. |
 | 3 | Model downloads | Engineering | Compare the [local measurements](#download-measurements) with the deployed site after release. Verify that a direct quiz link still skips the full reference. |
 | 4 | Offline study | Release testing | On Windows, disconnect after setup, open both models, finish a quiz and reopen the same address to verify progress. Document prerequisites before offering a portable build. |
-| 5 | Contributor tasks | Maintainer | Prepare two [issue drafts](#contributor-tasks) with reproducible steps. Review reports before changing labels or importing geometry. |
+| 5 | Contributor tasks | Maintainer | Review [open contributor tasks](#contributor-tasks) and check source and fit evidence before importing geometry. |
 
 ### Changes under review
 
 Help and Course use plain text links. Keep the source credits, review status and progress controls accessible on phones.
 
-Explore shows the ♂ and ♀ model controls alongside Layers when the panel is closed. Regional labels keep their space, with model selection inside Layers. Search results now end with the piece count.
+Explore shows Male and Female beside Layers when space allows. Pull apart has a dedicated row on phones. Reassemble preserves the region. Reset clears the view and pinned labels. Search accepts common plurals and side-specific terms.
+
+Explore loads requested structures and visible bones first. Labels follow parts as the camera or anatomy moves. In local Chrome tests at 375 × 812 and 1280 × 720, selection and pinning worked with only the first three model files available on both references. The same label remained after downloads resumed. This checks early interaction, not overall download speed. Physical phone testing remains open.
 
 Source details now expand from a single line in the inspector. Check the fitted female leg muscles alongside the native model when reviewing credits.
 
@@ -38,8 +40,9 @@ The largest files were `body-7.bin.gz`, `female-bonehub-registered.bin.gz` and `
 
 ### Contributor tasks
 
-- **Can you find the female model on a phone?** Start in a fresh browser at the Explore screen. Find the female model, then return to the male model. Report the first control you tried, any point where you hesitated, the browser and the screen width. Repeat with the [viewer guide](viewer-guide.md) and identify any missing instruction.
-- **Check keyboard access to a naming quiz.** Open Course, choose Trachea and bronchial branching and start the scored naming quiz using only the keyboard. Switch answer modes, copy the link and reopen it. Report the first step where focus disappears or the mode changes unexpectedly. Include the browser and the key sequence.
+- [Find the female model on a phone](https://github.com/anaba5is/anatomy-studio/issues/2) and [check keyboard access to a naming quiz](https://github.com/anaba5is/anatomy-studio/issues/3).
+- [Suggest everyday search terms](https://github.com/anaba5is/anatomy-studio/issues/4) with the expected structure and side.
+- Identify sources for the [female pectoralis major](https://github.com/anaba5is/anatomy-studio/issues/1) and [diaphragm](https://github.com/anaba5is/anatomy-studio/issues/5). Review [both medial gastrocnemius fits](https://github.com/anaba5is/anatomy-studio/issues/6).
 
 ## Model work
 

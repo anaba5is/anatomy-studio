@@ -65,6 +65,9 @@ const examples = [
   ['spine', 'Vertebral column'],
   ['left shoulder blade', 'Left scapula'],
   ['right collarbone', 'Right clavicle'],
+  ['right shoulderblade', 'Right scapula'],
+  ['back bone', 'Vertebral column'],
+  ['jaw bone', 'Mandible'],
   ['caecum', 'Cecum'],
   ['vermiform appendix', 'Appendix'],
   ['bladder', 'Urinary bladder'],
@@ -147,6 +150,37 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   for (const [query, expected] of examples) {
     assert.equal(displayName(find(query).name, 'en'), expected, atlas.sex + ' search for ' + query);
+  }
+  // Some models have a bilateral concept, others expose just the two sides.
+  for (const [query, singular] of [
+    ['collarbones', 'clavicle'], ['shoulderblades', 'scapula'], ['upper arm bones', 'humerus'],
+    ['thigh bones', 'femur'], ['knee caps', 'patella'], ['shin bones', 'tibia'],
+    ['calf bones', 'fibula'], ['heel bones', 'calcaneus'], ['feet', 'foot'],
+    ['eyes', 'eye'], ['knees', 'knee'],
+  ]) {
+    const matches = searchAtlas(atlas, query);
+    for (const side of ['left', 'right']) {
+      assert.ok(matches.includes(find(side + ' ' + singular)), file + ' missing ' + side + ' ' + query);
+    }
+  }
+  assert.equal(find('ribs').elements.length, 24);
+  assert.deepEqual(searchAtlas(atlas, 'belly'), searchAtlas(atlas, 'abdomen'));
+  assert.deepEqual(searchAtlas(atlas, 'hips'), searchAtlas(atlas, 'hip'));
+  const hipBones = searchAtlas(atlas, 'hip bones').map(c => displayName(c.name));
+  assert.deepEqual(hipBones, female ? ['Ilium', 'Ischium', 'Pubis'] : ['Hip bone', 'Left hip bone', 'Right hip bone']);
+  for (const side of ['left', 'right']) {
+    const results = searchAtlas(atlas, side + ' lower arm');
+    assert.ok(results.includes(find(side + ' radius')) && results.includes(find(side + ' ulna')));
+    assert.ok(results.every(c => displayName(c.name).toLowerCase().startsWith(side + ' ')));
+  }
+  assert.equal(find(female ? 'uterine tubes' : 'testicles').id, find(female ? 'fallopian tube' : 'testis').id);
+  if (female) {
+    assert.deepEqual(searchAtlas(atlas, 'cheekbone'), []);
+    assert.deepEqual(searchBySource(atlas, 'collarbones', 'native'), []);
+    assert.deepEqual(searchBySource(atlas, 'collarbones', 'registered'), searchAtlas(atlas, 'collarbones'));
+  } else {
+    assert.equal(find('left cheek bone').id, find('left zygomatic bone').id);
+    assert.ok(searchAtlas(atlas, 'left forearm').includes(find('interosseous membrane of left forearm')));
   }
   for (const [query, expected] of [
     ['right lung', 'Right lung'],

@@ -1,4 +1,4 @@
-import { Box3, MathUtils, PerspectiveCamera, Vector3, type Raycaster, type Vector2, type Plane, type Intersection } from 'three';
+import { Box3, MathUtils, PerspectiveCamera, Vector3, type BufferGeometry, type Mesh, type Raycaster, type Vector2, type Plane, type Intersection } from 'three';
 import type { SceneState, View } from './anatomy';
 
 export type Insets = { left: number; right: number; top: number; bottom: number };
@@ -517,4 +517,40 @@ export function firstVisibleHit(hits: Intersection[], maxDistance: number, clip?
     if (hit.distance >= maxDistance) break;
     if (!clip || clip.distanceToPoint(hit.point) >= 0) return hit;
   }
+}
+
+// A rib's box center may be in empty space. Attach to a real vertex near
+// that center, and only scan a mesh when it is first labeled.
+const labelAnchors = new WeakMap<BufferGeometry, Vector3>();
+export function projectPartLabel(
+  mesh: Mesh,
+  camera: PerspectiveCamera,
+  width: number,
+  height: number,
+  clip?: Plane,
+) {
+  const { geometry } = mesh;
+  let anchor = labelAnchors.get(geometry);
+  if (!anchor) {
+    const positions = geometry.getAttribute('position');
+    if (!positions?.count || !geometry.boundingBox) return;
+    const center = geometry.boundingBox.getCenter(new Vector3());
+    const point = new Vector3();
+    let best = Infinity;
+    anchor = new Vector3();
+    for (let i = 0; i < positions.count; i++) {
+      point.fromBufferAttribute(positions, i);
+      const d = point.distanceToSquared(center);
+      if (d < best) {
+        best = d;
+        anchor.copy(point);
+      }
+    }
+    labelAnchors.set(geometry, anchor);
+  }
+  const point = anchor.clone().applyMatrix4(mesh.matrixWorld);
+  if (clip && clip.distanceToPoint(point) < 0) return;
+  point.project(camera);
+  if (!(Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1)) return;
+  return { x: Math.round(((1 + point.x) * width) / 2), y: Math.round(((1 - point.y) * height) / 2) };
 }
