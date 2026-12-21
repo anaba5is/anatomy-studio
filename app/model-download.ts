@@ -79,7 +79,11 @@ export async function decodeModelResponse(response: Response, expectedBytes: num
   const signature = new Uint8Array(payload, 0, Math.min(2, payload.byteLength));
   const gzip = compressed && signature[0] === 0x1f && signature[1] === 0x8b;
   let buffer = payload;
-  if (gzip) {
+  if (gzip && typeof DecompressionStream === 'undefined') {
+    // The source and production bundles both omit raw .bin files.
+    const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js');
+    buffer = gunzipSync(new Uint8Array(payload)).slice().buffer;
+  } else if (gzip) {
     const stream = new ReadableStream<Uint8Array<ArrayBuffer>>({
       start(controller) {
         controller.enqueue(new Uint8Array(payload));
@@ -117,7 +121,7 @@ export async function loadModelChunk(
       // A mixed-version deploy or unsupported pack can still use ordinary gzip.
     }
   }
-  if (chunk.gzip && typeof DecompressionStream !== 'undefined') {
+  if (chunk.gzip) {
     try {
       return await read(chunk.gzip, true, 'no-cache');
     } catch {

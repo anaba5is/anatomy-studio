@@ -1,10 +1,11 @@
 // Separate CC BY-SA 2.1 JP teaching layer. No donor right-side coordinates.
+import { readChunk } from './lib/read-chunk.mjs';
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 const models = new URL("../public/models/", import.meta.url);
 const atlas = JSON.parse(readFileSync(new URL("atlas.json", models)));
-const bytes = readFileSync(new URL("bp43-peripheral.bin", models));
+const bytes = readChunk(models, "bp43-peripheral.bin");
 const parts = [],
   concepts = [],
   notes = {},

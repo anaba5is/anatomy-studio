@@ -28,7 +28,7 @@ for (const dir of ['models', 'ct']) {
   for (const file of readdirSync(resolve(dist, dir), { recursive: true })) {
     if (!/\.(json|gz|vtk)$/.test(file)) continue;
     const path = resolve(dist, dir, file);
-    payload[relative(dist, path)] = readFileSync(path).toString('base64');
+    payload[relative(dist, path).replaceAll('\\', '/')] = readFileSync(path).toString('base64');
   }
 }
 for (const name of ['atlas', 'atlas-female', 'bonehub', 'study-male', 'study-female']) {
@@ -38,7 +38,12 @@ for (const name of ['atlas', 'atlas-female', 'bonehub', 'study-male', 'study-fem
     if (!payload[key]) payload[key] = readFileSync(resolve(dist, key)).toString('base64');
   }
 }
+// The offline script inlines lazy modules, so load their CSS explicitly.
+const styles = readdirSync(resolve(dist, 'assets'))
+  .filter(name => name.endsWith('.css') && !name.startsWith('index-'))
+  .map(name => '<link rel="stylesheet" href="./assets/' + name + '">').join('\n');
 const html = readFileSync(resolve(dist, 'index.html'), 'utf8')
+  .replace('</head>', styles + '</head>')
   .replace(/<script type="module".*?<\/script>|<link rel="modulepreload"[^>]*>/g, '')
   .replace('rel="stylesheet" crossorigin', 'rel="stylesheet"');
 const setup = `<script>

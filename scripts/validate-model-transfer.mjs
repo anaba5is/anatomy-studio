@@ -63,3 +63,16 @@ for (const sizes of [[6], [6, 12, 27], [65532, 3], [65533, 3]]) {
   }
 }
 console.log('Packed models, gzip and raw recovery, cancellation and typed geometry batches passed.');
+
+// A gzip-only deployment must also work on browsers without native streams.
+const nativeDecoder = globalThis.DecompressionStream;
+try {
+  globalThis.DecompressionStream = undefined;
+  const result = await loadModelChunk(chunk, new AbortController().signal, (path) => {
+    assert.equal(path, 'models/body.bin.gz');
+    return new Response(gzipSync(raw));
+  });
+  assert.deepEqual(new Uint32Array(result), raw);
+} finally {
+  globalThis.DecompressionStream = nativeDecoder;
+}

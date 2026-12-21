@@ -3,6 +3,7 @@
 // Zero extra npm dependencies; reuses the software rasterizer approach from scripts/render-plates.mjs.
 // Run with: node scripts/render-thorax-review.mjs
 
+import { readChunk } from './lib/read-chunk.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { guides, withGuides, isGuide } from '../app/guides.ts';
@@ -76,7 +77,7 @@ const chunkCache = new Map();
 function loadChunk(chunkIdx) {
   if (!chunkCache.has(chunkIdx)) {
     const filename = atlas.chunks[chunkIdx].url.split('/').pop();
-    chunkCache.set(chunkIdx, readFileSync(new URL(filename, modelsDir)));
+    chunkCache.set(chunkIdx, readChunk(modelsDir, filename));
   }
   return chunkCache.get(chunkIdx);
 }

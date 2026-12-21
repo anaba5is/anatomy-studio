@@ -22,6 +22,7 @@
           }
           savedBody = JSON.parse(localStorage.getItem('atlas.studio.body'));
         } catch { /* Storage can be disabled. */ }
+        if (location.protocol === 'file:') return;
         if (['course', 'practical', 'compare', 'model'].some(key => params.has(key))) return;
         const female = (params.get('body') ?? savedBody) === 'female';
         const link = document.createElement('link');

@@ -1,6 +1,6 @@
 // Run after correcting meshes and generating study packs. Never touch the
-// source assets; prune superseded raw/gzip chunks from dist/models so Pages
-// ships only the single best compressed download per chunk.
+// source assets; keep the stable gzip URLs for cached manifests, recovery
+// and post-build validators. Only the raw copies are redundant.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -57,10 +57,11 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
     const predicted = pack(raw, parts, 3);
     const { bytes, compressed } = predicted.compressed.length < plain.compressed.length ? predicted : plain;
     original += chunk.gzipBytes;
+    assert(chunk.gzip && existsSync(file(chunk.gzip)), 'Missing fallback for ' + chunk.url);
+    needed.add(basename(chunk.gzip));
     superseded.add(basename(chunk.url));
     if (compressed.length >= chunk.gzipBytes) {
       delete chunk.packed;
-      if (chunk.gzip) needed.add(basename(chunk.gzip));
       transfer += chunk.gzipBytes;
       continue;
     }
@@ -70,7 +71,7 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
     writeFileSync(file(url), compressed);
     chunk.packed = { url, bytes, gzipBytes: compressed.length };
     needed.add(basename(url));
-    if (chunk.gzip) superseded.add(basename(chunk.gzip));
+
     transfer += compressed.length;
     // Exercise the same decompression, range decoder and relative paths as
     // the browser. A successful fallback must not mask a broken pack.
