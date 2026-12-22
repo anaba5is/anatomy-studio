@@ -465,7 +465,7 @@ export const BLOCKS: CourseBlock[] = [
       },
       {
         title: 'Map the Circle of Willis to stroke deficits',
-        text: 'At the base of the brain, the internal carotid arteries and the vertebrobasilar trunk join through the anterior and posterior communicating arteries. Arterial junctions such as the anterior and posterior communicating sites are classic locations for saccular aneurysms. Cortical occlusions produce recognizable patterns: anterior cerebral artery strokes affect the contralateral leg, middle cerebral artery strokes impair the contralateral face, arm and dominant-hemisphere language, and posterior cerebral artery strokes cause contralateral homonymous hemianopsia.',
+        text: 'At the base of the brain, the internal carotid arteries and the vertebrobasilar trunk join through the anterior and posterior communicating arteries. Arterial junctions such as the anterior and posterior communicating sites are classic locations for saccular aneurysms. Cortical occlusions produce recognizable patterns: anterior cerebral artery strokes affect the contralateral leg, middle cerebral artery strokes impair the contralateral face, arm and dominant-hemisphere language, and posterior cerebral artery strokes cause contralateral homonymous hemianopia.',
       },
     ],
     sources: [

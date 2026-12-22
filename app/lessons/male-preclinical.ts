@@ -765,7 +765,7 @@ export const brachialPlexusNerves: Practical = {
     },
     {
       title: 'Trace the shoulder and scapular branches',
-      text: 'Three proximal branches stabilize and elevate the shoulder girdle. The axillary nerve (posterior cord, C5-C6) wraps posteriorly around the surgical neck of the humerus to supply deltoid and teres minor. The suprascapular nerve (upper trunk) passes through the suprascapular notch to supply supraspinatus and infraspinatus, while the long thoracic nerve (C5-C7) descends along the medial thoracic wall to innervate serratus anterior.',
+      text: 'Three proximal branches stabilize and elevate the shoulder girdle. The axillary nerve (posterior cord, C5-C6) wraps posteriorly around the surgical neck of the humerus to supply deltoid and teres minor. The suprascapular nerve (upper trunk) passes through the suprascapular notch to supply supraspinatus and infraspinatus, while the long thoracic nerve (C5-C7) descends along the lateral chest wall to innervate serratus anterior.',
       cue: 'Rotate behind the highlighted right scapula to compare the suprascapular, axillary and long thoracic nerve courses.',
       clinical:
         'A humeral surgical neck fracture or inferior shoulder dislocation injures the axillary nerve, causing deltoid flattening and sensory loss over the lateral shoulder badge area. Injury to the long thoracic nerve during axillary lymph node dissection paralyzes serratus anterior and causes medial winging of the scapula.',
@@ -926,7 +926,7 @@ export const lowerLimbNerves: Practical = {
     },
     {
       title: 'Locate the obturator nerve through the obturator canal',
-      text: 'Forming from the anterior divisions of L2-L4, the obturator nerve descends along the medial pelvic wall of the highlighted hip bone and exits through the obturator canal into the medial thigh. It innervates the hip adductor compartment (adductor longus, brevis, magnus adductor part, gracilis, obturator externus) and a small patch of medial thigh skin.',
+      text: 'Forming from the anterior divisions of L2-L4, the obturator nerve descends along the lateral wall of the pelvis, on the inner surface of the highlighted hip bone, and exits through the obturator canal into the medial thigh. It innervates the hip adductor compartment (adductor longus, brevis, magnus adductor part, gracilis, obturator externus) and a small patch of medial thigh skin.',
       cue: 'Trace the obturator nerve exiting the obturator foramen of the highlighted right hip bone into the medial thigh.',
       clinical:
         'Pelvic fractures, anterior hip surgery or fetal head compression during difficult labor can injure the obturator nerve, resulting in weak thigh adduction (outward leg swing during gait) and sensory loss over the medial thigh.',

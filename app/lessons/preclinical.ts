@@ -352,7 +352,7 @@ export const cerebralArteries: Practical = {
       text: 'The paired anterior cerebral arteries course forward and medially to supply the medial frontal and parietal cortex, where the lower-limb motor and sensory strip resides. The highlighted anterior communicating artery bridges the two ACAs across the midline to complete the front of the circle.',
       cue: 'Inspect the short midline bridge joining the right and left anterior cerebral arteries.',
       clinical:
-        'The junction of the anterior cerebral and anterior communicating arteries is the most common site of saccular (berry) aneurysms; rupture causes subarachnoid hemorrhage, and compression of the adjacent optic chiasm can produce bitemporal hemianopsia.',
+        'The junction of the anterior cerebral and anterior communicating arteries is the most common site of saccular (berry) aneurysms; rupture causes subarachnoid hemorrhage, and compression of the adjacent optic chiasm can produce bitemporal hemianopia.',
       only: circleOfWillis,
       highlight: ['FJ1655'],
       focus: ['FJ1654', 'FJ1654M', 'FJ1655'],
@@ -371,7 +371,7 @@ export const cerebralArteries: Practical = {
     },
     {
       title: 'Map the posterior cerebral territory',
-      text: 'The highlighted posterior cerebral arteries sweep backward around the midbrain to supply the medial occipital visual cortex and inferior temporal lobe. Compare the three cortical territories: ACA occlusion produces contralateral leg > arm weakness, MCA occlusion produces contralateral face/arm weakness and aphasia, and PCA occlusion produces contralateral homonymous hemianopsia with macular sparing.',
+      text: 'The highlighted posterior cerebral arteries sweep backward around the midbrain to supply the medial occipital visual cortex and inferior temporal lobe. Compare the three cortical territories: ACA occlusion produces contralateral leg > arm weakness, MCA occlusion produces contralateral face/arm weakness and aphasia, and PCA occlusion produces contralateral homonymous hemianopia with macular sparing.',
       cue: 'Trace the P1 and P2 segments backward from the basilar tip toward the occipital pole.',
       only: circleOfWillis,
       highlight: ['FJ1723', 'FJ1723M', 'FJ1714', 'FJ1714M'],
@@ -430,7 +430,7 @@ export const cerebralArteries: Practical = {
       'A right posterior communicating artery aneurysm compresses the ipsilateral oculomotor nerve, affecting superficial parasympathetic fibers (dilated pupil) as well as somatic motor fibers (ptosis and down-and-out gaze).',
     ),
     choice(
-      'A patient presents with acute contralateral homonymous hemianopsia with macular sparing and no limb weakness. Occlusion of which vessel best explains this visual field deficit?',
+      'A patient presents with acute contralateral homonymous hemianopia with macular sparing and no limb weakness. Occlusion of which vessel best explains this visual field deficit?',
       circleOfWillis,
       150,
       [

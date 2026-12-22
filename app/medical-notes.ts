@@ -931,7 +931,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'biceps brachii': {
     summary:
-      'Two-headed anterior arm muscle crossing both the shoulder and elbow joints; long head tendon runs intracapsularly in the bicipital groove.',
+      'Two-headed anterior arm muscle crossing both the shoulder and elbow joints; the long head tendon passes through the shoulder joint capsule, then descends in the bicipital groove.',
     attachments:
       'Origin: supraglenoid tubercle (long head) and coracoid process (short head). Insertion: radial tuberosity and bicipital aponeurosis (lacertus fibrosus) into forearm fascia.',
     innervation: 'Musculocutaneous nerve (C5–C6).',
@@ -1479,7 +1479,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'femoral artery': {
     summary:
-      'Continuation of the external iliac artery distal to the midpoint of the inguinal ligament, descending through the femoral triangle and adductor canal to the adductor hiatus.',
+      'Continuation of the external iliac artery below the inguinal ligament at the mid-inguinal point (halfway between the ASIS and pubic symphysis), descending through the femoral triangle and adductor canal to the adductor hiatus.',
     attachments:
       'Lies between the femoral nerve (lateral) and femoral vein (medial) ("NAVEL"). The femoral sheath encloses the artery and vein but not the femoral nerve; gives off profunda femoris ~4 cm below the inguinal ligament.',
     function: 'Main arterial supply to the lower limb (thigh via profunda femoris; leg/foot via continuation as popliteal artery).',
@@ -1533,7 +1533,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Suspended at the duodenojejunal flexure by the suspensory muscle (ligament) of Treitz; 2nd (descending) part receives the common bile and main pancreatic ducts at the major duodenal papilla.',
     innervation: 'Vagus nerve and celiac/superior mesenteric plexuses.',
     bloodSupply: 'Dual foregut/midgut watershed: superior pancreaticoduodenal (celiac via GDA) and inferior pancreaticoduodenal (SMA) arteries.',
-    function: 'Neutralizes gastric acid via Brunner glands and mixes chyme with bile and pancreatic enzymes; primary site of iron, calcium, and folate absorption.',
+    function: 'Neutralizes gastric acid via Brunner glands and mixes chyme with bile and pancreatic enzymes; primary site of iron and calcium absorption.',
     clinical:
       'Posterior duodenal bulb ulcers erode the gastroduodenal artery (massive upper GI bleed), whereas anterior duodenal ulcers perforate freely into the peritoneal cavity (free air under the diaphragm). The ligament of Treitz divides upper from lower GI bleeding.',
   },
@@ -2435,7 +2435,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Paired large terminal branches of the abdominal aorta arising at L4 and descending inferolaterally before bifurcating into the internal and external iliac arteries at the sacroiliac joint.',
     attachments:
-      'Crossed anteriorly by the ureters at their bifurcation ("water under the bridge" of the pelvis); gives no named collateral branches before dividing.',
+      'The ureter crosses in front of its bifurcation at the pelvic brim; gives no named collateral branches before dividing.',
     function: 'Distributes systemic arterial blood from the abdominal aorta to the pelvis, perineum, and lower limbs.',
     clinical:
       'Atherosclerotic occlusion at the distal aorta and common iliac arteries causes Leriche syndrome: the classic triad of buttock/thigh claudication, absent/diminished femoral pulses, and erectile dysfunction.',
@@ -2539,7 +2539,7 @@ const CARDS: Record<string, MedicalCard> = {
       'SMV ascends to the RIGHT of the SMA, crosses anterior to the 3rd duodenum, and joins the splenic vein behind the pancreatic neck to form the portal vein; IMV ascends retroperitoneally to the left of the IMA to drain into the splenic vein.',
     function: 'Transports absorbed nutrients and venous drainage from the small intestine and colon to the liver for first-pass metabolism.',
     clinical:
-      'In midgut malrotation/volvulus, the normal SMV-to-right-of-SMA relationship reverses on CT ("whirlpool sign"). Mesenteric venous thrombosis (hypercoagulable states, cirrhosis) causes subacute intestinal ischemia.',
+      'In midgut malrotation, the SMV may lie to the left of the SMA instead of the right. In midgut volvulus, the SMV and mesentery twist around the SMA (the "whirlpool sign"). Mesenteric venous thrombosis (hypercoagulable states, cirrhosis) causes subacute intestinal ischemia.',
   },
   thymus: {
     summary:
@@ -2849,7 +2849,7 @@ const CARDS: Record<string, MedicalCard> = {
     attachments:
       'Exits the pelvis through the greater sciatic foramen inferior to piriformis, descends deep to gluteus maximus between the ischial tuberosity and greater trochanter, and bifurcates near the superior angle of the popliteal fossa.',
     innervation:
-      'Tibial division supplies semitendinosus, semimembranosus, long head of biceps femoris, and hamstring part of adductor magnus; common fibular division supplies short head of biceps femoris; distal branches supply the entire leg and foot.',
+      'Tibial division supplies semitendinosus, semimembranosus, long head of biceps femoris, and hamstring part of adductor magnus; common fibular division supplies short head of biceps femoris; its branches below the knee supply every leg and foot muscle and all of the skin there except the medial strip served by the saphenous nerve.',
     bloodSupply: 'Inferior gluteal artery (arteria comitans nervi ischiadici) and perforating femoral branches.',
     function: 'Provides hip extension, knee flexion, and all motor and nearly all sensory supply below the knee (except the saphenous territory).',
     clinical:
@@ -3425,7 +3425,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Provides dense tactile sensory input driving erectile and ejaculatory reflexes and cushions axial impact during intercourse.',
     clinical:
-      'Hypospadias results from failed urethral fold fusion, placing the meatus on the ventral surface. Phimosis or paraphimosis (retracted foreskin constricting the corona) can impair glans perfusion and requires urgent reduction.',
+      'Hypospadias results from failed urethral fold fusion, placing the meatus on the ventral surface. Paraphimosis (a retracted foreskin trapped behind the corona) can impair glans perfusion and requires urgent reduction. Phimosis is a foreskin that cannot be retracted.',
   },
   epididymis: {
     summary:
@@ -3437,7 +3437,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Concentrates, matures (acquires motility and fertilizing capacity), and stores spermatozoa prior to ejaculation.',
     clinical:
-      'Acute epididymitis (commonly Chlamydia/N. gonorrhoeae in younger men, E. coli in older men) causes gradual posterior scrotal pain relieved by scrotal elevation (positive Prehn sign), helping distinguish it from testicular torsion.',
+      'Acute epididymitis (commonly Chlamydia/N. gonorrhoeae in younger men, E. coli in older men) causes gradual posterior scrotal pain that may improve with scrotal elevation (positive Prehn sign). The sign does not reliably exclude testicular torsion.',
   },
   testis: {
     summary:
@@ -3497,7 +3497,11 @@ const CARDS: Record<string, MedicalCard> = {
     innervation: 'Fourth intercostal nerve (T4).',
     bloodSupply: 'Subareolar vascular plexus from internal and lateral thoracic arteries.',
     function:
-      'Act as short-term subareolar reservoirs that expand during milk ejection (let-down) to deliver milk efficiently during infant suckling.',
+      'Traditionally described as small milk reservoirs. An ultrasound study of lactating breasts did not find these widenings and suggested that the ducts carry milk without storing it.',
+    reading: {
+      title: 'Journal of Anatomy · Ultrasound of the lactating breast',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/15960763/',
+    },
     clinical:
       'Obstruction or ectasia of the subareolar lactiferous sinuses causes duct ectasia or subareolar mastitis/abscess (commonly Staphylococcus aureus during lactation).',
   },
@@ -3505,7 +3509,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Fibrous connective-tissue septa (Cooper ligaments of the breast) spanning from the deep pectoral fascia through the breast parenchyma to attach to the overlying dermis.',
     attachments:
-      'Anchor the mammary lobes and skin to the superficial layer of pectoral fascia anteriorly and the clavipectoral fascia superiorly.',
+      'Run from the dermis of the overlying skin, between the mammary lobes, to the pectoral fascia behind the breast.',
     function:
       'Provide structural suspension, maintain breast contour, and compartmentalize the mammary lobes and adipose stroma.',
     clinical:
@@ -3687,7 +3691,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Anterior lobe secretes GH, prolactin, ACTH, TSH, LH, and FSH; posterior lobe stores and releases hypothalamic oxytocin and ADH (vasopressin).',
     clinical:
-      'Pituitary adenomas (most commonly prolactinomas) expand superiorly to compress the optic chiasm, causing bitemporal hemianopsia. Postpartum hypotension can cause ischemic anterior pituitary necrosis (Sheehan syndrome).',
+      'Pituitary adenomas (most commonly prolactinomas) expand superiorly to compress the optic chiasm, causing bitemporal hemianopia. Postpartum hypotension can cause ischemic anterior pituitary necrosis (Sheehan syndrome).',
   },
   'pineal body': {
     summary:
@@ -4044,7 +4048,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Tough, opaque white posterior five-sixths of the outer fibrous coat of the eyeball made of densely interwoven collagen fibers.',
     attachments:
       'Receives the insertions of all six extraocular muscles, merges anteriorly with the cornea at the limbus, and is pierced posteriorly by the optic nerve at the lamina cribrosa.',
-    innervation: 'Short and long posterior ciliary nerves (CN V1).',
+    innervation: 'Short and long ciliary nerves (CN V1).',
     bloodSupply: 'Relatively avascular; nourished superficially by the episcleral vascular plexus and deeply by the choroid.',
     function:
       'Maintains globe rigidity against intraocular pressure, protects intraocular contents, and provides firm mechanical attachment for extraocular muscles.',
@@ -4479,7 +4483,7 @@ const CARDS: Record<string, MedicalCard> = {
     innervation: 'Superior mesenteric plexus (vagal parasympathetic, T9-T11 sympathetic).',
     bloodSupply: 'Jejunal arteries arising from the left side of the superior mesenteric artery (SMA).',
     function:
-      'Primary site of enzymatic digestion and absorption of carbohydrates, amino acids, lipids, iron, and folate.',
+      'Primary site of enzymatic digestion and absorption of carbohydrates, amino acids, lipids, and folate.',
     clinical:
       'Duodenal-jejunal villous blunting in celiac disease impairs proximal nutrient uptake, causing steatorrhea, folate/iron-deficiency anemia, and weight loss.',
   },
@@ -4545,7 +4549,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Principal extrahepatic biliary duct (~7-8 cm) formed by the union of the common hepatic and cystic ducts, descending behind the first duodenum and through the pancreatic head to the major duodenal papilla.',
     attachments:
       'Occupies the anterolateral right edge of the portal triad in the hepatoduodenal ligament before joining the main pancreatic duct at the ampulla of Vater.',
-    bloodSupply: 'Retroduodenal, cystic, and right hepatic arteries (axial 3 and 9 o-clock plexuses).',
+    bloodSupply: 'Retroduodenal, cystic, and right hepatic arteries (axial 3 and 9 o’clock plexuses).',
     function:
       'Delivers hepatic and gallbladder bile into the descending duodenum for dietary fat emulsification.',
     clinical:
@@ -4852,7 +4856,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Perforating branches of the posterior cerebral and superior cerebellar arteries.',
     function: 'Channels cerebrospinal fluid from the third ventricle into the fourth ventricle; the surrounding PAG modulates descending pain inhibition.',
     clinical:
-      'Aqueductal stenosis (congenital X-linked L1CAM mutation, pineal region tumor compression, or intraventricular hemorrhage) is the narrowest bottleneck in the ventricular system and causes non-communicating hydrocephalus with enlarged lateral and third ventricles but a normal-sized fourth ventricle.',
+      'The aqueduct is the narrowest passage in the ventricular system. Stenosis (congenital X-linked L1CAM mutation, pineal region tumor compression, or intraventricular hemorrhage) causes non-communicating hydrocephalus with enlarged lateral and third ventricles but a normal-sized fourth ventricle.',
   },
   'inferior epigastric artery': {
     summary:
