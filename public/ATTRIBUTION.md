@@ -67,6 +67,8 @@ Guided lessons and questions use BodyParts3D or native HRA meshes as indicated i
 The interface bundles [Geist](./licenses/Geist-OFL.txt) and [Newsreader](./licenses/Newsreader-OFL.txt) through Fontsource under the SIL Open Font License 1.1.
 
 
+The production build rounds the vertex positions of every packaged model by at most 0.008 mm per axis and the surface normals by about 0.1 degrees to reduce download size. Points of very small faces that would flatten or flip keep their exact position. The stored source meshes and the high-detail meshes for isolated structures are not rounded. See `scripts/round-geometry.mjs`.
+
 ## Composite geometry adjustments
 
 An earlier composite used 142 BodyParts3D bone and face meshes. The current composite uses the BoneHub and HRA skeleton described above. The viewer adjusts the fit of 23 of the 76 Andreassen muscle meshes at load time. The fit uses the HRA skin as a spatial constraint. The original female structures remain unchanged. The viewer stores transforms and adjusted bounds separately from the source geometry and recalculates normals at load time. The script `scripts/fit-female.py` regenerates `app/female-fit.json`. The full composite suppresses duplicate donor rectus femoris meshes when the native set is visible. The native buccal mucosa is hidden behind the fitted skull by default and can still be searched. These adjustments support orientation, not anatomical measurements.
