@@ -9,7 +9,6 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
-import { ArrowLeftRight, Tag } from 'lucide-react';
 import './section-image.css';
 
 export type SectionMode = 'photo' | 'soft' | 'bone' | 'lung';
@@ -194,7 +193,8 @@ function useDecodedImages(baseUrl: string | undefined, overUrl: string | undefin
       () => {
         settle();
         const hosts = [baseRef.current, overRef.current];
-        if (seq <= state.shownSeq || !hosts[0]) return;
+        // A dropped image can finish decoding before its source is cleared.
+        if (seq <= state.shownSeq || !hosts[0] || images.some((img) => !img.naturalWidth)) return;
         const now = performance.now();
         const fade =
           state.shownSeq > 0 &&
@@ -663,42 +663,32 @@ export function SectionImage({
         )}
       </div>
 
-      {donor === 'female' && <p className="section-credit">Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.</p>}
-      {slice.photo && <p className="section-photo-notice">Photographs show a real body donated for science.</p>}
-      <div className="section-tools">
-        <div className="section-choice" role="group" aria-label="Image type">
-          {MODES.filter((m) => slice[m.id]).map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={!comparing && effective === m.id}
-              onClick={() => {
-                setCompare(false);
-                onMode(m.id);
-              }}
-            >
-              {m.name}
-            </button>
-          ))}
-        </div>
-        {canCompare && (
-          <button type="button" aria-pressed={comparing} onClick={() => setCompare(!compare)}>
-            <ArrowLeftRight />Compare
-          </button>
-        )}
-        {hasLabelTool && (
+      {hasLabelTool && (usable || namesOn) && (
+        <button type="button" className="section-draft" aria-pressed={namesOn} onClick={() => setNamesOn(!namesOn)}>
+          Draft labels
+        </button>
+      )}
+      <div className="section-types" role="group" aria-label="Image type">
+        {MODES.filter((m) => slice[m.id]).map((m) => (
           <button
+            key={m.id}
             type="button"
-            aria-pressed={namesOn}
-            disabled={!usable && !namesOn}
-            title={usable ? undefined : 'No labels on this slice'}
-            onClick={() => setNamesOn(!namesOn)}
+            aria-pressed={!comparing && effective === m.id}
+            onClick={() => {
+              setCompare(false);
+              onMode(m.id);
+            }}
           >
-            <Tag />Draft labels
+            {m.name}
           </button>
-        )}
+        ))}
       </div>
-
+      {donor === 'female' && <p className="section-credit">Donated body. Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.</p>}
+      {canCompare && (
+        <button type="button" className="section-link section-compare section-extra" aria-pressed={comparing} onClick={() => setCompare(!compare)}>
+          {comparing ? 'Stop comparing' : 'Compare photograph and CT'}
+        </button>
+      )}
       <p id={howId} className="section-how">
         {line
           ? `The line on this ${slice.level} image is your cut, seen from the feet.`

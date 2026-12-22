@@ -9,9 +9,7 @@
   max-height: var(--stage-max, 60dvh);
   flex: 0 1 auto;
   overflow: hidden;
-  border-radius: 12px;
   background: #0d0e10;
-  box-shadow: 0 0 0 1px var(--line-strong);
   /* Near black in both themes, so it uses the dark theme's marks. */
   --target: #89d8cc;
   --ring: #f3f4f2;
@@ -65,17 +63,18 @@
   position: absolute;
   z-index: 2;
   top: 7px;
-  left: 7px;
-  padding: 3px 7px;
-  border-radius: 6px;
+  left: 12px;
+  padding: 2px 5px;
+  border-radius: 3px;
   background: rgb(13 14 16 / 78%);
   color: #fff;
   font-size: 11px;
   line-height: 1.3;
   pointer-events: none;
 }
-.section-side { top: auto; bottom: 7px; }
-.section-side[data-side='right'] { left: auto; right: 7px; }
+/* Above the Draft labels button. */
+.section-side { top: auto; bottom: 30px; }
+.section-side[data-side='right'] { left: auto; right: 7px; bottom: 7px; }
 .section-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; color: rgb(255 255 255 / 80%); }
 .section-hold {
   position: absolute;
@@ -90,13 +89,13 @@
   justify-content: center;
   gap: 4px 12px;
   padding: 8px 8px 8px 14px;
-  border-radius: 10px;
+  border-radius: 5px;
   background: rgb(13 14 16 / 86%);
   color: #fff;
   font-size: 12.5px;
 }
 .section-hold > span:last-child { padding-right: 6px; }
-.section-hold button { min-height: 32px; padding-inline: 12px; border-radius: 7px; background: #fff; color: #171918; font-size: 12.5px; }
+.section-hold button { min-height: 32px; padding-inline: 12px; border-radius: 4px; background: #fff; color: #171918; font-size: 12.5px; }
 .section-split {
   position: absolute;
   z-index: 2;
@@ -179,22 +178,7 @@ button.section-name[data-active] span { text-decoration: underline; text-decorat
 }
 .section-tip[data-below] { transform: translate(-50%, 11px); }
 
-.section-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.section-image .section-tools > button { height: 34px; padding-inline: 10px; gap: 6px; border-radius: 9px; font-size: 12.5px; color: var(--body); }
-.section-tools > button svg { width: 14px; height: 14px; }
-.section-tools > button:is(:hover, [aria-pressed='true']) { background: var(--over); color: var(--ink); }
-.section-choice { display: flex; gap: 2px; padding: 3px; }
-.section-choice button { min-height: 30px; padding-inline: 11px; border-radius: 9px; font-size: 12.5px; color: var(--body); }
-.section-choice button:hover:not(:disabled) { color: var(--ink); }
-.section-choice button:disabled { opacity: .4; cursor: default; }
-.section-how { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-.section-tools > button:disabled { opacity: .4; }
-@container (max-width: 400px) {
-  .section-tools > button svg { display: none; }
-  .section-tools { flex-wrap: wrap; gap: 4px; }
-  .section-image .section-tools > button, .section-choice button { padding-inline: 8px; }
-}
+.section-how { font-size: 12px; line-height: 1.5; color: var(--muted); }
 @media (pointer: coarse) {
-  .section-choice button, .section-image .section-tools > button, .section-hold button { min-height: 44px; }
-  .section-choice button { min-width: 44px; }
+  .section-hold button { min-height: 44px; }
 }

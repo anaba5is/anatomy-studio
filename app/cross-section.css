@@ -2,77 +2,95 @@
    move other parts of the viewer apply only while the panel is on screen. */
 .studio:has(.section-panel) {
   --section-left: calc(var(--gap) + var(--sal));
-  --section-room: 280px;
-  --section-w: clamp(320px, calc(100vw - var(--section-left) - var(--end) - var(--section-room)), 480px);
+  --section-w: 376px;
   --start: calc(var(--section-left) + var(--section-w) + 18px);
 }
 .studio.has-layers:has(.section-panel) { --section-left: calc(var(--side) + var(--gap) * 2); }
-.studio:has(.section-panel[data-bare]) { --section-w: 344px; }
+.studio:has(.section-panel[data-bare]) { --section-w: 288px; }
 .studio:has(.section-panel[data-expanded]) {
   --end: 91px;
   --tools-edge: var(--gap);
-  --section-w: clamp(320px, calc(100vw - var(--section-left) - 91px - 240px), 54vw);
+  --section-w: clamp(376px, 44vw, 600px);
 }
 .studio:has(.section-panel[data-expanded]) .details { display: none; }
 .studio:not(.has-layers):has(.section-panel) .layer-launcher { inset-inline-start: var(--start); }
 
 .section-panel.panel {
-  --stage-max: calc(100dvh - var(--head) - 2 * var(--gap) - 248px);
+  --stage-max: 252px;
   z-index: 4;
   top: calc(var(--head) + var(--gap) + var(--sat));
   inset-inline-start: var(--section-left);
   width: var(--section-w);
   max-height: calc(100% - var(--head) - 2 * var(--gap) - var(--sat) - var(--sab));
-  padding: 12px 16px 16px;
-  gap: 12px;
+  padding: 0;
+  gap: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.section-head { display: flex; align-items: center; gap: 2px; min-height: 36px; margin-inline-end: -8px; }
+.section-panel[data-expanded] { --stage-max: calc(100dvh - var(--head) - 2 * var(--gap) - 130px); }
+/* Everything beyond the image and its two choices waits behind More. */
+.section-panel:not([data-more]) :is(.section-extra, .section-how) { display: none; }
+
+/* The level and the buttons sit on a dark bar, clear of the anatomy. */
+.section-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 32px;
+  padding-inline: 12px 4px;
+  background: #0d0e10;
+  color: #f3f4f2;
+}
 .section-head h2 {
   margin-inline-end: auto;
-  font-size: 22px;
-  line-height: 1.15;
-  letter-spacing: -.025em;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: inherit;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.section-head button:not(.icon-button) { height: 34px; padding-inline: 10px; gap: 6px; border-radius: 9px; font-size: 12.5px; color: var(--body); }
-.section-head button:not(.icon-button):is(:hover, [aria-pressed='true']) { background: var(--over); color: var(--ink); }
-.section-head svg { width: 16px; height: 16px; }
+.section-head h2 span { margin-inline-start: 3px; font-weight: 400; color: rgb(243 244 242 / 72%); }
+.section-head .icon-button { width: 28px; height: 28px; border-radius: 5px; color: rgb(243 244 242 / 78%); }
+.section-head .icon-button:is(:hover, [aria-pressed='true'], [aria-expanded='true']) { background: rgb(255 255 255 / 14%); color: #fff; }
+.section-head svg { width: 14px; height: 14px; }
+.section-panel[data-bare] .section-head { background: none; color: var(--ink); }
+.section-panel[data-bare] .section-head :is(h2 span, .icon-button) { color: var(--muted); }
 .section-return { display: none; }
 
-/* The same underlined tabs as Systems and Regions. */
-.section-ways { display: flex; flex-shrink: 0; gap: 24px; margin-inline: -16px; padding-inline: 16px; border-bottom: 1px solid var(--line); }
-.section-ways button {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  padding: 2px 0 9px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  font-size: 12.5px;
-  line-height: 1.35;
-  text-align: start;
-  color: var(--body);
-}
-.section-ways small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
-.section-ways button:hover { color: var(--ink); }
-.section-ways button[aria-pressed='true'] { color: var(--ink); font-weight: 560; border-bottom-color: var(--accent); }
-
-/* The image, track, choices and caption share one grid, so the track is
-   exactly as tall as the image and the words use the full width. */
-.section-view { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 12px; min-height: 0; flex-shrink: 0; }
-.section-view[data-vertical] { display: grid; grid-template-columns: minmax(0, 1fr) 54px; column-gap: 10px; }
+/* Image and ruler, then one row: the plane at the start, the image at the end. */
+.section-view { position: relative; container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); flex-shrink: 0; }
+.section-view[data-vertical] { grid-template-columns: auto minmax(0, 1fr) 24px; }
 .section-view :is(.section-picture, .section-image) { display: contents; }
-.section-view .section-stage { order: -2; }
-.section-view > .section-track { order: -1; }
-.section-view[data-vertical] :is(.section-tools, .section-how, .section-photo-notice, .section-credit) { grid-column: 1 / -1; }
-.section-view[data-vertical] .section-hold { right: 76px; }
-.section-panel[data-bare] .section-view[data-vertical] { grid-template-columns: 100%; height: 300px; }
+.section-view .section-stage { grid-area: 1 / 1 / 2 / 3; }
+.section-view > .section-track { grid-area: 2 / 1 / 3 / -1; }
+.section-view[data-vertical] > .section-track { grid-area: 1 / 3 / 2 / 4; }
+.section-ways { grid-area: 3 / 1; }
+.section-types { grid-area: 3 / 2 / 4 / -1; justify-content: flex-end; }
+.section-view .section-credit { grid-area: 4 / 1 / 5 / -1; }
+.section-view :is(.section-compare, .section-flip) { grid-area: 5 / 1 / 6 / -1; justify-self: start; }
+.section-view .section-compare ~ .section-flip, .section-view :has(.section-compare) ~ .section-flip { justify-self: end; }
+.section-view .section-how { grid-area: 6 / 1 / 7 / -1; margin-top: 6px; }
+.section-view :is(.section-credit, .section-how, .section-compare, .section-flip) { margin-inline: 12px; }
+.section-draft { grid-area: 1 / 1 / 2 / 3; align-self: end; justify-self: start; z-index: 3; height: 26px; padding-inline: 12px; font-size: 11px; color: rgb(243 244 242 / 78%); text-shadow: 0 0 4px #000; }
+.section-draft:is(:hover, [aria-pressed='true']) { color: #fff; }
+
+/* Plain words. The chosen one is darker and heavier. */
+.section-ways, .section-types { display: flex; gap: 11px; padding-inline: 12px; }
+:is(.section-ways, .section-types) button { min-height: 32px; padding: 0; border-radius: 0; font-size: 12px; color: var(--muted); }
+:is(.section-ways, .section-types) button:hover { color: var(--ink); }
+:is(.section-ways, .section-types) button[aria-pressed='true'] { font-weight: 600; color: var(--ink); }
+
+.section-panel[data-bare] .section-view[data-vertical] { grid-template: minmax(0, 1fr) auto / 100%; height: 280px; }
+.section-panel[data-bare] .section-view > .section-track { grid-area: 1 / 1; justify-self: start; margin-inline: 12px; }
+.section-panel[data-bare] .section-view:not([data-vertical]) > .section-track { justify-self: stretch; }
+.section-panel[data-bare] .section-ways { grid-area: 2 / 1; }
+.section-panel[data-bare] .section-flip { grid-area: 3 / 1; }
 .section-empty { aspect-ratio: 5 / 4; }
-.section-plane { height: calc(var(--stage-max) - 26px); touch-action: none; cursor: ew-resize; }
-.section-picture > .section-hold { inset: 12px 12px auto; }
+.section-plane { height: 300px; max-height: none; touch-action: none; cursor: ew-resize; }
+.section-panel[data-expanded] .section-plane { height: calc(var(--stage-max) - 46px); }
+.section-picture > .section-hold { inset: 44px 12px auto; }
 
 .section-track { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
 .section-track[data-vertical] { flex-direction: column; min-height: 180px; }
@@ -91,32 +109,31 @@
   outline: none;
 }
 .section-track[data-vertical] .section-rail { width: 54px; height: auto; min-height: 0; cursor: ns-resize; margin-block: 5px; }
-.section-line { position: absolute; background: var(--line-strong); border-radius: 2px; inset: 16px 0; height: 2px; }
-.section-track[data-vertical] .section-line { inset: 0 auto 0 9px; width: 2px; height: auto; }
+.section-line { position: absolute; background: var(--line-strong); inset: 17px 0 auto; height: 1px; }
+.section-track[data-vertical] .section-line { inset: 0 auto 0 9px; width: 1px; height: auto; }
 .section-tick {
   position: absolute;
   left: 23px;
   transform: translateY(50%);
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   cursor: pointer;
 }
 .section-tick:hover { color: var(--ink); }
-.section-mark { position: absolute; left: 8.5px; width: 3px; height: 3px; margin-bottom: -1.5px; border-radius: 50%; background: var(--muted); }
+.section-mark { position: absolute; left: 9px; width: 5px; height: 1px; margin-bottom: -.5px; background: var(--muted); }
 .section-thumb {
   position: absolute;
   top: 17px;
-  width: 14px;
-  height: 14px;
-  margin: -7px;
-  border-radius: 50%;
+  width: 3px;
+  height: 18px;
+  margin: -9px -1.5px;
   background: var(--ink);
-  box-shadow: 0 0 0 2px var(--surface), 0 1px 3px #0004;
+  box-shadow: 0 0 0 2px var(--surface);
   pointer-events: none;
 }
-.section-track[data-vertical] .section-thumb { top: auto; left: 10px; }
+.section-track[data-vertical] .section-thumb { top: auto; left: 9.5px; width: 18px; height: 3px; margin: -1.5px -9px; }
 .section-rail:focus-visible .section-thumb { outline: 2px solid var(--ring); outline-offset: 2px; }
 .section-ends {
   position: absolute;
@@ -127,12 +144,15 @@
   color: var(--muted);
   pointer-events: none;
 }
-.section-track:not([data-vertical]) { margin-bottom: 9px; }
+.section-track:not([data-vertical]) { height: 46px; padding: 0 6px 8px; }
+.section-panel:not([data-bare]) .section-view[data-vertical] > .section-track { gap: 0; min-height: 0; padding-block: 10px; background: #0d0e10; --ink: #f3f4f2; --muted: rgb(243 244 242 / 46%); --line-strong: rgb(243 244 242 / 24%); --surface: #0d0e10; }
+.section-panel:not([data-bare]) .section-view > .section-track[data-vertical] :is(.section-step, .section-tick) { display: none; }
+.section-panel:not([data-bare]) .section-view > .section-track[data-vertical] .section-rail { width: 24px; margin-block: 0; }
 
-.section-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.55; color: var(--body); }
+.section-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 12px 10px; font-size: 12px; line-height: 1.5; color: var(--body); }
 .section-text strong { font-weight: 550; color: var(--ink); }
-.section-link { min-height: 24px; font-size: 12.5px; font-weight: 520; text-align: start; color: var(--accent); }
-.section-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.section-link { min-height: 24px; font-size: 12px; text-align: start; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .25em; }
+.section-link:hover { text-decoration-color: currentColor; }
 .section-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
 .section-selected > span { color: var(--ink); font-weight: 520; }
 .section-selected[data-cut] > span::before {
@@ -146,17 +166,11 @@
 }
 .section-selected small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
 @media (min-width: 701px) {
-  .section-plane { height: calc(var(--stage-max) - 76px); }
   .studio:has(.section-panel[data-expanded]) .model-caption { display: none; }
 }
-.section-panel[data-expanded] { --stage-max: calc(100dvh - var(--head) - 2 * var(--gap) - 292px); }
 .section-panel:not([data-expanded]) .section-read { display: none; }
-.section-source { width: 100%; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-.section-source ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0 0 0 16px; }
-.section-source summary { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; cursor: pointer; list-style: none; }
-.section-source summary::-webkit-details-marker { display: none; }
-.section-source summary svg { width: 13px; height: 13px; }
-.section-source[open] summary svg { transform: rotate(180deg); }
+.section-source { width: 100%; margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.section-source ul { display: grid; gap: 3px; margin: 5px 0 0; padding: 0 0 0 14px; }
 .section-source p { margin-top: 5px; overflow-wrap: anywhere; }
 
 /* The handle on the plate. Its hit area is larger than what is drawn. */
@@ -182,9 +196,9 @@
   position: relative;
   width: 24px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: 5px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--glass-edge), 0 1px 2px #0002, 0 6px 16px -4px #0004;
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 .section-handle i::before, .section-handle i::after {
   content: '';
@@ -200,10 +214,10 @@
 .section-handle span {
   position: absolute;
   bottom: calc(50% + 24px);
-  padding: 3px 8px;
-  border-radius: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--glass-edge), 0 4px 12px -4px #0003;
+  box-shadow: 0 0 0 1px var(--line-strong);
   color: var(--ink);
   font-size: 11.5px;
   font-weight: 560;
@@ -213,21 +227,19 @@
 }
 .section-handle span:empty { display: none; }
 .studio.dragging-part .section-panel { opacity: .06; pointer-events: none; }
-
-@media (max-width: 1100px) {
-  .studio:has(.section-panel) { --section-room: 210px; }
-}
 @media (min-width: 541px) and (max-height: 550px) {
   .studio:has(.section-panel) {
     --section-left: 10px;
     --section-w: min(46vw, 420px);
   }
-  .section-panel.panel { top: calc(var(--head) + 6px); max-height: calc(100% - var(--head) - 14px); --stage-max: calc(100dvh - var(--head) - 110px); }
+  .section-panel.panel { top: calc(var(--head) + 6px); max-height: calc(100% - var(--head) - 14px); --stage-max: min(252px, calc(100dvh - var(--head) - 142px)); }
+  /* The layout bar steps aside, as it does in portrait. */
+  .studio:has(.section-panel) .stage-bottom { display: none; }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
   /* Body above, image below. The layout bar steps aside until the cut closes. */
   .studio:is(*, .has-detail):has(.section-panel) {
-    --section-sheet: min(58dvh, 520px);
+    --section-sheet: 372px;
     --start: 62px;
     --end: 48px;
     --tools-edge: 12px;
@@ -239,19 +251,16 @@
   .studio:not(.has-layers):has(.section-panel) .layer-launcher { inset-inline-start: 10px; }
   .studio:is(*, .has-detail):has(.section-panel) .tools { top: calc(var(--head) + 98px); transform: none; max-height: none; }
   .section-panel.panel {
-    --stage-max: calc(var(--section-sheet) - 176px);
+    --stage-max: 250px;
     top: auto;
     bottom: calc(8px + var(--sab));
     inset-inline: 8px;
     width: auto;
-    max-height: var(--section-sheet);
-    height: var(--section-sheet);
-    padding: 8px 12px 12px;
-    gap: 8px;
+    max-height: min(58dvh, 520px);
   }
-  .section-head h2 { font-size: 20px; }
-  .section-head button > span { display: none; }
-  .section-view[data-vertical] { display: flex; }
+  .section-panel.panel[data-expanded] { --stage-max: calc(var(--section-sheet) - 128px); max-height: var(--section-sheet); }
+  .section-plane { height: 220px; }
+  .section-view[data-vertical] { grid-template-columns: auto minmax(0, 1fr); }
   .section-beside.float {
     z-index: 4;
     top: calc(var(--head) + 62px);
@@ -259,12 +268,11 @@
     left: 8px;
     display: flex;
     padding: 0 0 0 4px;
-    border-radius: 14px;
+    border-radius: 6px;
     background: color-mix(in srgb, var(--surface) 82%, transparent);
   }
   .section-beside .section-track { min-height: 0; gap: 0; }
   .studio:has(.section-panel[data-reading]) .section-beside { display: none; }
-  .section-ways { margin-inline: -12px; padding-inline: 12px; }
   .section-panel .section-read { display: inline-flex; }
   /* One sheet at a time. The reader's sheet opens from the selected name. */
   .studio:has(.section-panel:not([data-reading])) .details { display: none; }
@@ -275,10 +283,14 @@
   .studio:has(.section-panel[data-reading]) .layer-launcher { display: none; }
 }
 @media (pointer: coarse) {
-  .section-head button, .section-step { min-height: 44px; min-width: 44px; }
-  .section-link, .section-source summary { min-height: 44px; }
+  .section-head { height: 44px; }
+  .section-head .icon-button, .section-step { width: 44px; height: 44px; }
+  .section-link, .section-draft { min-height: 44px; }
   .section-handle { width: 76px; height: 76px; margin: -38px; }
-  .section-handle i { width: 28px; height: 44px; border-radius: 14px; }
+  .section-handle i { width: 28px; height: 44px; }
+  :is(.section-ways, .section-types) button { min-width: 30px; min-height: 44px; }
 }
 
-.section-photo-notice, .section-credit { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.section-credit { padding-bottom: 8px; font-size: 10.5px; line-height: 1.3; color: var(--muted); }
+.section-text:not(:has(> :not(.section-extra))) { padding-bottom: 0; }
+.section-panel[data-more] .section-text { padding-bottom: 12px; }

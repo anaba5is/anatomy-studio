@@ -11,8 +11,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
-  ArrowLeftRight,
   ChevronDown,
+  Ellipsis,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -319,6 +319,7 @@ export function CrossSection({
   const [donor, setDonor] = useState(false);
   const [wanted, setWanted] = useState<SectionMode>('soft');
   const [expanded, setExpanded] = useState(false);
+  const [more, setMore] = useState(false);
   const [reading, setReading] = useState(false);
   const [labelled, setLabelled] = useState<typeof import('./section-labels') | null>(null);
 
@@ -539,12 +540,15 @@ export function CrossSection({
   const across = shown ? acrossImage(shown.manifest, axis, coordinate) : 0.5;
   const count = stack.length && transverse && !outside ? `, image ${index + 1} of ${stack.length}` : '';
   const credits = [...new Set(stack.map((s) => s.manifest))];
+  const extraLumbar = source === 'female' && (level === 'L5' || level === 'L6');
   const ownNote = level && !outside && transverse && source === 'female'
-    ? level === 'L5' || level === 'L6'
+    ? extraLumbar
       ? 'This donor has six lumbar-type vertebrae. L6 lies immediately above the sacrum.'
       : labelled?.SECTION_NOTES[level]
     : undefined;
   const typical = level && !outside && transverse && !ownNote ? LEVEL_LANDMARKS[level] : undefined;
+
+  const [lead, ...where] = title.split(', ');
 
   let hold: { text: string; action?: string; run?: () => void } | null = null;
   if (paused) hold = { text: 'Images pause while parts are apart.', action: 'Put the parts back', run: onReassemble };
@@ -562,6 +566,9 @@ export function CrossSection({
   const bare = !images;
   // On a phone the track stands next to the body, so the image keeps its width.
   const beside = phone && transverse;
+  // A transverse image already fills a phone, so only a rebuilt view can grow there.
+  const canEnlarge = !bare && (!phone || rebuilt);
+  const large = expanded && canEnlarge;
   const track = (
     <Track
       vertical={transverse}
@@ -585,7 +592,8 @@ export function CrossSection({
       ref={root}
       className="section-panel panel"
       aria-label="Cross section"
-      data-expanded={expanded || undefined}
+      data-expanded={large || undefined}
+      data-more={more || undefined}
       data-reading={(reading && selected.length > 0) || undefined}
       data-bare={bare || undefined}
       onKeyDown={(event) => {
@@ -598,12 +606,9 @@ export function CrossSection({
         <button type="button" className="section-return" onClick={() => setReading(false)}>Back to the cross section</button>
       )}
       <header className="section-head">
-        <h2>{title}</h2>
-        <button type="button" title="Keep the other side of the cut" aria-label="Flip side" aria-pressed={!!clip.flip}
-          onClick={() => onChange({ ...clip, flip: !clip.flip })}>
-          <ArrowLeftRight /><span>Flip side</span>
-        </button>
-        {!bare && (
+        <h2>{lead}{where.length > 0 && <span> {where.join(', ')}</span>}</h2>
+        <button type="button" className="icon-button" aria-expanded={more} aria-label="More about this cut" title="More" onClick={() => setMore(!more)}><Ellipsis /></button>
+        {canEnlarge && (
           <button type="button" className="icon-button" aria-pressed={expanded} aria-label="Large image"
             title={expanded ? 'Smaller image' : 'Larger image'}
             onClick={() => { setExpanded(!expanded); setReading(false); }}>
@@ -613,14 +618,6 @@ export function CrossSection({
         <button type="button" className="icon-button close" aria-label="Close cross section" title="Close (S)" onClick={onClose}><X /></button>
       </header>
 
-      <div className="section-ways" role="group" aria-label="Direction of the cut">
-        {DIRECTIONS.map(({ axis: way, name, term }) => (
-          <button key={way} type="button" aria-pressed={axis === way} onClick={() => changeAxis(way)}>
-            <span>{name}</span><small>{term}</small>
-          </button>
-        ))}
-      </div>
-
       <div className="section-view" data-vertical={transverse || undefined}>
         {!bare && (
           <div className="section-picture">
@@ -628,14 +625,11 @@ export function CrossSection({
               <>
                 <PlaneImage key={`${shown.manifest.source}:${mode}`} manifest={shown.manifest} mode={mode} axis={axis} across={across} held={!!hold} onStep={step}
                   alt={`${mode === 'photo' ? 'Photograph' : 'CT'}, ${title}`} />
-                <p className="section-credit">Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.</p>
-                <p className="section-photo-notice">Photographs show a real body donated for science.</p>
-                <div className="section-tools">
-                  <div className="section-choice" role="group" aria-label="Image type">
-                    {PLANE_MODES.map(({ mode: m, name }) => (
-                      <button key={m} type="button" aria-pressed={mode === m} onClick={() => setWanted(m)}>{name}</button>
-                    ))}
-                  </div>
+                <p className="section-credit">Donated body. Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.</p>
+                <div className="section-types" role="group" aria-label="Image type">
+                  {PLANE_MODES.map(({ mode: m, name }) => (
+                    <button key={m} type="button" aria-pressed={mode === m} onClick={() => setWanted(m)}>{name}</button>
+                  ))}
                 </div>
                 <p className="section-how">
                   {axis === 'z' ? 'You are facing the patient: their right is on your left.' : 'You are looking from the patient’s left: the front is on your left.'}
@@ -657,7 +651,7 @@ export function CrossSection({
                   if (known.length) onSelect(known, name ?? parts.get(known[0])!.name);
                 }}
                 dimmed={!!hold}
-                expanded={expanded}
+                expanded={large}
                 donor={source}
                 line={transverse ? undefined : { across: axis === 'z' ? 'x' : 'y', at: across }}
               />
@@ -672,17 +666,24 @@ export function CrossSection({
           </div>
         )}
         {!beside && track}
+        <button type="button" className="section-link section-flip section-extra" title="Keep the other half of the body" aria-pressed={!!clip.flip}
+          onClick={() => onChange({ ...clip, flip: !clip.flip })}>Flip side</button>
+        <div className="section-ways" role="group" aria-label="Direction of the cut">
+          {DIRECTIONS.map(({ axis: way, name, term }) => (
+            <button key={way} type="button" title={name} aria-label={`${term}, ${name.toLowerCase()}`} aria-pressed={axis === way} onClick={() => changeAxis(way)}>{term}</button>
+          ))}
+        </div>
       </div>
 
       <div className="section-text">
         {images === 'male' && donorManifest && transverse && !hold && (
-          <button type="button" className="section-link" onClick={() => {
+          <button type="button" className="section-link section-extra" onClick={() => {
             setDonor(!donor);
             setWanted(donor ? 'soft' : 'photo');
           }}>{donor ? 'Back to the male CT' : 'See a photograph of this level (female donor)'}</button>
         )}
         {near && transverse && !hold && !labels && (
-          <button type="button" className="section-link" onClick={() => goTo(toModel(near.entry.at))}>Go to the nearest labeled slice ({near.entry.slice.level})</button>
+          <button type="button" className="section-link section-extra" onClick={() => goTo(toModel(near.entry.at))}>Go to the nearest labeled slice ({near.entry.slice.level})</button>
         )}
         {selected.length > 0 && !paused && (
           <div className="section-selected" data-cut={cuts || undefined}>
@@ -694,14 +695,13 @@ export function CrossSection({
             {estimated && source === 'male' && <small>Diagrams and estimated structures have no box on the CT.</small>}
           </div>
         )}
-        {ownNote ? <p>{ownNote}</p> : typical && <p><strong>Typical landmarks at this level</strong> {typical}</p>}
+        {ownNote ? <p className={extraLumbar ? undefined : 'section-extra'}>{ownNote}</p> : typical && <p className="section-extra"><strong>Typical landmarks at this level</strong> {typical}</p>}
         {bare && <p>This skeleton has no matching images. The cut still works on the model.</p>}
         {credits.length > 0 && (
-          <details className="section-source">
-            <summary>{source === 'female' ? 'About these images' : 'About this CT'}<ChevronDown aria-hidden="true" /></summary>
+          <div className="section-source section-extra">
             {source === 'female' ? (
               <>
-                <p>Images are matched to the model by vertebral level. The pose differs from the model.</p>
+                <p>Photographs show a real body donated for science. Images are matched to the model by vertebral level. The pose differs from the model.</p>
                 {!rebuilt && (
                   <ul>
                     <li>The photograph and CT do not line up exactly, because the body shifted between the scan and freezing.</li>
@@ -719,7 +719,7 @@ export function CrossSection({
                 {m.license.startsWith('https:') ? <a href={m.license} target="_blank" rel="noopener noreferrer">Terms</a> : m.license}
               </p>
             ))}
-          </details>
+          </div>
         )}
       </div>
     </section>

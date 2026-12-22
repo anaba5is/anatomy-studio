@@ -38,7 +38,7 @@ Pressed, hovered and focused controls use primary ink on a neutral fill. Reserve
 ## Typography
 
 - **UI Sans:** `Geist Variable`, `system-ui`, `sans-serif` for controls, navigation, and dense clinical tables.
-- **Editorial Serif:** `Newsreader Variable`, `Georgia`, `serif` reserved sparingly for the `Anatomy Studio` wordmark (`580`, tight tracking `-0.055em`), panel titles and course headers.
+- **Editorial Serif:** `Newsreader Variable`, `Georgia`, `serif` reserved sparingly for the `Anatomy Studio` wordmark (`580`, tight tracking `-0.055em`), panel titles and course headers. The cross-section title uses the UI sans.
 - **Monospace / Tabular:** `ui-monospace` with `font-variant-numeric: tabular-nums` for layer counts, slice coordinates, FMA IDs, and practical scores.
 
 ## Brand Marks
