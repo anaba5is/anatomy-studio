@@ -400,7 +400,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Right pulmonary artery passes posteriorly behind the ascending aorta and SVC; left pulmonary artery is shorter and arches over the left main bronchus, linked to the aortic arch by the ligamentum arteriosum.',
     function: 'Delivers deoxygenated mixed venous blood to the alveolar capillary beds for oxygenation.',
     clinical:
-      'Mean pulmonary artery pressure ≥20 mmHg defines pulmonary hypertension, which increases right ventricular afterload and leads to cor pulmonale.',
+      'Mean pulmonary artery pressure above 20 mmHg at rest defines pulmonary hypertension, which increases right ventricular afterload and leads to cor pulmonale.',
   },
   'pulmonary vein': {
     summary:
@@ -462,7 +462,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Posterior-most cardiac chamber forming the base of the heart, receiving oxygenated blood from four pulmonary veins.',
     attachments:
-      'Lies directly anterior to the esophagus and tracheal bifurcation (carina); opens anteriorly into the left ventricle via the mitral valve.',
+      'Lies directly anterior to the esophagus and just below the tracheal bifurcation (carina); opens anteriorly into the left ventricle via the mitral valve.',
     bloodSupply: 'Left circumflex artery.',
     function: 'Collects pulmonary venous return and provides atrial kick (~20% of left ventricular filling) during late diastole.',
     clinical:
@@ -539,7 +539,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Supplies the anterior and lateral left ventricle, apex, left atrium, and anterior two-thirds of the interventricular septum.',
     function: 'Provides the majority of arterial perfusion to the left ventricular myocardium.',
     clinical:
-      'Occlusion of the left main coronary artery ("widow-maker") compromises both LAD and LCx territories, often causing massive anterior/lateral MI and cardiogenic shock.',
+      'Occlusion of the left main coronary artery compromises both LAD and LCx territories, often causing massive anterior/lateral MI and cardiogenic shock.',
   },
   'right coronary artery': {
     summary:
@@ -682,7 +682,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Avascular in adults; nourished by diffusion across the cartilaginous vertebral endplates.',
     function: 'Absorbs axial compressive shock, maintains intervertebral foraminal height, and permits segmental spinal motion.',
     clinical:
-      'Because the posterior longitudinal ligament is narrowest laterally, nucleus pulposus herniation occurs most often posterolaterally (L4–L5 or L5–S1), compressing the traversing lower nerve root and causing sciatica.',
+      'Because the narrow posterior longitudinal ligament gives little support posterolaterally, nucleus pulposus herniation occurs most often posterolaterally (L4–L5 or L5–S1), compressing the traversing lower nerve root and causing sciatica.',
   },
   trapezius: {
     summary:
@@ -726,7 +726,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Lumbar branches of the iliolumbar artery and lumbar arteries.',
     function: 'Primary flexor of the thigh at the hip; flexes the lumbar trunk when the lower limb is fixed.',
     clinical:
-      'The lumbar plexus forms within its substance. Infection (e.g., vertebral TB/Pott disease) can track inside the psoas sheath into the femoral triangle; a positive psoas sign (pain on right hip extension) indicates retrocecal appendicitis.',
+      'The lumbar plexus forms within its substance. Infection (e.g., vertebral TB/Pott disease) can track inside the psoas sheath into the femoral triangle; a positive psoas sign (pain on right hip extension) suggests retrocecal appendicitis.',
   },
 
   // ── Upper Limb ──────────────────────────────────────────────────────────────
@@ -828,7 +828,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Ulnar artery branches.',
     function: 'Increases the mechanical lever arm of flexor carpi ulnaris and shields the ulnar neurovascular bundle.',
     clinical:
-      'Palpable at the proximal medial palm; together with the hook of the hamate it forms the ulnar canal (Guyon canal), where ulnar nerve compression causes palmar/dorsal-sparing ulnar neuropathy.',
+      'Palpable at the proximal medial palm; together with the hook of the hamate it forms the ulnar canal (Guyon canal), where ulnar nerve compression causes ulnar neuropathy that spares the dorsal ulnar hand, because the dorsal cutaneous branch leaves proximal to the wrist.',
   },
   deltoid: {
     summary:
@@ -960,7 +960,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Profunda brachii (deep brachial) artery.',
     function: 'Primary extensor of the elbow; long head also extends and adducts the shoulder.',
     clinical:
-      'Midshaft humeral fractures injure the radial nerve in the radial groove, but triceps extension is often spared because its proximal branches arise in the axilla (unlike Saturday night palsy at the axilla, which weakens triceps). Mediates the C7 triceps reflex.',
+      'Midshaft humeral fractures injure the radial nerve in the radial groove, but triceps extension is often spared because its proximal branches arise in the axilla (as in Saturday night palsy, which also compresses the nerve at the groove; crutch palsy in the axilla weakens triceps). Mediates the C7 triceps reflex.',
   },
   brachioradialis: {
     summary:
@@ -1481,7 +1481,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Continuation of the external iliac artery distal to the midpoint of the inguinal ligament, descending through the femoral triangle and adductor canal to the adductor hiatus.',
     attachments:
-      'Lies between the femoral nerve (lateral) and femoral vein (medial) inside the femoral sheath ("NAVEL"); gives off profunda femoris ~4 cm below the inguinal ligament.',
+      'Lies between the femoral nerve (lateral) and femoral vein (medial) ("NAVEL"). The femoral sheath encloses the artery and vein but not the femoral nerve; gives off profunda femoris ~4 cm below the inguinal ligament.',
     function: 'Main arterial supply to the lower limb (thigh via profunda femoris; leg/foot via continuation as popliteal artery).',
     clinical:
       'Key access site for cardiac catheterization, endovascular procedures, and central arterial lines, palpated at the mid-inguinal point (halfway between ASIS and pubic symphysis).',
@@ -1493,7 +1493,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Rests directly on the posterior knee capsule and popliteus muscle; gives off five genicular arteries forming the periarticular knee anastomosis.',
     function: 'Supplies the knee joint and bifurcates to perfuse the entire leg and foot.',
     clinical:
-      'Posterior knee dislocation carries a ~30–40% risk of popliteal artery intimal tear or transection; always check pedal pulses and ABI. Popliteal artery aneurysm is the most common peripheral arterial aneurysm and risks distal thromboembolism.',
+      'Knee dislocation can tear the intima of the popliteal artery or transect it (about 18% of cases in a pooled review; reported rates vary widely); always check pedal pulses and ABI. Popliteal artery aneurysm is the most common peripheral arterial aneurysm and risks distal thromboembolism.',
   },
   'anterior tibial artery': {
     summary:
@@ -1623,7 +1623,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Superior and inferior (or vaginal) vesical arteries from internal iliac artery.',
     function: 'Stores urine at low intravesical pressure and expels it via coordinated micturition reflex.',
     clinical:
-      'Intraperitoneal rupture (blow to a full bladder) spills urine into the peritoneal cavity; extraperitoneal rupture (pelvic fracture) extravasates urine into the retropubic space of Retzius. Suprapubic catheterization enters safely above the pubic symphysis without breaching peritoneum.',
+      'Intraperitoneal rupture (blow to a full bladder) spills urine into the peritoneal cavity; extraperitoneal rupture (pelvic fracture) extravasates urine into the retropubic space of Retzius. When the bladder is distended, a suprapubic catheter can enter above the pubic symphysis without crossing the peritoneum.',
   },
   prostate: {
     summary:
@@ -1689,7 +1689,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Superior rectal (IMA), middle rectal (internal iliac), and inferior rectal (internal pudendal) arteries.',
     function: 'Acts as a compliant reservoir for feces and coordinates defecation with the anal sphincters.',
     clinical:
-      'Submucosal rectal veins form a portacaval anastomosis (superior rectal → IMV/portal vs. middle/inferior rectal → internal iliac/IVC). Internal hemorrhoids (above pectinate line) are painless and drain to portal/internal iliac nodes; external hemorrhoids (below) are exquisitely painful (pudendal nerve) and drain to superficial inguinal nodes.',
+      'Submucosal rectal veins form a portacaval anastomosis (superior rectal → IMV/portal vs. middle/inferior rectal → internal iliac/IVC). Internal hemorrhoids (above the pectinate line) are usually painless because their innervation is visceral; external hemorrhoids (below) can be very painful (pudendal nerve). Lymph from above the line drains mainly to internal iliac nodes, and from below it to superficial inguinal nodes.',
   },
   'external oblique': {
     summary:
@@ -2259,7 +2259,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Superior epigastric artery (from internal thoracic) and inferior epigastric artery (from external iliac), anastomosing within the sheath.',
     function: 'Flexes the lumbar spine, compresses abdominal viscera (Valsalva maneuver), and tilts the pelvis posteriorly.',
     clinical:
-      'Below the arcuate line (midway between umbilicus and pubis), all aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly, so rupture of the inferior epigastric vessels can form a large rectus sheath hematoma that does not cross midline (Fothergill sign).',
+      'Below the arcuate line (midway between umbilicus and pubis), all aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly, so bleeding from the inferior epigastric vessels is poorly contained there and can cross the midline or spread into the pelvis. A rectus sheath hematoma typically stays palpable when the muscle is tensed (Fothergill sign).',
   },
   'internal oblique': {
     summary:
@@ -2337,7 +2337,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Obturator artery and pubic branches of the inferior epigastric artery.',
     function: 'Closes the anterior pelvic ring, transmits weight forces anteriorly, and anchors the abdominal wall and medial thigh adductors.',
     clinical:
-      'An aberrant obturator–inferior epigastric arterial anastomosis ("corona mortis") crosses the superior pubic ramus and can cause life-threatening hemorrhage in pelvic fractures or hernia repair. Straddle injuries fracture the pubic rami and risk membranous urethral rupture.',
+      'An aberrant obturator–inferior epigastric arterial anastomosis ("corona mortis") crosses the superior pubic ramus and can cause life-threatening hemorrhage in pelvic fractures or hernia repair. Pelvic fractures can shear the membranous urethra, whereas straddle injuries typically crush the bulbar urethra against the pubis.',
   },
   ischium: {
     summary:
@@ -2473,7 +2473,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Primary deep vein of the thigh continuing the popliteal vein at the adductor hiatus and ascending through the adductor canal and femoral sheath to become the external iliac vein at the inguinal ligament.',
     attachments:
-      'Lies medial to the femoral artery within the femoral sheath ("NAVEL" lateral-to-medial: Nerve, Artery, Vein, Empty space/Lymphatics); receives the profunda femoris vein and great saphenous vein.',
+      'Lies medial to the femoral artery within the femoral sheath ("NAVEL" lateral-to-medial: Nerve, Artery, Vein, Empty space/Lymphatics; the nerve lies outside the sheath); receives the profunda femoris vein and great saphenous vein.',
     function: 'Drains deep and superficial venous blood from the lower extremity back to the iliac system and IVC.',
     clinical:
       'Proximal deep vein thrombosis (DVT) of the femoral/iliofemoral veins carries high risk for pulmonary embolism. Common site for emergent central venous access ("vein is medial to the femoral pulse").',
@@ -2661,7 +2661,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Receives insertions of tensor fasciae latae and ~75% of gluteus maximus proximally; inserts distally onto the anterolateral tibial tubercle (Gerdy tubercle).',
     innervation: 'Controlled indirectly via tensor fasciae latae (superior gluteal nerve, L4–S1) and gluteus maximus (inferior gluteal nerve, L5–S2).',
     bloodSupply: 'Lateral circumflex femoral and superior lateral genicular arteries.',
-    function: 'Resists medial knee gapping, assists hip abduction/stabilization during single-leg stance, and helps maintain knee extension.',
+    function: 'Helps resist lateral knee gapping under varus stress, assists hip abduction/stabilization during single-leg stance, and helps maintain knee extension.',
     clinical:
       'Repetitive friction of the IT band over the lateral femoral epicondyle during knee flexion (~30°) in distance runners and cyclists causes iliotibial band syndrome (localized lateral knee pain; positive Ober test).',
   },
@@ -3152,7 +3152,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Permits menstrual egress, sperm entry into the endocervical canal, and fetal passage during delivery.',
     clinical:
-      'Visualized directly on speculum exam; the transformation zone around the external os is targeted during Pap smear screening and colposcopy. Dilation of the external os differentiates inevitable or incomplete abortion from threatened abortion.',
+      'Visualized directly on speculum exam; the transformation zone around the external os is targeted during Pap smear screening and colposcopy. An open internal os suggests inevitable or incomplete miscarriage, whereas it stays closed in threatened miscarriage; the external os alone can admit a fingertip after previous vaginal births.',
   },
   'body of uterus': {
     summary:
@@ -3670,7 +3670,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Single large fetal vein running through the umbilical cord from the placenta to the fetal liver and ductus venosus (derived from the left umbilical vein; the right degenerates early).',
     attachments:
-      'Enters the fetal umbilicus, travels in the free edge of the falciform ligament to the left portal vein, and shunts most blood past the hepatic sinusoids via the ductus venosus into the IVC.',
+      'Enters the fetal umbilicus, travels in the free edge of the falciform ligament to the left portal vein, and shunts part of the flow past the hepatic sinusoids via the ductus venosus into the IVC (about 30% at 20 weeks, falling to about 20% by the third trimester).',
     function:
       'Delivers the highest-oxygen-saturation blood (~80% SaO2) in the fetal circulation from the placenta directly toward the fetal heart and brain.',
     clinical:
@@ -3960,7 +3960,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Separates systemic oxygenated blood from pulmonary deoxygenated blood, contributes to left ventricular systolic contraction, and conducts electrical impulses down the bundle branches.',
     clinical:
-      'Ventricular septal defect (VSD, most often membranous) is the most common congenital heart anomaly. Post-MI septal rupture causes an acute harsh holosystolic murmur and sudden left-to-right shunt with cardiogenic shock.',
+      'Ventricular septal defect (VSD, most often membranous) is among the most common congenital heart defects. Post-MI septal rupture causes an acute harsh holosystolic murmur and sudden left-to-right shunt with cardiogenic shock.',
   },
   'papillary muscle': {
     summary:
@@ -4469,7 +4469,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Tonic contraction shortens the colon relative to its inner wall, puckering the lumen into characteristic sacculations (haustra) that slow transit for water absorption.',
     clinical:
-      'Surgeons follow the taeniae coli distally on the cecum to locate a difficult retrocecal appendix. Diverticula herniate through weak spots where vasa recta pierce the circular muscle between the taeniae.',
+      'Surgeons follow the taeniae coli down the cecum to the point where they converge, which marks the base of a hard-to-find retrocecal appendix. Diverticula herniate through weak spots where vasa recta pierce the circular muscle between the taeniae.',
   },
   jejunum: {
     summary:
@@ -5134,7 +5134,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Smallest cranial nerve (CN IV) and the only cranial nerve to emerge from the dorsal (posterior) aspect of the brainstem, decussating completely in the superior medullary velum.',
     attachments:
-      'Courses around the cerebral peduncle, travels in the lateral wall of the cavernous sinus, and enters the orbit via the superior orbital fissure outside the common tendinous ring to supply the contralateral superior oblique muscle.',
+      'Courses around the cerebral peduncle, travels in the lateral wall of the cavernous sinus, and enters the orbit via the superior orbital fissure outside the common tendinous ring to supply the superior oblique on its own side. Because the fibers cross, each trochlear nucleus controls the opposite eye.',
     function: 'Purely somatic motor to the superior oblique muscle, which intorts, depresses (especially in adduction), and abducts the eyeball.',
     clinical:
       'Long intracranial course makes CN IV vulnerable to closed head trauma; palsy causes vertical diplopia worsened by looking down and in (e.g., descending stairs or reading) with compensatory head tilt away from the affected eye.',

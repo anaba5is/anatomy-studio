@@ -56,7 +56,7 @@ export const forearmElbow: Practical = {
       text: 'Both biceps brachii and brachialis cross anterior to the elbow and receive motor supply from the musculocutaneous nerve. Because brachialis inserts onto the ulna, it is a pure elbow flexor regardless of forearm rotation. Because the highlighted biceps brachii inserts onto the radial tuberosity, it acts as the strongest supinator of a flexed elbow, while triceps brachii posteriorly extends the elbow via the radial nerve.',
       cue: 'Follow the highlighted biceps brachii anteriorly and compare its radial insertion with the deeper brachialis.',
       clinical:
-        'Rupture of the distal biceps tendon ("Popeye" deformity) markedly weakens forceful supination (such as turning a screwdriver), whereas elbow flexion is partially preserved by the intact brachialis and brachioradialis.',
+        'Rupture of the distal biceps tendon markedly weakens forceful supination (such as turning a screwdriver), whereas elbow flexion is partially preserved by the intact brachialis and brachioradialis. The classic "Popeye" bulge instead follows rupture of the proximal long head tendon.',
       only: [...elbowBones, ...armFlexors, ...triceps],
       highlight: bp(1478, 1512),
       angle: -25,
@@ -1103,7 +1103,7 @@ export const inguinalAbdominalWall: Practical = {
     'Peel the three flat abdominal wall layers to the neurovascular plane, orient the rectus sheath and arcuate line, map Hesselbach triangle for inguinal hernias and trace peritoneal reflections.',
   objectives: [
     'Trace the three flat abdominal wall muscles and identify the neurovascular plane targeted by a transversus abdominis plane (TAP) block.',
-    'Explain how the rectus sheath changes at the arcuate line and why inferior epigastric rupture causes a midline-confined hematoma.',
+    'Explain how the rectus sheath changes at the arcuate line and why inferior epigastric bleeding is less contained below it.',
     'Use Hesselbach triangle and the inguinal ligament to distinguish direct inguinal, indirect inguinal and femoral hernias, and apply the Pringle maneuver to the lesser omentum.',
   ],
   steps: [
@@ -1122,7 +1122,7 @@ export const inguinalAbdominalWall: Practical = {
       text: 'The highlighted paired rectus abdominis muscles run vertically from the pubic crest to the xiphoid and 5th-7th costal cartilages, joined at the midline by the highlighted fibrous linea alba (with small pyramidalis muscles tensing it inferiorly). Above the arcuate line (midway between umbilicus and pubis), aponeuroses split to enclose rectus abdominis anteriorly and posteriorly; below the arcuate line, all three aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly.',
       cue: 'Trace the highlighted rectus abdominis muscles flanking the linea alba, and note the inferior epigastric arteries ascending behind their lower thirds.',
       clinical:
-        'Rupture of the inferior epigastric artery below the arcuate line produces a rectus sheath hematoma that remains confined to one side by the linea alba and stays palpable when the patient tenses the abdominal wall (positive Fothergill sign), though blood can track posteriorly into the preperitoneal space of Retzius.',
+        'Rupture of the inferior epigastric artery can produce a rectus sheath hematoma that stays palpable when the patient tenses the abdominal wall (positive Fothergill sign). Above the arcuate line the sheath and linea alba tend to confine it to one side. Below the line there is no posterior sheath, so blood can cross the midline or track into the preperitoneal space of Retzius.',
       only: rectusSheathScene,
       highlight: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l', 'ZA:abd-linea-alba'],
       angle: 0,
@@ -1174,7 +1174,7 @@ export const inguinalAbdominalWall: Practical = {
     },
     {
       prompt:
-        'Select either vertical midline abdominal wall muscle enclosed by the rectus sheath, where inferior epigastric artery rupture below the arcuate line causes a hematoma bounded medially by the linea alba.',
+        'Select either vertical midline abdominal wall muscle enclosed by the rectus sheath, where bleeding from the inferior epigastric artery can form a hematoma that stays palpable when the abdominal wall is tensed.',
       only: rectusSheathScene,
       focus: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
       correctIds: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
@@ -1493,7 +1493,7 @@ export const pericardiumPleuralSpaces: Practical = {
       text: 'Stripping away the pericardium and outer ventricular wall exposes the highlighted interventricular septum separating the right and left ventricular cavities. Its thick inferior muscular portion forms the bulk of the partition, while its thin superior membranous portion sits just below the aortic valve and houses the penetrating atrioventricular bundle (bundle of His) before it divides into right and left bundle branches.',
       cue: 'Rotate to find the fitted septum between the two ventricular casts. The muscular and membranous portions are not separately selectable.',
       clinical:
-        'Ventricular septal defect (VSD) is the most common congenital heart anomaly, occurring most often in the thin membranous septum and producing a harsh holosystolic murmur at the left lower sternal border. Left-to-right shunting increases pulmonary blood flow and, if uncorrected, can drive pulmonary hypertension and shunt reversal (Eisenmenger syndrome).',
+        'Ventricular septal defect (VSD) is among the most common congenital heart defects, occurring most often in the thin membranous septum and producing a harsh holosystolic murmur at the left lower sternal border. Left-to-right shunting increases pulmonary blood flow and, if uncorrected, can drive pulmonary hypertension and shunt reversal (Eisenmenger syndrome).',
       only: thoraxSeptumScene,
       highlight: ['FIT:interventricular-septum'],
       focus: thoraxSeptumScene,

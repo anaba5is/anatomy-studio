@@ -228,7 +228,7 @@ export const posteriorMediastinum: Practical = {
       text: 'With the diaphragm hidden, follow the highlighted azygos vein ascending along the right side of the thoracic vertebral bodies before arching forward into the superior vena cava. On the left, the hemiazygos and accessory hemiazygos veins drain posterior intercostal territories and cross the midline to join the azygos.',
       cue: 'Trace the azygos arch superiorly into the superior vena cava and locate the left-sided hemiazygos tributaries.',
       clinical:
-        'Because the azygos system links the inferior and superior venae cavae, it provides a critical cavocaval collateral route in IVC or SVC obstruction; SVC obstruction proximal to the azygos arch still permits drainage into the SVC via the arch.',
+        'Because the azygos system links the inferior and superior venae cavae, it provides a critical cavocaval collateral route in IVC or SVC obstruction; if the SVC is blocked above the azygos arch, blood from the upper body can still reach the lower SVC through the arch.',
       only: venousBypass,
       highlight: bp(3416),
       focus: bp(3416, 3434, 1981, 3645),
