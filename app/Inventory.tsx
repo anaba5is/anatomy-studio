@@ -2,6 +2,7 @@ import { ToolMenu } from './ToolMenu';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Move,
+  Hand,
   Orbit,
   Check,
   Undo2,
@@ -188,6 +189,14 @@ export function Inventory({
   );
 }
 
+const movementNames = {
+  rotate: 'Rotate view',
+  pan: 'Move view',
+  system: 'Move a whole system',
+  organ: 'Move an organ',
+  part: 'Move a single part',
+} as const;
+
 export function SeparationDock({
   scene,
   change,
@@ -213,16 +222,17 @@ export function SeparationDock({
   const grouped = scene.regionLayout === 'back' ? 'Sides' : scene.regionLayout === 'lungs' ? 'Lungs' : scene.regionLayout ? 'Organs' : 'Systems';
   const canGroup = !!scene.regionLayout || systems > 1;
   const groupHint = !canGroup
-    ? 'Separate visible structures in 3D'
+    ? 'Separate the visible structures'
     : grouped === 'Sides' ? 'Move each side away from the spine' : grouped === 'Lungs'
       ? 'Separate intact lungs from the central airways'
       : grouped === 'Organs'
-        ? 'Separate intact organs in 3D'
-        : 'Separate systems in 3D';
+        ? 'Separate the intact organs'
+        : 'Separate the systems';
   const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
-  const mode = open && scene.moveParts ? 'Move ' + grabScope : 'Orbit';
+  const movement = scene.pan ? 'pan' : open && scene.moveParts ? grabScope : 'rotate';
+  const MovementIcon = movement === 'pan' ? Hand : movement === 'rotate' ? Orbit : Move;
   const expanded = open || percent > 0;
   const canUndo = !!scene.moveHistory?.length;
   return (
@@ -231,12 +241,12 @@ export function SeparationDock({
         <div className="layout-modes">
           <button
             className="layout-choice"
-            title={open ? 'Reassemble body and restore moved parts (1)' : 'Assembled body (1)'}
+            title={open ? 'Put the body back together (1)' : 'Whole body (1)'}
             aria-pressed={!open && scene.explode === 0}
             onClick={() => change(0)}
           >
             <Box />
-            <span>Body</span>
+            <span>Whole body</span>
           </button>
           <button
             className="layout-choice"
@@ -246,7 +256,7 @@ export function SeparationDock({
             onClick={() => change(SYSTEM_SPREAD, canGroup ? 'system' : 'part')}
           >
             <Layers3 />
-            <span>{canGroup ? grouped : 'Separate'}</span>
+            <span>Pull apart</span>
           </button>
         </div>
         {expanded && (
@@ -265,15 +275,19 @@ export function SeparationDock({
               style={{ '--spread': percent + '%' } as CSSProperties}
             />
             <output>{percent}%</output>
+            {canUndo && (
+              <IconButton className="dock-undo" title="Undo last move" onClick={undo}>
+                <Undo2 />
+              </IconButton>
+            )}
           </div>
         )}
-        <div className="dock-actions">
-          <ToolMenu className={`movement-menu${mode !== 'Orbit' ? ' is-active' : ''}`} label={'Movement controls · ' + mode} trigger={
-            <>{open && scene.moveParts ? <Move /> : <Orbit />}
-              <span>{mode}</span><ChevronDown /></>
+        {expanded && <div className="dock-actions">
+          <ToolMenu className="movement-menu" label={'Dragging: ' + movementNames[movement]} trigger={
+            <><MovementIcon /><span>{movement === 'rotate' || movement === 'pan' ? movementNames[movement] : 'Move ' + movement}</span><ChevronDown /></>
           }>
-            <button aria-pressed={mode === 'Orbit'} onClick={() => update({ moveParts: false, pan: false })}>
-              <Orbit /> Orbit {mode === 'Orbit' ? <Check /> : <kbd>O</kbd>}
+            <button aria-pressed={movement === 'rotate'} onClick={() => update({ moveParts: false, pan: false })}>
+              <Orbit /> {movementNames.rotate} {movement === 'rotate' ? <Check /> : <kbd>O</kbd>}
             </button>
             {(
               [
@@ -282,9 +296,9 @@ export function SeparationDock({
                 ['part', 'E'],
               ] as const
             ).map(([scope, key]) => (
-              <button key={scope} aria-pressed={mode === 'Move ' + scope}
+              <button key={scope} aria-pressed={movement === scope}
                 onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
-                <Move /> Move {scope} {mode === 'Move ' + scope ? <Check /> : <kbd>{key}</kbd>}
+                <Move /> {movementNames[scope]} {movement === scope ? <Check /> : <kbd>{key}</kbd>}
               </button>
             ))}
             {!!(scene.moveHistory?.length || scene.redoHistory?.length || moved || scene.anchor?.length) && (
@@ -293,17 +307,12 @@ export function SeparationDock({
                 <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> Undo move <kbd>Z</kbd></button>
                 <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> Redo move <kbd>Y</kbd></button>
                 <button disabled={!moved && !scene.anchor?.length} onClick={restore}>
-                  <RotateCcw /> Restore moved parts <kbd>X</kbd>
+                  <RotateCcw /> Put back <kbd>X</kbd>
                 </button>
               </>
             )}
           </ToolMenu>
-          {canUndo && (
-            <IconButton className="dock-undo" title="Undo last move" onClick={undo}>
-              <Undo2 />
-            </IconButton>
-          )}
-        </div>
+        </div>}
       </div>
     </div>
   );

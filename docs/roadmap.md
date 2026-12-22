@@ -30,6 +30,8 @@ The phone inspector opens at a smaller height. Drag or tap the handle to expand 
 
 Scored naming quizzes are available from Course and from a structure’s related labs when the selected geometry is a quiz target. A direct lab link opens its detail view on phones. Completed labs retain one recall action. Shared lab quizzes reopen in the selected answer mode. See the [course map](course-map.md) for scoring and practice behavior.
 
+The viewer now accepts common terms and offers matching structures on the other reference when available. Search results preserve anatomical names and model-specific IDs. The structure panel includes short descriptions alongside clinical notes. Course quizzes resume from an unfinished place and preserve the answer mode for retries. The viewer uses the Whole body and Pull apart controls and reserves teal for selected anatomy and quiz targets.
+
 ### Download measurements
 
 Compared the local production build with commit `4a6600d` on Node 24.14. Each route opened in a fresh Chrome context with 32 Mbps download throughput and 40 ms latency. Times below are one run per route at 375 × 812 with touch emulation. Model transfer sums resource timing `transferSize` under `/models/`, including the catalogue. Full load ends when the viewer clears its loading indicator.

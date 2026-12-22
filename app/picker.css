@@ -136,8 +136,8 @@ button.picker-trigger {
   overflow-wrap: anywhere;
 }
 .picker-choice[data-active=true] {
-  color: var(--teal);
-  background: var(--mint);
+  color: var(--ink);
+  background: var(--over);
 }
 .picker-choice[aria-selected=true]::after {
   content: '';
@@ -145,7 +145,7 @@ button.picker-trigger {
   right: 14px;
   width: 5px;
   height: 10px;
-  border: solid var(--teal);
+  border: solid var(--ink);
   border-width: 0 1.7px 1.7px 0;
   transform: translateY(-1px) rotate(45deg);
 }

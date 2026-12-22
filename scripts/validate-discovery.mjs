@@ -1,3 +1,4 @@
+import { plainSummary } from '../app/plain-summaries.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
@@ -72,6 +73,12 @@ const examples = [
   ['vermiform appendix', 'Appendix'],
   ['bladder', 'Urinary bladder'],
 ];
+// Whole-muscle explanations must not be presented as descriptions of individual deltoid parts.
+assert.ok(plainSummary('Right deltoid'));
+for (const part of ['Acromial', 'Clavicular', 'Spinal']) {
+  assert.equal(plainSummary(`${part} part of right deltoid`), undefined);
+  assert.equal(plainSummary(`Left ${part.toLowerCase()} part of deltoid`), undefined);
+}
 // Everyday words, typos and codes: [query, male top result, female top result].
 // null means that the model lacks the structure, so the search must stay empty.
 const everydayQueries = [

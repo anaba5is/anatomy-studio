@@ -4,14 +4,14 @@
 
 ## Getting started
 
-Use the magnifying glass to search. **More options** (•••) opens appearance, automatic rotation, full screen when supported, and help.
+Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. The viewer guide is available from the camera controls.
 
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
 - Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, then **CT skeleton** in Layers.
-- Choose **Systems** and drag **Spread**. **Body** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
+- Choose **Pull apart** and drag **Spread**. **Whole body** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
 - Select a structure and choose **Pin label** beside its name to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
-- In **Course**, open a lab and choose **Name highlighted structures · Scored quiz**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
+- In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
 
 In desktop menus such as **Views**, use the arrow keys or type the start of an option, then press Enter. Escape closes the list without changing the view. Touch devices use their own selection menu.
 
@@ -49,7 +49,7 @@ Open the [male phrenic nerve diagram](https://anatomystudio.org/?body=male&regio
 
 Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Open search with an empty field to revisit up to three recent selections for this model. Choose **Saved** to search bookmarks. If a filter hides the result, **Search all structures** keeps the query and clears the filters. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
 
-Open the movement menu on the right of the bottom bar. Choose **Move system**, **Move organ** or **Move part** to set what moves together. Choose **Orbit** to rotate the view by dragging a structure. After a move, the same menu offers undo, redo and restore. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
+While the body is pulled apart, open the movement menu on the right of the bottom bar. Choose **Move system**, **Move organ** or **Move part** to set what moves together. Choose **Rotate view** to turn the body by dragging. After a move, the same menu offers undo, redo and restore. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Fade the rest** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
 
 Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross section, choose **Section** (S) and select Top to bottom (axial), Front to back (coronal), or Side to side (sagittal). Drag the plate in 3D, use the position track or scroll through the images. The female trunk includes CT and matching photographs of a body donated for science, from C6 through S2. Photograph labels are drafts awaiting an anatomist’s review. The scans are matched to the model by vertebral level, and the specimens and poses differ. The male reference retains paired axial thoracic and abdominal CT.
 

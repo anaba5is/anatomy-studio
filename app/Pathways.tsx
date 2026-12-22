@@ -1,4 +1,5 @@
 import { Picker } from './Picker';
+import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Atlas, Concept } from "./anatomy";
 import { pathwaysFor, routeIds } from "./pathways-data";
@@ -42,7 +43,8 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
     >
       <summary>
         {compareOnly ? "Compare left and right" : "Explore connections"}
-        {routes.length > 1 && <span> · {routes.length} views</span>}
+        {routes.length > 1 && <span>{routes.length} views</span>}
+        <ChevronDown aria-hidden="true" />
       </summary>
       {routes.length > 1 && (
         <Picker
@@ -106,7 +108,7 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
       </div>
       {index !== null && (
         <button className="pathways-return" type="button" onClick={restore}>
-          Restore previous view
+          Show all
         </button>
       )}
       {route.source && (

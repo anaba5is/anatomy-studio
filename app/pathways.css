@@ -1,6 +1,4 @@
 .pathways {
-  margin-block: 12px;
-  padding: 12px 0 0;
   border-top: 1px solid var(--line);
   color: var(--ink);
   font-size: 13px;
@@ -8,16 +6,11 @@
 }
 .pathways summary {
   cursor: pointer;
-  font-weight: 650;
-  padding-block: 4px;
 }
 .pathways summary span,
 .pathways .pathways-note {
   color: var(--muted);
   font-weight: 400;
-}
-.pathways[open] summary {
-  margin-bottom: 8px;
 }
 .pathways select,
 .pathways button {
@@ -56,16 +49,16 @@
 }
 .pathways-steps span {
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--muted);
 }
 .pathways button:hover,
 .pathways button[aria-pressed="true"] {
-  border-color: var(--accent);
+  border-color: var(--line-strong);
 }
 .pathways button[aria-pressed="true"] {
-  font-weight: 650;
-  background: var(--surface);
+  font-weight: 600;
+  background: var(--over);
 }
 .pathways-lesion {
   border-top: 1px solid var(--line);

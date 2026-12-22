@@ -29,12 +29,16 @@ Use short text links for sources and credits. Reserve arrows for navigation, key
 | Primary Ink | `#171615` (`--ink: #171918`) | `#f3f4f2` | Wordmark, headings, primary labels |
 | Muted Ink | `#6c716e` | `#939a96` | Secondary metadata and keyboard hints |
 | Hairline Rule | `rgba(17, 20, 18, 0.085)` | `rgba(240, 244, 242, 0.09)` | `1px` dividers and panel borders |
-| Clinical Accent | `#ac4936` (`--accent: #9c3e2e`) | `#ffa691` (`#e07b67` favicon) | Brand mark, active clinical emphasis |
+| Clinical Accent | `#ac4936` (`--accent: #9c3e2e`) | `#ffa691` (`#e07b67` favicon) | Brand mark, text links and actions, active clinical emphasis |
+| Target | `#0f6b60` (`--target`) | `#89d8cc` | Selected anatomy or quiz target |
+| Correct | `#18634a` (`--good`) | `#93e1bd` | Correct answers and completed work |
+
+Pressed, hovered and focused controls use primary ink on a neutral fill. Reserve the target color for anatomy.
 
 ## Typography
 
 - **UI Sans:** `Geist Variable`, `system-ui`, `sans-serif` for controls, navigation, and dense clinical tables.
-- **Editorial Serif:** `Newsreader Variable`, `Georgia`, `serif` reserved sparingly for the `Anatomy Studio` wordmark (`580`, tight tracking `-0.055em`) and course headers.
+- **Editorial Serif:** `Newsreader Variable`, `Georgia`, `serif` reserved sparingly for the `Anatomy Studio` wordmark (`580`, tight tracking `-0.055em`), panel titles and course headers.
 - **Monospace / Tabular:** `ui-monospace` with `font-variant-numeric: tabular-nums` for layer counts, slice coordinates, FMA IDs, and practical scores.
 
 ## Brand Marks

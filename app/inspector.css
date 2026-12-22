@@ -1,0 +1,132 @@
+/* Structure panel: name, what it is, what it does, then what to do next.
+   Everything else waits in titled sections. */
+.details .panel-head { gap: 2px; }
+.details .detail-type { flex-wrap: nowrap; }
+.detail-more { display: contents; }
+.detail-more .icon-button[aria-expanded='true'] { background: var(--over); color: var(--ink); }
+.details .panel-head { padding-inline: 20px 12px; }
+.details .reader-scroll { padding: 8px 20px 16px; }
+.details .structure-heading h2 { margin: 4px 0 12px; }
+.details .structure-heading:has(+ .common-name) h2 { margin-bottom: 4px; }
+.details .reader-scroll .common-name { margin: 0 0 12px; font-size: 13px; font-weight: 500; }
+
+.detail-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
+  position: absolute;
+  inset: 0 12px auto;
+  z-index: 2;
+  padding: 5px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.detail-tools-anchor { position: relative; flex: none; }
+.detail-tools a { grid-column: 1 / -1; }
+.detail-tools :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--body);
+  text-decoration: none;
+}
+.detail-tools :is(button, a):hover,
+.detail-tools button[data-active='true'],
+.details .detail-actions .outline[data-active='true'] { background: var(--over); color: var(--ink); }
+.detail-tools svg { width: 15px; height: 15px; flex: none; }
+
+/* The first sentence a newcomer reads. */
+.details .reader-scroll p { font-size: 13.5px; line-height: 1.55; }
+.details .reader-scroll > p { margin-bottom: 16px; }
+.details .reader-scroll > .plain-summary { margin-bottom: 12px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.details .reader-scroll > .category { margin-bottom: 8px; }
+.inspector-function { margin: 0 0 12px; }
+.inspector-function:has(+ :not(.inspector-function)) { margin-bottom: 16px; }
+.inspector-function dt { margin-bottom: 4px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.inspector-function dd { font-size: 13.5px; line-height: 1.55; color: var(--body); overflow-wrap: anywhere; }
+
+/* Taps already show a pressed state. */
+.details button { -webkit-tap-highlight-color: transparent; }
+
+/* Sections, including the lazily loaded connections. */
+.inspector-section { border-top: 1px solid var(--line); }
+.details .structure-source { margin: 0 0 12px; color: var(--muted); }
+.details :is(.inspector-section, .pathways) + .structure-source { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.details .reader-scroll > .structure-source:last-child { margin-bottom: 0; }
+.details :is(.inspector-section, .pathways) > summary {
+  min-height: 42px;
+  padding-block: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.details :is(.inspector-section, .pathways) > summary svg:last-child {
+  width: 15px;
+  height: 15px;
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--muted);
+}
+.inspector-body { padding-bottom: 12px; }
+.details .inspector-body > p { font-size: 13px; line-height: 1.55; color: var(--body); }
+.inspector-body .medical-facts { margin-top: 0; gap: 10px; }
+.inspector-body .medical-fact { padding-top: 0; border-top: 0; }
+.inspector-body .medical-fact dd { font-size: 13px; color: var(--body); }
+.inspector-body .neighbor-note { color: var(--muted); font-size: 11.5px; }
+.neighbor-item .neighbor-relation { width: 88px; flex-shrink: 0; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.neighbor-item .neighbor-name { flex: 1; text-align: start; }
+.details .members button { font-size: 13px; line-height: 1.4; }
+.members .inspector-body svg { flex-shrink: 0; opacity: 0.45; }
+
+/* Related labs load later and may be empty. The section title replaces their heading. */
+.lab-section:not(:has(.related-study)) { display: none; }
+.lab-section .related-study { margin: 0; padding: 0; border: 0; }
+.lab-section .related-study h3 { display: none; }
+
+.self-test-panel { display: grid; gap: 2px; margin: 12px 0; }
+.self-test-panel .text-action { min-height: 32px; font-size: 12.5px; color: var(--accent); }
+.hd-tag { margin-left: 0.45em; font-size: 0.75em; font-weight: 500; letter-spacing: 0.04em; opacity: 0.62; }
+
+.details .detail-actions { gap: 8px; padding: 12px 20px 16px; }
+.details .detail-actions .actions-row { gap: 8px; }
+.details .detail-actions .actions-row button { flex: 1 1 auto; padding-inline: 4px; gap: 6px; white-space: nowrap; }
+.details .detail-actions .actions-row svg { width: 15px; height: 15px; }
+
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px), (max-height: 565px) and (orientation: landscape) {
+  /* One row of plain words, so the sheet keeps its room for reading. */
+  .details .detail-actions button { white-space: nowrap; }
+  .details .detail-actions :is(.primary, .outline) svg { display: none; }
+  .details .panel-head { padding-inline: 16px 8px; }
+  .details .reader-scroll { padding: 4px 16px 12px; }
+  .details .detail-actions { gap: 5px; padding: 8px 16px; }
+  .details .detail-actions .actions-row { gap: 5px; }
+  .details .detail-actions :is(.primary, .outline) { padding-inline: 8px; }
+}
+@media (max-width: 360px), (max-height: 565px) and (orientation: landscape) {
+  .details .detail-actions { gap: 4px; padding-inline: 8px; }
+  .details .detail-actions .actions-row { gap: 4px; }
+  .details .detail-actions :is(.primary, .outline, .actions-row button) { padding-inline: 4px; font-size: 11.5px; }
+}
+@media (pointer: coarse) {
+  .detail-tools :is(button, a),
+  .details .detail-actions :is(.primary, .outline),
+  .details .panel-head .icon-button,
+  .self-test-panel button,
+  .details :is(.inspector-section, .pathways, .structure-source) > summary,
+  .details .members button,
+  .details .ref-link { min-height: 44px; }
+  .details .panel-head .icon-button { min-width: 44px; }
+  /* A full-size target that reaches through the empty part of the header. */
+  .details .detail-grip { flex-basis: 44px; margin-bottom: -20px; padding-bottom: 20px; }
+  .details .panel-head { pointer-events: none; }
+  .details .panel-head button { pointer-events: auto; }
+}

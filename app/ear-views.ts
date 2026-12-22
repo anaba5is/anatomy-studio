@@ -36,7 +36,11 @@ export function earMatches(query: string) {
   const q = query
     .trim()
     .toLowerCase()
-    .replace(/\beardrum\b/, "tympanic membrane");
+    .replace(/\bear ?drums?\b/, "tympanic membrane")
+    .replace(/\bhammer( bone)?$/, "malleus")
+    .replace(/\banvil( bone)?$/, "incus")
+    .replace(/\bstirrup( bone)?$/, "stapes")
+    .replace(/\bear (bones?|ossicles)$/, "ossicles");
   const side = q.startsWith("right ") ? "r" : "l";
   const term = q.replace(/^(left|right) /, "");
   if (term.length < 3) return [];

@@ -59,6 +59,7 @@ import {
   type Sex,
   type SystemId,
   type View,
+  systemName,
   edition,
   nativeExclusions,
 } from './anatomy';
@@ -317,6 +318,7 @@ export default function Home() {
   const lastMovedIds = latestEntry?.batch?.map((b) => b.id) ?? (latestEntry ? [latestEntry.id] : []);
   const lastPart =
     latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
+  const putBack = dissect && !!lastPart && (!chosen || !scene.selected.includes(lastPart));
   const grid = inventory && !scene.isolate;
   const pendingStructure = useRef(initialStructure);
   const pendingSpotter = useRef(initialSpotter);
@@ -631,6 +633,7 @@ export default function Home() {
       rotate: false,
       clip: s.clip ? undefined : { axis: 'y', position: initialCut(parts, visible, s), flip: false },
     }));
+  // The layers panel steps aside for the image and comes back afterwards.
   const makeSectionRoom = () => {
     const before = closed;
     setClosed(true);
@@ -763,7 +766,8 @@ export default function Home() {
       setInspect(displayName(target.name));
       setInspectIds(target.elements);
     } else {
-      setChosen(target);
+      // A drag selects the part without opening its details over the layout bar.
+      setChosen((open) => open && !room ? target : null);
     }
   }
   function restoreSelection(ids: string[]) {
@@ -993,6 +997,13 @@ export default function Home() {
       id === 'none' ? 'custom' : id,
     );
   };
+  const defaults = initial(sex).visible.filter((id) =>
+    catalog?.parts.some((p) => p.system === id) && !(native && (id === 'borrowed' || id === 'donor-muscle')));
+  const altered = !!scene.only || defaults.some((id) => !scene.visible.includes(id));
+  const soloSystem = !bones && !scene.only && scene.visible.length === 1 && defaults.length > 1
+    ? scene.visible[0] : undefined;
+  const showAll = () => applyLayers(defaults, native ? 'native' : 'default');
+
   const goRegion = (r?: Region, result?: Concept) => {
     if (room) setClosed(true);
     if (!r) {
@@ -1125,7 +1136,7 @@ export default function Home() {
     const allowed = new Set(catalog.parts.map(p => p.id));
     const available = nextElements.filter(id => allowed.has(id));
     if (!available.length) {
-      setNotice('This layer needs the composite model. Choose default layers to see it.');
+      setNotice('This layer needs the composite model. Choose Standard view in More layer options to see it.');
       return;
     }
     setRegionDepth({ region: target, depth: clamped });
@@ -1491,7 +1502,7 @@ export default function Home() {
       if (drill) changeDrill(null);
       else if (labMove) toggleStudyMove();
       else if (run) leaveStudy();
-      else if (chosen) clear();
+      else if (chosen || scene.selected.length) clear();
       else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
       else if (scene.dissection || scene.explode > 0) changeLayout(0);
       else if (regionId) reset();
@@ -1637,8 +1648,23 @@ export default function Home() {
   }, []);
   function syncCube(x: number, y: number, z: number) {
     const { pitch, yaw } = cubeRotation(x, y, z);
-    if (cube.current) cube.current.style.transform = `rotateX(${pitch}rad) rotateY(${yaw}rad)`;
+    if (!cube.current) return;
+    cube.current.style.transform = `rotateX(${pitch}rad) rotateY(${yaw}rad)`;
+    // Faces turned away are neither visible nor in the tab order.
+    const facing = [0, 90, 180, -90].map((a) => Math.cos((a * Math.PI) / 180 + yaw) * Math.cos(pitch));
+    facing.push(-Math.sin(pitch), Math.sin(pitch));
+    Array.from(cube.current.children).forEach((face, i) => {
+      if (face instanceof HTMLElement) face.style.visibility = facing[i] > 0.12 ? '' : 'hidden';
+    });
   }
+
+  const panNote = scene.pan && !grid ? (
+    <div className="pan-note float" role="status">
+      <Hand aria-hidden="true" />
+      <span>Drag to move the view</span>
+      <button type="button" onClick={() => setScene((s) => ({ ...s, pan: false }))}>Done</button>
+    </div>
+  ) : null;
 
   return (
     <main
@@ -1677,9 +1703,9 @@ export default function Home() {
           onClick={() => {
             if (compareMode) exitCompare();
             else if (run) leaveStudy();
-            else reset();
+            else if (!room) reset();
           }}
-          title={compareMode || run ? 'Return to Explore' : 'Reset view and layers (R)'}
+          title={compareMode || run ? 'Return to Explore' : room ? undefined : 'Reset view and layers (R)'}
         >
           <BrandMark size={22} />
           <h1>Anatomy Studio</h1>
@@ -1730,13 +1756,26 @@ export default function Home() {
                 className="open-search"
                 onClick={() => setOverlay('search')}
                 title="Search anatomy (/)"
-                aria-label={'Search anatomy'}
+                aria-label="Search anatomy"
                 disabled={!atlas}
               >
                 <Search />
+                <span>Search anatomy</span>
+                <kbd>/</kbd>
               </button>
             ))}
           <ToolMenu className="viewer-menu" label="More options" trigger={<Ellipsis aria-hidden="true" />}>
+            {!compareMode && (
+              <>
+                <button onClick={() => command('fit')}>
+                  <ScanLine /> Fit to view <kbd>0</kbd>
+                </button>
+                <button aria-pressed={!!scene.pan} onClick={panning}>
+                  <Hand /> Move the view {scene.pan ? <Check /> : <kbd>P</kbd>}
+                </button>
+                <hr />
+              </>
+            )}
             <button onClick={() => setDark(!dark)}>
               {dark ? <Sun /> : <Moon />} {dark ? 'Light mode' : 'Dark mode'}
             </button>
@@ -1745,14 +1784,14 @@ export default function Home() {
                 {scene.rotate ? <Pause /> : <RotateCw />} {scene.rotate ? 'Pause rotation' : 'Auto rotate'}
               </button>
             )}
-            {document.fullscreenEnabled && (
-              <button onClick={full}>
-                {fullscreen ? <Minimize /> : <Maximize />} {fullscreen ? 'Exit full screen' : 'Full screen'}
-              </button>
-            )}
             {!compareMode && !run && (
               <button aria-pressed={showHint} onClick={() => toggleHint(!showHint)}>
                 <Info /> On-screen hint {showHint ? <Check /> : null}
+              </button>
+            )}
+            {document.fullscreenEnabled && (
+              <button onClick={full}>
+                {fullscreen ? <Minimize /> : <Maximize />} {fullscreen ? 'Exit full screen' : 'Full screen'}
               </button>
             )}
             {compareMode && (
@@ -1797,7 +1836,9 @@ export default function Home() {
           atlas={catalog}
           sex={sex}
           modal={room && showLayers}
-
+          soloSystem={soloSystem}
+          altered={altered}
+          showAll={showAll}
           systems={active}
           regions={regions}
           activeRegion={regionId}
@@ -1866,6 +1907,12 @@ export default function Home() {
           <X />
         </button>
       )}
+      {soloSystem && !run && !grid && !showLayers && !detail && (
+        <button className="region-label float solo-label" title="Return to the whole body" onClick={showAll}>
+          {systemName(soloSystem)} only <strong>Show all</strong>
+        </button>
+      )}
+      {(run || detail || scene.clip) && panNote}
       {grid && (
         <div className="inventory-status">
           <span ref={rangeRef} />
@@ -1904,19 +1951,13 @@ export default function Home() {
         <IconButton className="zoom-step" tooltip title="Zoom out (-)" onClick={() => command('out')}>
           <Minus />
         </IconButton>
-        <IconButton tooltip title="Fit to view (0)" onClick={() => command('fit')}>
-          <ScanLine />
-        </IconButton>
-        <i />
-        <IconButton tooltip title="Pan (P)" onClick={panning} active={!!scene.pan}>
-          <Hand />
-        </IconButton>
+        <span className="zoom-step zoom-label" aria-hidden="true">Zoom</span>
+        <i className="zoom-step" />
         {!run && !grid && (
           <IconButton
             tooltip
             title={scene.clip ? 'Close the cross section (S)' : 'Cut through the body (S)'}
             label="Cross section"
-            className="section-action"
             onClick={toggleSlice}
             active={!!scene.clip}
           >
@@ -1926,15 +1967,13 @@ export default function Home() {
         )}
         <IconButton
           tooltip
-          className="reset-view"
-          title={run ? 'Reset camera (R)' : 'Reset view and layers (R)'}
+          title={run ? 'Reset the camera (R)' : 'Bring everything back (R)'}
           label={run ? 'Reset camera' : 'Reset view and layers'}
           onClick={reset}
         >
           <RotateCcw />
-          {!run && <span>Reset</span>}
+          <span>Reset</span>
         </IconButton>
-        <i />
         <IconButton
           tooltip
           title="Controls & guide (?)"
@@ -1943,6 +1982,7 @@ export default function Home() {
           active={overlay === 'info'}
         >
           <CircleHelp />
+          <span>Guide</span>
         </IconButton>
       </nav>
       {!run && chosen && catalog && (
@@ -1961,7 +2001,7 @@ export default function Home() {
                 await navigator.clipboard.writeText(tsv);
                 setNotice('Anki card copied (TSV)');
               } catch {
-                setNotice('Copy failed — clipboard blocked');
+                setNotice('Copy failed. The browser blocked the clipboard.');
               }
             }}
             shareUrl={linkKey ? (() => {
@@ -2095,7 +2135,7 @@ export default function Home() {
           />
         </Suspense>
       )}
-      {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
+      {putBack && lastPart && (
         <div className="dissection-notice float">
           <button title="Inspect moved structure" onClick={() => selectPart(lastPart, latestEntry?.scope)}>
             {displayName(
@@ -2106,7 +2146,7 @@ export default function Home() {
           </button>
           <button onClick={() => restoreSelection(lastMovedIds)}>
             <Undo2 />
-            {lastMovedIds.length > 1 ? 'Return group' : 'Return part'}
+            Put back
           </button>
         </div>
       )}
@@ -2130,27 +2170,23 @@ export default function Home() {
         </Suspense>
       )}
       <div className="stage-bottom">
-        {!run && !deferExplorer && ready && !chosen && showHint && !issue && !overlay && !scene.clip && (
-          <div className="explore-hint float" role="status">
-            <span>
-              {scene.pan
-                ? isTouch
-                  ? 'Drag to pan · Pinch to zoom · Tap hand icon to orbit'
-                  : 'Drag to pan · Scroll to zoom · Press O to orbit'
-                : scene.dissection && scene.moveParts
-                  ? isTouch
-                    ? 'Drag a structure to move · Drag empty space to orbit'
-                    : 'Drag a structure to move · Drag empty space to orbit · Z undo'
-                  : scene.dissection
-                    ? 'Drag slider to spread · Open Orbit menu to move parts'
-                    : isTouch
-                      ? 'Tap a part to inspect · Drag to orbit · Pinch to zoom'
-                      : 'Click a part to inspect · Drag to orbit · Scroll to zoom'}
+        {!run && !detail && !scene.clip && panNote}
+        {!run && !deferExplorer && ready && !chosen && showHint && !putBack && !issue && !overlay && !scene.clip && !scene.pan && !grid && (
+          <div className="explore-hint float">
+            <span role="status">
+              {scene.dissection
+                ? scene.moveParts
+                  ? 'Drag a part to move it · Drag the background to turn'
+                  : 'Drag to turn · Use the slider to spread'
+                : 'Drag to turn · Select a part'}
             </span>
-            <button type="button" aria-label="Hide on-screen hint" title="Hide on-screen hint" onClick={() => toggleHint(false)}>
+            <button type="button" className="hint-close" aria-label="Hide on-screen hint" title="Hide on-screen hint" onClick={() => toggleHint(false)}>
               <X />
             </button>
           </div>
+        )}
+        {soloSystem === 'skeletal' && sex === 'female' && !detail && !scene.clip && (
+          <p className="scan-note">Part of the right elbow is missing from this scan.</p>
         )}
         {!run && !scene.isolate && (
           <SeparationDock
@@ -2168,7 +2204,7 @@ export default function Home() {
         {!run && !showLayers && hidden.length > 0 && (
           <button className="float restore-dock" onClick={() => setHidden([])}>
             <Undo2 />
-            {'Restore hidden'} ({hidden.length})
+            Show all ({hidden.length} hidden)
           </button>
         )}
         {run?.phase === 'learn' && !drill && (
@@ -2216,7 +2252,7 @@ export default function Home() {
       )}
       {!run && atlas && !visible.length && ready && (
         <button className="empty-stage float" onClick={() => (grid ? applyFilter(emptyFilter) : reset())}>
-          <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show default layers'}
+          <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show the whole body'}
         </button>
       )}
       {!deferExplorer && !ready && !issue && <ModelProgress progress={progress} streaming={exploring} />}
@@ -2275,6 +2311,19 @@ export default function Home() {
           history={selectionHistory.items}
           pins={compatiblePins}
           includeEar={sex === 'male' && !native && !bones}
+          filtered={native}
+          onOpenElsewhere={(next, key) => {
+            setOverlay(null);
+            if (next !== sex) changeSex(next);
+            else if (bones) switchBones(false);
+            else {
+              setPresetId('default');
+              setFilter(emptyFilter);
+              setHidden([]);
+            }
+            pendingRegion.current = undefined;
+            pendingStructure.current = key;
+          }}
           onSelect={showSearchResult}
           onQuizPins={compatiblePins.length ? () => {
             const lesson = spotterSet(catalog, compatiblePins);
@@ -2347,12 +2396,12 @@ export default function Home() {
                       ['Search', ['/', '⌘K']],
                       ['Layers', ['L']],
                       ['Cross section', ['S']],
-                      ['Focus', ['F']],
-                      ['Isolate', ['I']],
-                      ['Ghost', ['G']],
+                      ['Zoom to it', ['F']],
+                      ['See it alone', ['I']],
+                      ['Fade the rest', ['G']],
                       ['Hide', ['H']],
-                      ['Body / Systems', ['1', '2']],
-                      ['Orbit / Move', ['O', 'M']],
+                      ['Whole body / Pull apart', ['1', '2']],
+                      ['Rotate / Move', ['O', 'M']],
                       ['Undo / Redo', ['Z', 'Y']],
                       ['Fit / Reset', ['0', 'R']],
                       ['Close', ['Esc']],
@@ -2371,16 +2420,16 @@ export default function Home() {
                   {[
                     ['Search', ['/', '⌘K']],
                     ['Layers', ['L']],
-                    ['Focus', ['F']],
+                    ['Zoom to it', ['F']],
                     ['Fit view', ['0']],
-                    ['Isolate', ['I']],
-                    ['Ghost', ['G']],
+                    ['See it alone', ['I']],
+                    ['Fade the rest', ['G']],
                     ['Hide', ['H']],
                     ['Cross section', ['S']],
                     ['Pan', ['P']],
                     ['Zoom', ['+', '-']],
                     ['Layouts', ['1', '2', '3']],
-                    ['Orbit / Move', ['O', 'M']],
+                    ['Rotate / Move', ['O', 'M']],
                     ['Move scope', ['Q', 'W', 'E']],
                     ['Undo / Redo', ['Z', 'Y']],
                     ['Restore moved', ['X']],

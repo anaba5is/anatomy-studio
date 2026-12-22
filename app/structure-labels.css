@@ -37,23 +37,6 @@
   gap: 8px;
 }
 .structure-heading h2 { min-width: 0; }
-.reader .label-toggle {
-  flex: none;
-  margin-bottom: 3px;
-  padding: 0 8px;
-  gap: 4px;
-  min-height: 34px;
-  font-size: 12px;
-  font-weight: 520;
-  color: var(--body);
-  border-radius: 9px;
-  background: var(--glass-well);
-}
-.reader .label-toggle svg { width: 15px; height: 15px; }
-.reader .label-toggle:is(:hover, [aria-pressed="true"]) {
-  color: var(--teal);
-  background: var(--mint);
-}
 .anatomy-labels svg {
   width: 100%;
   height: 100%;

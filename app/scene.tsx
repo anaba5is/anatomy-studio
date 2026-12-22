@@ -341,13 +341,13 @@ function inventoryOverlay(host: HTMLElement, navigation: Navigation) {
   let active: string | undefined;
   function style(tile: HTMLDivElement, id: string) {
     const selected = tile.dataset.selected === 'yes';
-    tile.style.borderColor = selected ? 'var(--teal)' : active === id ? 'var(--line-strong)' : 'var(--line)';
+    tile.style.borderColor = selected ? 'var(--target)' : active === id ? 'var(--line-strong)' : 'var(--line)';
     tile.style.background = selected
-      ? 'color-mix(in srgb, var(--teal) 7%, transparent)'
+      ? 'color-mix(in srgb, var(--target) 7%, transparent)'
       : active === id
         ? 'color-mix(in srgb, var(--ink) 4%, transparent)'
         : 'transparent';
-    tile.style.color = selected ? 'var(--teal)' : 'var(--body)';
+    tile.style.color = selected ? 'var(--target)' : 'var(--body)';
   }
   function hover(id?: string) {
     const before = active;

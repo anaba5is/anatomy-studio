@@ -19,7 +19,7 @@
   --glass-selected: rgb(255 255 255 / 16%);
 }
 
-.studio :is(.app-header, .separation, .layer-launcher, .tools, .lab-tools, .slice-bar) {
+.studio :is(.app-header, .separation, .layer-launcher, .tools, .lab-tools) {
   background: var(--surface);
   border: 1px solid var(--glass-edge);
   border-radius: 20px;
@@ -29,14 +29,14 @@
     var(--glass-shadow);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .studio :is(.app-header, .separation, .layer-launcher, .tools, .lab-tools, .slice-bar) {
+  .studio :is(.app-header, .separation, .layer-launcher, .tools, .lab-tools) {
     background:
       linear-gradient(155deg, var(--glass-glint), transparent 32%, transparent 74%, var(--glass-glint)),
       var(--glass-base);
     -webkit-backdrop-filter: blur(24px) saturate(145%);
     backdrop-filter: blur(24px) saturate(145%);
   }
-  .studio :is(.separation, .slice-bar, .lab-tools) {
+  .studio :is(.separation, .lab-tools) {
     background-color: color-mix(in srgb, var(--glass-base), var(--ink) 4%);
     border-radius: 14px;
   }
@@ -59,7 +59,7 @@
 .studio :is(.mode-tabs, .body-picker, .top-actions, .tools) button {
   border-radius: 13px;
 }
-.studio :is(.separation, .slice-bar, .lab-tools) button,
+.studio :is(.separation, .lab-tools) button,
 .studio .layout-choice {
   border-radius: 10px;
 }
@@ -86,17 +86,27 @@
 .studio :is(.mode-tabs, .body-picker, .separation) button[aria-pressed='true'] svg {
   color: var(--accent);
 }
-/* Precision hairline track (Geist / Linear) unified across Spread, Slice, and Opacity sliders. */
+/* Segmented choices share one well and one raised pill. */
+.section-choice {
+  border-radius: 12px;
+  background: var(--glass-well);
+  box-shadow: inset 0 1px 2px var(--line), 0 1px var(--glass-glint);
+}
+.section-choice button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--glass-selected);
+  box-shadow: inset 0 1px 0 var(--glass-lip), 0 0 0 1px var(--glass-edge), 0 2px 5px var(--glass-shade);
+}
+/* Hairline track for the Spread and Opacity sliders. */
 @media (forced-colors: none) {
   .spacing input,
-  .opacity-control input,
-  .slice-range input {
+  .opacity-control input {
     appearance: none;
     -webkit-appearance: none;
     background: transparent;
     --thumb-shadow: 0 0 0 2px var(--surface), 0 1px 3px #0004;
   }
-  .spacing input, .slice-range input {
+  .spacing input {
     --track: linear-gradient(to right, color-mix(in srgb, var(--ink) 78%, transparent) var(--spread), var(--line-strong) var(--spread));
   }
   .opacity-control input {
@@ -108,14 +118,8 @@
     background: var(--track);
     border-radius: 2px;
   }
-  .slice-range input::-webkit-slider-runnable-track {
-    background: var(--track);
-    height: 2px;
-    border-radius: 2px;
-  }
   .spacing input::-webkit-slider-thumb,
-  .opacity-control input::-webkit-slider-thumb,
-  .slice-range input::-webkit-slider-thumb {
+  .opacity-control input::-webkit-slider-thumb {
     -webkit-appearance: none;
     margin-top: -5px;
     width: 12px;
@@ -127,8 +131,7 @@
   }
   .spacing input:hover::-webkit-slider-thumb,
   .spacing input:active::-webkit-slider-thumb,
-  .opacity-control input:hover::-webkit-slider-thumb,
-  .slice-range input:hover::-webkit-slider-thumb {
+  .opacity-control input:hover::-webkit-slider-thumb {
     transform: scale(1.18);
   }
   .spacing input::-moz-range-track,
@@ -137,14 +140,8 @@
     background: var(--track);
     border-radius: 2px;
   }
-  .slice-range input::-moz-range-track {
-    background: var(--track);
-    height: 2px;
-    border-radius: 2px;
-  }
   .spacing input::-moz-range-thumb,
-  .opacity-control input::-moz-range-thumb,
-  .slice-range input::-moz-range-thumb {
+  .opacity-control input::-moz-range-thumb {
     width: 12px;
     height: 12px;
     border: none;
@@ -153,23 +150,19 @@
     box-shadow: var(--thumb-shadow);
   }
   @media (pointer: coarse) {
-    .spacing input, .opacity-control input, .slice-range input { min-height: 36px; }
+    .spacing input, .opacity-control input { min-height: 36px; }
     .spacing input::-webkit-slider-runnable-track,
-    .opacity-control input::-webkit-slider-runnable-track,
-    .slice-range input::-webkit-slider-runnable-track { height: 3px; }
+    .opacity-control input::-webkit-slider-runnable-track { height: 3px; }
     .spacing input::-moz-range-track,
-    .opacity-control input::-moz-range-track,
-    .slice-range input::-moz-range-track { height: 3px; }
+    .opacity-control input::-moz-range-track { height: 3px; }
     .spacing input::-webkit-slider-thumb,
-    .opacity-control input::-webkit-slider-thumb,
-    .slice-range input::-webkit-slider-thumb {
+    .opacity-control input::-webkit-slider-thumb {
       margin-top: -7.5px;
       width: 18px;
       height: 18px;
     }
     .spacing input::-moz-range-thumb,
-    .opacity-control input::-moz-range-thumb,
-    .slice-range input::-moz-range-thumb {
+    .opacity-control input::-moz-range-thumb {
       width: 18px;
       height: 18px;
     }
@@ -250,6 +243,12 @@
 }
 .viewer-menu .tool-panel { top: calc(100% + 8px); }
 .movement-menu .tool-panel { bottom: calc(100% + 8px); }
+.studio .view-select, .studio .view-select .picker-trigger, .studio .view-select select {
+  color: var(--muted);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .studio .tool-panel :is(button, a) {
   width: 100%;
   display: flex;
@@ -280,10 +279,36 @@
 }
 .studio .top-actions .open-search:not(.link-copy) {
   min-width: 0;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  justify-content: center;
+  width: 208px;
+  height: 36px;
+  padding: 0 8px 0 11px;
+  margin-inline-end: 4px;
+  gap: 8px;
+  font-size: 12.5px;
+  background: var(--glass-well);
+  box-shadow: inset 0 1px 2px var(--line), 0 1px var(--glass-glint);
+}
+.top-actions .open-search:not(.link-copy) > svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 1050px) {
+  .studio .top-actions .open-search:not(.link-copy) { width: 164px; }
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .studio .top-actions .open-search:not(.link-copy) {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+  }
+  .top-actions .open-search:not(.link-copy) > svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 .top-actions .open-search > svg, .viewer-menu .tool-trigger svg {
   width: 20px;

@@ -1,5 +1,5 @@
 import { landmarkCases } from './landmark-practice';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   Pin,
   Bookmark,
@@ -9,8 +9,10 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Ellipsis,
   Eye,
   EyeOff,
+  Flag,
   Layers3,
   LocateFixed,
   Link2,
@@ -42,6 +44,8 @@ import { visibleIds, type Region } from './studio';
 import { buildInaccuracyUrl } from './report-issue';
 
 import type { Practical } from './practicals';
+import { plainSummary } from './plain-summaries';
+import './inspector.css';
 const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
 const RelatedStudy = lazy(() => import('./RelatedStudy'));
 const SparcView = lazy(() => import('./SparcView').then(m => ({ default: m.SparcView })));
@@ -65,6 +69,31 @@ function illustratedTopicMatch(guide: Guide, concept: Concept) {
 
 function lookupCard(name: string) {
   return medicalCard(name) ?? medicalCard(displayName(name));
+}
+
+// The panel remounts for each structure. Remember which sections the reader opens
+// or closes, so that comparing the same fact across structures takes one click each.
+const sectionChoices = new Map<string, boolean>();
+
+function Section({ id, title, open: initial = false, className = '', children }: {
+  id: string;
+  title: ReactNode;
+  open?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(() => sectionChoices.get(id) ?? initial);
+  return (
+    <details className={'inspector-section ' + className} open={open} onToggle={(event) => {
+      const next = event.currentTarget.open;
+      if (event.target !== event.currentTarget || next === open) return;
+      sectionChoices.set(id, next);
+      setOpen(next);
+    }}>
+      <summary>{title} <ChevronDown aria-hidden="true" /></summary>
+      <div className="inspector-body">{children}</div>
+    </details>
+  );
 }
 
 export function Details({
@@ -149,8 +178,11 @@ export function Details({
     }
   });
   const [revealedFacts, setRevealedFacts] = useState(false);
+  const [more, setMore] = useState(false);
+  const moreButton = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setRevealedFacts(false);
+    setMore(false);
   }, [concept]);
   const toggleSelfTest = () => {
     const next = !selfTest;
@@ -183,6 +215,14 @@ export function Details({
     pendingSelection.current = null;
   }, [concept]);
   useEffect(() => {
+    if (!more) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest('.detail-tools, .detail-more')) setMore(false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    return () => document.removeEventListener('pointerdown', outside, true);
+  }, [more]);
+  useEffect(() => {
     return () => {
       onHoverPreview?.(null);
     };
@@ -194,6 +234,10 @@ export function Details({
       : null;
     if (concept.elements.length !== 1 || concept.elements[0] !== id) pendingSelection.current = id;
     onSelect(id);
+  };
+  const closeTools = () => {
+    setMore(false);
+    moreButton.current?.querySelector('button')?.focus({ preventScroll: true });
   };
   const closeInspector = () => {
     onClose();
@@ -422,7 +466,7 @@ export function Details({
     : sourceNotice ? fitNote ?? explanationOfFit : undefined;
   const sourceDetails = (
     <details className="structure-source">
-      <summary>{sourceNotice ?? 'Source details'} <ChevronDown aria-hidden="true" /></summary>
+      <summary>{sourceNotice ?? (sources.size === 1 ? 'Source: ' + actual : sources.size + ' sources')} <ChevronDown aria-hidden="true" /></summary>
       {limitation && <div>{limitation}</div>}
       <dl className="meta-grid">
         <dt>{'Atlas reference'}</dt>
@@ -438,13 +482,6 @@ export function Details({
             <span
               className="hd-tag"
               title={`High-detail isolated mesh (${hd.hdTris.toLocaleString('en-US')} triangles vs ${hd.baseTris.toLocaleString('en-US')} whole-body)`}
-              style={{
-                marginLeft: '0.45em',
-                fontSize: '0.75em',
-                letterSpacing: '0.04em',
-                opacity: 0.62,
-                fontWeight: 500,
-              }}
             >
               HD
             </span>
@@ -456,25 +493,49 @@ export function Details({
         <a className="ref-link" href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank">
           Sources and licenses
         </a>
-        <a
-          className="ref-link"
-          href={buildInaccuracyUrl({
-            kind: 'structure',
-            body: atlas.sex,
-            model: source.dataset,
-            structureId: concept.id,
-            structureName: displayName(concept.name),
-            provenance: `${prov.label} · ${actual}`,
-            deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
-          })}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Report an inaccuracy on GitHub
-        </a>
       </div>
     </details>
   );
+  const reportUrl = buildInaccuracyUrl({
+    kind: 'structure',
+    body: atlas.sex,
+    model: source.dataset,
+    structureId: concept.id,
+    structureName: displayName(concept.name),
+    provenance: `${prov.label} · ${actual}`,
+    deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
+  });
+  const copyCard = () => {
+    const clean = (s: string) => s.replace(/\t+/g, ' ').replace(/\r?\n+/g, '<br>');
+    const front = clean(`${displayName(concept.name)}${common ? ` (${common})` : ''}`);
+    const backParts: string[] = [];
+    if (card) {
+      backParts.push(card.summary);
+      if (card.function) backParts.push(`<b>Function:</b> ${card.function}`);
+      if (card.attachments) backParts.push(`<b>Attachments:</b> ${card.attachments}`);
+      if (card.innervation) backParts.push(`<b>Innervation:</b> ${card.innervation}`);
+      if (card.bloodSupply) backParts.push(`<b>Vascular:</b> ${card.bloodSupply}`);
+    } else if (description) {
+      backParts.push(description);
+    } else {
+      backParts.push(fallbackContextLabel);
+    }
+    const back = clean(backParts.join('<br>'));
+    const link = shareUrl ?? (typeof location !== 'undefined' ? location.href : '');
+    copyAnki?.(`${front}\t${back}\t${clean(link)}`);
+  };
+  const reference = card && !illustrated.length
+    ? ([['Attachments', card.attachments], ['Nerve supply', card.innervation], ['Blood supply', card.bloodSupply]] as const)
+        .filter(([, text]) => text)
+    : [];
+  const testable = !!card && !illustrated.length && !!(card.function || reference.length);
+  const concealed = testable && selfTest && !revealedFacts;
+  // Name only what this card holds.
+  const referenceTitle = reference.length > 2 ? 'Attachments and supply'
+    : reference.map(([label], i) => (i ? label.toLowerCase() : label)).join(' and ').replace('Nerve supply and blood', 'Nerve and blood');
+  const plain = illustrated.length ? undefined : plainSummary(concept.name) ?? (parts.length === 1 ? plainSummary(first.name) : undefined);
+  // Attachments are the main fact for a muscle. For other structures they can wait.
+  const muscle = first.system === 'muscular' || first.system === 'donor-muscle';
   return (
     <aside key={concept.id} className="details panel reader" data-expanded={expanded} aria-label={'Selected structure'} onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented ||
@@ -482,6 +543,10 @@ export function Details({
           event.target instanceof HTMLSelectElement) return;
       event.preventDefault();
       event.stopPropagation();
+      if (more && event.target instanceof Element && event.target.closest('.detail-tools, .detail-more')) {
+        closeTools();
+        return;
+      }
       closeInspector();
     }}>
       <button
@@ -512,36 +577,9 @@ export function Details({
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />
-          {scene.isolate ? <strong role="status">Isolated · </strong> : scene.ghost ? <strong role="status">Ghost · </strong> : null}
+          {scene.isolate ? <strong role="status">Shown alone · </strong> : scene.ghost ? <strong role="status">Rest faded · </strong> : null}
           {syss.size === 1 ? systemName(id) : 'Anatomy'}
         </span>
-        {copyLink && <IconButton title="Copy structure link" onClick={copyLink}><Link2 /></IconButton>}
-        {copyAnki && (
-          <IconButton
-            title="Copy Anki card (TSV)"
-            onClick={() => {
-              const clean = (s: string) => s.replace(/\t+/g, ' ').replace(/\r?\n+/g, '<br>');
-              const front = clean(`${displayName(concept.name)}${common ? ` (${common})` : ''}`);
-              const backParts: string[] = [];
-              if (card) {
-                backParts.push(card.summary);
-                if (card.function) backParts.push(`<b>Function:</b> ${card.function}`);
-                if (card.attachments) backParts.push(`<b>Attachments:</b> ${card.attachments}`);
-                if (card.innervation) backParts.push(`<b>Innervation:</b> ${card.innervation}`);
-                if (card.bloodSupply) backParts.push(`<b>Vascular:</b> ${card.bloodSupply}`);
-              } else if (description) {
-                backParts.push(description);
-              } else {
-                backParts.push(fallbackContextLabel);
-              }
-              const back = clean(backParts.join('<br>'));
-              const link = shareUrl ?? (typeof location !== 'undefined' ? location.href : '');
-              copyAnki(`${front}\t${back}\t${clean(link)}`);
-            }}
-          >
-            <Copy />
-          </IconButton>
-        )}
         {(canGoBack || canGoForward) && (
           <>
             <IconButton title="Previous structure (Alt+←)" disabled={!canGoBack} onClick={() => onBack?.()}>
@@ -555,17 +593,45 @@ export function Details({
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
           {pinned ? <BookmarkCheck /> : <Bookmark />}
         </IconButton>
+        <div className="detail-more" ref={moreButton}>
+          <button type="button" className="icon-button" title="More tools" aria-label="More tools"
+            aria-expanded={more} aria-controls="detail-tools" onClick={() => setMore(!more)}>
+            <Ellipsis />
+          </button>
+        </div>
         <Close label={'Clear selection'} onClick={closeInspector} />
+      </div>
+      <div className="detail-tools-anchor">
+        {more && (
+          <div className="detail-tools" id="detail-tools" role="group" aria-label="More tools"
+            onClick={(event) => { if (event.target !== event.currentTarget) closeTools(); }}
+            onBlur={(event) => {
+              const next = event.relatedTarget;
+              if (next && !event.currentTarget.contains(next) && !moreButton.current?.contains(next)) setMore(false);
+            }}>
+            {labelControl && (
+              <button type="button" data-active={labelControl.active} onClick={labelControl.toggle}>
+                <Pin aria-hidden="true" /> {labelControl.active ? 'Unpin label' : 'Pin label'}
+              </button>
+            )}
+            {testable && (
+              <button type="button" data-active={selfTest} onClick={toggleSelfTest}>
+                {selfTest ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />} {selfTest ? 'Turn off self-test' : 'Self-test'}
+              </button>
+            )}
+            {copyLink && <button type="button" onClick={copyLink}><Link2 aria-hidden="true" /> Copy link</button>}
+            {copyAnki && (
+              <button type="button" title="Copy as tab-separated text" onClick={copyCard}><Copy aria-hidden="true" /> Copy Anki card</button>
+            )}
+            <a href={reportUrl} rel="noopener noreferrer" target="_blank" title="Opens GitHub">
+              <Flag aria-hidden="true" /> Report a problem
+            </a>
+          </div>
+        )}
       </div>
       <div className="reader-scroll">
         <div className="structure-heading">
           <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
-          {labelControl && (
-            <button className="label-toggle" aria-pressed={labelControl.active}
-              aria-label={labelControl.active ? 'Unpin label' : 'Pin label'} onClick={labelControl.toggle}>
-              <Pin aria-hidden="true" /> {labelControl.active ? 'Unpin' : 'Pin label'}
-            </button>
-          )}
         </div>
         {returnGroup ? (
           <button type="button" className="common-name parent-return"
@@ -578,11 +644,7 @@ export function Details({
             <ChevronLeft aria-hidden="true" /> {displayName(returnGroup.name)}
           </button>
         ) : common && <div className="common-name">{common}</div>}
-        {onShowPath && !illustrated.length && !isBoneHub && (
-          <Suspense fallback={null}>
-            <Pathways key={concept.id} atlas={atlas} concept={concept} onShow={onShowPath} onRestore={onRestorePath} />
-          </Suspense>
-        )}
+        {plain && <p className="plain-summary">{plain}</p>}
         {thoraxTopic && <button className="outline guide-context" onClick={()=>compareSource(thoraxTopic)}>
           Open focused teaching diagram
         </button>}
@@ -611,7 +673,7 @@ export function Details({
             </button>
           </>
         )}
-        {sourceNotice && sourceDetails}
+        {!!illustrated.length && sourceNotice && sourceDetails}
         {illustrated.length ? (
           <>
             {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || activeTopic?.id === "guide-cardiac-plexus") && (
@@ -628,7 +690,7 @@ export function Details({
                 <p>{practice.limit}</p>
                 {practicing ? <>
                   <p>{practice.question}</p>
-                  <small>Tap the model or choose a structure below. This practice is ungraded.</small>
+                  <small>Select a structure on the model or in the list below. This practice is ungraded.</small>
                   {practice.options.map(id => (
                     <button type="button" key={id} aria-pressed={scene.selected.includes(id)}
                       onClick={() => onPractice(practice.options,id)}>
@@ -668,71 +730,23 @@ export function Details({
                   : `Part of ${displayName(cardParent.name)}`}
               </span>
             )}
-            <p className="medical-summary">{card.summary}</p>
-            {(card.function || card.attachments || card.innervation || card.bloodSupply) && (
-              <div className="self-test-section">
-                <div className="self-test-bar">
-                  <button
-                    type="button"
-                    className="self-test-toggle"
-                    aria-pressed={selfTest}
-                    onClick={toggleSelfTest}
-                  >
-                    {selfTest ? <EyeOff /> : <Eye />}
-                    <span>{selfTest ? 'Self-test on' : 'Self-test'}</span>
-                  </button>
-                </div>
-                {selfTest && !revealedFacts ? (
-                  <button
-                    type="button"
-                    className="self-test-reveal"
-                    onClick={() => setRevealedFacts(true)}
-                  >
-                    <Eye />
-                    <span>Reveal details</span>
-                  </button>
-                ) : (
-                  <dl className="medical-facts">
-                    {card.function && (
-                      <div className="medical-fact">
-                        <dt>Function</dt>
-                        <dd>{card.function}</dd>
-                      </div>
-                    )}
-                    {card.attachments && (
-                      <div className="medical-fact">
-                        <dt>Attachments</dt>
-                        <dd>{card.attachments}</dd>
-                      </div>
-                    )}
-                    {card.innervation && (
-                      <div className="medical-fact">
-                        <dt>Innervation</dt>
-                        <dd>{card.innervation}</dd>
-                      </div>
-                    )}
-                    {card.bloodSupply && (
-                      <div className="medical-fact">
-                        <dt>Vascular</dt>
-                        <dd>{card.bloodSupply}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
+            {concealed ? (
+              <div className="self-test-panel">
+                <button type="button" className="self-test-reveal" onClick={() => setRevealedFacts(true)}>
+                  <Eye aria-hidden="true" />
+                  <span>Reveal details</span>
+                </button>
+                <button type="button" className="text-action" onClick={toggleSelfTest}>Turn off self-test</button>
               </div>
+            ) : card.function && (
+              <dl className="inspector-function">
+                <dt>What it does</dt>
+                <dd>{card.function}</dd>
+              </dl>
             )}
-            {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
-            {card.reading && (
-              <a className="ref-link" href={card.reading.url} target="_blank" rel="noopener noreferrer">
-                {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title}
-              </a>
-            )}
-            {card.clinical && (
-              <div className="medical-clinical">
-                <strong>Clinical</strong>
-                <p>{card.clinical}</p>
-              </div>
-            )}
+            {card.function && !concealed
+              ? <dl className="inspector-function"><dt>Description</dt><dd className="medical-summary">{card.summary}</dd></dl>
+              : <p className="medical-summary">{card.summary}</p>}
           </>
         ) : (
           <>
@@ -742,33 +756,43 @@ export function Details({
             {description && <p>{description}</p>}
           </>
         )}
-        {note && (
-          <a className="ref-link" href={note.url} rel="noopener noreferrer" target="_blank">
-            {note.url.includes('openstax') ? 'OpenStax' : 'Specimen notes'}
-          </a>
+        {!illustrated.length && sourceNotice && sourceDetails}
+        {reference.length > 0 && !concealed && (
+          <Section id={muscle ? 'muscle-reference' : 'reference'} title={referenceTitle} open={muscle}>
+            <dl className="medical-facts">
+              {reference.map(([label, text]) => (
+                <div className="medical-fact" key={label}>
+                  {reference.length > 1 && <dt>{label}</dt>}
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
         )}
-        {!isBoneHub && !illustrated.length && !concept.id.startsWith('SYS:') && atlas.sex && (
-          <Suspense fallback={null}>
-            <RelatedStudy sex={atlas.sex} ids={concept.elements} open={openLab} quiz={openQuiz} />
-          </Suspense>
+        {parts.length > 1 && !(guide && illustrated.length) && (
+          <Section id={groupText ? 'group-members' : 'members'} className="members" title={`Included structures (${parts.length})`} open={!!groupText}>
+            {parts.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  onHoverPreview?.(null);
+                  selectRelated(p.id, true);
+                }}
+                onMouseEnter={() => onHoverPreview?.([p.id])}
+                onMouseLeave={() => onHoverPreview?.(null)}
+                onFocus={() => onHoverPreview?.([p.id])}
+                onBlur={() => onHoverPreview?.(null)}
+              >
+                {displayName(p.name)}
+                <ChevronRight aria-hidden="true" />
+              </button>
+            ))}
+          </Section>
         )}
         {!illustrated.length && neighbors.length > 0 && (
-          <section
-            className="members"
-            aria-label="Spatial relations"
-            style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--line)' }}
-          >
-            <div
-              style={{
-                fontSize: '11.5px',
-                fontWeight: 500,
-                color: 'var(--muted)',
-                marginBottom: 6,
-              }}
-            >
-              Nearby in reference pose
-            </div>
-            <small className="neighbor-note"> {neighbors.some(n => n.sampled)
+          <Section id="neighbors" className="members" title="Nearby structures" open={!reference.length && !groupText && !card}>
+            <small className="neighbor-note">In the reference pose. {neighbors.some(n => n.sampled)
               ? 'Estimated from sampled surfaces and bounds before moving or slicing. Proximity does not establish contact.'
               : 'Estimated from model bounds before moving or slicing. Overlap does not establish contact.'}</small>
             {neighbors.map((n) => {
@@ -787,50 +811,43 @@ export function Details({
                   onBlur={() => onHoverPreview?.(null)}
                   className="neighbor-item"
                 >
-                  <span
-                    style={{
-                      width: 88,
-                      flexShrink: 0,
-                      fontSize: '11px',
-                      fontWeight: 500,
-                      color: 'var(--muted)',
-                    }}
-                  >
-                    {n.relation ?? n.direction}
-                  </span>
-                  <span style={{ flex: 1, textAlign: 'start' }}>
-                    {displayName(n.concept.name)}
-                  </span>
-                  <ChevronRight style={{ flexShrink: 0, opacity: 0.45 }} />
+                  <span className="neighbor-relation">{n.relation ?? n.direction}</span>
+                  <span className="neighbor-name">{displayName(n.concept.name)}</span>
+                  <ChevronRight aria-hidden="true" />
                 </button>
               );
             })}
-          </section>
+          </Section>
+        )}
+        {onShowPath && !illustrated.length && !isBoneHub && (
+          <Suspense fallback={null}>
+            <Pathways key={concept.id} atlas={atlas} concept={concept} onShow={onShowPath} onRestore={onRestorePath} />
+          </Suspense>
+        )}
+        {!illustrated.length && card?.explore && (
+          <Section id="explore" title="Try in 3D"><p>{card.explore}</p></Section>
+        )}
+        {!illustrated.length && card?.clinical && (
+          <Section id="clinical" title="Clinical notes"><p>{card.clinical}</p></Section>
+        )}
+        {!isBoneHub && !illustrated.length && !concept.id.startsWith('SYS:') && atlas.sex && (
+          <Section id="labs" className="lab-section" title="Study in a lab">
+            <Suspense fallback={null}>
+              <RelatedStudy sex={atlas.sex} ids={concept.elements} open={openLab} quiz={openQuiz} />
+            </Suspense>
+          </Section>
+        )}
+        {!illustrated.length && card?.reading && (
+          <a className="ref-link" href={card.reading.url} target="_blank" rel="noopener noreferrer">
+            {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title}
+          </a>
+        )}
+        {note && (
+          <a className="ref-link" href={note.url} rel="noopener noreferrer" target="_blank">
+            {note.url.includes('openstax') ? 'OpenStax' : 'Specimen notes'}
+          </a>
         )}
         {!sourceNotice && sourceDetails}
-        {parts.length > 1 && !(guide && illustrated.length) && (
-          <details className="members" open={groupText ? true : undefined}>
-            <summary>
-              {'Included structures'} ({parts.length}) <ChevronDown />
-            </summary>
-            {parts.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => {
-                  onHoverPreview?.(null);
-                  selectRelated(p.id, true);
-                }}
-                onMouseEnter={() => onHoverPreview?.([p.id])}
-                onMouseLeave={() => onHoverPreview?.(null)}
-                onFocus={() => onHoverPreview?.([p.id])}
-                onBlur={() => onHoverPreview?.(null)}
-              >
-                {displayName(p.name)}
-                <ChevronRight />
-              </button>
-            ))}
-          </details>
-        )}
       </div>
       <div className="detail-actions">
         {scene.dissection && !scene.isolate && (
@@ -841,39 +858,30 @@ export function Details({
             {concept.elements.some((el) => !!scene.offsets?.[el]) && (
               <button className="outline" onClick={restorePart}>
                 <Undo2 />
-                {concept.elements.length > 1
-                  ? concept.id.startsWith('SYS:')
-                    ? 'Return system'
-                    : 'Return organ'
-                  : 'Return part'}
+                Put back
               </button>
             )}
           </div>
         )}
-        <button className="primary" onClick={isolate}>
-          {scene.isolate ? <Layers3 /> : <Box />}
-          {scene.isolate
-            ? scene.explode === 1
-              ? 'Back to inventory'
-              : scene.explode
-                ? 'Back to exploded view'
-                : 'Show surrounding anatomy'
-            : 'Isolate structure'}
+        <button className="primary" onClick={isolate}
+          title={scene.isolate ? 'Bring the other structures back (I)' : 'Hide everything else (I)'}>
+          {scene.isolate ? <Undo2 aria-hidden="true" /> : <Box aria-hidden="true" />}
+          {scene.isolate ? 'Show all' : 'See it alone'}
         </button>
         <div className="actions-row">
-          <button className="outline" onClick={focus}>
-            <LocateFixed />
-            {scene.explode === 1 && !scene.isolate ? 'In body' : 'Focus'}
+          <button className="outline" onClick={focus} title="Center the view on this structure (F)">
+            <LocateFixed aria-hidden="true" />
+            {scene.explode === 1 && !scene.isolate ? 'Find in body' : 'Zoom to it'}
           </button>
           {ghost && !scene.isolate && (
-            <button className="outline" onClick={ghost} aria-pressed={!!scene.ghost} title={scene.ghost ? 'Restore surrounding anatomy (G)' : 'Fade surrounding anatomy (G)'}>
-              <Layers3 />
-              Ghost
+            <button className="outline" onClick={ghost} data-active={!!scene.ghost} title={scene.ghost ? 'Show the other structures in full (G)' : 'Fade surrounding anatomy (G)'}>
+              <Layers3 aria-hidden="true" />
+              {scene.ghost ? 'Show all' : 'Fade the rest'}
             </button>
           )}
-          <button className="outline" onClick={hide}>
-            <EyeOff />
-            {'Hide'}
+          <button className="outline" onClick={hide} title="Hide this structure (H)">
+            <EyeOff aria-hidden="true" />
+            Hide
           </button>
         </div>
       </div>
