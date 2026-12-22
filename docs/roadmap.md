@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-[Reader feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) raised two questions about the first visit. Can a student find the female model and start a naming quiz without help? Open directly into the interactive model. Keep instructions in the viewer guide and leave the first visit free of tours, prompts and overlays.
+[Reader feedback](https://www.reddit.com/r/SideProject/comments/1yp6vd9/i_built_a_free_opensource_3d_anatomy_explorer_and/) raised two questions about the first visit. Can a student find the female model and start a naming quiz without help? Open directly into the interactive model. On a first visit, one line of hints under the body introduces the basic controls. It never covers the model, and one press closes it. Keep longer instructions in the viewer guide, and keep tours and overlays out of the first visit.
 
 | Order | Work | Lead | Completion check |
 | --- | --- | --- | --- |

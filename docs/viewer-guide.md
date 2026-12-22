@@ -6,6 +6,8 @@
 
 Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. Choose **Guide** beside the model for controls and keyboard shortcuts.
 
+On a first visit, short hints under the body show the basic controls. To see them again, choose **Guide**, then **Show hints**.
+
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
 - Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, open **More layer options** and choose **CT skeleton**.

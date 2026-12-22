@@ -119,7 +119,10 @@ import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { ModelProgress, useModel, useViewReady } from './model-resource';
 import { canPairCT, initialCut } from './ct-reference';
+import { freshHints, plainVisit, type HintProgress } from './first-hints';
+import type { TurnListener } from './FirstHints';
 
+const FirstHints = lazy(() => import('./FirstHints').then((m) => ({ default: m.FirstHints })));
 const EarStudy = lazy(() => import('./EarStudy'));
 const Details = lazy(() => import('./Details'));
 const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
@@ -147,6 +150,10 @@ const compactQuery = '(max-width: 850px), (max-height: 550px)';
 const startEar = !hasPracticalParam && !initialCompare && urlParams.get('model') === 'ear';
 type Overlay = 'copy' | 'search' | 'library' | 'info' | 'ear' | null;
 const cache = new Map<string, Atlas>();
+const arrivedPlain = plainVisit(urlParams);
+const hintsSeen = readLocal('hintsSeen', false);
+// Anyone with a saved model, progress or bookmarks has been here before.
+const firstVisit = arrivedPlain && !hintsSeen && ['body', 'lessons', 'pins'].every((key) => readLocal(key, null) === null);
 
 export default function Home() {
   const [maleOnly, setMaleOnly] = useState(startMaleOnly);
@@ -190,10 +197,18 @@ export default function Home() {
   const [showHint, setShowHint] = useState(() => readLocal('controlsHint', true));
   const [infoTab, setInfoTab] = useState<'controls' | 'sources'>('controls');
   const [isTouch] = useState(() => matchMedia('(pointer: coarse)').matches);
+  const [hints, setHints] = useState<HintProgress | null>(() => showHint && firstVisit ? freshHints : null);
+  const turnListener = useRef<TurnListener | null>(null);
+  const cameraFacing = useRef<[number, number, number] | null>(null);
   const toggleHint = (next: boolean) => {
     setShowHint(next);
     writeLocal('controlsHint', next);
+    if (!next) endHints();
   };
+  function endHints() {
+    setHints(null);
+    writeLocal('hintsSeen', true);
+  }
   const openInfo = (tab: 'controls' | 'sources' = 'controls') => {
     setInfoTab(tab);
     setOverlay('info');
@@ -1647,6 +1662,8 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
   function syncCube(x: number, y: number, z: number) {
+    turnListener.current?.(x, y, z);
+    cameraFacing.current = [x, y, z];
     const { pitch, yaw } = cubeRotation(x, y, z);
     if (!cube.current) return;
     cube.current.style.transform = `rotateX(${pitch}rad) rotateY(${yaw}rad)`;
@@ -1656,6 +1673,23 @@ export default function Home() {
     Array.from(cube.current.children).forEach((face, i) => {
       if (face instanceof HTMLElement) face.style.visibility = facing[i] > 0.12 ? '' : 'hidden';
     });
+  }
+
+  // One line under the body: first-visit hints, the hint for moving parts, or
+  // the short hint on a shared link.
+  const linkedHint = !arrivedPlain && !hintsSeen && !hints;
+  const hintOn = showHint && (!!hints || linkedHint || !!scene.dissection);
+  const hintSpace = !run && !deferExplorer && ready && !putBack && !issue && !overlay && !scene.clip && !scene.pan && !grid;
+  // The hints never change the scene, so say what is in their way.
+  function startHints() {
+    setShowHint(true);
+    writeLocal('controlsHint', true);
+    setHints({ ...freshHints });
+    closeOverlay();
+    if (scene.clip) setNotice('Close the cross section to see the hints.');
+    else if (scene.dissection || grid) setNotice('Choose Whole body to see the hints.');
+    else if (room && detail) setNotice('Close the details to see the hints.');
+    else if (scene.pan) setNotice('Choose Done to see the hints.');
   }
 
   const panNote = scene.pan && !grid ? (
@@ -1785,8 +1819,8 @@ export default function Home() {
               </button>
             )}
             {!compareMode && !run && (
-              <button aria-pressed={showHint} onClick={() => toggleHint(!showHint)}>
-                <Info /> On-screen hint {showHint ? <Check /> : null}
+              <button aria-pressed={hintOn} onClick={() => hintOn ? toggleHint(false) : startHints()}>
+                <Info /> On-screen hints {hintOn ? <Check /> : null}
               </button>
             )}
             {document.fullscreenEnabled && (
@@ -2171,7 +2205,29 @@ export default function Home() {
       )}
       <div className="stage-bottom">
         {!run && !detail && !scene.clip && panNote}
-        {!run && !deferExplorer && ready && !chosen && showHint && !putBack && !issue && !overlay && !scene.clip && !scene.pan && !grid && (
+        {hints && !run && ready && (
+          <Suspense fallback={null}>
+            <FirstHints
+              progress={hints}
+              state={{
+                chosen: chosen ? `${chosen.id}:${chosen.elements.join(',')}` : undefined,
+                solo: !!soloSystem,
+                whole: !bones && !region && !guide && !scene.only,
+                listOpen: showLayers,
+                canShowAll: showLayers ? !regionTab : !detail,
+              }}
+              hidden={!hintSpace || !!scene.dissection}
+              touch={isTouch}
+              turn={turnListener}
+              facing={cameraFacing}
+              onProgress={setHints}
+              onStart={() => writeLocal('hintsSeen', true)}
+              onFinish={endHints}
+              onDismiss={() => toggleHint(false)}
+            />
+          </Suspense>
+        )}
+        {hintSpace && !chosen && showHint && (linkedHint || scene.dissection) && (
           <div className="explore-hint float">
             <span role="status">
               {scene.dissection
@@ -2364,6 +2420,12 @@ export default function Home() {
           </div>
           {infoTab === 'controls' ? (
             <div className="info-pane" role="tabpanel">
+              {!run && !compareMode && (
+                <div className="info-hints">
+                  <span>Four short hints show the basics.</span>
+                  <button type="button" className="outline" onClick={startHints}>Show hints</button>
+                </div>
+              )}
               <div className="control-rows">
                 {(isTouch
                   ? [

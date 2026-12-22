@@ -2327,6 +2327,16 @@ h2 {
   background: var(--fill);
   border: 1px solid var(--line);
 }
+/* Opens from the Guide, before the hints themselves have loaded. */
+.info-hints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--body);
+}
 .info-tabs button {
   padding: 5px 13px;
   border-radius: 7px;

@@ -1,0 +1,44 @@
+/* One line under the body. It uses full-strength text so a new visitor sees it. */
+.explore-hint.first-hint {
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 5px 3px 14px;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: normal;
+}
+.hint-line { text-wrap: balance; }
+.first-hint strong { font-weight: 600; }
+.hint-steps { display: inline-flex; gap: 4px; flex-shrink: 0; }
+.hint-steps i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.hint-steps i[data-on] { background: var(--accent); }
+.hint-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .first-hint { animation: hint-in 420ms 200ms ease-out backwards; }
+  .hint-line { animation: hint-in 260ms ease-out; }
+  .hint-steps i { transition: background-color 260ms; }
+  @keyframes hint-in { from { opacity: 0; } }
+}
+@media (max-width: 400px) {
+  .explore-hint.first-hint { gap: 8px; padding-inline-start: 12px; font-size: 12.5px; }
+}
+@media (max-width: 379px) {
+  .hint-steps { display: none; }
+  .explore-hint.first-hint { gap: 4px; padding-inline-start: 10px; }
+}
+@media (forced-colors: active) {
+  .hint-steps i { border: 1px solid CanvasText; background: Canvas; }
+  .hint-steps i[data-on] { background: CanvasText; forced-color-adjust: none; }
+}

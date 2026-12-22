@@ -5,7 +5,7 @@ Anatomy Studio is a precision scientific instrument for interactive 3D human ana
 ## Design Direction
 
 - **Precision instrument over decorative ornament:** Surfaces, controls, and marks follow the restraint of modern technical tools (Geist, Linear, Radix, Apple translucent glass, Porsche Design System).
-- **Direct entry into the 3D stage:** No splash gates, marketing overlays, or modal hurdles before the interactive canvas.
+- **Direct entry into the 3D stage:** No splash gates, marketing overlays, or modal hurdles before the interactive canvas. First-visit help is one line of hints under the body, dismissed with one press.
 - **No figurative or classical motifs:** Avoid marble busts, statues, ornate crests, heavy gradients, or loud colored callout banners.
 
 ## Before adding a viewer or study control
