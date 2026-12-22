@@ -1,6 +1,6 @@
 # Contributing to Anatomy Studio
 
-[Report a problem or suggest a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose). You can report a missing structure or a confusing lab step without writing code.
+[Report a problem or suggest a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose). You can report a missing structure or a confusing lab step without writing code. In the viewer, select a structure, open its **•••** menu and choose **Report a problem** to start an issue with the details filled in.
 
 ## Anatomy and teaching
 
@@ -32,6 +32,7 @@ Open [the local viewer](http://127.0.0.1:3016/) and reproduce the issue. Run the
 ```sh
 npm test
 npm run build
+node scripts/validate-security.mjs --built
 node scripts/validate-discovery.mjs --exhaustive
 ```
 

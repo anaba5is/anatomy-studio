@@ -4,18 +4,18 @@
 
 ## Getting started
 
-Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. The viewer guide is available from the camera controls.
+Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. Choose **Guide** beside the model for controls and keyboard shortcuts.
 
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
-- Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, then **CT skeleton** in Layers.
-- Choose **Pull apart** and drag **Spread**. **Whole body** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
-- Select a structure and choose **Pin label** beside its name to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
-- In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. For unscored practice, choose **Practice landmarks** and find each named target instead.
+- Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, open **More layer options** and choose **CT skeleton**.
+- Choose **Pull apart** and drag the slider to set the spacing. **Whole body** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
+- Select a structure, open the **•••** menu beside its name and choose **Pin label** to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
+- In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. For unscored practice, choose the **Practice** button in the lab or its block and find each landmark without the highlight.
 
 In desktop menus such as **Views**, use the arrow keys or type the start of an option, then press Enter. Escape closes the list without changing the view. Touch devices use their own selection menu.
 
-If your browser blocks clipboard access, **Copy structure link** and **Copy lesson link** open a selected address you can copy manually.
+If your browser blocks clipboard access, **Copy link** opens a selected address you can copy manually.
 
 ## 3D practice
 
@@ -43,29 +43,29 @@ Explore the [right shoulder](https://anatomystudio.org/?body=male&region=right-s
 
 The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cranial nerves III, VI and VIII](https://anatomystudio.org/?body=male&region=cranial-nerve-trunks), [face and jaw](https://anatomystudio.org/?body=male&region=facial-sensation), [left cervical and shoulder nerves](https://anatomystudio.org/?body=male&region=cervical-nerves) or [left forearm and hand](https://anatomystudio.org/?body=male&region=hand-nerves). The default fitted view includes these nerves. See [source and coverage limits](peripheral-nerves.md).
 
-Open the [male phrenic nerve diagram](https://anatomystudio.org/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anatomystudio.org/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anatomystudio.org/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
+Open the [male phrenic nerve diagram](https://anatomystudio.org/?body=male&region=guide-phrenic) or choose **Layers → More layer options → 3D diagrams**. [Ten illustrative topics](male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anatomystudio.org/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anatomystudio.org/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
 
 ## Dissect and compare
 
-Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Open search with an empty field to revisit up to three recent selections for this model. Choose **Saved** to search bookmarks. If a filter hides the result, **Search all structures** keeps the query and clears the filters. Use **All sources** to narrow the results by source. In the fitted male model, choose **Diagrams** with the search field empty to browse the guides.
+Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *collarbones*, *left lower arm* or *windpipe*. Open search with an empty field to revisit up to three recent selections for this model. Choose **Saved** to search bookmarks. If a filter hides the result, **Search all structures** keeps the query and clears the filters. Use **Filter by source** to narrow the results. In the fitted male model, choose **Diagrams** there with the search field empty to browse the guides.
 
-While the body is pulled apart, open the movement menu on the right of the bottom bar. Choose **Move system**, **Move organ** or **Move part** to set what moves together. Choose **Rotate view** to turn the body by dragging. After a move, the same menu offers undo, redo and restore. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Fade the rest** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
+While the body is pulled apart, open the movement menu on the right of the bottom bar. Choose **Move a whole system**, **Move an organ** or **Move a single part** to set what moves together. Choose **Rotate view** to turn the body by dragging. After a move, the same menu offers **Undo move**, **Redo move** and **Put back**. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Fade the rest** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
 
-Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross section, choose **Section** (S) and select Top to bottom (axial), Front to back (coronal), or Side to side (sagittal). Drag the plate in 3D, use the position track or scroll through the images. The female trunk includes CT and matching photographs of a body donated for science, from C6 through S2. Photograph labels are drafts awaiting an anatomist’s review. The scans are matched to the model by vertebral level, and the specimens and poses differ. The male reference retains paired axial thoracic and abdominal CT.
+Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross section, choose **Section** (S) and select Top to bottom (axial), Front to back (coronal), or Side to side (sagittal). Drag the plate in 3D, use the position track or scroll through the images. The female trunk includes CT and matching photographs of a body donated for science, from C6 through S2. Labels on these images are drafts awaiting an anatomist’s review. The scans are matched to the model by vertebral level, and the specimens and poses differ. The male model is paired with axial CT from T1 through L5.
 
-In **Regions**, peel back the thorax, abdomen or limbs one layer at a time. Use the paired thorax and abdomen CT views to compare levels from T2 to L5. Scroll through slices and switch between the Soft, Lung and Bone windows.
+In **Regions**, peel back the thorax, abdomen or limbs one layer at a time. Open **Section** to compare a layer with CT. Beneath the image, choose **CT**, **Lung** or **Bone** where that window is available.
 
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
 
 ## Open a structure
 
-Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anatomystudio.org/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anatomystudio.org/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance. When a related lab tests the selected structure, **Scored quiz** opens the full lab quiz in naming mode.
+Open the **•••** menu in the inspector and choose **Copy link** to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anatomystudio.org/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anatomystudio.org/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance. When a related lab tests the selected structure, **Scored quiz** opens the full lab quiz in naming mode.
 
 [Male reference quality checks](male-quality-checks.md) document corrected labels, repeated source meshes, eye fragments and foot registration.
 
 ## Inspect while moving
 
-Open the [male thorax](https://anatomystudio.org/?body=male&region=thorax&layout=explode) and drag a structure. Releasing a dragged structure selects it and opens its details. Use **Move organ** for a whole structure, **Move part** for one component or **Move system** for a layer. Use the return button to put it back.
+Open the [male thorax](https://anatomystudio.org/?body=male&region=thorax&layout=explode) and drag a structure. Releasing a dragged structure selects it. On a wide screen, an already-open details panel follows the selection. On a phone, dragging keeps the details panel closed. Use **Move an organ** for a whole structure, **Move a single part** for one component or **Move a whole system** for a layer. Choose **Put back** to return it.
 
 Use **Cmd/Ctrl + Z** to undo a drag or return. Add **Shift** to redo. A new move starts a new sequence.
 
