@@ -16,7 +16,7 @@ export function neededChunks(atlas: Atlas, state: SceneState): Set<number> {
 
 /** Each worker takes the next unrequested chunk. A shared link or search
  * can change the view mid-download, without restarting in-flight requests.
- * Study and comparison views omit the Explore state for manifest order. */
+ * Without a view, files follow manifest order. */
 export function createChunkQueue(atlas: Atlas) {
   const pending = atlas.chunks.map((_, i) => i);
   let previous: SceneState | undefined;

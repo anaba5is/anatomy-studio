@@ -1,30 +1,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { Atlas } from './anatomy';
+import type { Atlas, SceneState } from './anatomy';
 import { prepareAtlas } from './discovery';
+import { neededChunks } from './model-download';
 import { studyPackFor } from './study-pack';
-
-// Only the small progress display subscribes to every chunk. The rest of the
-// viewer needs one update when the model becomes interactive for assessments.
-function createProgress() {
-  let percent = 0;
-  const listeners = new Set<() => void>();
-  return {
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => { listeners.delete(listener); };
-    },
-    value: () => percent,
-    complete: () => percent === 100,
-    update(next: number) {
-      if (next === percent) return;
-      percent = next;
-      listeners.forEach(listener => listener());
-    },
-  };
-}
+import { createProgress, type Progress } from './view-progress';
 
 export function ModelProgress({ progress, streaming, comparison }: {
-  progress: ReturnType<typeof createProgress>;
+  progress: Progress;
   streaming?: boolean;
   comparison?: boolean;
 }) {
@@ -72,4 +54,11 @@ export function useModel(cache: Map<string, Atlas>, key: string, url: string | n
   }, [cache, key, url, reload, block]);
   const atlas = url && loaded === cache.get(key) ? loaded : null;
   return { atlas, error, setError, progress, ready: !!atlas && complete && !error };
+}
+
+/** Whether everything in this exact view has arrived. Derived while rendering,
+ * so a new question cannot inherit the previous view's completed download. */
+export function useViewReady(progress: Progress, atlas: Atlas | null, state: SceneState): boolean {
+  const needed = useMemo(() => atlas && neededChunks(atlas, state), [atlas, state]);
+  return useSyncExternalStore(progress.subscribe, () => !!needed && progress.covers(needed));
 }

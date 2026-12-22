@@ -37,6 +37,23 @@ for (const invalid of [
   ].map((item) => ({ [firstLab.id]: item })),
 ])
   assert.equal(parseProgressBackup(invalid), null, JSON.stringify(invalid));
+// A lab can lose steps or questions after a reader last opened it. Keep what
+// still applies, and never let one old record block the rest of a backup.
+const secondLab = orderedLabs[1];
+const current = { [secondLab.id]: { score: 3, total: secondLab.questions.length } };
+const count = firstLab.questions.length;
+for (const [old, kept] of [
+  [{ step: firstLab.steps.length, lastStudy: 9 }, { lastStudy: 9 }],
+  [{ step: 1, lastStudy: 9, score: count + 1, best: count + 1, total: count + 1, misses: [count], nextReview: 9 }, { step: 1, lastStudy: 9 }],
+  [{ step: firstLab.steps.length }, null],
+  [{ score: -1 }, null],
+  ['damaged', null],
+])
+  assert.deepEqual(
+    parseProgressBackup({ app: 'Anatomy-Studio', version: 1, records: { [firstLab.id]: old, ...current } }),
+    kept ? { [firstLab.id]: kept, ...current } : current,
+    JSON.stringify(old),
+  );
 const links = new Set();
 let sections = 0,
   reviews = 0,

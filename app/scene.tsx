@@ -18,6 +18,7 @@ import {
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
 import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks } from './model-download';
+import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
 import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
@@ -117,7 +118,7 @@ interface Props {
   onDraggingPart?: (dragging: boolean) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
-  onProgress: (n: number) => void;
+  onProgress: (percent: number, loaded: ReadonlySet<number>) => void;
   onError: (s: string) => void;
   onCompareMove?: (view: ComparisonPose) => void;
   compareBridge?: MutableRefObject<((view: ComparisonPose) => void) | null>;
@@ -608,7 +609,6 @@ export default function AnatomyScene(props: Props) {
       return;
     }
     let disposed = false,
-      ready = false,
       frame = 0,
       lastTime = 0,
       loaded = 0;
@@ -873,25 +873,25 @@ export default function AnatomyScene(props: Props) {
     const loadedChunks = new Set<number>();
     const takeChunk = createChunkQueue(atlas);
     let activeWorkers = 0;
-    function reportProgress() {
-      const defer = !!latest.current.progressivePicking;
-      const needed = defer ? neededChunks(atlas, latest.current.state) : null;
-      const total = needed && needed.size > 0 ? needed.size : atlas.chunks.length;
-      let done = 0;
-      if (needed && needed.size > 0) {
-        for (const ci of needed) if (loadedChunks.has(ci)) done++;
-      } else {
-        done = loadedChunks.size;
+    let viewState: SceneState | undefined;
+    let viewChunks = new Set<number>();
+    // Recompute once per view; dragging and picking read this often.
+    function viewLoad() {
+      const { state } = latest.current;
+      if (state !== viewState) {
+        viewState = state;
+        viewChunks = neededChunks(atlas, state);
       }
-      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
-      latest.current.onProgress(pct);
-      if (done >= total) ready = true;
+      return viewProgress(viewChunks, loadedChunks);
+    }
+    function reportProgress() {
+      latest.current.onProgress(viewLoad(), loadedChunks);
     }
     function pumpChunks() {
       // A failed chunk aborts the scene signal; queue no further chunks after that.
       while (activeWorkers < 3 && !disposed && !signal.aborted && latest.current.atlas === atlas) {
         const defer = !!latest.current.progressivePicking;
-        const chunk = takeChunk(defer ? latest.current.state : undefined, defer);
+        const chunk = takeChunk(latest.current.state, defer);
         if (chunk === undefined) break;
         activeWorkers++;
         void loadChunk(chunk)
@@ -911,12 +911,13 @@ export default function AnatomyScene(props: Props) {
             }
           });
       }
-      if (activeWorkers === 0 && !signal.aborted) reportProgress();
     }
     redraw.current = () => {
+      reportProgress();
       pumpChunks();
       requestDraw();
     };
+    reportProgress();
     pumpChunks();
 
     let amount = 0,
@@ -1344,7 +1345,7 @@ export default function AnatomyScene(props: Props) {
     // closer true hit, and hidden anatomy never competes for a quiz answer.
     function pick(x: number, y: number, nearby = 0, touchGrab = false): { index: number; point: T.Vector3 } | undefined {
       if (!pickableIndices.length || signal.aborted || latest.current.atlas !== atlas) return;
-      if (!ready && (!latest.current.progressivePicking || latest.current.state.hideHints)) return;
+      if (viewLoad() < 100 && (!latest.current.progressivePicking || latest.current.state.hideHints)) return;
       if (amount === 1 && collection) {
         const frame = nav.viewport;
         if (Math.abs(x - frame.x) > frame.width / 2 || Math.abs(y - frame.y) > frame.height / 2) return;

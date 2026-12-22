@@ -195,11 +195,13 @@ export function Library({
       return;
     }
     try {
-      const parsed = parseProgressBackup(JSON.parse(await file.text()));
+      const raw = JSON.parse(await file.text());
+      const parsed = parseProgressBackup(raw);
       if (!parsed) throw new Error('Invalid');
       onRestore({ ...records, ...parsed });
       const count = Object.keys(parsed).length;
-      showBackupNote(`Restored ${count} ${count === 1 ? 'record' : 'records'}`);
+      const skipped = Object.keys(raw.records ?? raw).length - count;
+      showBackupNote(`Restored ${count} ${count === 1 ? 'record' : 'records'}${skipped ? `, skipped ${skipped}` : ''}`);
     } catch {
       showBackupNote('Invalid backup file');
     }
