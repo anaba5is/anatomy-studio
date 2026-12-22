@@ -37,8 +37,44 @@ export function reviewIndex(lesson: Practical, qIndex: number) {
   return Math.min(qIndex, lesson.steps.length - 1);
 }
 
+function restoreRecord(value: Record<string, unknown>, lesson: Practical | undefined, count: number): StudyRecord | null {
+  const bounded = (v: unknown, max = Number.MAX_SAFE_INTEGER): v is number =>
+    typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= max;
+  const clean: StudyRecord = {};
+  for (const field of [
+    'score', 'best', 'total', 'step', 'round', 'attempts', 'streak', 'lastStudy', 'lastTest', 'nextReview',
+  ] as const) {
+    const v = value[field];
+    if (v === undefined) continue;
+    if (!bounded(v)) return null;
+    clean[field] = v;
+  }
+  if ('read' in value) {
+    if (typeof value.read !== 'boolean') return null;
+    clean.read = value.read;
+  }
+  if ('misses' in value) {
+    const misses = value.misses;
+    if (!Array.isArray(misses) || !misses.every((m) => bounded(m)) || new Set(misses).size !== misses.length)
+      return null;
+    clean.misses = [...misses];
+  }
+  if (clean.round != null && (lesson || clean.round >= 5)) return null;
+  if (clean.step != null && (!lesson || clean.step >= lesson.steps.length)) delete clean.step;
+  const total = clean.total ?? count;
+  if (
+    total === 0 || total > count || (clean.score ?? 0) > total || (clean.best ?? 0) > count ||
+    clean.misses?.some((m) => m >= total)
+  )
+    // The result describes a different set of questions. Ask for a new attempt.
+    for (const field of ['score', 'best', 'total', 'misses', 'attempts', 'streak', 'lastTest', 'nextReview'] as const)
+      delete clean[field];
+  return clean.score == null && clean.step == null && clean.lastStudy == null && clean.read == null ? null : clean;
+}
+
 // Validate against the installed course before replacing any local progress.
-// Older exports can be bare records or contain labs since removed.
+// Older exports can be bare records, or predate a lab's current steps and
+// questions. Restore what still applies and skip records that do not.
 export function parseProgressBackup(raw: unknown): RecordsByLesson | null {
   const object = (v: unknown): v is Record<string, unknown> =>
     !!v && typeof v === 'object' && !Array.isArray(v);
@@ -51,50 +87,10 @@ export function parseProgressBackup(raw: unknown): RecordsByLesson | null {
   for (const [key, value] of Object.entries(source)) {
     const lesson = lookup.get(key);
     if (!lesson && key !== 'mixed' && key !== 'mixed-male') continue;
-    if (!object(value)) return null;
     const count =
       lesson?.questions.length ?? orderedLabs.filter((l) => key === 'mixed' || l.sex === 'male').length;
-    const bounded = (v: unknown, max = Number.MAX_SAFE_INTEGER): v is number =>
-      typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= max;
-    const clean: StudyRecord = {};
-    for (const field of [
-      'score',
-      'best',
-      'total',
-      'step',
-      'round',
-      'attempts',
-      'streak',
-      'lastStudy',
-      'lastTest',
-      'nextReview',
-    ] as const) {
-      const v = value[field];
-      if (v === undefined) continue;
-      if (!bounded(v)) return null;
-      clean[field] = v;
-    }
-    if ('read' in value) {
-      if (typeof value.read !== 'boolean') return null;
-      clean.read = value.read;
-    }
-    if (clean.step != null && (!lesson || clean.step >= lesson.steps.length)) return null;
-    if (clean.round != null && (lesson || clean.round >= 5)) return null;
-    const total = clean.total ?? count;
-    if (total === 0 || total > count || (clean.score ?? 0) > total || (clean.best ?? 0) > count) return null;
-    if ('misses' in value) {
-      const misses = value.misses;
-      if (
-        !Array.isArray(misses) ||
-        !misses.every((m) => bounded(m, total - 1)) ||
-        new Set(misses).size !== misses.length
-      )
-        return null;
-      clean.misses = [...misses];
-    }
-    if (clean.score == null && clean.step == null && clean.lastStudy == null && clean.read == null)
-      return null;
-    next[key] = clean;
+    const record = object(value) && restoreRecord(value, lesson, count);
+    if (record) next[key] = record;
   }
   return Object.keys(next).length ? next : null;
 }

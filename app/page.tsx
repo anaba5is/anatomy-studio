@@ -117,7 +117,7 @@ import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
-import { ModelProgress, useModel } from './model-resource';
+import { ModelProgress, useModel, useViewReady } from './model-resource';
 import { canPairCT, initialCut } from './ct-reference';
 
 const EarStudy = lazy(() => import('./EarStudy'));
@@ -210,7 +210,7 @@ export default function Home() {
   const [reload, setReload] = useState(0);
   const source = bones ? boneSource : edition(body);
   const manifest = pack ? './models/study-' + body + '.json' : source.manifest;
-  const { atlas: baseAtlas, error, setError, progress, ready } = useModel(
+  const { atlas: baseAtlas, error, setError, progress } = useModel(
     cache, assetKey, deferExplorer ? null : manifest, reload, studyBlock,
   );
   // Preserve the WebGL scene when a loaded explorer opens a compatible lab.
@@ -486,6 +486,7 @@ export default function Home() {
     if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
   }, [scene, suppressed, grid, gridIds, run, activePreview, sex, drill]);
+  const ready = useViewReady(progress, atlas, sceneState) && !error;
   const contextIds = useMemo(() =>
     bodyContext && hasSkin && unit && run
       ? studyContextIds(unit, sceneState, run.phase === 'learn' || !!run.attempts[run.index])
