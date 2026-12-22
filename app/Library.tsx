@@ -1,27 +1,27 @@
 import './course.css';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import type { Practical } from './practicals';
 import {
   ArrowRight,
-  Crosshair,
   BookOpen,
+  ChevronDown,
   ChevronRight,
-  Clock3,
   Download,
   GraduationCap,
-  ListChecks,
   RotateCcw,
   Search,
   Shuffle,
   Upload,
-  Layers3,
+  ListFilter,
   Check,
+  X,
 } from 'lucide-react';
-import { landmarkDrills } from './landmark-drills';
 import type { DrillState } from './drill-state';
 import { practiceItems, practiceSession, practiceState } from './practice-round';
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
+import { dropQuiz, quizPlace, readQuiz, savedRound, startOver, type UnfinishedQuiz } from './quiz-resume';
 import {
   begin,
   beginRecall,
@@ -39,7 +39,6 @@ import {
   labNumber,
   ordinal,
   parseProgressBackup,
-  resumePoint,
 } from './curriculum';
 
 type Filter = 'all' | 'open' | 'review';
@@ -57,23 +56,61 @@ export function Library({
   onTrack: (value: boolean) => void;
   current?: string;
   records: RecordsByLesson;
-  start: (s: Session) => void;
+  start: (s: Session, typed?: boolean) => void;
   practice: (s: Session, state: DrillState) => void;
   onClose: () => void;
   onRestore?: (records: RecordsByLesson) => void;
 }) {
-  const initial = chapterFor(current) ? current! : resumePoint(records, maleOnly);
+  const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
+  const mixedKey = maleOnly ? 'mixed-male' : 'mixed';
+  const allMissed = missedReviewSet(path, records);
+  const quizzes = useMemo(() => {
+    const labs = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
+    const missed = missedReviewSet(labs, records);
+    return {
+      labs: new Map(labs.flatMap((l) => {
+        const quiz = readQuiz(l);
+        return quiz ? [[l.id, quiz] as const] : [];
+      })),
+      course: readQuiz(mixedSet(labs, savedRound(mixedKey))),
+      missed: missed && readQuiz(missed),
+    };
+  }, [maleOnly, mixedKey, records]);
+  const resume = (quiz: UnfinishedQuiz) => start(quiz.session, quiz.typed);
+  const restart = (quiz: UnfinishedQuiz) => {
+    dropQuiz(quiz.session.lesson);
+    start(startOver(quiz.session), quiz.typed);
+  };
+  // Return to whatever the learner left most recently, wherever it sits in the course.
+  const leftAt = (l: Practical) => Math.max(quizzes.labs.get(l.id)?.at ?? 0, records[l.id]?.lastStudy ?? 0);
+  const unfinished = path
+    .filter((l) => quizzes.labs.has(l.id) || (records[l.id]?.score == null && (records[l.id]?.read || !!records[l.id]?.step)))
+    .sort((a, b) => leftAt(b) - leftAt(a))[0];
+  const latest = path
+    .filter((l) => records[l.id]?.score != null)
+    .sort((a, b) => (records[b.id].lastTest ?? 0) - (records[a.id].lastTest ?? 0))[0];
+  const untested = (labs: Practical[]) => labs.find((l) => records[l.id]?.score == null);
+  const following = untested(path.slice(path.indexOf(latest) + 1)) ?? untested(path);
+  const upNext = unfinished ?? following ?? path.find((l) => isDueForReview(records[l.id]));
+  // A new block opens on its reading. Anything already begun opens on the lab.
+  const block0 = upNext && chapterFor(upNext.id);
+  const initial = chapterFor(current)
+    ? current!
+    : upNext && upNext === following && upNext !== unfinished && block0?.labs[0] === upNext
+      ? block0.id
+      : (upNext?.id ?? chapters[0].id);
   const [selected, setSelected] = useState(initial);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [small, setSmall] = useState(() => !!current && !!chapterFor(current));
+  const [showBackup, setShowBackup] = useState(false);
   const [backupNote, setBackupNote] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const back = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
   const completed = path.filter((u) => records[u.id]?.score != null);
   const due = path.filter((u) => isDueForReview(records[u.id]));
   const needle = query.toLowerCase().trim();
@@ -109,32 +146,51 @@ export function Library({
   const lead = lab ?? shown?.labs[0];
   const roundScope = lab ? 'lab' : 'block';
   const round = lead ? practiceItems(lead, roundScope, maleOnly) : [];
-  const landmarkLink = round.length > 1 && (
-    <button className="practice-round" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
-      <Crosshair aria-hidden="true" /> Practice {round.length} landmarks
-    </button>
-  );
   const status = records[lead?.id ?? ''] ?? {};
   const results = records[maleOnly ? 'mixed-male' : 'mixed'];
   const mixedReview = cumulativeRetry(path, results);
   const retryMixed = filter === 'review' && !needle ? mixedReview : null;
-  const allMissed = missedReviewSet(path, records);
-  const startAt = status.read ? 0 : (status.step ?? 0);
   const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
-  const quizLab = lab ?? nextLab;
-  const practiceLink = (
-    <div className="practice-options">
-      {landmarkLink}
-      {(!lab || status.score == null) && quizLab?.questions.some((q) => q.correctIds?.length) && (
-        <button
-          className="practice-round"
-          title={`Scored quiz · ${quizLab.title}. Type the names of highlighted structures.`}
-          onClick={() => start(beginRecall(quizLab, records[quizLab.id] ?? {}))}
-        >
-          {lab ? 'Name highlighted structures' : `Lab ${labNumber(quizLab.id)}`} · Scored quiz
-        </button>
-      )}
-    </div>
+  // One recommended action per lab: finish the steps, then the quiz, then anything missed.
+  const nextFor = (l: Practical) => {
+    const r = records[l.id] ?? {};
+    const questions = `${l.questions.length} questions, scored`;
+    const quiz = quizzes.labs.get(l.id);
+    if (quiz)
+      return {
+        kicker: 'Quiz not finished',
+        label: `Resume quiz, ${quizPlace(quiz)}`,
+        hint: 'Your answers so far are kept.',
+        run: () => resume(quiz),
+      };
+    if (r.score != null) {
+      return r.misses?.length
+        ? {
+            kicker: 'Retry',
+            label: `Retry ${r.misses.length} missed`,
+            hint: `Last score ${r.score} of ${l.questions.length}`,
+            run: () => start(begin(l, 'quiz', 0, r.misses)),
+          }
+        : { kicker: 'Review', label: 'Retake quiz', hint: questions, run: () => start(beginRecall(l, r)) };
+    }
+    if (r.read)
+      return { kicker: 'Lab done, quiz next', label: 'Take the quiz', hint: questions, run: () => start(begin(l, 'quiz')) };
+    const step = r.step ?? 0;
+    return {
+      kicker: step ? 'Continue' : Object.keys(records).length ? 'Next lab' : 'Start here',
+      label: step ? `Resume at step ${step + 1}` : `Start lab ${labNumber(l.id)}`,
+      hint: `${l.steps.length} guided steps in 3D, about ${l.minutes} min, then a ${l.questions.length}-question quiz`,
+      run: () => start(begin(l, 'learn', step)),
+    };
+  };
+  const paneLab = lab ?? nextLab;
+  const labQuiz = lab && quizzes.labs.get(lab.id);
+  const upNextAction = upNext && nextFor(upNext);
+  const paneAction = paneLab && nextFor(paneLab);
+  const practiceButton = round.length > 0 && (
+    <button className="mode-action" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
+      Practice {round.length} {round.length === 1 ? 'landmark' : 'landmarks'}
+    </button>
   );
   const choose = (key: string) => {
     setSelected(key);
@@ -211,7 +267,7 @@ export function Library({
       <div className="course-bar">
         <div className="course-brand">
           <BrandMark size={22} />
-          <strong>Gross anatomy</strong>
+          <strong tabIndex={-1} data-autofocus>Gross anatomy</strong>
           <span>
             {chapters.length} blocks · {path.length} labs · {path.reduce((n, l) => n + l.questions.length, 0)}{' '}
             questions
@@ -219,7 +275,7 @@ export function Library({
         </div>
         <div className="course-status">
           <span>
-            {completed.length} / {path.length} tested
+            {completed.length} of {path.length} labs tested
           </span>
         </div>
         <Close onClick={onClose} />
@@ -235,9 +291,36 @@ export function Library({
               placeholder="Find a system or topic"
               aria-label="Search curriculum"
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                const first = choices[0]?.labs[0];
+                if (e.key !== 'Enter' || !needle || !first) return;
+                e.preventDefault();
+                choose(lab?.id ?? first.id);
+                // The result is already on screen beside the list. On phones it opens first.
+                title.current?.focus();
+                requestAnimationFrame(() => title.current?.focus());
+              }}
             />
           </label>
-          <div className="track-select">
+          {due.length > 0 && (
+            <button
+              className="course-due"
+              aria-pressed={filter === 'review'}
+              onClick={() => setFilter(filter === 'review' ? 'all' : 'review')}
+            >
+              {due.length} {due.length === 1 ? 'lab' : 'labs'} due for review
+              <span>{filter === 'review' ? 'Show all' : 'Show'}</span>
+            </button>
+          )}
+          <details className="course-filter">
+          <summary>
+            <ListFilter />
+            <span>
+              Filter <small>{[maleOnly ? 'Male labs' : 'All labs', filter === 'open' && 'Not tested', filter === 'review' && 'Due for review'].filter(Boolean).join(' · ')}</small>
+            </span>
+            <ChevronDown />
+          </summary>
+          <div className="track-select" role="group" aria-label="Model">
             <button aria-pressed={!maleOnly} onClick={() => onTrack(false)}>
               All labs
             </button>
@@ -245,12 +328,12 @@ export function Library({
               Male labs
             </button>
           </div>
-          <div className="course-filters">
+          <div className="course-filters" role="group" aria-label="Progress">
             {(
               [
-                ['all', 'Course', chapters.length],
-                ['open', 'Untested', path.length - completed.length],
-                ['review', 'Review', due.length + (mixedReview ? 1 : 0)],
+                ['all', 'Any progress', path.length],
+                ['open', 'Not tested', path.length - completed.length],
+                ['review', 'Due', due.length + (mixedReview ? 1 : 0)],
               ] as const
             ).map(([id, label, count]) => (
               <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -258,6 +341,7 @@ export function Library({
               </button>
             ))}
           </div>
+          </details>
           <div className="course-search-status" role="status" aria-live="polite">
             {needle && matchCount > 0 && `${matchCount} ${matchCount === 1 ? 'lab' : 'labs'} shown`}
           </div>
@@ -301,7 +385,15 @@ export function Library({
                         <img alt="" src={`./plates/${u.id}.png`} />
                         <span>
                           <small>
-                            Lab {labNumber(u.id)} · {u.sex === 'male' ? 'Male' : 'Female'} · {u.minutes} min
+                            Lab {labNumber(u.id)}
+                            {!maleOnly && (u.sex === 'male' ? ' · Male' : ' · Female')} ·{' '}
+                            {quizzes.labs.has(u.id)
+                              ? `Quiz ${quizPlace(quizzes.labs.get(u.id)!)}`
+                              : r?.score == null && r?.read
+                              ? 'Quiz next'
+                              : r?.score == null && r?.step
+                                ? `Step ${r.step + 1} of ${u.steps.length}`
+                                : `${u.minutes} min`}
                           </small>
                           {u.title}
                         </span>
@@ -327,7 +419,7 @@ export function Library({
                     ? 'No matching lessons.'
                     : filter === 'review'
                       ? retryMixed
-                        ? 'Only the cumulative review remains.'
+                        ? 'Only missed course quiz questions remain.'
                         : 'No labs due for review.'
                       : 'Every lab has been tested.'}
                 </p>
@@ -345,31 +437,55 @@ export function Library({
             )}
           </div>
           {allMissed && (
-            <button className="mixed-launch" onClick={() => start(begin(allMissed, 'quiz'))}>
+            <div className="launch-row">
+            <button className="mixed-launch" onClick={() => quizzes.missed ? resume(quizzes.missed) : start(begin(allMissed, 'quiz'))}>
               <RotateCcw />
               <span>
-                Review all missed
-                <small>{allMissed.questions.length} missed across labs</small>
+                {quizzes.missed ? 'Resume missed questions' : 'Retry all missed'}
+                <small>{quizzes.missed ? quizPlace(quizzes.missed).replace('q', 'Q') : <>{allMissed.questions.length} {allMissed.questions.length === 1 ? 'question' : 'questions'} from lab quizzes</>}</small>
               </span>
               <ArrowRight />
             </button>
+            {quizzes.missed && (
+              <button className="start-over" aria-label="Start over: missed questions" onClick={() => restart(quizzes.missed!)}>Start over</button>
+            )}
+            </div>
           )}
-          <button className="mixed-launch" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
+          <div className="launch-row">
+          <button className="mixed-launch" onClick={quizzes.course ? () => resume(quizzes.course!) : retryMixed ? () => start(retryMixed) : openMixed}>
             {retryMixed ? <RotateCcw /> : <Shuffle />}
             <span>
-              Cumulative practical
+              {quizzes.course ? 'Resume course quiz' : 'Course quiz'}
               <small>
-                {retryMixed
+                {quizzes.course
+                  ? quizPlace(quizzes.course).replace('q', 'Q')
+                  : retryMixed
                   ? 'Retry ' + retryMixed.order.length + ' missed'
                   : results?.score != null && results?.total === path.length
-                    ? `Last score ${results.score}/${path.length} · New round`
-                    : 'One question from every lab'}
+                    ? `Last score ${results.score} of ${path.length} · New round`
+                    : 'One question per lab, scored'}
               </small>
             </span>
             <ArrowRight />
           </button>
+          {quizzes.course && (
+            <button className="start-over" aria-label="Start over: course quiz" onClick={() => restart(quizzes.course!)}>Start over</button>
+          )}
+          </div>
+          {upNext && upNextAction && (
+            <div className={`course-start${paneLab === upNext ? ' in-pane' : ''}`}>
+              <span>
+                <small>{upNextAction.kicker}</small>
+                <strong>{upNext.title}</strong>
+                <small>{upNextAction.hint}</small>
+              </span>
+              <button className={paneLab === upNext ? 'primary' : 'primary browse'} onClick={upNextAction.run}>
+                {upNextAction.label} <ArrowRight />
+              </button>
+            </div>
+          )}
         </aside>
-        {block && lead && nextLab ? (
+        {block && lead && paneLab && paneAction ? (
           <section className="unit" aria-label="Lesson overview">
             <button className="back-to-course" ref={back} onClick={() => {
               setSmall(false);
@@ -396,45 +512,54 @@ export function Library({
                       Block {ordinal(block.index)} · {block.title}
                       <ChevronRight />
                     </button>
-                    <h2>{lab.title}</h2>
+                    <h2 ref={title} tabIndex={-1}>{lab.title}</h2>
                     <p>{lab.summary}</p>
-                    {practiceLink}
-                    <div className="objectives">
-                      {lab.objectives.map((o) => (
-                        <div key={o}>
-                          <Check />
-                          {o}
+                    <dl className="study-modes">
+                      <div>
+                        <dt>Lab</dt>
+                        <dd>{lab.steps.length} guided steps on the 3D model, about {lab.minutes} min.</dd>
+                      </div>
+                      {practiceButton && (
+                        <div>
+                          <dt>Practice</dt>
+                          <dd>
+                            Not scored. Find landmarks without the highlight.
+                            {practiceButton}
+                          </dd>
                         </div>
+                      )}
+                      <div>
+                        <dt>Quiz</dt>
+                        <dd>
+                          {lab.questions.length} questions, scored. Missed questions come back for review.
+                          {!labQuiz && status.score == null && lab.questions.some((q) => q.correctIds?.length) && (
+                            <button className="mode-action" onClick={() => start(beginRecall(lab, status))}>
+                              Quiz by typing names
+                            </button>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                    <h3 className="lab-route">Steps</h3>
+                    <ol className="step-links">
+                      {lab.steps.map((s, i) => (
+                        <li key={s.title}>
+                          <button onClick={() => start(begin(lab, 'learn', i))}>
+                            <span>{i + 1}</span>
+                            {s.title}
+                          </button>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
+                    <h3 className="lab-route">What you will learn</h3>
+                    <ul className="objectives">
+                      {lab.objectives.map((o) => (
+                        <li key={o}>{o}</li>
+                      ))}
+                    </ul>
                     <div className="case-scenario">
                       <strong>Clinical question</strong>
                       <p>{connections[lab.id]}</p>
-                    </div>
-                    <h3 className="lab-route">Dissection sequence</h3>
-                    <ol className="step-links">
-                      {lab.steps.map((s, i) => {
-                        const drill = landmarkDrills.find(d => d.labId === lab.id && d.step === i + 1);
-                        return (
-                          <li key={s.title}>
-                            <button onClick={() => start(begin(lab, 'learn', i))}>
-                              <span>{ordinal(i)}</span>
-                              {s.title}
-                            </button>
-                            {drill && (
-                              <button className="step-practice" aria-label={`Practice in 3D, step ${i + 1}: ${s.title}`}
-                                onClick={() => practice(begin(lab, 'learn', i), practiceState(drill, 'step'))}>
-                                Practice
-                              </button>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                    <div className="unit-meta">
-                      <Clock3 />
-                      {lab.minutes} min <ListChecks />
-                      {lab.questions.length} questions
                     </div>
                     <References sources={lab.sources} />
                   </div>
@@ -453,9 +578,8 @@ export function Library({
                         )}{' '}
                         min read
                       </div>
-                      <h2>{block.title}</h2>
+                      <h2 ref={title} tabIndex={-1}>{block.title}</h2>
                       <p>{block.summary}</p>
-                      {practiceLink}
                     </div>
                     <img alt="" src={`./plates/${lead.id}.png`} />
                   </div>
@@ -468,13 +592,19 @@ export function Library({
                   ))}
                   <References sources={block.sources} />
                   <div className="block-practice">
-                    <h3>Apply it in 3D</h3>
+                    <h3>Labs in this block</h3>
                     {shown?.labs.map((u) => (
                       <button key={u.id} onClick={() => choose(u.id)}>
-                        <Layers3 />
-                        {u.title}
+                        Lab {labNumber(u.id)} · {u.title}
+                        <ChevronRight />
                       </button>
                     ))}
+                    {practiceButton && (
+                      <p className="block-practice-note">
+                        Practice is not scored. Find this block’s landmarks without the highlight.
+                        {practiceButton}
+                      </p>
+                    )}
                   </div>
                   {chapters[block.index + 1] && (
                     <button className="next-reading" onClick={() => choose(chapters[block.index + 1].id)}>
@@ -486,69 +616,57 @@ export function Library({
               )}
             </div>
             <div className="unit-actions">
-              {lab ? (
-                <>
-                  {status.score != null && (
-                    <div className="unit-score">
-                      <span>
-                        Last score{' '}
-                        <b>
-                          {status.score}/{lab.questions.length}
-                        </b>{' '}
-                        · Best {status.best ?? status.score}/{lab.questions.length}
-                      </span>
-                      {!!status.misses?.length && (
-                        <button onClick={() => start(begin(lab, 'quiz', 0, status.misses))}>
-                          <RotateCcw /> Retry {status.misses.length} missed
-                        </button>
-                      )}
-                    </div>
+              <div className={`next-action${labQuiz ? ' has-quiz' : ''}`}>
+                <span>
+                  <small>{lab && !labQuiz && status.score != null ? 'Your scores' : paneAction.kicker}</small>
+                  {lab && !labQuiz && status.score != null ? (
+                    <strong>
+                      Last {status.score} of {lab.questions.length} · Best {status.best ?? status.score} of{' '}
+                      {lab.questions.length}
+                    </strong>
+                  ) : (
+                    <>
+                      {!lab && <strong>{paneLab.title}</strong>}
+                      <small>{paneAction.hint}</small>
+                    </>
                   )}
-                  <div>
-                    <button className="primary" onClick={() => start(begin(lab, 'learn', startAt))}>
-                      {startAt > 0
-                        ? 'Resume at step ' + (startAt + 1)
-                        : status.read
-                          ? 'Revisit lab'
-                          : 'Start lab'}
-                      <ArrowRight />
+                </span>
+                <div>
+                  {labQuiz && (
+                    <button className="outline" onClick={() => restart(labQuiz)}>
+                      Start over
                     </button>
-                    {startAt > 0 && (
-                      <button
-                        title="Restart lab"
-                        aria-label="Restart lab"
-                        className="outline"
-                        onClick={() => start(begin(lab))}
-                      >
-                        <RotateCcw />
-                      </button>
-                    )}
-                    <button className="outline"
-                      title={status.score != null ? 'Review all five questions in a new order. Name highlighted structures from a different angle.' : undefined}
-                      onClick={() => start(status.score != null ? beginRecall(lab, status) : begin(lab, 'quiz'))}>
-                      {status.score != null ? 'Recall from new angles' : 'Test yourself'}
+                  )}
+                  {lab && !labQuiz && status.score == null && !!status.step && !status.read && (
+                    <button title="Restart lab" aria-label="Restart lab" className="outline" onClick={() => start(begin(lab))}>
+                      <RotateCcw />
                     </button>
-                  </div>
-                </>
-              ) : (
-                <div className="reading-actions">
-                  <span>
-                    <small>Next in this block</small>
-                    {nextLab.title}
-                  </span>
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      start(
-                        begin(nextLab, 'learn', records[nextLab.id]?.read ? 0 : records[nextLab.id]?.step),
-                      )
-                    }
-                  >
-                    Open lab {labNumber(nextLab.id)}
+                  )}
+                  {lab && (labQuiz || status.score != null || status.read) && (
+                    <button className="outline" onClick={() => start(begin(lab, 'learn', status.read ? 0 : status.step))}>
+                      {labQuiz && !status.read ? 'Open lab' : 'Revisit lab'}
+                    </button>
+                  )}
+                  {lab && !labQuiz && status.score == null && !status.read && (
+                    <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
+                      Skip to quiz
+                    </button>
+                  )}
+                  {lab && !labQuiz && status.score != null && !!status.misses?.length && (
+                    <button
+                      className="outline"
+                      title="All questions in a new order. You name the highlighted structures."
+                      onClick={() => start(beginRecall(lab, status))}
+                    >
+                      Retake quiz
+                    </button>
+                  )}
+                  <button className="primary" onClick={paneAction.run}>
+                    {paneAction.label}
                     <ArrowRight />
                   </button>
                 </div>
-              )}
+              </div>
             </div>
           </section>
         ) : (
@@ -556,13 +674,13 @@ export function Library({
             <GraduationCap />
             <h2>
               {retryMixed
-                ? 'Cumulative review'
+                ? 'Missed course quiz questions'
                 : filter === 'review' && !query
-                  ? 'All caught up'
-                  : 'Explore the curriculum'}
+                  ? 'Nothing due for review'
+                  : 'No labs to show'}
             </h2>
             <button className="outline" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
-              {retryMixed ? 'Retry ' + retryMixed.order.length + ' missed' : 'Try a cumulative practical'}
+              {retryMixed ? 'Retry ' + retryMixed.order.length + ' missed' : 'Start the course quiz'}
             </button>
           </div>
         )}
@@ -577,7 +695,7 @@ export function Library({
             Course map
           </a>
           <span>Not faculty-reviewed.</span>
-          <span>Progress stays in this browser.</span>
+          <span>Progress is saved in this browser only.</span>
         </span>
         <span className="course-backup">
           {backupNote && (
@@ -585,11 +703,17 @@ export function Library({
               {backupNote}
             </em>
           )}
-          <button type="button" onClick={exportProgress} title="Download study progress as JSON">
-            <Download />
-            Backup
+          <button type="button" aria-expanded={showBackup} onClick={() => setShowBackup(!showBackup)}>
+            Back up progress
+            {showBackup ? <X /> : <ChevronDown />}
           </button>
-          {onRestore && (
+          {showBackup && (
+            <button type="button" onClick={exportProgress} title="Download study progress as JSON">
+              <Download />
+              Download
+            </button>
+          )}
+          {onRestore && showBackup && (
             <>
               <button
                 type="button"

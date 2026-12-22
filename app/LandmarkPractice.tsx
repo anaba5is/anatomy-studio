@@ -93,21 +93,21 @@ export function LandmarkPractice({
             className="drill-context"
             disabled={!ready}
             onClick={toggleContext}
-            aria-label="Body context"
+            aria-label="Body outline"
             aria-pressed={bodyContext}
             title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
           >
             <User size={16} />
-            <span>Context</span>
+            <span>Outline</span>
           </button>
         )}
         <button className="back-link" disabled={!ready} onClick={reset}>
-          <RotateCcw /> Refocus
+          <RotateCcw /> Reset view
         </button>
       </header>
       <div className="reader-scroll" ref={reader}>
         <span className="category">
-          {state.retryItems ? 'Retry' : 'Practice'}{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Unscored
+          {state.retryItems ? 'Retry' : 'Practice'}{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Not scored
         </span>
         {sequenceSpansSteps && (
           <span className="drill-reference">
@@ -125,6 +125,7 @@ export function LandmarkPractice({
         <h2 ref={heading} tabIndex={-1}>
           {item.prompt}
         </h2>
+        {!result && <p className="drill-how">Select it on the 3D model, or choose its name below.</p>}
         {!result && (
           <form
             className="drill-picker"
@@ -142,7 +143,7 @@ export function LandmarkPractice({
               onEscape={() => change(null)}
               onChange={setChoice}
               options={[
-                { value: '', label: 'Choose from list' },
+                { value: '', label: 'Choose a structure' },
                 ...[...labels.keys()].sort().map(label => ({ value: label, label })),
               ]}
             />

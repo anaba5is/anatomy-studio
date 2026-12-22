@@ -155,7 +155,7 @@ export function mixedSet(units: Practical[], round = 0): LessonSet {
   const modules = rotated.sort((a, b) => a.sex.localeCompare(b.sex));
   return {
     id: 'mixed',
-    title: 'Cumulative practical',
+    title: 'Course quiz',
     summary: 'One question from each unit',
     minutes: 12,
     region: 'All regions',
@@ -245,7 +245,7 @@ export function missedReviewSet(
   pairs.sort((a, b) => a.unit.sex.localeCompare(b.unit.sex));
   return {
     id: 'missed-review',
-    title: 'Review all missed',
+    title: 'Retry all missed',
     summary: `${pairs.length} missed question${pairs.length === 1 ? '' : 's'} across labs`,
     minutes: Math.max(2, Math.ceil(pairs.length * 0.75)),
     region: 'Review',

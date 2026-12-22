@@ -1213,7 +1213,7 @@ export default function Home() {
     }
     history.replaceState(null, '', url);
   };
-  const transition = (next: Session, save = true, practice: DrillState | null = null) => {
+  const transition = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
     setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, ready));
@@ -1226,13 +1226,18 @@ export default function Home() {
     setCopied(false);
     const { lesson, phase } = next;
     const enteringRecall = next.recallRound != null && run?.recallRound !== next.recallRound;
-    const useRecall = enteringRecall || (recallMode && !(run?.recallRound && !next.recallRound));
+    // Retrying missed questions keeps the answer mode. A resumed quiz supplies its own.
+    const retrying = next.retry && run?.lesson.id === lesson.id;
+    const useRecall = typed ??
+      (enteringRecall || (recallMode && (retrying || !(run?.recallRound && !next.recallRound))));
     setLink(next, practice, useRecall);
     if (useRecall !== recallMode) setRecallMode(useRecall);
     if (phase !== 'results') {
       const base = lessonScene(next, scene.reset + 1, { recallMode: useRecall, randomizeAngle: true });
       const keepWide = scene.studyWide && phase === 'learn' && run?.lesson.id === lesson.id && !practice;
-      setScene(keepWide ? frameWider(base, lesson.steps[next.index]) : base);
+      if (phase === 'quiz' && next.attempts[next.index])
+        setScene({ ...base, selected: lesson.questions[next.order[next.index]].correctIds ?? [], monochrome: false });
+      else setScene(keepWide ? frameWider(base, lesson.steps[next.index]) : base);
     }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
@@ -2035,7 +2040,7 @@ export default function Home() {
             drill={drill}
             changeDrill={changeDrill}
             pickDrill={selectPart}
-            transition={transition}
+            transition={(next, typed) => transition(next, true, null, typed)}
             answer={grade}
             ready={ready && valid}
             onClose={leaveStudy}
@@ -2241,7 +2246,7 @@ export default function Home() {
           <Library
             current={courseSelection}
             records={records}
-            start={transition}
+            start={(next, typed) => transition(next, true, null, typed)}
             practice={(session, state) => transition(session, false, state)}
             onClose={closeOverlay}
             maleOnly={maleOnly}

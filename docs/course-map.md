@@ -1,14 +1,14 @@
 # Regional gross anatomy course map
 
-Open a lab and select **Name highlighted structures · Scored quiz** to start before completing the reading. Type the name of the highlighted structure. Some labs also include multiple-choice questions. From a block overview, the scored quiz opens the lab numbered on the button. Scores use the same history as the lab practical. After a scored attempt, choose **Recall from new angles** to repeat the quiz. **Copy link** starts a fresh lab quiz in the selected answer mode. Answers and scores stay in your browser.
+Open a lab and select **Quiz by typing names** to start before completing the reading. Type the name of the highlighted structure. Some labs also include multiple-choice questions. From a block overview, the scored quiz opens the lab numbered on the button. Scores use the same history as the lab practical. After a scored attempt, choose **Recall from new angles** to repeat the quiz. **Copy link** starts a fresh lab quiz in the selected answer mode. Answers and scores stay in your browser.
 
 In Explore, the inspector offers a scored quiz when a related lab uses a selected mesh as an answer. For example, select the right kidney on the male model and scroll to **Study in a lab**. The quiz covers the full lab. Opening it leaves the saved reading position intact.
 
 Explore labels clear when you enter a lab. Moving a structure during a guided lesson identifies the target in the study panel. In Explore, tapping or completing a drag selects the structure. A quiz waits for its complete model before accepting answers.
 
-Saved spotters use the selected model and keep their original structure IDs when shared. Review all missed removes correct responses from each source lab’s missed list while preserving scores and reading progress.
+Saved spotters use the selected model and keep their original structure IDs when shared. Retry all missed removes correct responses from each source lab’s missed list while preserving scores and reading progress.
 
-Course styles load with the first course or study view. Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
+Course styles load with the first course or study view. Study downloads are grouped by block. Shared meshes are stored once. The course quiz uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 
 **Body context** is on by default. Faint outlines show the body and nearby structures during guided steps and practice. Zoom out or rotate the model to see the surrounding anatomy. The outlines cannot be selected. While a practical question is unanswered, only the body contour is added. Use the person icon to hide or restore the outlines. Your browser remembers this setting independently of your scores.
 
@@ -120,7 +120,7 @@ Both references separate the left apical and posterior surfaces and the left med
 
 ## Check what transfers
 
-Try the [cumulative practical](https://anatomystudio.org/?practical=mixed&quiz=1&track=all) after a break. For any missed question, write down the landmark that would distinguish the correct answer from your choice. Return to the relevant lab, rotate the model and make the distinction again. A score measures this question set only.
+Try the [course quiz](https://anatomystudio.org/?practical=mixed&quiz=1&track=all) after a break. For any missed question, write down the landmark that would distinguish the correct answer from your choice. Return to the relevant lab, rotate the model and make the distinction again. A score measures this question set only.
 
 For a different view of the same anatomy, use [Michigan Medicine’s practice practicals](https://sites.google.com/a/umich.edu/bluelink/resources/practice-practicals). These external resources may include real donor images. For microscopic structure use [Michigan Histology](https://histology.medicine.umich.edu/). For development start with [OpenStax on embryonic development](https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development). For additional nervous system anatomy use [UTHealth Houston’s Neuroanatomy Online](https://nba.uth.tmc.edu/neuroanatomy/).
 

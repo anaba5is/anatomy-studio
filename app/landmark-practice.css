@@ -3,7 +3,7 @@
   align-items: center;
   gap: 5px;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -13,7 +13,7 @@
   gap: 5px;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.4;
 }
 
@@ -36,11 +36,19 @@
 }
 
 /* Keep focus visible without making a read-only prompt look like an input. */
-.study.drill .reader-scroll h2:focus-visible,
+.study .reader-scroll h2:focus-visible,
 .study.drill .drill-feedback:focus-visible {
+  position: relative;
   outline: none;
-  box-shadow: -3px 0 var(--teal);
-  outline-offset: 2px;
+}
+.study .reader-scroll h2:focus-visible::before,
+.study.drill .drill-feedback:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px -11px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ink);
 }
 .study.drill .drill-reference { margin-bottom: 9px; }
 
