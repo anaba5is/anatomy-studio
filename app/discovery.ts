@@ -1,6 +1,6 @@
 import { canonicalPart, distinctMaleSurfaces } from './male-duplicates.ts';
 import { correctMaleLaterality } from './male-laterality.ts';
-import { commonGroups, familiar, groupTerms } from './common-names.ts';
+import { commonGroups, everyday, familiar, groupTerms, knownWords, nearMissing } from './common-names.ts';
 import { isGuide } from './guides.ts';
 import { provenanceOf, nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
@@ -472,6 +472,21 @@ const preferred = new Map(
     'descending aorta b': 'Descending aorta (lower segment)',
   }),
 );
+// Saved structures keep the name they had when they were bookmarked. These groups
+// were once titled with everyday words.
+for (const [once, name] of [
+  ['biceps', 'biceps brachii'],
+  ['triceps', 'triceps brachii'],
+  ['pecs', 'pectoralis major'],
+  ['delts', 'deltoid'],
+  ['traps', 'trapezius'],
+  ['quadriceps', 'quadriceps femoris'],
+  ['calf muscles', 'triceps surae'],
+]) {
+  preferred.set(once, name.charAt(0).toUpperCase() + name.slice(1));
+  preferred.set('left ' + once, 'Left ' + name);
+  preferred.set('right ' + once, 'Right ' + name);
+}
 
 function englishName(name: string): string {
   const original = name.trim();
@@ -603,9 +618,18 @@ const synonyms = new Map<string, string[]>(
     'pericardial sinuses': ['pericardial sinus'],
     'mammary gland locations': ['male breast', 'breast', 'mammary gland'],
     'recurrent laryngeal nerves': ['RLN','recurrent laryngeal nerve'],
-    'abducens nerve': ['CN VI','CN 6','sixth cranial nerve'],
-    'vestibulocochlear nerve': ['CN VIII','CN 8','eighth cranial nerve'],
+    'optic nerve': ['CN II', 'CN 2', 'second cranial nerve'],
     'oculomotor nerve': ['CN III','CN 3','third cranial nerve'],
+    'trochlear nerve': ['CN IV', 'CN 4', 'fourth cranial nerve'],
+    'trigeminal nerve v': ['CN V', 'CN 5', 'fifth cranial nerve', 'trigeminal nerve'],
+    'ophthalmic nerve': ['V1', 'ophthalmic division'],
+    'abducens nerve': ['CN VI','CN 6','sixth cranial nerve'],
+    'facial nerve vii': ['CN VII', 'CN 7', 'seventh cranial nerve', 'facial nerve'],
+    'vestibulocochlear nerve': ['CN VIII','CN 8','eighth cranial nerve'],
+    'glossopharyngeal nerve ix': ['CN IX', 'CN 9', 'ninth cranial nerve', 'glossopharyngeal nerve'],
+    'vagus nerve': ['CN X', 'CN 10', 'tenth cranial nerve'],
+    'accessory nerve xi': ['CN XI', 'CN 11', 'eleventh cranial nerve', 'spinal accessory nerve', 'accessory nerve'],
+    'hypoglossal nerve xii': ['CN XII', 'CN 12', 'twelfth cranial nerve', 'hypoglossal nerve'],
     'maxillary nerve': ['V2','maxillary division'],
     'mandibular nerve': ['V3','mandibular division'],
     'superior subscapular nerve': ['upper subscapular nerve'],
@@ -651,7 +675,11 @@ function normalize(text: string) {
     .trim()
     .replace(/^fma (\d+)/, 'fma$1')
     .replace(/^rt /, 'right ')
-    .replace(/^lt /, 'left ');
+    .replace(/^lt /, 'left ')
+    // "CN7", "cranial nerve VII" and "7th cranial nerve" all name CN 7.
+    .replace(/\bcn(\d{1,2})$/, 'cn $1')
+    .replace(/\bcranial nerve (\d{1,2}|[ivx]+)$/, 'cn $1')
+    .replace(/\b(\d{1,2})(?:st|nd|rd|th) cranial nerve$/, 'cn $1');
 }
 
 const ordinals = [
@@ -704,6 +732,7 @@ interface Entry {
   id: string;
   terms: string[];
   label: string;
+  tissue?: 'muscle' | 'bone';
 }
 
 // For a whole region or group without an equivalent source label, offer
@@ -739,6 +768,8 @@ const collections = new Map<string, string[]>([
 const collectionNames = new Map([
   ['chest', 'thorax'],
   ['belly', 'abdomen'],
+  ['tummy', 'abdomen'],
+  ['midsection', 'abdomen'],
   ['hips', 'hip'],
   ['hip bone', 'hip bones'],
   ['lower arm', 'forearm'],
@@ -753,7 +784,11 @@ const indexes = new WeakMap<Atlas, Entry[]>();
 function indexFor(atlas: Atlas): Entry[] {
   let entries = indexes.get(atlas);
   if (!entries) {
+    const systems = new Map(atlas.parts.map((p) => [p.id, p.system]));
     entries = [...atlas.concepts, ...commonGroups(atlas)].map((concept) => {
+      const system = systems.get(concept.elements[0]);
+      const tissue = system === 'muscular' || system === 'donor-muscle' ? 'muscle'
+        : system === 'skeletal' || system === 'borrowed' ? 'bone' : undefined;
       const label = normalize(englishName(concept.name));
       const name = concept.name.toLowerCase().trim();
       const plain = label.replace(/ estimated courses?$/, '');
@@ -771,7 +806,7 @@ function indexFor(atlas: Atlas): Entry[] {
       ]
         .filter(Boolean)
         .map(normalize);
-      return { concept, id: normalize(concept.id), label, terms: [...new Set(terms)] };
+      return { concept, id: normalize(concept.id), label, tissue, terms: [...new Set(terms)] };
     });
     indexes.set(atlas, entries);
   }
@@ -804,9 +839,234 @@ export function searchBySource(atlas: Atlas, query: string, source: SearchSource
   return saved ? matches : matches.slice(0, 80);
 }
 
-/** Exact ID/name/alias, phrase prefix, complete word, then partial matches.
- * Source names remain searchable alongside their clinical names. */
-export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', limit = 80): Concept[] {
+interface Match { entry: Entry; score: number }
+
+/** Exact name or alias, phrase prefix, complete word, then partial matches. */
+function rank(entries: Entry[], q: string): Match[] {
+  const tokens = q.split(' ');
+  const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
+  // Inside a word, a fragment this short is noise: "ear" is not the "heart".
+  const fragment = q.length > 3;
+  const found: Match[] = [];
+  for (const entry of entries) {
+    let score = identifier && entry.id.startsWith(q) ? 5 : Infinity;
+    for (const term of entry.terms) {
+      if (term === q) {
+        score = 0;
+        break;
+      }
+      if (term.startsWith(q + ' ')) score = Math.min(score, 1);
+      else if (term.endsWith(' ' + q)) score = Math.min(score, 2);
+      else if (term.startsWith(q)) score = Math.min(score, 3);
+      else if (term.includes(' ' + q)) score = Math.min(score, 4);
+      else if (fragment && term.includes(q)) score = Math.min(score, 6);
+      else if (tokens.length > 1 && tokens.every((token) => (' ' + term).includes(' ' + token))) {
+        score = Math.min(score, 7);
+      }
+    }
+    if (score < Infinity) found.push({ entry, score });
+  }
+  // A group leads its members, but never a source structure of the same name.
+  const own = new Set(found.filter(({ entry }) => !entry.concept.id.startsWith('GROUP:')).map(({ entry }) => entry.label));
+  const leads = ({ entry }: Match) => Number(entry.concept.id.startsWith('GROUP:') && !own.has(entry.label));
+  // Prefer a direct name in the current language over an equally good alias.
+  return found.sort(
+    (a, b) =>
+      a.score - b.score ||
+      // For a code or clinical alias, lead with the segment surface. Keep
+      // original names and exact source ID resolution in their existing order.
+      (a.score === 0 && !q.includes('bronchopulmonary')
+        ? Number(b.entry.concept.id.startsWith('FIT:lung-')) - Number(a.entry.concept.id.startsWith('FIT:lung-'))
+        : 0) ||
+      leads(b) - leads(a) ||
+      (a.score === 0
+        ? Number(normalize(displayName(b.entry.concept.name)) === q) -
+          Number(normalize(displayName(a.entry.concept.name)) === q)
+        : 0) ||
+      a.entry.label.length - b.entry.label.length,
+  );
+}
+
+/** Ordinary names first, then the region lists and rewrites for everyday words. */
+function lookup(entries: Entry[], q: string): Entry[] {
+  const labeled = (label: string) => entries.find((entry) => entry.label === label);
+  const sided = /^(left|right) (.+)$/.exec(q);
+  const side = sided?.[1];
+  const base = sided?.[2] ?? q;
+  const { name, labels, requires } = everyday(base);
+  if (requires && !labeled(requires)) return [];
+  const direct = labeled(q);
+  if (name && !direct) return lookup(entries, side ? side + ' ' + name : name);
+  let found = rank(entries, q);
+  if (found[0]?.score !== 0) {
+    // "Kidney left" and "L femur" are the same request as "left kidney" and "left femur".
+    const swapped = q.replace(/^(.+) (left|right)$/, '$2 $1').replace(/^l (?!s?\d)/, 'left ').replace(/^r (?!s?\d)/, 'right ');
+    if (swapped !== q) {
+      const better = lookup(entries, swapped);
+      if (better.length) return better;
+    }
+  }
+  const cranialCode = /^(?:(?:left|right) )?cn (?:[ivx]+|\d+)$/.test(q);
+  if (cranialCode ||
+      (found[0]?.score === 0 &&
+        (/^(?:[lr]|(?:left|right) )s(?:10|[1-9]|1 2|7 8)$/.test(q) || abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q)))) {
+    found = found.filter((match) => match.score === 0);
+  }
+  if (!labels || direct) return found.map((match) => match.entry);
+  const lead = labels.flatMap((label) => {
+    if (side) return labeled(side + ' ' + label) ?? [];
+    return labeled(label) ?? ['left ', 'right '].flatMap((s) => labeled(s + label) ?? []);
+  });
+  // Without the region itself, keep only names that this query may still become.
+  if (!lead.length) found = found.filter((match) => match.score <= 3);
+  return [...new Set([...lead, ...found.map((match) => match.entry)])];
+}
+
+const irregular = new Map([['vertebrae', 'vertebra'], ['teeth', 'tooth'], ['feet', 'foot'], ['bronchi', 'bronchus'], ['phalanges', 'phalanx']]);
+function singular(q: string) {
+  return q.split(' ').map((word) => irregular.get(word) ??
+    (word.length < 4 || /(?:ss|us|is|eps)$/.test(word) ? word : word.replace(/ies$/, 'y').replace(/s$/, ''))).join(' ');
+}
+
+// Spelling differences that are not mistakes in the letters a learner heard.
+const phonetic = (word: string) => word.replace(/ph/g, 'f');
+const fold = (word: string) => phonetic(word).replace(/(.)\1/g, '$1');
+
+/** Edits between two words, counting a swapped pair as one. Stops above the limit. */
+function edits(a: string, b: string, limit: number): number {
+  if (Math.abs(a.length - b.length) > limit) return Infinity;
+  let beforeLast: number[] = [];
+  let last = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + Number(a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], beforeLast[j - 2] + 1);
+    }
+    if (Math.min(...row) > limit) return Infinity;
+    [beforeLast, last] = [last, row];
+  }
+  return last[b.length];
+}
+
+interface Vocabulary { words: Set<string>; present: Set<string>; names: Set<string>; folded: [string, string][] }
+const vocabularies = new WeakMap<Entry[], Vocabulary>();
+function vocabulary(entries: Entry[]): Vocabulary {
+  let result = vocabularies.get(entries);
+  if (!result) {
+    const present = new Set(entries.flatMap((entry) => entry.terms.flatMap((term) => term.split(' '))));
+    const words = new Set([...knownWords, ...present]);
+    result = {
+      words,
+      present,
+      // Words that name a structure by themselves, such as "clavicle" but not "cervical".
+      names: new Set(entries.flatMap((entry) => entry.terms.map((term) => term.replace(/^(?:left|right) /, '')))),
+      folded: [...words].filter((word) => word.length > 3 && !/\d/.test(word)).map((word) => [word, fold(word)]),
+    };
+    vocabularies.set(entries, result);
+  }
+  return result;
+}
+
+/** Spelling repair, tried only after every ordinary match fails. A word must have
+ * four letters and keep its first one. A four-letter word needs a single possible
+ * reading. Words of eight letters or more may differ by two letters.
+ * A correctly spelled word is never altered, even if this model lacks it. */
+function repairs(entries: Entry[], q: string): string[] {
+  const { words, present, names, folded } = vocabulary(entries);
+  let options = [''];
+  let changed = false;
+  for (const word of q.split(' ')) {
+    let choices = [word];
+    if (!words.has(word) && !words.has(singular(word))) {
+      if (word.length < 4 || /\d/.test(word)) return [];
+      // In a short word a doubled letter is an edit too: "hello" is not the "heel".
+      const short = word.length < 7;
+      const target = short ? phonetic(word) : fold(word);
+      let best = word.length < 8 ? 1 : 2;
+      choices = [];
+      for (const [candidate, folding] of folded) {
+        const form = short ? phonetic(candidate) : folding;
+        if (form[0] !== target[0] || (candidate.length < 5 && word.length > 4)) continue;
+        const distance = edits(target, form, best);
+        if (distance > best) continue;
+        if (distance < best) choices = [];
+        best = distance;
+        choices.push(candidate);
+      }
+      // If one plausible reading is missing from this model, do not offer the other.
+      if (choices.some((choice) => !present.has(choice))) return [];
+      const named = choices.filter((choice) => names.has(choice));
+      if (named.length) choices = named;
+      // Several equally close words mean the query is a guess, not a typo.
+      if (!choices.length || choices.length > (word.length < 5 ? 1 : 3)) return [];
+      changed = true;
+    }
+    options = options.flatMap((start) => choices.map((choice) => (start ? start + ' ' : '') + choice));
+  }
+  return changed && options.length <= 3 ? options : [];
+}
+
+/** Exact names and aliases, partial names, then singular forms, a dropped
+ * "muscle" or "bone", and finally spelling repair. */
+function resolve(entries: Entry[], q: string): Entry[] {
+  const forms = (text: string): Entry[] => {
+    const matches = lookup(entries, text);
+    if (matches.length) return matches;
+    const { labels, nickname, requires } = everyday(text.replace(/^(?:left|right) /, ''));
+    if (labels || nickname || requires) return [];
+    const single = singular(text);
+    if (single !== text) {
+      // Demand the whole word: "lats" must not become every lateral structure.
+      const known = everyday(single.replace(/^(?:left|right) /, ''));
+      const singles = lookup(entries, single).filter((entry) => known.name || known.labels ||
+        entry.terms.some((term) => single.split(' ').every((word) => (' ' + term + ' ').includes(' ' + word + ' '))));
+      if (singles.length) return singles;
+    }
+    const tissue = /^(.+?) (muscle|bone)$/.exec(single);
+    if (!tissue || everyday(tissue[1]).requires) return [];
+    // "Shin muscle" must not return the tibia, so keep only the named tissue.
+    return lookup(entries, tissue[1]).filter((entry) =>
+      tissue[2] === 'muscle' ? entry.tissue === 'muscle' : entry.tissue === 'bone');
+  };
+  const matches = forms(q);
+  if (matches.length) return matches;
+  const plain = q.replace(/^(?:the|my) /, '');
+  if (plain !== q) return resolve(entries, plain);
+  return [...new Set(repairs(entries, q).flatMap(forms))];
+}
+
+/** Up to three structures to offer after a search finds nothing: neighbors of a known
+ * gap, then matches for one of the words, then the closest spellings. */
+export function nearMatches(atlas: Atlas, query: string, limit = 3): Concept[] {
+  const entries = indexFor(prepareAtlas(atlas));
+  const q = normalize(query).replace(/^(?:left|right) /, '');
+  const found = new Set<Entry>();
+  for (const label of nearMissing(q)) {
+    const entry = entries.find((e) => e.label === label) ?? entries.find((e) => e.label === 'left ' + label);
+    if (entry) found.add(entry);
+  }
+  const words = q.split(' ').filter((word) => word.length > 3);
+  if (!found.size && words.length > 1) {
+    for (const word of words) for (const entry of resolve(entries, word).slice(0, 1)) found.add(entry);
+  }
+  if (!found.size) {
+    const { names, folded } = vocabulary(entries);
+    const close = words.filter((word) => word.length > 4).flatMap((word) => folded.flatMap(([candidate, form]) => {
+      if (!names.has(candidate) || form.slice(0, 2) !== fold(word).slice(0, 2) || candidate.length < 5) return [];
+      const distance = edits(fold(word), form, word.length < 7 ? 2 : 3);
+      return distance < Infinity ? [{ candidate, distance }] : [];
+    })).sort((a, b) => a.distance - b.distance);
+    for (const { candidate } of close) {
+      for (const entry of resolve(entries, candidate).slice(0, 1)) found.add(entry);
+      if (found.size >= limit) break;
+    }
+  }
+  return [...found].slice(0, limit).map((entry) => entry.concept);
+}
+
+/** Source names remain searchable alongside their clinical and everyday names. */
+export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', limit = 80): Concept[] {
   const atlas = prepareAtlas(raw);
   const max = Math.max(0, Math.floor(limit));
   if (!max) return [];
@@ -840,55 +1100,13 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
       .filter((c): c is Concept => !!c)
       .slice(0, max);
   }
-  const tokens = q.split(' ');
   const rawId = canonicalPart(query.trim().toUpperCase()).toLowerCase();
   const part = /^(?:(?:fj|hraf|bm|vhf)\d|(?:za|fit):)/.test(rawId)
     ? atlas.parts.find((p) => p.id.toLowerCase() === rawId || p.id.toLowerCase() === 'bp43:' + rawId)
     : undefined;
-  const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
-  const segmentCode = /^(?:[lr]|(?:left|right) )s(?:10|[1-9]|1 2|7 8)$/.test(q);
-  const found: { entry: Entry; score: number }[] = [];
-  for (const entry of entries) {
-    if (entry.id === q || (part && entry.concept.id === part.conceptId)) return [entry.concept];
-    let score = identifier && entry.id.startsWith(q) ? 5 : Infinity;
-    for (const term of entry.terms) {
-      if (term === q) {
-        score = 0;
-        break;
-      }
-      if (term.startsWith(q + ' ')) score = Math.min(score, 1);
-      else if (term.endsWith(' ' + q)) score = Math.min(score, 2);
-      else if (term.startsWith(q)) score = Math.min(score, 3);
-      else if (term.includes(' ' + q)) score = Math.min(score, 4);
-      else if (term.includes(q)) score = Math.min(score, 6);
-      else if (tokens.length > 1 && tokens.every((token) => (' ' + term).includes(' ' + token))) {
-        score = Math.min(score, 7);
-      }
-    }
-    if (score < Infinity) found.push({ entry, score });
-  }
-  // Prefer a direct name in the current language over an equally good alias.
-  found.sort(
-    (a, b) =>
-      a.score - b.score ||
-      // For a code or clinical alias, lead with the segment surface. Keep
-      // original names and exact source ID resolution in their existing order.
-      (a.score === 0 && !q.includes('bronchopulmonary')
-        ? Number(b.entry.concept.id.startsWith('FIT:lung-')) - Number(a.entry.concept.id.startsWith('FIT:lung-'))
-        : 0) ||
-      Number(b.entry.concept.id.startsWith('GROUP:')) - Number(a.entry.concept.id.startsWith('GROUP:')) ||
-      (a.score === 0
-        ? Number(normalize(displayName(b.entry.concept.name, language)) === q) -
-          Number(normalize(displayName(a.entry.concept.name, language)) === q)
-        : 0) ||
-      a.entry.label.length - b.entry.label.length,
-  );
-  const cranialCode = /^(?:(?:left|right) )?cn (?:iii|vi|viii|3|6|8)$/.test(q);
-  const exactOnly = found[0]?.score === 0 && (segmentCode || cranialCode || abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
-  return found
-    .slice(0, max)
-    .filter((match) => !exactOnly || match.score === 0)
-    .map((match) => match.entry.concept);
+  const byId = entries.find((entry) => entry.id === q || (part && entry.concept.id === part.conceptId));
+  if (byId) return [byId.concept];
+  return resolve(entries, q).slice(0, max).map((entry) => entry.concept);
 }
 
 // Filter after preparing source relationships so grouped search results cannot

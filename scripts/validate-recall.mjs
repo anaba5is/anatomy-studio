@@ -74,6 +74,20 @@ for (const [typed, answer] of [
   ['cranial nerve IV', 'cranial nerve VI'], ['CN 3', 'CN 4'],
   ['left circumflex vein', 'Left circumflex artery'], ['adrenal artery', 'Adrenal gland'],
 ]) assert.ok(!matchRecallAnswer(typed, answer), `${typed} must not match ${answer}`);
+// Everyday muscle names accepted for the corresponding saved whole-muscle quiz,
+// without allowing the wrong side or an individual head of the muscle.
+for (const [typed, answer] of [
+  ['quadriceps', 'Quadriceps femoris'], ['biceps', 'Biceps brachii'], ['triceps', 'Triceps brachii'],
+  ['delts', 'Deltoid'], ['traps', 'Trapezius'], ['pecs', 'Pectoralis major'], ['calf muscles', 'Triceps surae'],
+]) {
+  assert.ok(matchRecallAnswer(typed, answer));
+  assert.ok(matchRecallAnswer('left ' + typed, 'Left ' + answer));
+  assert.ok(!matchRecallAnswer(typed, 'Left ' + answer));
+  assert.ok(!matchRecallAnswer('left ' + typed, 'Right ' + answer));
+}
+assert.ok(!matchRecallAnswer('biceps', 'Biceps femoris'));
+assert.ok(!matchRecallAnswer('delts', 'Acromial part of right deltoid'));
+assert.ok(!matchRecallAnswer('calf muscles', 'Soleus'));
 const question = (id, answer) => PRACTICALS.find((lab) => lab.id === id).questions.find((q) => q.answer === answer);
 assert.doesNotMatch(question('male-lung-lobes', 'Right middle lobe segments').prompt, /right middle lobe/i);
 const backGroup = question('back-muscles-spinal-cord', 'Right erector spinae');

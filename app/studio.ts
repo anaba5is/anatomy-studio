@@ -318,6 +318,15 @@ const RECALL_SPELLING: Record<string, string> = {
 };
 const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   // Only accept shortened forms when the structure is unambiguous.
+  ...['', 'left ', 'right '].flatMap((side) => [
+    ['quadriceps femoris', 'quadriceps', 'quads'],
+    ['biceps brachii', 'biceps'],
+    ['triceps brachii', 'triceps'],
+    ['deltoid', 'delts'],
+    ['trapezius', 'traps'],
+    ['pectoralis major', 'pecs'],
+    ['triceps surae', 'calf muscles'],
+  ].map((group) => group.map((name) => side + name))),
   ['fourth lumbar vertebra', 'L4', 'L4 vertebra'],
   ['cricoid cartilage', 'cricoid'],
   ['prostate', 'prostate gland'],

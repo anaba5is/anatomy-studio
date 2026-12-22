@@ -11,14 +11,14 @@ import {
   pelvisLayers,
 } from '../app/region-layers.ts';
 import { withGuides } from '../app/guides.ts';
-import { displayName, getRegions, prepareAtlas, searchAtlas, searchBySource, nativeCatalog } from '../app/discovery.ts';
+import { displayName, getRegions, nearMatches, prepareAtlas, searchAtlas, searchBySource, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
 import { resolveGroup, moveGroup, moveAndSelect, undoMove, redoMove, restoreGroup, clearMoves, holdSelection } from '../app/dissection.ts';
 
 import { medicalCard } from '../app/medical-notes.ts';
 import { familiar } from '../app/common-names.ts';
-import { initial, searchScene, visibleIds, organs } from '../app/studio.ts';
+import { initial, matchRecallAnswer, searchScene, visibleIds, organs } from '../app/studio.ts';
 
 const regionIds = [
   'thorax',
@@ -72,6 +72,46 @@ const examples = [
   ['vermiform appendix', 'Appendix'],
   ['bladder', 'Urinary bladder'],
 ];
+// Everyday words, typos and codes: [query, male top result, female top result].
+// null means that the model lacks the structure, so the search must stay empty.
+const everydayQueries = [
+  ['tummy', 'Abdomen', 'Stomach'], ['guts', 'Small intestine'], ['six pack', 'Rectus abdominis', null],
+  ['abs', 'Rectus abdominis', null], ['stomach muscles', 'Rectus abdominis', null], ['obliques', 'External oblique', null],
+  ['pecs', 'Pectoralis major', null], ['chest muscles', 'Pectoralis major', null], ['lats', null], ['rhomboids', 'Rhomboid major', null],
+  ['biceps', 'Biceps brachii', null], ['bicep', 'Biceps brachii', null], ['left biceps', 'Left biceps brachii', null], ['triceps', 'Triceps brachii', null],
+  ['quads', 'Quadriceps femoris'], ['calves', 'Triceps surae'], ['calf muscles', 'Triceps surae'],
+  ['delts', 'Deltoid', null], ['traps', 'Trapezius', null], ['deltoid', 'Deltoid', null], ['trapezius', 'Trapezius', null],
+  ['rotator cuff', 'Rotator cuff', null], ['peroneals', 'Fibularis longus', 'Left peroneus longus'], ['back', 'Vertebral column'], ['tailbone', null, 'Coccyx'],
+  ['pinky', 'Left little finger', 'Left little finger phalanges'], ['thumbs', 'Left thumb', 'Left thumb phalanges'],
+  ['right elbow', 'Right humerus'], ['left hand', 'Left hand', 'Left metacarpal 1'], ['forearm bones', 'Radius', 'Left radius'],
+  ['ankle', 'Talus', 'Left talus'], ['big toe', 'Left big toe', 'Left great toe phalanges'], ['legs', 'Femur', 'Left femur'],
+  ['bum', 'Gluteal muscles'], ['back of thigh', 'Hamstrings'], ['shin muscle', 'Tibialis anterior', 'Left tibialis anterior'],
+  ['achilles heel', 'Calcaneal tendon', null], ['sit bones', 'Hip bone', 'Ischium'], ['head', 'Head', 'Skull'],
+  ['neck', 'Neck', 'Cervical vertebra 1'], ['neck muscles', 'Muscle of neck', null], ['face muscles', null],
+  ['temple', 'Temporal bone', null], ['lips', 'Lip', null], ['tonsils', null, 'Palatine tonsil'], ['teeth', 'Tooth', 'Tooth row'],
+  ['voice box', 'Laryngeal cartilage'], ['ear', 'External ear', null], ['pee tube', 'Urethra', null],
+  ['kidney left', 'Left kidney'], ['R kidney', 'Right kidney'], ['L femur', 'Left femur'], ['the heart', 'Heart'],
+  ['CN II', 'Optic nerve', 'Left optic nerve'], ['CN I', null], ['CN V', 'Trigeminal nerve (V)', null],
+  ['CN7', 'Facial nerve (VII)', null], ['7th cranial nerve', 'Facial nerve (VII)', null], ['CN X', 'Vagus nerve', null],
+  // Spelling repair keeps the side and never swaps in another real structure.
+  ['scapla', 'Scapula', 'Left scapula'], ['trachia', 'Trachea'], ['esophogus', 'Esophagus'], ['clavical', 'Clavicle', 'Left clavicle'],
+  ['femer', 'Femur', 'Left femur'], ['pattela', 'Patella', 'Left patella'], ['left kidny', 'Left kidney'], ['diafram', 'Diaphragm'],
+  ['achiles tendon', 'Calcaneal tendon', null], ['sternoclidomastoid', 'Sternocleidomastoid', null],
+  ['sternocleidomastiod', 'Sternocleidomastoid', null], ['thyriod', 'Thyroid gland'],
+  ['trapezious', 'Trapezius', null], ['farynx', 'Muscle of pharynx', null], ['pharynx', 'Muscle of pharynx', null],
+  ['uterus', null, 'Uterus'], ['coccix', null, 'Coccyx'], ['malleolus', null], ['fibia', null],
+  // Short or unrelated words are not repaired.
+  ['hart', 'Heart'], ['hello', null], ['pizza', null], ['zzzz', null], ['toString', null],
+];
+// Search tolerance must not reach quiz grading.
+for (const [typed, answer] of [['femer', 'Femur'], ['scapla', 'Right scapula'], ['pinky', 'Little finger'], ['tummy', 'Stomach'],
+  ['bum', 'Gluteus maximus'], ['shoulder', 'Scapula'], ['trachia', 'Trachea'], ['kidney left', 'Left kidney']]) {
+  assert.ok(!matchRecallAnswer(typed, answer), 'quiz accepted ' + typed + ' for ' + answer);
+}
+// Structures bookmarked under an earlier everyday title show the anatomical name.
+for (const [saved, shown] of [['Delts', 'Deltoid'], ['left traps', 'Left trapezius'], ['Quadriceps', 'Quadriceps femoris'], ['right calf muscles', 'Right triceps surae']]) {
+  assert.equal(displayName(saved), shown);
+}
 for (const file of ['atlas.json', 'atlas-female.json']) {
   const raw = JSON.parse(await readFile(new URL('../public/models/' + file, import.meta.url), 'utf8'));
   const original = JSON.stringify(raw);
@@ -150,6 +190,28 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   for (const [query, expected] of examples) {
     assert.equal(displayName(find(query).name, 'en'), expected, atlas.sex + ' search for ' + query);
+  }
+  for (const [query, male, femaleName = male] of everydayQueries) {
+    const top = searchAtlas(atlas, query)[0];
+    assert.equal(top ? displayName(top.name) : null, female ? femaleName : male, atlas.sex + ' everyday search for ' + query);
+  }
+  for (const query of ['peroneals', 'left peroneals', 'peroneal muscles']) {
+    const results = searchAtlas(atlas, query);
+    assert.ok(results.length, `${atlas.sex}: missing lateral-compartment muscles`);
+    assert.ok(results.every((result) => /(?:fibularis|peroneus) (?:longus|brevis)/i.test(result.name)), `${atlas.sex}: peroneals returned an unrelated structure`);
+  }
+  for (const query of ['masseter muscle', 'plantar fascia', 'latissimus dorsi', 'scalp']) {
+    const near = nearMatches(atlas, query);
+    assert.ok(near.length && near.length <= 3, atlas.sex + ' near matches for ' + query);
+  }
+  assert.deepEqual(nearMatches(atlas, 'zzzz'), []);
+  for (const side of ['left', 'right']) {
+    for (const query of ['elbow', 'thigh', 'shoulder', 'kidny', 'femer', 'pinky']) {
+      const results = searchAtlas(atlas, side + ' ' + query);
+      assert.ok(results.length, side + ' ' + query);
+      const other = side === 'left' ? 'right' : 'left';
+      assert.ok(!results.some((c) => displayName(c.name).toLowerCase().split(' ').includes(other)), side + ' ' + query + ' lost its side');
+    }
   }
   // Some models have a bilateral concept, others expose just the two sides.
   for (const [query, singular] of [
