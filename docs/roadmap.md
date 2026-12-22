@@ -42,7 +42,9 @@ Compared the local production build with commit `4a6600d` on Node 24.14. Each ro
 
 Explore started receiving usable geometry at 1.94 s for the male model and 1.70 s for the female model. Direct lab links still skip the full model. Compare again on physical phones after release. Network conditions and host compression affect the result.
 
-The build tests lossless geometry packing and retains a packed download only when it beats the original gzip file. It decodes every new file with the viewer code and checks the original bytes. Stable gzip files remain available for cached manifests, offline tools and recovery. Raw model binaries are omitted.
+Later builds also round vertex positions by at most 0.008 mm per axis and normals by about 0.1 degrees. On Node 24, that reduced packed geometry from 34.1 to 25.9 MB for the male model and from 30.4 to 24.0 MB for the female model. The table above predates this change. [round-geometry.mjs](../scripts/round-geometry.mjs) runs after the exact source checks and before the checks on the shipped models. Source files keep full precision.
+
+The build tests lossless packing of the rounded geometry and retains a packed download only when it beats the original gzip file. It decodes every new file with the viewer code and checks the bytes. Stable gzip files remain available for cached manifests, offline tools and recovery. Raw model binaries are omitted.
 
 ### Contributor tasks
 

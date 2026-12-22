@@ -21,6 +21,13 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   const natural = atlas.chunks.map((_, i) => i);
   assert.equal(next(state), undefined);
   assert.deepEqual(order.toSorted((a, b) => a - b), natural);
+  if (file === 'atlas-female.json') {
+    const full = createChunkQueue(atlas);
+    const systems = [...new Set(atlas.parts.map((p) => p.system))];
+    const brain = new Set(atlas.parts.filter((p) => p.system === 'brain').map((p) => p.chunk));
+    const last = atlas.chunks.map(() => full({ visible: systems, selected: [] })).slice(-brain.size);
+    assert.deepEqual(new Set(last), brain, 'The skull hides the brain, so load it last');
+  }
   const study = createChunkQueue(atlas);
   assert.deepEqual(atlas.chunks.map(() => study()), natural);
   for (const i of order.slice(0, 3)) {

@@ -221,8 +221,12 @@ function contact(id, pts, limit) {
   );
   assert.ok(Math.max(...gaps) < limit, id + " attachment gap " + Math.max(...gaps));
 }
-contact("FJ2924", cord.slice(0, 32), 0.002);
-contact("FJ3411", cord.slice(-32), 0.002);
+// Limits in mm. Built files are rounded by up to 0.008 on each axis, so two
+// surfaces that touch can part by 0.027.
+const rounding = built ? 0.008 : 0;
+const touching = built ? 0.03 : 0.002;
+contact("FJ2924", cord.slice(0, 32), touching);
+contact("FJ3411", cord.slice(-32), touching);
 for (const k of [3485, 3486, 3482]) contact("FJ" + k, [path.at(-1).center], 0.5);
 
 // Distance to a triangle cannot decrease faster than travel along the
@@ -339,8 +343,8 @@ for (const p of combined.parts.slice(0, base.parts.length)) {
   assert.deepEqual(a.indices, b.indices);
   assert.equal(a.vertices.length, b.vertices.length);
   a.vertices.forEach((v, i) => {
-    assert.equal(v.y, b.vertices[i].y);
-    assert.equal(v.z, b.vertices[i].z);
+    assert.ok(Math.abs(v.y - b.vertices[i].y) <= rounding);
+    assert.ok(Math.abs(v.z - b.vertices[i].z) <= rounding);
     assert.ok(v.distanceTo(b.vertices[i]) < 18);
   });
 }
@@ -512,7 +516,7 @@ for (const id of maleThoraxNerveIds) {
 
   const sign = id.endsWith("-l") ? 1 : -1;
   const recurrent = id.includes("recurrent");
-  assert.ok(course.every((p) => p.center.x * sign > 0 && p.radius > 0.34 && p.radius < 0.57));
+  assert.ok(course.every((p) => p.center.x * sign > 0 && p.radius > 0.34 - 2 * rounding && p.radius < 0.57 + 2 * rounding));
   const all = combined.parts.map((p) => p.id).filter((k) => k !== id);
   assert.ok(all.length > 529);
   for (const key of all) exterior(course[0].center, key, combined);

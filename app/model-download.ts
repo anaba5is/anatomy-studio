@@ -38,13 +38,14 @@ export function createChunkQueue(atlas: Atlas) {
 }
 
 // Bring the current selection or region forward, then the visible skeleton
-// so there is a recognizable body to explore.
+// so there is a recognizable body to explore. The skull hides the brain, so
+// it follows the rest.
 function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
   const selected = new Set(state.selected);
   const scope = state.only ? new Set(state.only) : null;
   const visible = new Set(state.visible);
   const hidden = new Set(state.hidden);
-  const priority = atlas.chunks.map(() => ({ selected: 0, scoped: 0, bones: 0, visible: 0 }));
+  const priority = atlas.chunks.map(() => ({ selected: 0, scoped: 0, bones: 0, visible: 0, enclosed: 0 }));
   for (const { id, chunk, system } of atlas.parts) {
     const picked = selected.has(id);
     if (state.isolate ? !picked : hidden.has(id) || !(scope ? scope.has(id) : picked || visible.has(system))) continue;
@@ -53,12 +54,14 @@ function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
     if (scope) rank.scoped++;
     if (system === 'skeletal') rank.bones++;
     rank.visible = 1;
+    if (system === 'brain') rank.enclosed++;
   }
   pending.sort((a, b) =>
     priority[b].selected - priority[a].selected ||
     priority[b].scoped - priority[a].scoped ||
     priority[b].bones - priority[a].bones ||
     priority[b].visible - priority[a].visible ||
+    priority[a].enclosed - priority[b].enclosed ||
     a - b,
   );
 }
