@@ -57,12 +57,12 @@
   width: 16px;
   height: 16px;
 }
-.tools .reset-view {
+.tools :is(.reset-view, .section-action) {
   flex-direction: column;
   gap: 1px;
   font-size: 10px;
 }
-.tools .reset-view:has(span) svg {
+.tools :is(.reset-view, .section-action):has(span) svg {
   width: 16px;
   height: 16px;
 }

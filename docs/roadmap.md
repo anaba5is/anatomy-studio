@@ -114,7 +114,7 @@ The [male diagram library](male-guides.md) offers spatial illustrations for all 
 - **Structured medical inspector** — 50 guided connection views, including 20 lesion exercises. Whole-bone attachment highlighting is approximate. Add insertion footprints only when source landmarks are available.
 - **Active-recall spotters, rotated review angles & spaced review:** Monochrome 3D spotters supporting both `Click in 3D` and `Type name` reverse free-recall (matched via `discovery.ts` aliases and clinical abbreviations), rotated camera angles on review repetitions, `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
 - **Side-by-side Male vs. Female comparison view (`?compare=1`):** Split-screen dual-canvas view with synchronized camera orbit and zoom for inspecting skeletal dimorphism (pelvis, ribcage) and regional organ differences.
-- **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
+- **3-axis WebGL `Section` clipping plane & UX/data fixes:** Axial, coronal and sagittal clipping with clipped raycasting, paired male trunk CT and female trunk CT/photographs (C6 to S2), and reconstructed coronal and sagittal views of the female image series. Photograph labels are drafts awaiting anatomical review; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
 - **Per-tissue PBR rendering & distinct bone vs. hyaline-cartilage coloring:** Batched cartilage structures (costal cartilages, intervertebral discs, menisci, symphyses, and laryngeal/tracheal cartilages) render in cool blue-slate hyaline cartilage (`#8eb0c2`) with smoother sheen against warm matte ivory cortical bone (`#efe2c4`), alongside tissue-specific roughness and environment reflection profiles for muscle, moist viscera, vascular walls, neural tissue, and connective tissue.
 
 ---
@@ -145,7 +145,7 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 - All 500 distinct male teaching labels now resolve to explanatory text. Prioritize clinical peer review and structure-specific relationships for labels that still rely on a shared card.
 
 ### 3. Paired 2D Cross-Sectional Radiology
-- Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).
+- Extend the paired CT and photograph series in **Section**, prioritizing measured registration and anatomical review of the female photograph labels. Preserve radiological orientation and show specimen-specific limits.
 
 ---
 

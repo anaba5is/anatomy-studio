@@ -1,0 +1,284 @@
+/* Cross section: panel, position track, and the handle on the cut. Rules that
+   move other parts of the viewer apply only while the panel is on screen. */
+.studio:has(.section-panel) {
+  --section-left: calc(var(--gap) + var(--sal));
+  --section-room: 280px;
+  --section-w: clamp(320px, calc(100vw - var(--section-left) - var(--end) - var(--section-room)), 480px);
+  --start: calc(var(--section-left) + var(--section-w) + 18px);
+}
+.studio.has-layers:has(.section-panel) { --section-left: calc(var(--side) + var(--gap) * 2); }
+.studio:has(.section-panel[data-bare]) { --section-w: 344px; }
+.studio:has(.section-panel[data-expanded]) {
+  --end: 91px;
+  --tools-edge: var(--gap);
+  --section-w: clamp(320px, calc(100vw - var(--section-left) - 91px - 240px), 54vw);
+}
+.studio:has(.section-panel[data-expanded]) .details { display: none; }
+.studio:not(.has-layers):has(.section-panel) .layer-launcher { inset-inline-start: var(--start); }
+
+.section-panel.panel {
+  --stage-max: calc(100dvh - var(--head) - 2 * var(--gap) - 248px);
+  z-index: 4;
+  top: calc(var(--head) + var(--gap) + var(--sat));
+  inset-inline-start: var(--section-left);
+  width: var(--section-w);
+  max-height: calc(100% - var(--head) - 2 * var(--gap) - var(--sat) - var(--sab));
+  padding: 12px 16px 16px;
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.section-head { display: flex; align-items: center; gap: 2px; min-height: 36px; margin-inline-end: -8px; }
+.section-head h2 {
+  margin-inline-end: auto;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.section-head button:not(.icon-button) { height: 34px; padding-inline: 10px; gap: 6px; border-radius: 9px; font-size: 12.5px; color: var(--body); }
+.section-head button:not(.icon-button):is(:hover, [aria-pressed='true']) { background: var(--over); color: var(--ink); }
+.section-head svg { width: 16px; height: 16px; }
+.section-return { display: none; }
+
+/* The same underlined tabs as Systems and Regions. */
+.section-ways { display: flex; flex-shrink: 0; gap: 24px; margin-inline: -16px; padding-inline: 16px; border-bottom: 1px solid var(--line); }
+.section-ways button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 2px 0 9px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: start;
+  color: var(--body);
+}
+.section-ways small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.section-ways button:hover { color: var(--ink); }
+.section-ways button[aria-pressed='true'] { color: var(--ink); font-weight: 560; border-bottom-color: var(--accent); }
+
+/* The image, track, choices and caption share one grid, so the track is
+   exactly as tall as the image and the words use the full width. */
+.section-view { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 12px; min-height: 0; flex-shrink: 0; }
+.section-view[data-vertical] { display: grid; grid-template-columns: minmax(0, 1fr) 54px; column-gap: 10px; }
+.section-view :is(.section-picture, .section-image) { display: contents; }
+.section-view .section-stage { order: -2; }
+.section-view > .section-track { order: -1; }
+.section-view[data-vertical] :is(.section-tools, .section-how, .section-photo-notice, .section-credit) { grid-column: 1 / -1; }
+.section-view[data-vertical] .section-hold { right: 76px; }
+.section-panel[data-bare] .section-view[data-vertical] { grid-template-columns: 100%; height: 300px; }
+.section-empty { aspect-ratio: 5 / 4; }
+.section-plane { height: calc(var(--stage-max) - 26px); touch-action: none; cursor: ew-resize; }
+.section-picture > .section-hold { inset: 12px 12px auto; }
+
+.section-track { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.section-track[data-vertical] { flex-direction: column; min-height: 180px; }
+.section-step { width: 30px; height: 26px; border-radius: 7px; color: var(--muted); }
+.section-step svg { width: 16px; height: 16px; }
+.section-step:hover { background: var(--over); color: var(--ink); }
+.section-rail {
+  position: relative;
+  flex: 1;
+  height: 34px;
+  min-width: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.section-track[data-vertical] .section-rail { width: 54px; height: auto; min-height: 0; cursor: ns-resize; margin-block: 5px; }
+.section-line { position: absolute; background: var(--line-strong); border-radius: 2px; inset: 16px 0; height: 2px; }
+.section-track[data-vertical] .section-line { inset: 0 auto 0 9px; width: 2px; height: auto; }
+.section-tick {
+  position: absolute;
+  left: 23px;
+  transform: translateY(50%);
+  font-size: 11px;
+  line-height: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+}
+.section-tick:hover { color: var(--ink); }
+.section-mark { position: absolute; left: 8.5px; width: 3px; height: 3px; margin-bottom: -1.5px; border-radius: 50%; background: var(--muted); }
+.section-thumb {
+  position: absolute;
+  top: 17px;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface), 0 1px 3px #0004;
+  pointer-events: none;
+}
+.section-track[data-vertical] .section-thumb { top: auto; left: 10px; }
+.section-rail:focus-visible .section-thumb { outline: 2px solid var(--ring); outline-offset: 2px; }
+.section-ends {
+  position: absolute;
+  inset: auto 34px -9px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.section-track:not([data-vertical]) { margin-bottom: 9px; }
+
+.section-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.55; color: var(--body); }
+.section-text strong { font-weight: 550; color: var(--ink); }
+.section-link { min-height: 24px; font-size: 12.5px; font-weight: 520; text-align: start; color: var(--accent); }
+.section-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.section-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.section-selected > span { color: var(--ink); font-weight: 520; }
+.section-selected[data-cut] > span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.section-selected small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+@media (min-width: 701px) {
+  .section-plane { height: calc(var(--stage-max) - 76px); }
+  .studio:has(.section-panel[data-expanded]) .model-caption { display: none; }
+}
+.section-panel[data-expanded] { --stage-max: calc(100dvh - var(--head) - 2 * var(--gap) - 292px); }
+.section-panel:not([data-expanded]) .section-read { display: none; }
+.section-source { width: 100%; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.section-source ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0 0 0 16px; }
+.section-source summary { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; cursor: pointer; list-style: none; }
+.section-source summary::-webkit-details-marker { display: none; }
+.section-source summary svg { width: 13px; height: 13px; }
+.section-source[open] summary svg { transform: rotate(180deg); }
+.section-source p { margin-top: 5px; overflow-wrap: anywhere; }
+
+/* The handle on the plate. Its hit area is larger than what is drawn. */
+.section-handle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 60px;
+  margin: -30px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.section-handle[hidden] { display: none; }
+.section-handle[data-held] { cursor: grabbing; }
+.section-handle i {
+  position: relative;
+  width: 24px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--glass-edge), 0 1px 2px #0002, 0 6px 16px -4px #0004;
+}
+.section-handle i::before, .section-handle i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ink);
+  border-width: 1.6px 0 0 1.6px;
+}
+.section-handle i::before { top: 9px; transform: translateX(-50%) rotate(45deg); }
+.section-handle i::after { bottom: 9px; transform: translateX(-50%) rotate(225deg); }
+.section-handle span {
+  position: absolute;
+  bottom: calc(50% + 24px);
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--glass-edge), 0 4px 12px -4px #0003;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.section-handle span:empty { display: none; }
+.studio.dragging-part .section-panel { opacity: .06; pointer-events: none; }
+
+@media (max-width: 1100px) {
+  .studio:has(.section-panel) { --section-room: 210px; }
+}
+@media (min-width: 541px) and (max-height: 550px) {
+  .studio:has(.section-panel) {
+    --section-left: 10px;
+    --section-w: min(46vw, 420px);
+  }
+  .section-panel.panel { top: calc(var(--head) + 6px); max-height: calc(100% - var(--head) - 14px); --stage-max: calc(100dvh - var(--head) - 110px); }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  /* Body above, image below. The layout bar steps aside until the cut closes. */
+  .studio:is(*, .has-detail):has(.section-panel) {
+    --section-sheet: min(58dvh, 520px);
+    --start: 62px;
+    --end: 48px;
+    --tools-edge: 12px;
+    --top-edge: calc(var(--head) + 44px);
+    --floor: calc(var(--section-sheet) + 18px + var(--sab));
+  }
+  .studio:is(*, .has-detail):has(.section-panel[data-expanded]) { --section-sheet: calc(100dvh - var(--head) - 200px); }
+  .studio:has(.section-panel) .stage-bottom { display: none; }
+  .studio:not(.has-layers):has(.section-panel) .layer-launcher { inset-inline-start: 10px; }
+  .studio:is(*, .has-detail):has(.section-panel) .tools { top: calc(var(--head) + 98px); transform: none; max-height: none; }
+  .section-panel.panel {
+    --stage-max: calc(var(--section-sheet) - 176px);
+    top: auto;
+    bottom: calc(8px + var(--sab));
+    inset-inline: 8px;
+    width: auto;
+    max-height: var(--section-sheet);
+    height: var(--section-sheet);
+    padding: 8px 12px 12px;
+    gap: 8px;
+  }
+  .section-head h2 { font-size: 20px; }
+  .section-head button > span { display: none; }
+  .section-view[data-vertical] { display: flex; }
+  .section-beside.float {
+    z-index: 4;
+    top: calc(var(--head) + 62px);
+    bottom: calc(var(--floor) + 2px);
+    left: 8px;
+    display: flex;
+    padding: 0 0 0 4px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+  }
+  .section-beside .section-track { min-height: 0; gap: 0; }
+  .studio:has(.section-panel[data-reading]) .section-beside { display: none; }
+  .section-ways { margin-inline: -12px; padding-inline: 12px; }
+  .section-panel .section-read { display: inline-flex; }
+  /* One sheet at a time. The reader's sheet opens from the selected name. */
+  .studio:has(.section-panel:not([data-reading])) .details { display: none; }
+  .studio:has(.section-panel[data-reading]) { --section-sheet: 60dvh; }
+  .section-panel.panel[data-reading] { top: calc(var(--head) + 8px); bottom: auto; inset-inline: 10px auto; height: auto; padding: 0; }
+  .section-panel[data-reading] > :not(.section-return) { display: none; }
+  .section-panel[data-reading] .section-return { display: inline-flex; min-height: 44px; padding-inline: 14px; font-size: 12.5px; color: var(--accent); }
+  .studio:has(.section-panel[data-reading]) .layer-launcher { display: none; }
+}
+@media (pointer: coarse) {
+  .section-head button, .section-step { min-height: 44px; min-width: 44px; }
+  .section-link, .section-source summary { min-height: 44px; }
+  .section-handle { width: 76px; height: 76px; margin: -38px; }
+  .section-handle i { width: 28px; height: 44px; border-radius: 14px; }
+}
+
+.section-photo-notice, .section-credit { font-size: 12.5px; line-height: 1.4; color: var(--muted); }

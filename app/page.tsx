@@ -3,9 +3,8 @@ import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
-import { type CSSProperties, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
   Grid2x2,
   Check,
   ChevronDown,
@@ -125,7 +124,7 @@ const Details = lazy(() => import('./Details'));
 const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
 const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
 const Compare = lazy(() => import('./Compare').then((m) => ({ default: m.Compare })));
-const ThoraxCT = lazy(() => import('./ThoraxCT').then((m) => ({ default: m.ThoraxCT })));
+const CrossSection = lazy(() => import('./CrossSection').then((m) => ({ default: m.CrossSection })));
 
 const urlParams = new URLSearchParams(location.search);
 const hasPracticalParam = urlParams.has('practical');
@@ -632,6 +631,11 @@ export default function Home() {
       rotate: false,
       clip: s.clip ? undefined : { axis: 'y', position: initialCut(parts, visible, s), flip: false },
     }));
+  const makeSectionRoom = () => {
+    const before = closed;
+    setClosed(true);
+    return () => setClosed(before);
+  };
   const reset = () => {
     labels.clear();
     if (drill) {
@@ -1633,7 +1637,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${!compareMode && slicing ? 'slicing' : ''} ${draggingPart ? 'dragging-part' : ''}`}
+      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${draggingPart ? 'dragging-part' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -1905,11 +1909,14 @@ export default function Home() {
         {!run && !grid && (
           <IconButton
             tooltip
-            title={scene.clip ? 'Close slice plane (S)' : 'Slice plane (S)'}
+            title={scene.clip ? 'Close the cross section (S)' : 'Cut through the body (S)'}
+            label="Cross section"
+            className="section-action"
             onClick={toggleSlice}
             active={!!scene.clip}
           >
             <Scissors />
+            <span>Section</span>
           </IconButton>
         )}
         <IconButton
@@ -2098,91 +2105,26 @@ export default function Home() {
           </button>
         </div>
       )}
-      {slicing && scene.clip?.axis === 'y' && body === 'male' && !bones && atlas && (
-        !canPairCT(scene, draggingPart) ? (
-          <div className="thorax-ct-pill float ct-paused" role="status">
-            CT paused · Reassemble to compare
-          </div>
-        ) : <Suspense fallback={null}>
-          <ThoraxCT
+      {slicing && scene.clip && !activePreview && atlas && (
+        <Suspense fallback={null}>
+          <CrossSection
+            key={assetKey}
             atlas={atlas}
+            images={bones ? undefined : body}
             visible={visible}
-            position={scene.clip.position}
+            clip={scene.clip}
             selected={scene.selected}
             chosen={chosen}
-            onJumpPosition={(position) =>
-              setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s))
-            }
+            paused={!canPairCT(scene, draggingPart)}
+            onChange={(clip) => setScene((s) => (s.clip ? { ...s, clip } : s))}
+            onClose={toggleSlice}
+            onReassemble={() => changeLayout(0)}
+            onSelect={(ids, name) => choose({ id: parts.get(ids[0])!.conceptId, name, elements: ids }, false)}
+            onOpen={makeSectionRoom}
           />
         </Suspense>
       )}
       <div className="stage-bottom">
-        {slicing && scene.clip && (
-          <div className="slice-bar float" aria-label="Slice plane controls">
-            <div className="slice-axes" role="group" aria-label="Slice axis">
-              {(
-                [
-                  ['y', 'Axial'],
-                  ['z', 'Coronal'],
-                  ['x', 'Sagittal'],
-                ] as const
-              ).map(([axis, label]) => (
-                <button
-                  key={axis}
-                  aria-pressed={scene.clip!.axis === axis}
-                  onClick={() =>
-                    setScene((s) => ({
-                      ...s,
-                      clip: { axis, position: s.clip?.position ?? 0.55, flip: s.clip?.flip },
-                    }))
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="slice-range">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                aria-label="Slice position"
-                aria-valuetext={`${Math.round(scene.clip.position * 100)}%`}
-                value={Math.round(scene.clip.position * 100)}
-                onChange={(e) => {
-                  const position = Number(e.target.value) / 100;
-                  setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s));
-                }}
-                style={{ '--spread': Math.round(scene.clip.position * 100) + '%' } as CSSProperties}
-              />
-              <output>{Math.round(scene.clip.position * 100)}%</output>
-            </div>
-            <button
-              className="slice-action"
-              aria-pressed={!!scene.clip.flip}
-              title="Flip clipped side"
-              onClick={() =>
-                setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, flip: !s.clip.flip } } : s))
-              }
-            >
-              <ArrowLeftRight />
-              <span>Flip</span>
-            </button>
-            <button
-              className="slice-action"
-              title="Clear slice plane"
-              onClick={() => setScene((s) => ({ ...s, clip: undefined }))}
-            >
-              <X />
-              <span>Clear</span>
-            </button>
-            {(body !== 'male' || scene.clip.axis !== 'y') && (
-              <span className="slice-ct-note" role="status">
-                {body !== 'male' ? 'CT: Male Axial' : 'CT: Axial only'}
-              </span>
-            )}
-          </div>
-        )}
         {!run && !deferExplorer && ready && !chosen && showHint && !issue && !overlay && !scene.clip && (
           <div className="explore-hint float" role="status">
             <span>
@@ -2375,7 +2317,7 @@ export default function Home() {
                       ['Orbit', 'One-finger drag'],
                       ['Zoom & pan', 'Pinch or two-finger drag'],
                       ['Move part', 'Move mode + drag'],
-                      ['Slice & CT', 'Scissors · Swipe CT'],
+                      ['Cross section', 'Section · Swipe the image'],
                     ]
                   : [
                       ['Inspect', 'Click'],
@@ -2383,7 +2325,7 @@ export default function Home() {
                       ['Zoom', 'Scroll or pinch'],
                       ['Pan', 'Shift + drag or right-drag'],
                       ['Move part', 'Move mode + drag'],
-                      ['Slice & CT', 'Scissors · Scroll CT'],
+                      ['Cross section', 'Section · Scroll the image'],
                     ]
                 ).map(([label, action]) => (
                   <div key={label} className="control-row">
@@ -2399,7 +2341,7 @@ export default function Home() {
                     {[
                       ['Search', ['/', '⌘K']],
                       ['Layers', ['L']],
-                      ['Slice', ['S']],
+                      ['Cross section', ['S']],
                       ['Focus', ['F']],
                       ['Isolate', ['I']],
                       ['Ghost', ['G']],
@@ -2429,7 +2371,7 @@ export default function Home() {
                     ['Isolate', ['I']],
                     ['Ghost', ['G']],
                     ['Hide', ['H']],
-                    ['Slice', ['S']],
+                    ['Cross section', ['S']],
                     ['Pan', ['P']],
                     ['Zoom', ['+', '-']],
                     ['Layouts', ['1', '2', '3']],

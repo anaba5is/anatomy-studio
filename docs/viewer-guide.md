@@ -51,7 +51,7 @@ Press `/` or `Cmd/Ctrl + K` to search by name, abbreviation or FMA ID. Try *coll
 
 Open the movement menu on the right of the bottom bar. Choose **Move system**, **Move organ** or **Move part** to set what moves together. Choose **Orbit** to rotate the view by dragging a structure. After a move, the same menu offers undo, redo and restore. Drag a structure and press `Cmd/Ctrl + Z` to undo the move. Select **Ghost** to fade the surrounding anatomy and select it again to restore the view. Nearby structures are ranked by estimated distance. Their position in the list does not establish contact.
 
-Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross-section, choose **Slice** and select an axial, coronal or sagittal plane.
+Open **Compare** to rotate both models together. The female CT skeleton opens separately. For a cross section, choose **Section** (S) and select Top to bottom (axial), Front to back (coronal), or Side to side (sagittal). Drag the plate in 3D, use the position track or scroll through the images. The female trunk includes CT and matching photographs of a body donated for science, from C6 through S2. Photograph labels are drafts awaiting an anatomist’s review. The scans are matched to the model by vertebral level, and the specimens and poses differ. The male reference retains paired axial thoracic and abdominal CT.
 
 In **Regions**, peel back the thorax, abdomen or limbs one layer at a time. Use the paired thorax and abdomen CT views to compare levels from T2 to L5. Scroll through slices and switch between the Soft, Lung and Bone windows.
 

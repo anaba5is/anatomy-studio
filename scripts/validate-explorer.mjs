@@ -298,4 +298,7 @@ const bounds = axialBounds(parts(full), allVisible);
 const level = bounds.lo + cut * (bounds.hi - bounds.lo);
 const heartBounds = axialBounds(parts(full), heartIds);
 assert.ok(heartBounds.lo < level && level < heartBounds.hi);
-assert.equal(initialCut(parts(full), allVisible, view), 0.55);
+// With nothing selected, a cross section of the whole body opens at T8.
+const opening = bounds.lo + initialCut(parts(full), allVisible, view) * (bounds.hi - bounds.lo);
+const t8 = full.parts.find((p) => p.name === 'Eighth thoracic vertebra');
+assert.ok(t8 && t8.bounds[0][1] < opening && opening < t8.bounds[1][1], 'Open the cross section at T8');

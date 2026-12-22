@@ -20,10 +20,12 @@ import { fitFemaleChunk } from './female-fit';
 import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks } from './model-download';
 import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
-import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
+import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
+import { clipHeld, liveClip, movedByHandle, moveClip, subscribeClip } from './section-bridge';
+import type { SectionPlate } from './section-plate';
 
 export interface HdStatus {
   active: boolean;
@@ -230,6 +232,9 @@ const palette: Partial<Record<MaterialId, string>> = {
 };
 const neutral = new T.Color('#aba69d');
 const selectedColor = new T.Color('#009c8d');
+// Shared by every anatomy material. While a cut is open, the inside of a closed
+// surface is drawn flat, so the cut reads as a solid face instead of a shell.
+const cutFace = { value: 0 };
 const emptyInsets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
 
 // Original positions are references only. These objects never enter the
@@ -456,6 +461,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       selectionState: { value: selectionState },
       stateWidth: { value: partState.image.width },
       selectedColor: { value: selectedColor },
+      cutFace,
     });
     shader.vertexShader =
       `
@@ -466,6 +472,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       varying float partSelected;
       varying float partOpacity;
       varying float feedback;
+      varying float partTone;
     ` + shader.vertexShader;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -479,6 +486,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       feedback=mark.b;
       partSelected=mark.r;
       partOpacity=mark.g;
+      partTone=fract(sin(partIndex*12.9898)*43758.5453);
     `,
       )
       .replace(
@@ -489,7 +497,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
     `,
       );
     shader.fragmentShader =
-      'varying float feedback; varying float partSelected; varying float partOpacity; uniform vec3 selectedColor;\n' +
+      'varying float feedback; varying float partSelected; varying float partOpacity; varying float partTone; uniform vec3 selectedColor; uniform float cutFace;\n' +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -529,6 +537,15 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
         `
       #include <emissivemap_fragment>
       totalEmissiveRadiance+=selectedColor*partSelected*0.17;
+    `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+      #ifndef ATLAS_SKIN
+        if(cutFace>.5 && !gl_FrontFacing) outgoingLight=diffuseColor.rgb*mix(.78,1.06,partTone);
+      #endif
+      #include <opaque_fragment>
     `,
       );
   };
@@ -676,6 +693,10 @@ export default function AnatomyScene(props: Props) {
     const noClipPlanes: T.Plane[] = [];
     const clipBounds = new T.Box3();
     let clipActive = false;
+    let clipCoordinate = 0;
+    // Loaded with the first cut. Lessons and quizzes never need it.
+    let plate: SectionPlate | undefined;
+    let plateRequested = false;
     const geometries: T.BufferGeometry[] = [];
     const maskMaterial = focusPass(selectionTexture, true);
     const hatchMaterial = focusPass(selectionTexture, false);
@@ -745,6 +766,20 @@ export default function AnatomyScene(props: Props) {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
     }
     redraw.current = requestDraw;
+    const unsubscribeClip = subscribeClip(requestDraw);
+    // The dragged cut runs ahead of the page state. Keep one state object per
+    // position so unchanged frames still take the fast path.
+    let movingFrom: SceneState | undefined, movingState: SceneState | undefined;
+    function currentState() {
+      const { state } = latest.current;
+      const clip = liveClip(state.clip);
+      if (clip === state.clip) return state;
+      if (movingFrom !== state || movingState?.clip !== clip) {
+        movingFrom = state;
+        movingState = { ...state, clip };
+      }
+      return movingState!;
+    }
     const applyExternalOrbit = (view: ComparisonPose) => {
       if (disposed) return;
       nav.matchComparison(view);
@@ -1002,6 +1037,7 @@ export default function AnatomyScene(props: Props) {
           const sign = flip ? 1 : -1;
           clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
           clipPlane.constant = -sign * coord;
+          clipCoordinate = coord;
           lastParts = s;
           return;
         }
@@ -1290,9 +1326,11 @@ export default function AnatomyScene(props: Props) {
           const sign = flip ? 1 : -1;
           clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
           clipPlane.constant = -sign * coord;
+          clipCoordinate = coord;
         }
       }
       clipActive = shouldClip && !clipBounds.isEmpty();
+      cutFace.value = clipActive ? 1 : 0;
       const targetPlanes = clipActive ? clipPlanes : noClipPlanes;
       for (const material of materials.values()) {
         if (material.clippingPlanes !== targetPlanes) material.clippingPlanes = targetPlanes;
@@ -1529,12 +1567,14 @@ export default function AnatomyScene(props: Props) {
         const [a, b] = touches.values();
         const other = previous === a ? b : a;
         pinch((current.x + other.x) / 2, (current.y + other.y) / 2, current.distanceTo(other));
+        sectionFree = true;
       } else if (touches.size === 1) {
         if (!dragging && current.distanceTo(dragStart) <= (e.pointerType === 'touch' ? 12 : 5)) return;
         dragging = true;
         if (grab?.pointer === e.pointerId) movePart(current);
         else if (panMode || amount > 0.8) nav.pan(dx, dy);
         else nav.rotate(dx, dy);
+        if (!grab) sectionFree = true;
       }
       latest.current.onCompareMove?.(nav.comparisonPose());
       previous.copy(current);
@@ -1590,6 +1630,7 @@ export default function AnatomyScene(props: Props) {
       const pixels = e.deltaY * unit;
       const scale = Math.exp(T.MathUtils.clamp(pixels * (e.ctrlKey ? 0.009 : 0.0021), -0.5, 0.5));
       nav.zoom(scale, cursor.x, cursor.y, wheelPoint);
+      sectionFree = true;
       latest.current.onCompareMove?.(nav.comparisonPose());
       requestDraw();
     }
@@ -1629,12 +1670,113 @@ export default function AnatomyScene(props: Props) {
     let lastFramingState = latest.current.state;
     const direction = new T.Vector3();
     const lastDirection = new T.Vector3();
+
+    // Cross-section camera. Opening a cut turns to its face, and closing it
+    // returns to the view that was there before.
+    let section = '', sectionCoordinate = 0, sectionFree = false;
+    let sectionReturn: { pose: ComparisonPose; scope: string } | undefined;
+    let flight: { from: ComparisonPose; to: ComparisonPose; time: number } | undefined;
+    function fly(to: ComparisonPose) {
+      const from = nav.comparisonPose();
+      const turn = to.yaw - from.yaw;
+      flight = { from, to: { ...to, yaw: from.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) }, time: 0 };
+      sectionFree = false;
+    }
+    // The extent of everything the cut passes through.
+    const crossed = new T.Box3();
+    function crossing(axis: 'x' | 'y' | 'z') {
+      crossed.makeEmpty();
+      for (const i of visibleIndices) {
+        if (hasSolid && outerSkin[i]) continue;
+        const box = translated[i];
+        if (box.min[axis] <= clipCoordinate && box.max[axis] >= clipCoordinate) crossed.union(box);
+      }
+      return crossed.isEmpty() ? crossed.copy(clipBounds) : crossed;
+    }
+    function sectionRange(axis: 'x' | 'y' | 'z') {
+      const low = clipBounds.min[axis], high = clipBounds.max[axis];
+      const pad = Math.max(0.002, (high - low) * 0.01);
+      return { low: low - pad, high: high + pad };
+    }
+    // A contour of what was taken away. The body surface is one mesh, and a few
+    // isolated parts can stand for themselves, so this stays cheap.
+    function sectionGhost(s: SceneState) {
+      if (amount > 0) return [];
+      if (s.isolate) {
+        return s.selected.length > 6 ? [] : s.selected.flatMap((id) => {
+          const geometry = pickers[indexById.get(id) ?? -1]?.geometry;
+          return geometry && !s.offsets?.[id] ? [geometry] : [];
+        });
+      }
+      const skin = skinIndex === undefined ? undefined : basePickerGeoms[skinIndex];
+      return skin ? [skin] : [];
+    }
+    function faceSection(axis: 'x' | 'y' | 'z', flip: boolean) {
+      const box = new T.Box3();
+      const near = crossing(axis);
+      near.getCenter(box.min);
+      box.max.copy(box.min);
+      const reach = (key: 'x' | 'y' | 'z', limit: number) => {
+        const half = Math.min(limit, (near.max[key] - near.min[key]) / 2);
+        box.min[key] -= half;
+        box.max[key] += half;
+      };
+      let yaw: number, pitch: number;
+      if (axis === 'y') {
+        reach('x', 0.25);
+        reach('z', 0.16);
+        const wide = box.max.x - box.min.x;
+        const keep = Math.min(wide * 0.5, Math.max(0.02, flip ? clipBounds.max.y - clipCoordinate : clipCoordinate - clipBounds.min.y));
+        const gone = Math.min(wide * 0.3, Math.max(0, flip ? clipCoordinate - clipBounds.min.y : clipBounds.max.y - clipCoordinate));
+        box.min.y = clipCoordinate - (flip ? gone : keep);
+        box.max.y = clipCoordinate + (flip ? keep : gone);
+        const back = Math.cos(nav.comparisonPose().yaw) < 0;
+        yaw = (back ? 180 : 0) + 16;
+        pitch = flip ? -40 : 40;
+      } else {
+        // The trunk and head, when the whole body is in view.
+        const height = clipBounds.max.y - clipBounds.min.y;
+        box.min.y = height > 1.2 ? clipBounds.max.y - 0.56 * height : clipBounds.min.y;
+        box.max.y = clipBounds.max.y;
+        reach(axis === 'z' ? 'x' : 'z', 0.25);
+        box.min[axis] = box.max[axis] = clipCoordinate;
+        yaw = axis === 'z' ? (flip ? 152 : 28) : flip ? -62 : 62;
+        pitch = 8;
+      }
+      const center = box.getCenter(new T.Vector3());
+      const view = { center, distance: 1, yaw: T.MathUtils.degToRad(yaw), pitch: T.MathUtils.degToRad(pitch) };
+      const distance = fitDistance([box], nav.viewport, view, 0.84);
+      // A pose is relative to the last fit, so read that fit.
+      const fitted = nav['fitted'];
+      fly({
+        yaw: view.yaw,
+        pitch: view.pitch,
+        relativeDistance: distance / fitted,
+        offset: center.sub(nav['center']).divideScalar(fitted),
+      });
+    }
+    /** Keep a cut that is moved from the panel within the middle of the view. */
+    function followSection(axis: 'x' | 'y' | 'z') {
+      if (axis !== 'y') return;
+      const fitted = nav['fitted'];
+      const pose = flight?.to ?? nav.comparisonPose();
+      const span = (nav.viewport.height * pose.relativeDistance * fitted) / nav.viewport.focal;
+      const from = nav['center'].y + pose.offset.y * fitted;
+      const slack = span * 0.16;
+      const y = T.MathUtils.clamp(from, clipCoordinate - slack, clipCoordinate + slack);
+      if (Math.abs(y - from) < 1e-5) return;
+      const offset = pose.offset.clone();
+      offset.y = (y - nav['center'].y) / fitted;
+      if (flight) flight.to.offset.copy(offset);
+      else nav.matchComparison({ ...pose, offset });
+    }
     function draw(time: number) {
       frame = 0;
       if (disposed || latest.current.atlas !== atlas) return;
       const dt = T.MathUtils.clamp((time - lastTime) / 1000, 0.001, 0.05);
       lastTime = time;
-      const { state: s, framing = emptyInsets, onDirection } = latest.current;
+      const { framing = emptyInsets, onDirection } = latest.current;
+      const s = currentState();
       const { clientWidth, clientHeight } = el;
       if (!clientWidth || !clientHeight) return;
       const restorePractice = nav.practiceTransition(latest.current.guidedStep, !!latest.current.practicing);
@@ -1671,6 +1813,7 @@ export default function AnatomyScene(props: Props) {
           amount = requested;
       }
       const inventory = amount === 1;
+      const previousState = lastFramingState;
       const focusRequest = dissectionFocus(lastFramingState, s, command === 'fit');
       lastFramingState = s;
       const locating = inventory && s.locate && s.locate.key !== locateKey;
@@ -1815,6 +1958,49 @@ export default function AnatomyScene(props: Props) {
             ')'
           : '';
       }
+      const cut = clipActive ? s.clip : undefined;
+      const nextSection = cut ? cut.axis + (cut.flip ? '-' : '+') : '';
+      if (nextSection !== section) {
+        if (!section) sectionReturn = { pose: nav.comparisonPose(), scope: nextKey };
+        if (cut) faceSection(cut.axis, !!cut.flip);
+        else {
+          flight = undefined;
+          if (sectionReturn?.scope === nextKey) fly(sectionReturn.pose);
+          // Refit, unless this frame already did for another reason.
+          else if (!newScope && !inventory) nav.fit(fittedBoxes, kind, s.view, s.angle);
+          sectionReturn = undefined;
+        }
+        section = nextSection;
+      } else if (cut && adjust) {
+        // A chosen view stays. Any other refit turns back to the cut.
+        const turned = newScope && command !== 'fit' && previousState.reset !== s.reset &&
+          previousState.selected === s.selected && previousState.focus === s.focus &&
+          previousState.only === s.only && previousState.visible === s.visible;
+        if (turned) {
+          flight = undefined;
+          sectionFree = true;
+        } else if (newScope || !sectionFree) faceSection(cut.axis, !!cut.flip);
+      } else if (cut && clipCoordinate !== sectionCoordinate && !(clipHeld() && movedByHandle())) {
+        followSection(cut.axis);
+      }
+      if (!clipHeld() || !movedByHandle()) sectionCoordinate = clipCoordinate;
+      if (command && command !== 'fit') {
+        flight = undefined;
+        sectionFree = true;
+      }
+      if (flight && (sectionFree || touches.size)) flight = undefined;
+      if (flight) {
+        flight.time = reducedMotion.matches ? 1 : Math.min(1, flight.time + dt / 0.55);
+        const t = T.MathUtils.smootherstep(flight.time, 0, 1);
+        const { from, to } = flight;
+        nav.matchComparison({
+          yaw: T.MathUtils.lerp(from.yaw, to.yaw, t),
+          pitch: T.MathUtils.lerp(from.pitch, to.pitch, t),
+          relativeDistance: from.relativeDistance * (to.relativeDistance / from.relativeDistance) ** t,
+          offset: from.offset.clone().lerp(to.offset, t),
+        });
+        if (flight.time === 1) flight = undefined;
+      }
       if (command) {
         const step = T.MathUtils.degToRad(15);
         if (command === 'in' || command === 'out') nav.zoom(command === 'in' ? 0.78 : 1 / 0.78);
@@ -1844,9 +2030,33 @@ export default function AnatomyScene(props: Props) {
         latest.current.onInventoryRange?.(range[0], range[1], range[2]);
       }
       updateContext(latest.current.contextIds, !!latest.current.dark);
+      if (cut && !plateRequested) {
+        plateRequested = true;
+        void import('./section-plate').then(({ createSectionPlate }) => {
+          if (disposed) return;
+          plate = createSectionPlate(scene, el, (position) => {
+            const saved = latest.current.state.clip;
+            if (saved) moveClip(saved, position, true);
+          });
+          requestDraw();
+        }).catch(() => {
+          plateRequested = false;
+        });
+      }
+      plate?.update(cut && {
+        axis: cut.axis,
+        coordinate: clipCoordinate,
+        plane: clipPlane,
+        bounds: clipBounds,
+        face: crossing(cut.axis),
+        ...sectionRange(cut.axis),
+        dark: !!latest.current.dark,
+        ghost: sectionGhost(s),
+      });
+      plate?.place(camera, w, h, framing);
       renderer.render(scene, camera);
       updateLabels();
-      if (moving || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
+      if (moving || flight || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
     }
     const observer = new ResizeObserver(() => {
       canvasRect = null;
@@ -1859,6 +2069,9 @@ export default function AnatomyScene(props: Props) {
       disposed = true;
       redraw.current = null;
       orbitHandler.current = null;
+      unsubscribeClip();
+      plate?.dispose();
+      cutFace.value = 0;
       if (latest.current.compareBridge?.current === applyExternalOrbit) {
         latest.current.compareBridge.current = null;
       }

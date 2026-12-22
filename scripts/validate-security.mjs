@@ -22,6 +22,9 @@ for (const page of ['/', '/index.html']) {
   assert(rule?.includes('no-transform'), `${page}: prevent automatic edge script injection`);
 }
 
+const sectionsHeaders = headers.split('\n/sections/*\n')[1]?.split(/\n\S/)[0];
+assert.match(sectionsHeaders ?? '', /Cache-Control: public, max-age=604800, stale-while-revalidate=86400/);
+
 const html = read(built ? 'dist/index.html' : 'web/index.html');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 assert(scripts.length >= 2, 'Expected the boot and application scripts');
