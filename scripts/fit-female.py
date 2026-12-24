@@ -11,6 +11,7 @@ All fitting calculations use millimeters. No source mesh is overwritten.
 """
 
 import argparse
+import hashlib
 import json
 from itertools import pairwise
 import runpy
@@ -399,7 +400,6 @@ def fit_head_feet_and_muscles():
     # The complete rib set is already within the skin and is left unchanged.
     head = grid([-110, 1410, -210], [110, 1680, 95], 1.30, cells=True)
     footgrid = grid([-240, -20, -190], [240, 150, 130], 1.8)
-    leg = grid([-255, 25, -249], [255, 1140, 130], 3.2)
     eye = np.eye(3, 4)
     skull = G["BORROWED:skull"]
     kp = group(skull)
@@ -450,10 +450,69 @@ def fit_head_feet_and_muscles():
         m = mf(x)
 
         put(foot, m)
+
+def leg_basis(euler, scale):
+    a, b, c = np.sin(euler)
+    x, y, z = np.cos(euler)
+    rx = np.array([[1, 0, 0], [0, x, -a], [0, a, x]])
+    ry = np.array([[y, 0, b], [0, 1, 0], [-b, 0, y]])
+    rz = np.array([[z, -c, 0], [c, z, 0], [0, 0, 1]])
+    return rz @ ry @ rx @ np.diag(scale)
+
+
+def leg_registration(pid, raw, pose):
+    base = np.eye(4)
+    if pose["source"] is not None:
+        base[:3] = np.array(pose["source"]).reshape(3, 4)
+        base[:3, 3] *= 1000
+    # Retain the existing 12 fitted poses exactly across solver versions.
+    if "euler" not in pose:
+        return base[:3]
+    center = apply(base[:3], raw).mean(0)
+    adjustment = np.eye(4)
+    r = leg_basis(pose["euler"], pose["scale"])
+    adjustment[:3, :3] = r
+    adjustment[:3, 3] = center + np.asarray(pose["mm"]) - r @ center
+    matrix = adjustment @ base
+    matrix[:3, 3] /= 1000
+    matrix = matrix.round(10)
+    if pid == "VHF0043":
+        # Reverse sampling at the proximal tibia identified a 0.206 mm
+        # crossing between muscle vertices. Keep the posterior skin edge
+        # fixed and move the anterior surface back by about 0.3 mm there.
+        matrix[2] *= 0.99
+        matrix[2, 3] -= 0.138 * 0.01
+        matrix = matrix.round(10)
+    ratio = np.linalg.det(matrix[:3, :3]) / np.linalg.det(base[:3, :3])
+    assert 0.95 < ratio < 1.05, (pid, "volume ratio", ratio)
+    matrix[:3, 3] *= 1000
+    return matrix[:3]
+
+
+def fit_leg_muscles():
+    # The current model already has registered CT bones. Fit the leg layer
+    # independently of the obsolete BORROWED skeleton and its posture.
+    leg = grid([-255, 25, -249], [255, 1140, 130], 3.2)
+    eye = np.eye(3, 4)
+    reviewed = json.loads((root / "scripts/female-leg-registration.json").read_text())
+    surfaces = json.loads((root / "scripts/female-leg-surfaces.json").read_text())
     # Keep the end regions of donor muscles near their original attachment
     # zones, leaving every well-contained muscle untouched.
     for pid in G["VHF:all"]:
         p = pts(pid)
+        if pid in reviewed:
+            pose = reviewed[pid]
+            if bname(pid) != pose["name"] or len(p) != pose["vertices"]:
+                raise ValueError("Unexpected donor geometry for " + pid)
+            if pid in surfaces:
+                # These registrations now live in the buffers. Do not apply
+                # their seed affine a second time at display or picking time.
+                vertices = np.ascontiguousarray(p / 1000, dtype="<f4")
+                if hashlib.sha256(vertices.tobytes()).hexdigest() != surfaces[pid]["registered"]:
+                    raise ValueError("Run register-female-leg-surfaces.py first for " + pid)
+                continue
+            put([pid], leg_registration(pid, p, pose))
+            continue
         before = leg(p)
         if before.max() < -0.30:
             continue
@@ -488,8 +547,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=root / "app/female-fit.json")
     options = parser.parse_args()
-    arms(1)
-    arms(-1)
-    fit_head_feet_and_muscles()
+    if "BORROWED:arm" in G:
+        arms(1)
+        arms(-1)
+        fit_head_feet_and_muscles()
+    fit_leg_muscles()
     export(options.output)
     print(f"Wrote {len(poses)} supplemental transforms to {options.output}")

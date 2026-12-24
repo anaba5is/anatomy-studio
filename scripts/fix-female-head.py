@@ -14,7 +14,7 @@ Addresses three verified defects in the female composite atlas:
    fossa of the registered mandible/zygoma (~20 mL / 58 mm tall, inside cheek).
 
 Usage:
-  /Users/pbx/Documents/anabasis_git/anatomy-female-muscles/.venv/bin/python3 scripts/fix-female-head.py
+  python3 scripts/fix-female-head.py  (original import only, before subsequent head fits)
 """
 from __future__ import annotations
 
@@ -50,7 +50,10 @@ def write_chunk_bytes(atlas: dict, chunk_idx: int, raw: bytearray) -> None:
     ch = atlas["chunks"][chunk_idx]
     gz_name = ch["gzip"].lstrip("/").replace("models/", "")
     packed = gzip.compress(bytes(raw), compresslevel=9, mtime=0)
-    (MODELS / gz_name).write_bytes(packed)
+    path = MODELS / gz_name
+    if path.with_suffix("").exists():
+        path.with_suffix("").write_bytes(raw)
+    path.write_bytes(packed)
     ch["bytes"] = len(raw)
     ch["gzipBytes"] = len(packed)
 
@@ -99,6 +102,8 @@ def main() -> None:
 
     atlas = json.loads((MODELS / "atlas-female.json").read_text())
     parts = {p["id"]: p for p in atlas["parts"]}
+    if parts["HRAF0353"]["bounds"][1][1] > 1.51 or parts["HRAF0190"]["bounds"][0][1] > 1.52:
+        raise SystemExit("The head is already registered. Start from the original import.")
 
     # 1. Re-register BoneHub skull (cranium+maxilla & mandible) from raw BoneHub CT
     cr_raw, _ = bh.mesh_mm("BH:SKULL_CRANIAL_MAXILLA")
