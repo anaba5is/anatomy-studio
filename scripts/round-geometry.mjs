@@ -6,6 +6,7 @@ import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { readChunk } from './lib/read-chunk.mjs';
+import { newlyCrossingVertices } from './lib/preserve-mesh-clearance.mjs';
 
 const GRID = 2 ** 16; // Steps per meter
 const NORMAL_STEP = 64; // Of 32767
@@ -31,10 +32,16 @@ function normal(v, a, b, c) {
 // Twice the smallest area that the validators accept, in square meters.
 const FLAT = 2e-13;
 
-/** Round every point except those of a tiny face that would flatten or flip. */
-function round(positions, indices) {
+/** Restore exact source coordinates whenever rounding damages a surface. */
+function round(positions, indices, checkCrossings = false) {
   const rounded = positions.map((v) => Math.round(v * GRID) / GRID);
   let kept = 0, changed = true;
+  function restore(a) {
+    if ([0, 1, 2].every(k => rounded[a + k] === positions[a + k])) return;
+    for (let k = 0; k < 3; k++) rounded[a + k] = positions[a + k];
+    kept++;
+    changed = true;
+  }
   while (changed) {
     changed = false;
     for (let i = 0; i < indices.length; i += 3) {
@@ -42,12 +49,10 @@ function round(positions, indices) {
       const old = normal(positions, ...face), now = normal(rounded, ...face);
       if (Math.hypot(...old) <= FLAT) continue;
       if (Math.hypot(...now) > FLAT && old[0] * now[0] + old[1] * now[1] + old[2] * now[2] > 0) continue;
-      for (const a of face) {
-        if ([0, 1, 2].every((k) => rounded[a + k] === positions[a + k])) continue;
-        for (let k = 0; k < 3; k++) rounded[a + k] = positions[a + k];
-        kept++;
-        changed = true;
-      }
+      for (const a of face) restore(a);
+    }
+    if (checkCrossings && !changed) {
+      for (const id of newlyCrossingVertices(positions, rounded, indices)) restore(id * 3);
     }
   }
   return { rounded, kept };
@@ -68,7 +73,12 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
       const positions = new Float32Array(raw.buffer, part.positions, part.vertexCount * 3);
       // Some manifests hold bounds from a later fit. Leave those alone.
       const exact = near(measure(positions), part.bounds);
-      const { rounded, kept } = round(positions, new Uint32Array(raw.buffer, part.indices, part.indexCount));
+      // Keep the study packs consistent with the full model at thin
+      // orbital surfaces, reconstructed canals, sockets and gum margins.
+      const delicate = (name === 'atlas-female' || name === 'study-female') && (
+        part.id.startsWith('BH:SKULL_') || /^HRAF(006[6-9]|038[2-9]|039[0-3]|045[67])$/.test(part.id)
+      );
+      const { rounded, kept } = round(positions, new Uint32Array(raw.buffer, part.indices, part.indexCount), delicate);
       for (let i = 0; i < positions.length; i++) moved = Math.max(moved, Math.abs(rounded[i] - positions[i]));
       positions.set(rounded);
       points += part.vertexCount;

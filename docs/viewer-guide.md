@@ -57,6 +57,10 @@ Open **Compare** to rotate both models together. The female CT skeleton opens se
 
 In **Regions**, peel back the thorax, abdomen or limbs one layer at a time. Open **Section** to compare a layer with CT. Beneath the image, choose **Photo**, **CT**, **Bone** or **Lung** where that image is available.
 
+To inspect the female dental arches in **Standard view**, search for **lower teeth**, **upper teeth** or **gums**. Use **See it alone** on a tooth row to expose the roots. Choose **upper lip frenulum**, **lower lip frenulum** or **inner cheek** to see the partial oral surfaces omitted from the default view. The [gingiva and sockets](female-registration.md#teeth-and-oral-soft-tissues) are estimates.
+
+In the female **Internal organs** preset, follow either optic nerve from the eye toward the brain. The tongue and salivary glands are visible without the dental arches. Choose **Show all** for the teeth in their sockets. **Digestive** alone shows the oral tissues without the jaws. **Native only** also removes the reconstructed gums. Both views can expose roots. See [head layers](female-registration.md#what-the-head-layers-show).
+
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
 
 ## Open a structure

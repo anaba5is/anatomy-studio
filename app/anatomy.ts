@@ -23,7 +23,7 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
  {id:'donor-muscle',name:'Leg muscles (donor)',color:'#a8776e',description:'The muscles of the hip, thigh, and lower leg, segmented by Andreassen and colleagues from images of the Visible Human Female. This reference body’s own source models almost no muscle, and these fill that gap. The Human Reference Atlas publication reports that most of its reference organs were modeled from Visible Human Project images. The two sets were made separately and do not line up exactly. The muscles are fitted to this body’s hip bone, femur, patella, tibia, and fibula, so their positions are approximate.'},
  {id:'connective',name:'Connective tissue',color:'#aec3bb',description:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. Their roles include stabilizing joints and distributing mechanical loads.'},
 ];
-export interface Part {fittedSource?:string;id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
+export interface Part {sourceMeshId?:string;fittedSource?:string;id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
 export interface Concept {id:string;name:string;elements:string[]}
 export interface ModelChunk {
   blocks?: string[];
@@ -48,8 +48,8 @@ export const EDITIONS:Edition[] = [
   suggestions:['heart','lungs','liver','stomach','spleen','pancreas','urinary bladder','trachea'],
   hidden:['reproductive']},
  {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'./models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
-  summary:'964 native structures from the Human Reference Atlas. The composite adds fitted bones, lower-limb muscles, two deep back groups, seven CT-derived organ and vessel meshes and a female-derived diaphragm approximation.',
-  limits:'The native model has partial skeletal and muscular coverage. Supplementary bones and leg muscles are aligned to this reference for spatial orientation. Choose Native only to hide both sets. Upper-limb muscles and some organs are absent. Pregnancy is a separate optional layer.',
+  summary:'964 structures from the Human Reference Atlas, including two reconstructed gum surfaces. The composite adds fitted bones, lower-limb muscles, two deep back groups, seven CT-derived organ and vessel meshes and a female-derived diaphragm approximation.',
+  limits:'Native only hides the reconstructed gums, supplementary bones and leg muscles. Some head structures have been repositioned. The fitted right arm uses mirrored left bones because the scan missed part of the elbow. Upper-limb muscles and nasal cartilages are absent. Pregnancy is a separate optional layer.',
   credit:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Its leg muscles come from the Visible Human Female lower-extremity set of Andreassen and colleagues. Both are licensed under CC Attribution 4.0 International.',
   licence:'https://creativecommons.org/licenses/by/4.0/',
   download:'https://humanatlas.io/3d-reference-library',
@@ -107,6 +107,7 @@ export interface SceneState {
  clip?: ClipPlane;
 }
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
+const OPTIC_DURA = 'The outer covering of the optic nerve. This sleeve of dura mater follows the nerve from the back of the eye through the optic canal.';
 export const EXPLANATIONS:Record<string,string> = {
  'heart':'A muscular pump in the chest. Its right side sends blood to the lungs; its left side sends blood through the systemic circulation.',
  'liver':'A large organ beneath the right side of the diaphragm. It processes absorbed nutrients, produces bile, and synthesizes many proteins carried in the blood.',
@@ -345,6 +346,9 @@ export const EXPLANATIONS:Record<string,string> = {
  'patellar ligament':'The band joining the kneecap to the tibia, carrying on the pull of the quadriceps.',
  'fibular collateral ligament':'The cord on the outer side of the knee that resists the joint opening sideways.',
  'optic nerve':'The nerve carrying visual signals from the retina back to the brain.',
+ 'dura mater right':OPTIC_DURA,
+ 'dura mater left':OPTIC_DURA,
+ 'optic nerve sheath':OPTIC_DURA,
  'optic chiasm':'The crossing where fibers from the inner half of each retina pass to the opposite side of the brain.',
  'dura mater':'The tough outer membrane enclosing the brain and spinal cord.',
  'brain hemisphere':'Structures on one side of the brain. This atlas grouping includes regions of the cerebellum and brainstem as well as the cerebral hemisphere.',
@@ -418,7 +422,7 @@ export type ProvenanceTier = 'native' | 'mirrored' | 'registered' | 'approximate
 const PROVENANCE_ORDER: ProvenanceTier[] = ['native', 'mirrored', 'registered', 'approximate'];
 
 const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }> = {
- native: { label: 'Native', detail: 'Same specimen as reference body' },
+ native: { label: 'Native', detail: 'Source anatomy from the reference dataset' },
  mirrored: { label: 'Mirrored', detail: 'Source-published mirror of contralateral mesh' },
  registered: { label: 'Registered', detail: 'Additional anatomy aligned to this reference' },
  approximate: { label: 'Approximate', detail: 'Shape inferred from reference landmarks or adjacent surfaces' },
@@ -426,6 +430,8 @@ const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }>
 
 export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  if (sex === 'female') {
+  // The two gum envelopes are estimated from HRA and CT together.
+  if (id === 'HRAF0456' || id === 'HRAF0457') return 'approximate';
   if (id === 'FIT:diaphragm' || id.startsWith('BH:COSTAL_') || id.startsWith('BM')) return 'approximate';
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
@@ -469,8 +475,56 @@ export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
  return thoraxFitWarning(sex, ids)?.detail;
 }
 
+// Keep the separate CT scan in its original pose. In the composite, explain
+// adaptations where the user selects them, including grouped selections.
+export function femaleRegistration(parts: Part[]) {
+ if (parts.some(p => p.fittedSource?.startsWith('BoneHub VHF · mirrored left'))) {
+  return { label: 'Right arm · Mirrored left bones', detail: 'The CT scan cuts off part of the right elbow. The fitted right humerus, radius and ulna use the same donor’s left bones, reflected and aligned to the shoulder and wrist. Open the CT skeleton to see the scan as captured.' };
+ }
+ if (parts.some(p => p.id.startsWith('BH:PHALANGE_HAND_') || p.id.startsWith('BH:METACARPAL_'))) {
+  return { label: 'Fitted hand · Approximate pose', detail: 'The fingers were opened to fit the hand surface. Each digit’s phalanges share one mesh. Individual joint positions are approximate.' };
+ }
+ const numbers = parts.filter(p => p.id.startsWith('HRAF')).map(p => Number(p.id.slice(4)));
+ if (numbers.some(n => (n >= 20 && n <= 69) || (n >= 382 && n <= 393) || (n >= 633 && n <= 646))) {
+  return { label: 'Fitted eyes · Estimated optic canals', detail: 'The eyes were aligned to the CT sockets. The nerves and their coverings follow estimated passages through the skull. Part of the left bony rim is missing. Small vessels and muscle attachments overlap in places.' };
+ }
+ if (parts.length && numbers.length === parts.length && numbers.every(n => n === 453 || n === 454)) {
+  return { label: 'Labial frenulum · Partial surfaces', detail: 'The source supplies two separate patches for this fold. The lips are not modeled separately. The fold is hidden in the whole-body view until selected.' };
+ }
+ if (numbers.includes(456) || numbers.includes(457)) {
+  return { label: 'Gingiva · Estimated contour', detail: 'The original gum margins were fitted around the HRA teeth and CT jaw. The tissue thickness and the fit at the roots are estimates.' };
+ }
+ if (numbers.includes(465) || numbers.includes(466)) {
+  return { label: 'Dental arches · 14 teeth per row', detail: 'The upper left row has a gap in the source. Standard view shows the teeth in estimated sockets. Native only and the Digestive layer alone expose the roots because the fitted jaws are absent.' };
+ }
+ if (parts.some(p => p.id === 'BH:SKULL_CRANIAL_MAXILLA')) {
+  return { label: 'Fitted skull · Estimated canals and sockets', detail: 'The cranium and upper jaw share one surface. The optic canals follow the donor CT, with part of the left rim missing. The tooth sockets were reconstructed for a different set of teeth. CT skeleton shows the source bones.' };
+ }
+ if (parts.some(p => p.id === 'BH:SKULL_MANDIBLE')) {
+  return { label: 'Fitted jaws · Estimated sockets', detail: 'The CT and dental models have different dentition. The fitted jaws follow the HRA teeth. Socket walls are reconstructed, and the upper left row has a gap. The original CT skeleton is available separately.' };
+ }
+ if (numbers.includes(452)) {
+  return { label: 'Cheek lining · Fitted surface', detail: 'The lining wraps around the dental arches and can obscure them. It is hidden in the whole-body view until selected. Its boundaries with the lip folds and soft palate are approximate.' };
+ }
+ if (numbers.includes(463) || numbers.includes(464)) {
+  return { label: 'Fitted palate · Partial surfaces', detail: 'The hard palate shares part of its volume with the CT upper jaw. The oral surfaces have open margins, especially when isolated. Some overlaps remain near the nasal surface and tonsils.' };
+ }
+ if (numbers.some(n => (n >= 446 && n <= 466) || n === 515 || n === 516)) {
+  return { label: 'Fitted mouth · Approximate position', detail: 'Oral tissues were fitted to the dental arches and jaws. The reference lacks separate lips and nasal cartilage. Some tissue boundaries remain incomplete.' };
+ }
+ if (parts.some(p => p.system === 'brain') || numbers.some(n => n >= 353 && n <= 358)) {
+  return { label: 'Fitted brain and cord', detail: 'Brain regions were aligned to the cranial vault and the upper cord. The junction is approximate. Paired regions follow the anatomical sides of the body.' };
+ }
+ if (numbers.includes(417) || numbers.includes(418)) {
+  return { label: 'Side corrected', detail: 'The source side labels were reversed relative to the uterine tubes and ovarian ligaments. Both round ligaments retain their original positions.' };
+ }
+ return undefined;
+}
+
 export function fitSummary(sex: Sex | undefined, parts: Part[], isBoneHub: boolean) {
  if (isBoneHub) return null;
+ const registered = sex === 'female' ? femaleRegistration(parts) : undefined;
+ if (registered) return registered.label;
  const ids = parts.map(p => p.id);
  const warning = thoraxFitWarning(sex, ids);
  if (warning) return warning.label;

@@ -4,6 +4,8 @@ Open a lab and select **Quiz by typing names** to start before completing the re
 
 In Explore, the inspector offers a scored quiz when a related lab uses a selected mesh as an answer. For example, select the right kidney on the male model and scroll to **Study in a lab**. The quiz covers the full lab. Opening it leaves the saved reading position intact.
 
+In the female [eye movements lab](https://anatomystudio.org/?practical=orbital-motility), the first spotter opens at an oblique angle to keep the lateral rectus selectable on narrow screens. The [female registration notes](female-registration.md) explain the fitted orbit and residual optic canal overlap. Assessment targets and scoring are unchanged.
+
 Explore labels clear when you enter a lab. Moving a structure during a guided lesson identifies the target in the study panel. In Explore, tapping or completing a drag selects the structure. A quiz waits for its complete model before accepting answers.
 
 Saved spotters use the selected model and keep their original structure IDs when shared. Retry all missed removes correct responses from each source lab’s missed list while preserving scores and reading progress.

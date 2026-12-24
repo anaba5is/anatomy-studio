@@ -12,6 +12,23 @@ const expected=EXPECTED[filename];assert.ok(expected,`No expected inventory reco
 assert.equal(atlas.parts.length,expected.parts);assert.equal(atlas.concepts.length,expected.concepts);
 const ids=new Set(atlas.parts.map(p=>p.id));assert.equal(ids.size,expected.parts);
 const files=atlas.chunks.map(c=>{const b=readChunk(base,c.url);assert.equal(b.length,c.bytes);return b;});
+// A partial geometry update once paired old jaw bytes with new bounds.
+for (const info of atlas.chunks) {
+  if (info.gzip) assert.equal(readChunkGzip(base, info.gzip).length, info.gzipBytes, info.gzip);
+}
+if (atlas.sex === 'female') {
+  for (const part of atlas.parts) {
+    const data = files[part.chunk];
+    const xyz = new Float32Array(data.buffer, data.byteOffset + part.positions, part.vertexCount * 3);
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < xyz.length; i++) {
+      lo[i % 3] = Math.min(lo[i % 3], xyz[i]);
+      hi[i % 3] = Math.max(hi[i % 3], xyz[i]);
+    }
+    const expected = part.bounds.flat();
+    assert.ok([...lo, ...hi].every((v, i) => Math.abs(v - expected[i]) < 2e-6), part.id + ' has stale bounds');
+  }
+}
 let tris=0;
 for(const p of atlas.parts){assert.ok(p.name.trim()&&p.name!=='-'&&!p.name.includes('Bounds('));assert.ok(p.conceptId!=='-');assert.ok(p.system);const b=files[p.chunk];assert.ok(p.indices+p.indexCount*4<=b.length);const pos=new Float32Array(b.buffer,b.byteOffset+p.positions,p.vertexCount*3),indices=new Uint32Array(b.buffer,b.byteOffset+p.indices,p.indexCount);assert.ok(indices.length>=3);for(const i of indices)assert.ok(i<p.vertexCount,`${p.id}: invalid vertex`);for(const value of pos)assert.ok(Number.isFinite(value));tris+=p.indexCount/3;}
 for(const c of atlas.concepts){assert.ok(c.elements.length);for(const id of c.elements)assert.ok(ids.has(id),`${c.id}: missing ${id}`);}

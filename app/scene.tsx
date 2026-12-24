@@ -133,7 +133,10 @@ type MaterialId =
   | 'mammary-gland'
   | 'mammary-duct'
   | 'guide'
-  | 'mammary-areola';
+  | 'mammary-areola'
+  | 'teeth'
+  | 'tongue'
+  | 'gingiva';
 
 const CARTILAGE_SYSTEMS = new Set<SystemId>(['skeletal', 'borrowed', 'connective', 'respiratory']);
 const CARTILAGE_PATTERN = /cartilage|intervertebral dis[ck]|menisc|symphysis|nucleus pulposus/i;
@@ -149,6 +152,7 @@ const MAMMARY_AREOLA_IDS = new Set([
   'HRAF0015',
 ]);
 const MAMMARY_LIGAMENT_IDS = new Set(['HRAF0011', 'HRAF0019']);
+const TONGUE_IDS = new Set(['HRAF0458', 'HRAF0459', 'HRAF0460', 'HRAF0461', 'HRAF0462']);
 
 function isMammaryPart(part: Part): boolean {
   return (
@@ -176,6 +180,11 @@ function isCartilage(part: Part): boolean {
 
 function materialKey(part: Part): MaterialId {
   if (part.id.startsWith('GUIDE:')) return 'guide';
+  // Both dental arches are digestive anatomy. Distinguish their hard
+  // surfaces from the surrounding soft tissue without changing layers.
+  if (part.id === 'HRAF0465' || part.id === 'HRAF0466') return 'teeth';
+  if (part.id === 'HRAF0456' || part.id === 'HRAF0457') return 'gingiva';
+  if (TONGUE_IDS.has(part.id)) return 'tongue';
   if (MAMMARY_FAT_IDS.has(part.id)) return 'mammary-fat';
   if (MAMMARY_GLAND_IDS.has(part.id)) return 'mammary-gland';
   if (MAMMARY_DUCT_IDS.has(part.id)) return 'mammary-duct';
@@ -212,6 +221,9 @@ const PBR_PROFILES: Partial<Record<MaterialId, PbrProfile>> = {
   'mammary-gland': { roughness: 0.44, envMapIntensity: 0.52 },
   'mammary-duct': { roughness: 0.4, envMapIntensity: 0.56 },
   'mammary-areola': { roughness: 0.54, envMapIntensity: 0.44 },
+  teeth: { roughness: 0.4, envMapIntensity: 0.46 },
+  tongue: { roughness: 0.46, envMapIntensity: 0.48 },
+  gingiva: { roughness: 0.5, envMapIntensity: 0.42 },
 };
 
 const palette: Partial<Record<MaterialId, string>> = {
@@ -686,6 +698,9 @@ export default function AnatomyScene(props: Props) {
       ['mammary-gland', makeMaterial('mammary-gland', '#d48d88', partTexture, selectionTexture)],
       ['mammary-duct', makeMaterial('mammary-duct', '#e8cfc0', partTexture, selectionTexture)],
       ['mammary-areola', makeMaterial('mammary-areola', '#b67b67', partTexture, selectionTexture)],
+      ['teeth', makeMaterial('teeth', '#f5ebd8', partTexture, selectionTexture)],
+      ['tongue', makeMaterial('tongue', '#b46963', partTexture, selectionTexture)],
+      ['gingiva', makeMaterial('gingiva', '#c87e73', partTexture, selectionTexture)],
     ]);
     const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
     const clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 0);

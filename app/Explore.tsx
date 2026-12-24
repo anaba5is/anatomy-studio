@@ -279,6 +279,8 @@ export function Layers({
   const showing = soloSystem ? `${systemName(soloSystem)} only`
     : regionTitle ? `${regionTitle} only`
     : visibleCount === 0 ? 'Every system is hidden.'
+      : sex === 'female' && selectedPreset === 'organs' ? 'Skull and teeth hidden.'
+      : sex === 'female' && selectedPreset === 'native' ? 'No fitted jaws or gums.'
       : altered ? 'Some systems are hidden.' : 'Choose a system to see it alone.';
   const peelLayers: Record<PeelRegion, readonly PeelLayer[]> = {
     thorax: thoraxLayers(sex),

@@ -33,6 +33,7 @@ import {
   explanation,
   provenanceLabel,
   fitSummary,
+  femaleRegistration,
   thoraxFitNote,
 } from './anatomy';
 import { displayName, getRegions } from './discovery';
@@ -370,7 +371,8 @@ export function Details({
   const source = isBoneHub ? boneSource : edition(atlas.sex ?? 'male');
   const ids = parts.map((p) => p.id);
   const prov = provenanceLabel(atlas.sex, ids, isBoneHub);
-  const fitNote = thoraxFitNote(atlas.sex, ids);
+  const registration = !isBoneHub && atlas.sex === 'female' ? femaleRegistration(parts) : undefined;
+  const fitNote = registration?.detail ?? thoraxFitNote(atlas.sex, ids);
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
   const sources = new Set(
@@ -380,6 +382,9 @@ export function Details({
       if (p.id.startsWith('GUIDE:neck-')) return 'Mirrored left nerve · BodyParts3D 4.3';
       if (isGuide(p.id)) return 'Illustration · BodyParts3D landmarks';
       if (isBoneHub) return boneSource.dataset;
+      if (p.id === 'HRAF0456' || p.id === 'HRAF0457' || p.id.startsWith('BH:SKULL_'))
+        return 'Human Reference Atlas mouth and BoneHub CT';
+      if (p.fittedSource?.startsWith('BoneHub VHF · mirrored left')) return p.fittedSource;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
       if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
       if (p.id === 'FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';
@@ -486,7 +491,8 @@ export function Details({
               HD
             </span>
           )}
-          <small>{prov.detail}</small>
+          <small>{registration && prov.label === 'Native' ? 'Human Reference Atlas geometry with the adaptations described above.' : prov.detail}</small>
+          {parts.length === 1 && first.sourceMeshId && <small>Original mesh {first.sourceMeshId}</small>}
         </dd>
       </dl>
       <div className="source-links">

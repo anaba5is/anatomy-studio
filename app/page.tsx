@@ -88,8 +88,9 @@ import {
   readLocal,
   readStoredProgressRecords,
   writeLocal,
-  organs,
+  organSystems,
   searchScene,
+  femaleOverviewExclusions,
   visibleIds,
   verifiedScene,
   canReuseExplorer,
@@ -448,7 +449,10 @@ export default function Home() {
   );
   const suppressed = useMemo(() => {
     if (run) return [];
-    if (native && atlas) return [...hidden, ...nativeExclusions(atlas)];
+    if (native && atlas) return [
+      ...hidden, ...nativeExclusions(atlas),
+      ...(sex === 'female' ? femaleOverviewExclusions(scene, inventory) : []),
+    ];
     if (sex==='male' && !scene.only) {
       const excluded = hiddenGuides(guide);
       return [...hidden,...excluded];
@@ -462,16 +466,12 @@ export default function Home() {
       return [...hidden, ...excluded];
     }
     if (sex === 'female' && !scene.only) {
-      const extras: string[] = [];
-      if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
-        extras.push('VHF0009', 'VHF0047');
-      if (!inventory && scene.visible.includes('skeletal')) extras.push('HRAF0452');
-      return [...hidden, ...extras.filter((id) => !scene.selected.includes(id))];
+      return [...hidden, ...femaleOverviewExclusions(scene, inventory, presetId)];
     }
     return hidden;
   }, [
     hidden,
-    native, atlas, guide,
+    native, atlas, guide, presetId,
     scene.visible,
     scene.selected,
     scene.only,
@@ -1015,7 +1015,7 @@ export default function Home() {
     const sets: Record<string, SystemId[]> = {
       all: Array.from(present).filter((k) => k !== 'borrowed' && k !== 'donor-muscle'),
       none: [],
-      organs,
+      organs: organSystems(sex),
       skeleton: ['skeletal'],
       vascular: ['arterial', 'venous', 'cardiac'],
       native: initial(sex).visible.filter((k) => k !== 'borrowed' && k !== 'donor-muscle'),

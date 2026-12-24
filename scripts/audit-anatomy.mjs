@@ -36,7 +36,7 @@ function load(file) {
 }
 
 // ---------------------------------------------------------------- provenance
-// native        same specimen as the reference body, geometry as published
+// native        reference dataset, including documented position adjustments
 // mirrored      published by the source as a mirrored copy of the contralateral mesh
 // registered    another same-sex specimen aligned onto this body
 // approximate   cross-sex donor or CT label aligned by landmarks
@@ -54,6 +54,7 @@ function provenance(sex, part, atlas) {
     if (/^FJ\d+M$/.test(id)) return { tier: 'mirrored', source: atlas.source };
     return { tier: 'native', source: atlas.source };
   }
+  if (id === 'HRAF0456' || id === 'HRAF0457') return { tier: 'approximate', source: 'HRA gingival margins and teeth with BoneHub CT support' };
   if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'Female organ interfaces (HRA and CT Lite)' };
   if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different female)' };
   if (id.startsWith('BM')) return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
@@ -409,7 +410,7 @@ function report(out) {
   L.push('## Provenance', '');
   L.push('| Tier | Meaning | Male meshes | Female meshes |', '| --- | --- | ---: | ---: |');
   const meaning = {
-    native: 'Same specimen as the reference body',
+    native: 'Reference dataset with documented position adjustments',
     mirrored: 'Source-published mirror of the contralateral mesh',
     registered: 'Additional geometry aligned to this reference',
     approximate: 'Derived from surfaces or landmarks',

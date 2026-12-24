@@ -2,7 +2,7 @@ import { isThoraxFit } from './thorax-fit.ts';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves.ts';
 import { commonGroups } from './common-names.ts';
 import { displayName, searchAtlas, prepareAtlas } from './discovery.ts';
-import type { Atlas, Concept } from './anatomy';
+import { provenanceOf, type Atlas, type Concept } from './anatomy.ts';
 type Tool = {
   name: string;
   description: string;
@@ -16,6 +16,12 @@ function record(input: unknown): Record<string, unknown> {
 }
 export function atlasTools(source: Atlas, inspect: (concept: Concept) => void): Tool[] {
   const atlas = prepareAtlas(source);
+  const femaleComposite = atlas.sex === 'female' && !atlas.version.includes('BoneHub');
+  const hasReconstruction = (id: string) => femaleComposite && (
+    provenanceOf('female', id) === 'approximate' ||
+    id.startsWith('BH:SKULL_') ||
+    /^BH:(HUMERUS|RADIUS|ULNA)_RIGHT$/.test(id)
+  );
   return [
     {
       name: 'find_anatomy',
@@ -35,7 +41,7 @@ export function atlasTools(source: Atlas, inspect: (concept: Concept) => void): 
         return searchAtlas(atlas, q, 'en', 30).map((c) => ({
           id: c.id,
           name: displayName(c.name, 'en'),
-          reconstructed: isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id),
+          reconstructed: isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id) || c.elements.some(hasReconstruction),
           illustrative: c.id.startsWith('GUIDE:') && !c.id.startsWith('GUIDE:bp43-'),
           sourceComparison: c.id.startsWith('GUIDE:bp43-'),
           pieces: c.elements.length,

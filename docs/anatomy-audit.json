@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19",
+ "generated": "2026-12-24",
  "models": {
   "male": {
    "file": "atlas.json",
@@ -1877,17 +1877,17 @@
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
    "parts": 1158,
-   "triangles": 2883640,
+   "triangles": 2809589,
    "sourceTriangles": 7786935,
    "provenance": {
-    "native": 964,
-    "registered": 191,
-    "approximate": 3
+    "native": 962,
+    "approximate": 5,
+    "registered": 191
    },
    "provenanceTriangles": {
-    "native": 2307566,
-    "registered": 531902,
-    "approximate": 44172
+    "native": 2138579,
+    "approximate": 86282,
+    "registered": 584728
    },
    "systems": {
     "integumentary": 20,
@@ -2744,32 +2744,16 @@
    ],
    "geometry": {
     "parts": 1158,
-    "closed": 667,
-    "open": 465,
-    "nonManifold": 46,
+    "closed": 670,
+    "open": 463,
+    "nonManifold": 44,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 33,
-    "degenerateTriangles": 556,
+    "withFragments": 30,
+    "degenerateTriangles": 130,
     "tinyTriangleBudget": 23
    },
    "worstParts": [
-    {
-     "id": "HRAF0457",
-     "name": "Gingiva of lower jaw",
-     "system": "digestive",
-     "tier": "native",
-     "triangles": 162563,
-     "components": 92,
-     "fragments": 91,
-     "boundaryEdges": 42,
-     "nonManifoldEdges": 2127,
-     "inconsistentWinding": 0,
-     "degenerate": 428,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 169.59753664043888
-    },
     {
      "id": "HRAF0822",
      "name": "Blood vasculature of lymph node",
@@ -2800,7 +2784,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 59.14280451279262
+     "areaCm2": 55.90082948613824
     },
     {
      "id": "HRAF0463",
@@ -2816,7 +2800,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 39.770249016601035
+     "areaCm2": 26.672148362454035
     },
     {
      "id": "HRAF0460",
@@ -2832,7 +2816,7 @@
      "degenerate": 1,
      "closed": false,
      "inverted": false,
-     "areaCm2": 23.773644294082754
+     "areaCm2": 22.61140231666863
     },
     {
      "id": "HRAF0007",
@@ -2865,22 +2849,6 @@
      "closed": false,
      "inverted": false,
      "areaCm2": 9.109895411893824
-    },
-    {
-     "id": "HRAF0456",
-     "name": "Ginviva of upper jaw",
-     "system": "digestive",
-     "tier": "native",
-     "triangles": 14220,
-     "components": 2,
-     "fragments": 1,
-     "boundaryEdges": 706,
-     "nonManifoldEdges": 0,
-     "inconsistentWinding": 0,
-     "degenerate": 0,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 39.43364079673878
     },
     {
      "id": "HRAF0794",
@@ -2976,7 +2944,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 0.5866561509048793
+     "areaCm2": 0.5075279331815264
     },
     {
      "id": "HRAF0010",
@@ -3040,7 +3008,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 90.6413248147625
+     "areaCm2": 88.3078261084207
     },
     {
      "id": "HRAF0795",
@@ -3072,7 +3040,7 @@
      "degenerate": 5,
      "closed": false,
      "inverted": false,
-     "areaCm2": 54.11845870154613
+     "areaCm2": 56.99560657908998
     },
     {
      "id": "HRAF0009",
@@ -3120,7 +3088,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 0.8981164011206716
+     "areaCm2": 0.9180086143611884
     },
     {
      "id": "HRAF0611",
@@ -3203,8 +3171,8 @@
      "areaCm2": 1.3639750087593352
     },
     {
-     "id": "HRAF0118",
-     "name": "White matter of forebrain (left)",
+     "id": "HRAF0251",
+     "name": "White matter of forebrain (right)",
      "system": "brain",
      "tier": "native",
      "triangles": 23336,
@@ -3216,7 +3184,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 946.5340563767558
+     "areaCm2": 605.9514593132906
     },
     {
      "id": "HRAF0616",
@@ -3235,8 +3203,8 @@
      "areaCm2": 174.7495857585313
     },
     {
-     "id": "HRAF0251",
-     "name": "White matter of forebrain (right)",
+     "id": "HRAF0118",
+     "name": "White matter of forebrain (left)",
      "system": "brain",
      "tier": "native",
      "triangles": 23286,
@@ -3248,7 +3216,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 947.100159651038
+     "areaCm2": 606.3139107687441
     },
     {
      "id": "HRAF0374",
@@ -3376,7 +3344,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 3.2140268421346905
+     "areaCm2": 4.0496476933306695
     },
     {
      "id": "HRAF0914",
@@ -3393,6 +3361,38 @@
      "closed": false,
      "inverted": false,
      "areaCm2": 17.13800659681105
+    },
+    {
+     "id": "HRAF0946",
+     "name": "Articular cartilage of knee (left)",
+     "system": "connective",
+     "tier": "native",
+     "triangles": 288,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 226,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 17.138060473686178
+    },
+    {
+     "id": "HRAF0781",
+     "name": "Cartilage of tertiary bronchus (left)",
+     "system": "respiratory",
+     "tier": "native",
+     "triangles": 19437,
+     "components": 119,
+     "fragments": 109,
+     "boundaryEdges": 201,
+     "nonManifoldEdges": 5,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 66.50021769598665
     }
    ]
   }

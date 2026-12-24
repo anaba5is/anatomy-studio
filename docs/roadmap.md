@@ -56,6 +56,8 @@ The build tests lossless packing of the rounded geometry and retains a packed do
 
 ## Model work
 
+The [female registration review](female-registration.md) covers the facial profile, orbits, brain laterality, upper cervical cord, elbows and hands, ribs, pelvic labels and lower-leg muscles. The composite reconstructs the incomplete right elbow from the same donor's left bones. Keep the independent CT view available for comparison. The reconstructed gingiva and sockets now have separate root-coverage, crown-visibility and surface-intersection checks. The female Internal organs view keeps the eyes with the optic nerves and shows the tongue and glands without the dental arches. The optic canals now follow the donor CT. Both fibularis longus muscles and both short heads of biceps femoris have new surface fits. Priorities for anatomical review include palatal margins, the upper left dental gap, the incomplete left canal rim, orbital vessel contacts, first ribs, residual lung crossings and incomplete tendons.
+
 [Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The full male reference includes fitted dural sinuses, cord compartments, partial lumbar cauda equina and estimated thoracic nerves. Review the five remaining [thoracic gaps](anatomy-audit.md) and donor overlaps before grading fine spatial relationships.
 
 The [peripheral nerve expansion](peripheral-nerves.md) adds 59 registered meshes to the main male model and four regional views. Seven right shoulder meshes and five forearm and digital selections are integrated from Z-Anatomy. The right neck diagram remains a mirrored teaching aid. Prioritize independent right cervical geometry, continuity with parent nerves and the remaining thoracic gaps.
@@ -128,7 +130,7 @@ Every curriculum addition and UI feature must account for what is actually model
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
 | **Male BodyParts3D 4.0** (2,457 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
-| **Female HRA v1.10** (964 native / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
+| **Female HRA v1.10** (962 in Native only / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
 ---

@@ -19,7 +19,7 @@ import { resolveGroup, moveGroup, moveAndSelect, undoMove, redoMove, restoreGrou
 
 import { medicalCard } from '../app/medical-notes.ts';
 import { familiar } from '../app/common-names.ts';
-import { initial, matchRecallAnswer, searchScene, visibleIds, organs } from '../app/studio.ts';
+import { initial, matchRecallAnswer, searchScene, visibleIds, organSystems, femaleOverviewExclusions } from '../app/studio.ts';
 
 const regionIds = [
   'thorax',
@@ -426,8 +426,14 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
-  assert.equal(nativeCatalog(raw).parts.length, female ? 964 : 1993);
-  assert.equal(native.parts.length, female ? 964 : 1985);
+  // Two of the 964 HRA structures now have a mixed-source gingival fit.
+  assert.equal(nativeCatalog(raw).parts.length, female ? 962 : 1993);
+  assert.equal(native.parts.length, female ? 962 : 1985);
+  if (female) {
+    const ids = new Set(native.parts.map(p => p.id));
+    for (const id of ['HRAF0456', 'HRAF0457']) assert.ok(!ids.has(id));
+    for (const id of ['HRAF0453', 'HRAF0454', 'HRAF0465', 'HRAF0466']) assert.ok(ids.has(id));
+  }
   if (!female) {
     assert.equal(atlas.parts.length, 2409);
     for (const [system, pair] of [
@@ -642,9 +648,56 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.ok(region('brain').elements.every((id) => parts.get(id).system !== 'cardiac'));
   if (female) {
     assert.deepEqual(find('inner cheek').elements, ['HRAF0452']);
+    for (const [side, sheath, nerve] of [['right', 'HRAF0066', 'HRAF0067'], ['left', 'HRAF0068', 'HRAF0069']]) {
+      const result = find(side + ' optic nerve sheath');
+      assert.deepEqual(result.elements, [sheath]);
+      assert.equal(displayName(result.name).toLowerCase(), side + ' optic nerve sheath');
+      assert.deepEqual(find('dura mater ' + side).elements, [sheath]);
+      assert.deepEqual(find(side + ' dural sheath').elements, [sheath]);
+      assert.deepEqual(find(side + ' optic nerve').elements, [nerve]);
+    }
+    const overview = initial('female');
+    const internal = { ...overview, visible: organSystems('female') };
+    const organsView = (scene, inventory = false) => visibleIds(atlas, {
+      ...scene, hidden: femaleOverviewExclusions(scene, inventory, 'organs'),
+    });
+    const internalParts = new Set(organsView(internal));
+    for (const id of [
+      'HRAF0023', 'HRAF0026', 'HRAF0046', 'HRAF0065', // optic discs and globes
+      'HRAF0066', 'HRAF0067', 'HRAF0068', 'HRAF0069', 'HRAF0070', // sheaths, nerves, chiasm
+      'HRAF0448', 'HRAF0449', 'HRAF0455', 'HRAF0458', 'HRAF0459', 'HRAF0460', 'HRAF0464',
+    ]) assert.ok(internalParts.has(id), id + ' missing in Internal organs');
+    for (const id of ['BH:SKULL_CRANIAL_MAXILLA', 'BH:SKULL_MANDIBLE'])
+      assert.ok(!internalParts.has(id));
+    const digestive = { ...overview, visible: ['digestive'] };
+    for (const id of ['HRAF0452', 'HRAF0453', 'HRAF0454', 'HRAF0456', 'HRAF0457', 'HRAF0463', 'HRAF0465', 'HRAF0466']) {
+      assert.ok(!internalParts.has(id), id + ' shown without support in Internal organs');
+      assert.ok(organsView(internal, true).includes(id));
+      assert.ok(organsView({ ...internal, selected: [id] }).includes(id));
+      assert.ok(visibleIds(atlas, { ...digestive, hidden: femaleOverviewExclusions(digestive, false) }).includes(id));
+    }
+    assert.deepEqual(find('labial frenulum').elements, ['HRAF0453', 'HRAF0454']);
+    for (const [label, id] of [['upper lip frenulum', 'HRAF0453'], ['lower lip frenulum', 'HRAF0454']]) {
+      const fold = find(label);
+      assert.deepEqual(fold.elements, [id]);
+      assert.ok(femaleOverviewExclusions(overview, false).includes(id));
+      assert.ok(!femaleOverviewExclusions(overview, true).includes(id));
+      assert.ok(!femaleOverviewExclusions({ ...overview, visible: ['digestive'] }, false).includes(id));
+      assert.ok(!femaleOverviewExclusions({ ...overview, only: [id] }, false).includes(id));
+      const selected = searchScene('female', fold, 1);
+      const hidden = femaleOverviewExclusions(selected, false);
+      assert.ok(visibleIds(atlas, { ...selected, hidden }).includes(id));
+    }
+    for (const id of ['HRAF0456', 'HRAF0457', 'HRAF0465', 'HRAF0466'])
+      assert.ok(!femaleOverviewExclusions(overview, false).includes(id), id + ' must remain visible');
     assert.equal(displayName(find('upper gums').name), 'Gingiva of upper jaw');
     assert.equal(displayName(find('epiglottic cartilage').name), 'Epiglottic cartilage');
-    assert.match(displayName(find('left round ligament of uterus').name), /side unverified/);
+    for (const [side, sign] of [['left', 1], ['right', -1]]) {
+      const ligament = find(side + ' round ligament of uterus');
+      assert.equal(displayName(ligament.name).toLowerCase(), side + ' round ligament of uterus');
+      assert.equal(ligament.elements.length, 1);
+      assert.ok(parts.get(ligament.elements[0]).bounds.every(v => sign * v[0] > 0));
+    }
     assert.equal(find('IVC').id, 'HRA:inferior_vena_cava');
     assert.equal(find('HRAF0618').id, 'HRA:right_cardiac_atrium');
     assert.equal(find('uterine tube').id, 'HRA:fallopian_tube');
@@ -670,7 +723,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       assert.ok(find('liver').elements.includes(p.id));
       assert.ok(region('abdomen').elements.includes(p.id));
     }
-    for (const id of find('brain').elements) assert.ok(organs.includes(parts.get(id).system));
+    for (const id of find('brain').elements) assert.ok(organSystems('male').includes(parts.get(id).system));
     assert.equal(find('FMA: 10951').id, 'FMA10951');
     assert.equal(find('FJ3131').name, 'diaphragm');
     assert.equal(find('right main bronchus').id, 'FMA7395');

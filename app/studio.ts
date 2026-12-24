@@ -48,7 +48,7 @@ export function searchScene(sex: Sex, result: Concept, reset: number, nativeOnly
     reset,
   };
 }
-export const organs: SystemId[] = [
+const organs: SystemId[] = [
   'cardiac',
   'respiratory',
   'digestive',
@@ -59,7 +59,36 @@ export const organs: SystemId[] = [
   'nervous',
   'lymphatic',
 ];
+// In the female atlas both optic nerves belong to Nervous system, while
+// their receiving discs and both globes belong to Sensory organs.
+export function organSystems(sex: Sex): SystemId[] {
+  return sex === 'female' ? [...organs, 'sensory'] : organs;
+}
+
 export type Region = { id: string; title: string; description: string; elements: string[]; focus?: string[] };
+// Without separate lips, the disconnected labial surfaces appear to float
+// in front of the teeth. Keep the source parts available through search,
+// focused views, the digestive layer and the parts inventory.
+export function femaleOverviewExclusions(
+  scene: Pick<SceneState, 'visible' | 'selected' | 'only'>, inventory: boolean,
+  preset?: string,
+) {
+  if (scene.only) return [];
+  const extras: string[] = [];
+  if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
+    extras.push('VHF0009', 'VHF0047');
+  if (!inventory && scene.visible.includes('digestive')) {
+    if (scene.visible.length > 1) extras.push('HRAF0453', 'HRAF0454');
+    if (scene.visible.includes('skeletal') || preset === 'organs') extras.push('HRAF0452');
+    // The cranium and maxilla share one mesh. Internal organs keeps the
+    // brain and tongue exposed, leaving the hard palate and dental arches
+    // for views with their bony support or an explicit digestive study.
+    if (preset === 'organs')
+      extras.push('HRAF0456', 'HRAF0457', 'HRAF0463', 'HRAF0465', 'HRAF0466');
+  }
+  return extras.filter(id => !scene.selected.includes(id));
+}
+
 export function visibleIds(atlas: Atlas, scene: SceneState) {
   if (scene.isolate) return scene.selected;
   const excluded = new Set(scene.hidden);

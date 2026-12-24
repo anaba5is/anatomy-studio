@@ -156,6 +156,12 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.equal(find.execute({ query: 'IVC' })[0].name, 'Inferior vena cava');
   assert.equal(find.execute({ query: 'breastbone' })[0].name, 'Sternum');
   assert.ok(results.length > 0);
+  if (atlas.sex === 'female') {
+    for (const query of ['lower gums', 'upper gums', 'mandible', 'right ulna'])
+      assert.equal(find.execute({ query })[0].reconstructed, true, query);
+    for (const query of ['left ulna', 'upper teeth', 'lower teeth'])
+      assert.equal(find.execute({ query })[0].reconstructed, false, query);
+  }
   inspect.execute({ id: results[0].id });
   const previous = selected;
   assert.throws(() => inspect.execute({ id: 'nonexistent-structure' }));

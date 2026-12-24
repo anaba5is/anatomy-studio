@@ -874,7 +874,7 @@ const orbitalPractical: Practical = {
       answer: 'Right lateral rectus',
       explanation:
         'The lateral rectus pulls the globe outward. Weakness of that movement can follow loss of the ipsilateral abducens nerve.',
-      angle: -104,
+      angle: -55,
     },
     {
       prompt: 'The eye is abducted. Select the muscle that now contributes most to downward gaze.',

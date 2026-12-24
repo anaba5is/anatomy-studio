@@ -452,6 +452,10 @@ const preferred = new Map(
     'right cardiac atrium': 'Right atrium',
     'ginviva of upper jaw': 'Gingiva of upper jaw',
     'epiglotic cartilage': 'Epiglottic cartilage',
+    // In the HRA eye group these sleeves run from each globe toward
+    // the chiasm. The source labels alone suggest the entire cranial dura.
+    'dura mater right': 'Right optic nerve sheath',
+    'dura mater left': 'Left optic nerve sheath',
     'upper lobe of right lung': 'Right upper lobe of lung',
     'lower lobe of right lung': 'Right lower lobe of lung',
     'middle lobe of lung': 'Right middle lobe of lung',
@@ -508,9 +512,6 @@ export function displayName(name: string, _language: 'en' = 'en'): string {
   const result = englishName(name);
   const key = name.toLowerCase().trim();
   if (key.endsWith('mediastinum')) return result + ' (selected structures)';
-  // HRAF0417 and HRAF0418 lie opposite the side labels in HRA v1.10.
-  // Preserve the source labels and explicitly flag the discrepancy.
-  if (/^(right|left) round ligament of uterus$/.test(key)) return result + ' (side unverified)';
   if (key === 'peritoneum' || key === 'visceral peritoneum') {
     return result + ' (selected mesenteries)';
   }
@@ -555,6 +556,9 @@ const synonyms = new Map<string, string[]>(
     heart: ['cardiac', 'human heart'],
     trachea: ['windpipe'],
     'buccal mucosa': ['inner cheek', 'cheek lining'],
+    'frenulum of lip': ['labial frenulum', 'labial frenum', 'lip frenulum'],
+    'frenulum of upper lip': ['upper labial frenulum', 'upper labial frenum', 'upper lip frenulum'],
+    'frenulum of lower lip': ['lower labial frenulum', 'lower labial frenum', 'lower lip frenulum'],
     gingiva: ['gums'],
     'gingiva of upper jaw': ['upper gums'],
     'gingiva of lower jaw': ['lower gums'],
@@ -619,6 +623,7 @@ const synonyms = new Map<string, string[]>(
     'mammary gland locations': ['male breast', 'breast', 'mammary gland'],
     'recurrent laryngeal nerves': ['RLN','recurrent laryngeal nerve'],
     'optic nerve': ['CN II', 'CN 2', 'second cranial nerve'],
+    'optic nerve sheath': ['optic nerve dura', 'optic nerve dural sheath', 'dural sheath'],
     'oculomotor nerve': ['CN III','CN 3','third cranial nerve'],
     'trochlear nerve': ['CN IV', 'CN 4', 'fourth cranial nerve'],
     'trigeminal nerve v': ['CN V', 'CN 5', 'fifth cranial nerve', 'trigeminal nerve'],
