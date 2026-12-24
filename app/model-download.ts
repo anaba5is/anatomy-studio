@@ -19,9 +19,22 @@ export function neededChunks(atlas: Atlas, state: SceneState): Set<number> {
  * Without a view, files follow manifest order. */
 export function createChunkQueue(atlas: Atlas) {
   const pending = atlas.chunks.map((_, i) => i);
+  const firstView = atlas.chunks.findIndex(chunk => chunk.firstView);
+  let waitingForFirstView = false;
   let previous: SceneState | undefined;
-  return (state?: SceneState, deferHidden = false) => {
+  return (state?: SceneState, deferHidden = false, loaded?: ReadonlySet<number>) => {
     if (!pending.length) return;
+    if (loaded && deferHidden && firstView !== -1 && state &&
+      state.visible.includes('skeletal') && !state.only && !state.focus && !state.isolate && !state.selected.length) {
+      const index = pending.indexOf(firstView);
+      if (loaded.size === 0 && index !== -1 && !waitingForFirstView) {
+        waitingForFirstView = true;
+        return pending.splice(index, 1)[0];
+      }
+      // Let the initial skeleton use the connection until it can be drawn.
+      // A targeted view can still start fetching its geometry immediately.
+      if (waitingForFirstView && !loaded.has(firstView)) return;
+    }
     if (state !== previous) {
       if (state) prioritizeExplore(pending, atlas, state);
       else pending.sort((a, b) => a - b);

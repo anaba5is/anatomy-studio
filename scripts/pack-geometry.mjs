@@ -13,6 +13,74 @@ const dir = realpathSync(process.argv[2] ?? new URL('../dist/models/', import.me
 assert.notEqual(dir, realpathSync(new URL('../public/models/', import.meta.url)));
 const file = (url) => join(dir, basename(url));
 
+// Use the original meshes for the first interactive frame. The skull, axial
+// skeleton and major limb bones give a recognizable view as other layers load.
+const firstBones = /\b(?:frontal bone|parietal bone|occipital bone|cranium and maxilla|mandible|clavicle|sternum|manubrium|sacrum|hip bone|ilium compact bone|femur|tibia|humerus|radius|ulna|calcaneus)\b|^(?:(?:left|right) )?(?:\w+ )?rib\b|^(?:\w+ )?(?:cervical|thoracic|lumbar) vertebra\b/i;
+const limbDetail = /condyle|groove|styloid|(?:proximal|distal) end/i;
+
+function splitFirstView(atlas, name) {
+  if (name !== 'atlas' && name !== 'atlas-female') return;
+  if (atlas.chunks.some(chunk => chunk.firstView)) return;
+  const originals = atlas.chunks.map((chunk, index) => ({
+    chunk,
+    index,
+    remaining: [],
+    first: [],
+  }));
+  for (const part of atlas.parts) {
+    const first = part.system === 'skeletal' && firstBones.test(part.name) && !limbDetail.test(part.name);
+    originals[part.chunk][first ? 'first' : 'remaining'].push(part);
+  }
+  const first = originals.flatMap((group) => group.first);
+  assert.ok(first.length > 0, 'No first-view bones in ' + name);
+  const sources = new Map();
+  for (const { index, chunk, first } of originals) {
+    if (first.length) sources.set(index, readChunk(dir, chunk.url));
+  }
+
+  function writeGroup(parts, index, stem) {
+    const buffers = [];
+    let offset = 0;
+    for (const part of parts) {
+      const source = sources.get(part.chunk);
+      for (const [field, length] of [
+        ['positions', part.vertexCount * 12],
+        ['normals', part.vertexCount * 6],
+        ['indices', part.indexCount * 4],
+      ]) {
+        const start = part[field];
+        const end = start + length;
+        assert.ok(start >= 0 && end <= source.length, part.id + ' ' + field);
+        const padding = (4 - offset % 4) % 4;
+        if (padding) buffers.push(Buffer.alloc(padding));
+        offset += padding;
+        part[field] = offset;
+        buffers.push(source.subarray(start, end));
+        offset += length;
+      }
+      part.chunk = index;
+    }
+    const raw = Buffer.concat(buffers, offset);
+    const compressed = gzipSync(raw);
+    const digest = createHash('sha256').update(compressed).digest('hex').slice(0, 16);
+    const url = '/models/' + stem + '-' + digest + '.bin';
+    const gzip = url + '.gz';
+    writeFileSync(file(gzip), compressed);
+    return { url, gzip, bytes: raw.length, gzipBytes: compressed.length };
+  }
+
+  // Keep existing chunks and their indices when untouched. Leave original
+  // gzip files available for clients that still have an older manifest.
+  const firstIndex = atlas.chunks.length;
+  atlas.chunks.push({ ...writeGroup(first, firstIndex, name + '-first-view'), firstView: true });
+  for (const { chunk, index, first, remaining } of originals) {
+    if (!first.length) continue;
+    assert.ok(remaining.length, 'Expected remaining geometry in ' + chunk.url);
+    atlas.chunks[index] = writeGroup(remaining, index, basename(chunk.url, '.bin') + '-remaining');
+    superseded.add(basename(chunk.url));
+  }
+}
+
 function pack(raw, parts, positionStride) {
   const output = Buffer.from(raw);
   const ranges = [PACKED_TAG];
@@ -45,6 +113,7 @@ const superseded = new Set();
 for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bonehub']) {
   const manifest = file(name + '.json');
   const atlas = JSON.parse(readFileSync(manifest));
+  splitFirstView(atlas, name);
   let original = 0;
   let transfer = 0;
   for (const [index, chunk] of atlas.chunks.entries()) {

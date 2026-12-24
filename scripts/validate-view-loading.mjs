@@ -45,6 +45,29 @@ for (const lab of PRACTICALS) {
 }
 assert.ok(waits > 0, 'The transition must exercise missing answer geometry');
 
+// On a cold whole-body view, let the first skeleton arrive without
+// competing for bandwidth. A new target can start loading immediately.
+const cold = {
+  chunks: [{}, {}, { firstView: true }],
+  parts: [
+    { id: 'skin', chunk: 0, system: 'integumentary' },
+    { id: 'heart', chunk: 1, system: 'cardiac' },
+    { id: 'femur', chunk: 2, system: 'skeletal' },
+  ],
+};
+const wholeBody = initial('female');
+const first = createChunkQueue(cold);
+const arrived = new Set();
+assert.equal(first(wholeBody, true, arrived), 2);
+assert.equal(first(wholeBody, true, arrived), undefined);
+assert.equal(first({ ...wholeBody, only: ['heart'] }, true, arrived), 1);
+arrived.add(2);
+assert.equal(first(wholeBody, true, arrived), 0);
+const deepLink = createChunkQueue(cold);
+assert.equal(deepLink({ ...wholeBody, only: ['heart'] }, true, new Set()), 1);
+const hiddenSkeleton = createChunkQueue(cold);
+assert.equal(hiddenSkeleton({ ...wholeBody, visible: ['cardiac'] }, true, new Set()), 1);
+
 // Hiding every layer leaves nothing to wait for, however little has arrived.
 for (const atlas of Object.values(models)) {
   const none = neededChunks(atlas, { visible: [], selected: [] });

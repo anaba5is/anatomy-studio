@@ -27,6 +27,7 @@ export interface Part {fittedSource?:string;id:string;name:string;conceptId:stri
 export interface Concept {id:string;name:string;elements:string[]}
 export interface ModelChunk {
   blocks?: string[];
+  firstView?: boolean;
   url: string;
   bytes: number;
   gzip?: string;

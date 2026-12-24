@@ -926,7 +926,7 @@ export default function AnatomyScene(props: Props) {
       // A failed chunk aborts the scene signal; queue no further chunks after that.
       while (activeWorkers < 3 && !disposed && !signal.aborted && latest.current.atlas === atlas) {
         const defer = !!latest.current.progressivePicking;
-        const chunk = takeChunk(latest.current.state, defer);
+        const chunk = takeChunk(latest.current.state, defer, loadedChunks);
         if (chunk === undefined) break;
         activeWorkers++;
         void loadChunk(chunk)
