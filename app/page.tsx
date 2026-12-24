@@ -353,6 +353,19 @@ export default function Home() {
   const [manualLink, setManualLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
+  const [wipOpen, setWipOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem('anatomy-wip-dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const dismissWip = () => {
+    setWipOpen(false);
+    try {
+      sessionStorage.setItem('anatomy-wip-dismissed', '1');
+    } catch {}
+  };
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(''), 3600);
@@ -2204,6 +2217,30 @@ export default function Home() {
         </Suspense>
       )}
       <div className="stage-bottom">
+        {wipOpen && !run && !overlay && (
+          <div className="explore-hint wip-notice float" role="note">
+            <span className="wip-dot" aria-hidden="true" />
+            <span>
+              <strong>Work in progress.</strong> Models and alignments are still being updated.
+            </span>
+            <button
+              type="button"
+              className="wip-about"
+              onClick={() => openInfo('sources')}
+            >
+              About
+            </button>
+            <button
+              type="button"
+              className="hint-close"
+              aria-label="Dismiss preview notice"
+              title="Dismiss"
+              onClick={dismissWip}
+            >
+              <X />
+            </button>
+          </div>
+        )}
         {!run && !detail && !scene.clip && panNote}
         {hints && !run && ready && (
           <Suspense fallback={null}>

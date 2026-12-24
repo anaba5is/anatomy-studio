@@ -2304,6 +2304,55 @@ h2 {
   width: 13px;
   height: 13px;
 }
+.explore-hint.wip-notice {
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 6px 4px 14px;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: normal;
+}
+.wip-notice strong {
+  font-weight: 600;
+}
+.wip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.wip-notice .wip-about {
+  width: auto;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--accent);
+}
+.wip-notice .wip-about:hover {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wip-notice {
+    animation: wip-in 420ms 120ms ease-out backwards;
+  }
+  @keyframes wip-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 520px) {
+  .explore-hint.wip-notice {
+    border-radius: 14px;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    font-size: 12px;
+    text-align: left;
+  }
+}
 @media (max-width: 520px) {
   .explore-hint {
     white-space: normal;

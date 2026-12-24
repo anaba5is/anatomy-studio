@@ -263,6 +263,55 @@ function checkFit(female, axis = 0) {
   assert.ok(!atlas.parts.some(p=>p.system==='borrowed' || p.fittedSource==='BodyParts3D'));
   close('FIT:stomach', 'FIT:esophagus', 6);
   close('FIT:stomach', 'HRAF0507', 6);
+
+  // Female head anatomy checks: brain must stay inside the cranial vault,
+  // and parotid glands must remain realistically sized inside the cheek/retromandibular bed.
+  {
+    const skull = xyz(parts.get('BH:SKULL_CRANIAL_MAXILLA'));
+    const c = [0, 1.572, -0.068];
+    const nab = 72, neb = 36;
+    const outerR = new Float32Array(nab * neb);
+    const binOf = (x, y, z) => {
+      const dx = x - c[0], dy = y - c[1], dz = z - c[2];
+      const r = Math.hypot(dx, dy, dz);
+      const az = Math.atan2(dx, dz);
+      const el = Math.asin(Math.max(-1, Math.min(1, dy / (r || 1e-9))));
+      const ia = Math.max(0, Math.min(nab - 1, Math.floor(((az + Math.PI) / (2 * Math.PI)) * nab)));
+      const ie = Math.max(0, Math.min(neb - 1, Math.floor(((el + Math.PI / 2) / Math.PI) * neb)));
+      return { r, el, idx: ia * neb + ie };
+    };
+    for (let i = 0; i < skull.length; i += 3) {
+      const { r, idx } = binOf(skull[i], skull[i + 1], skull[i + 2]);
+      if (r > outerR[idx]) outerR[idx] = r;
+    }
+    let brainOut = 0, maxOver = -Infinity;
+    for (const p of atlas.parts) {
+      if (p.system !== 'brain') continue;
+      const v = xyz(p);
+      for (let i = 0; i < v.length; i += 3) {
+        if (v[i + 1] <= 1.52) continue;
+        const { r, el, idx } = binOf(v[i], v[i + 1], v[i + 2]);
+        if (el <= -0.5 || outerR[idx] <= 0.02) continue;
+        const over = (r - outerR[idx]) * 1000;
+        if (over > maxOver) maxOver = over;
+        if (over > 0) brainOut++;
+      }
+    }
+    assert.equal(brainOut, 0, 'Female brain protrudes outside cranial vault (' + brainOut + ' verts, max ' + maxOver.toFixed(2) + ' mm)');
+    for (const pid of ['HRAF0448', 'HRAF0449']) {
+      const p = parts.get(pid);
+      const [lo, hi] = p.bounds;
+      const heightMm = (hi[1] - lo[1]) * 1000;
+      const maxAbsX = Math.max(Math.abs(lo[0]), Math.abs(hi[0])) * 1000;
+      assert.ok(heightMm <= 65, pid + ' height ' + heightMm.toFixed(1) + ' mm exceeds 65 mm');
+      assert.ok(maxAbsX <= 66, pid + ' lateral extent ' + maxAbsX.toFixed(1) + ' mm exceeds zygomatic arch');
+      const v = xyz(p);
+      const pt = new Vector3();
+      for (let i = 0; i < v.length; i += 3) assert.ok(inside(pt.fromArray(v, i)), pid + ' extends outside skin');
+    }
+    console.log('Female cranial vault containment (max vs outer ' + maxOver.toFixed(2) + ' mm) and parotid fit passed.');
+  }
+
   for (const [side, clavicle, scapula, humerus, ulna, radius, scaphoid, tibia, talus] of [
     ['left', 'BH:CLAVICLE_LEFT', 'BH:SCAPULA_LEFT', 'BH:HUMERUS_LEFT', 'BH:ULNA_LEFT', 'BH:RADIUS_LEFT', 'BH:SCAPHOID_LEFT', 'HRAF0954', 'BH:TALUS_LEFT'],
     ['right', 'BH:CLAVICLE_RIGHT', 'BH:SCAPULA_RIGHT', 'BH:HUMERUS_RIGHT', 'BH:ULNA_RIGHT', 'BH:RADIUS_RIGHT', 'BH:SCAPHOID_RIGHT', 'HRAF0927', 'BH:TALUS_RIGHT'],
