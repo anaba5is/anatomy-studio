@@ -25,4 +25,14 @@ export const editions = {
     unavailable: 'No se pudo cargar el español. Revisa tu conexión y vuelve a cargar la página.',
     close: 'Cerrar',
   },
+  'pt-BR': {
+    name: 'Português (Brasil)',
+    matches: /^pt(?:-[a-z]{2})?$/,
+    tidy: name => name.replace(/^(?:o|a|os|as) /, ''),
+    ui: () => import('./pt-BR.ts'),
+    course: () => import('./course-pt-BR.ts').then(m => m.course),
+    reference: () => import('./reference-pt-BR.ts').then(m => m.reference),
+    unavailable: 'Não foi possível carregar o conteúdo em português. Verifique a conexão e recarregue a página.',
+    close: 'Fechar',
+  },
 } satisfies Record<string, Edition>;

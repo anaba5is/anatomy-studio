@@ -21,9 +21,11 @@ import { PRACTICALS } from '../app/practicals.ts';
 import { gradeRecallAnswer, matchRecallAnswer, recallNeedsSide, recallPrompt, spotterSet } from '../app/studio.ts';
 
 const cases = {
+  'pt-BR': { side: [/\besquerd[oa]s?\b/i, /\bdireit[oa]s?\b/i], heart: 'coração', wrong: 'artéria renal esquerda' },
 };
 const variants = {
   es: ['es', 'es-MX', 'es-419'],
+  'pt-BR': ['pt', 'pt-BR', 'PT_br'],
 };
 assert.deepEqual(Object.keys(languages).sort(), ['en', 'es', ...Object.keys(cases)].sort());
 assert.deepEqual(Object.keys(editions).sort(), Object.keys(variants).sort());
