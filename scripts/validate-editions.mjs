@@ -22,10 +22,12 @@ import { gradeRecallAnswer, matchRecallAnswer, recallNeedsSide, recallPrompt, sp
 
 const cases = {
   'pt-BR': { side: [/\besquerd[oa]s?\b/i, /\bdireit[oa]s?\b/i], heart: 'coração', wrong: 'artéria renal esquerda' },
+  fr: { side: [/\bgauches?\b/i, /\bdroite?s?\b/i], heart: 'cœur', wrong: 'artère rénale gauche' },
 };
 const variants = {
   es: ['es', 'es-MX', 'es-419'],
   'pt-BR': ['pt', 'pt-BR', 'PT_br'],
+  fr: ['fr', 'fr-CA', 'fr-FR'],
 };
 assert.deepEqual(Object.keys(languages).sort(), ['en', 'es', ...Object.keys(cases)].sort());
 assert.deepEqual(Object.keys(editions).sort(), Object.keys(variants).sort());

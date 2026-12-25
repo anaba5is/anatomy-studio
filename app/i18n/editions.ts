@@ -35,4 +35,14 @@ export const editions = {
     unavailable: 'Não foi possível carregar o conteúdo em português. Verifique a conexão e recarregue a página.',
     close: 'Fechar',
   },
+  fr: {
+    name: 'Français',
+    matches: /^fr(?:-[a-z]{2})?$/,
+    tidy: name => name.replace(/^(?:l'\s*|(?:le|la|les) )/, ''),
+    ui: () => import('./fr.ts'),
+    course: () => import('./course-fr.ts').then(m => m.course),
+    reference: () => import('./reference-fr.ts').then(m => m.reference),
+    unavailable: 'Impossible de charger le contenu en français. Vérifiez votre connexion et rechargez la page.',
+    close: 'Fermer',
+  },
 } satisfies Record<string, Edition>;

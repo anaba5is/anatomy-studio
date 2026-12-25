@@ -11,6 +11,7 @@ Open an edition below. For local use, add the same query parameter to the develo
 | [English](https://anatomystudio.org/?lang=en) | heart | left kidney | Course → Filter → All labs |
 | [Español](https://anatomystudio.org/?lang=es) | corazón | riñón izquierdo | Curso → Filtros → Todas las prácticas |
 | [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) | coração | rim esquerdo | Curso → Filtrar → Todas as aulas |
+| [Français](https://anatomystudio.org/?lang=fr) | cœur | rein gauche | Cours → Filtrer → Toutes les séances |
 
 1. Search in the selected language or English. In Spanish, try **corazon** without its accent. Isolate the heart, then change the language and check the same view. The smaller English name helps match the original source.
 2. In **Course**, include both models to see 57 labs. Try a naming question in the selected language, then another in English. If the prompt asks for a side, use the patient’s side.

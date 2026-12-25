@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Contribuer à Anatomy Studio</title>
+  <meta name="description" content="Testez l’atlas sur votre téléphone, vérifiez des structures anatomiques ou contribuez au code d’Anatomy Studio.">
+  <link rel="icon" href="../../favicon.svg">
+  <style>
+    :root { color-scheme:light dark; background:#f7f6f2; color:#202726; --line:#ced4d0; --link:#006557 }
+    @media(prefers-color-scheme:dark){ :root { background:#161818; color:#eef2ef; --line:#404745; --link:#86deca } }
+    body { max-width:42rem; margin:auto; padding:2rem 6vw 4rem; font:1rem/1.55 system-ui,sans-serif }
+    a { color:var(--link); text-underline-offset:.2em }
+    a:focus-visible { outline:3px solid; outline-offset:4px }
+    h1 { font:500 clamp(2rem,6vw,3rem)/1.1 Georgia,serif; margin:2rem 0 1rem }
+    section,footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1.25rem }
+    h2 { font-size:1.15rem; margin:0 }
+    p { margin:.5rem 0 }
+    nav { display:flex; flex-wrap:wrap; gap:0 1.5rem }
+    nav a { padding:.65rem 0; font-weight:600 }
+    footer { font-size:.92rem }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../../?lang=fr">← Anatomy Studio</a>
+  <h1>Aidez-nous à améliorer l’atlas</h1>
+  <p>Choisissez une tâche et publiez vos observations sur GitHub. Vous pouvez tester la vue 3D ou vérifier des structures anatomiques sans rien installer.</p>
+  <section>
+    <h2>Testez l’atlas sur votre téléphone</h2>
+    <p>Ouvrez l’<a href="../../?lang=fr">atlas</a>, passez du modèle masculin au modèle féminin, puis revenez au premier. Quelle commande avez-vous essayée en premier ? Précisez le modèle de votre téléphone et le navigateur utilisé.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/2">Raconter votre expérience</a><a href="https://github.com/anaba5is/anatomy-studio/issues/3">Tester la navigation au clavier</a></nav>
+  </section>
+  <section>
+    <h2>Vérifiez le modèle féminin</h2>
+    <p>Recherchez « gastrocnémien » dans le <a href="../../?lang=fr&amp;body=female">modèle féminin</a>. Comparez le chef médial de ce muscle des deux côtés. Indiquez quelle insertion vous avez vérifiée et citez votre source.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/6">Vérifier les muscles du mollet</a><a href="https://github.com/anaba5is/anatomy-studio/issues/5">Trouver des données sur le diaphragme</a></nav>
+  </section>
+  <section>
+    <h2>Contribuez au code</h2>
+    <p>Recherchez une structure par son nom courant. Si seul son nom anatomique donne un résultat, signalez cet exemple ou ajoutez un synonyme dans <code>app/i18n/terms-fr.ts</code> et vérifiez que les deux noms renvoient à la même structure.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/4">Améliorer la recherche</a><a href="https://github.com/anaba5is/anatomy-studio/blob/main/CONTRIBUTING.md">Configurer le projet</a></nav>
+  </section>
+  <footer>
+    Les commentaires sur GitHub sont publics. Ne publiez aucune donnée concernant des patients, aucune image privée ni aucun fichier de progression. Avant de mettre en ligne un jeu de données, indiquez sa source et sa licence.
+    <nav>
+      <a href="https://github.com/anaba5is/anatomy-studio/issues">Toutes les tâches</a>
+      <a href="../../ATTRIBUTION.md">Crédits des modèles</a>
+      <a href="../" lang="en" hreflang="en">English</a>
+      <a href="../es/" lang="es" hreflang="es">Español</a>
+      <a href="../pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>
