@@ -24,7 +24,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary: 'The abdominal aorta begins at the aortic hiatus of the diaphragm and ends at its division into the common iliac arteries, typically at L4.',
     attachments: 'Descends retroperitoneally slightly left of midline anterior to T12–L4, giving off unpaired visceral (celiac, SMA, IMA), paired visceral (renal, gonadal, suprarenal), and parietal branches.',
     function: 'Its branches supply the abdominal organs and body wall. The common iliac arteries continue toward the pelvis and lower limbs.',
-    clinical: 'Infrarenal abdominal aortic aneurysms (AAA, classically below the renal arteries) carry high rupture risk once >5.5 cm, presenting with tearing flank/back pain, hypotension, and a pulsatile abdominal mass. Aortoiliac atherosclerosis causes Leriche syndrome (buttock/thigh claudication, impotence, absent femoral pulses).',
+    clinical: 'Infrarenal abdominal aortic aneurysm (AAA) rupture risk increases with diameter and growth rate, presenting with sudden flank or back pain, hypotension, and a pulsatile abdominal mass. Aortoiliac atherosclerosis causes Leriche syndrome (buttock/thigh claudication, erectile dysfunction, absent femoral pulses).',
     explore: 'Trace the abdominal aorta from the diaphragm to its bifurcation. Locate the celiac trunk and the superior and inferior mesenteric arteries along the way.',
     reading: statPearls('Aorta', 537319),
   },
@@ -32,7 +32,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary: 'The descending aorta continues from the aortic arch through the chest and abdomen. Its thoracic portion passes through the aortic hiatus of the diaphragm at T12 and continues as the abdominal aorta.',
     attachments: 'Descends in the posterior mediastinum to the left of T5–T12 before traversing the aortic hiatus at T12 with the thoracic duct and azygos vein.',
     function: 'Carries blood toward the trunk and lower limbs before dividing into the common iliac arteries, usually at L4.',
-    clinical: 'Blunt deceleration trauma classically shears the proximal descending aorta at the aortic isthmus just distal to the left subclavian artery. Stanford Type B dissections involve only the descending aorta and are typically managed medically with impulse (blood pressure and heart rate) control.',
+    clinical: 'Blunt deceleration trauma classically shears the proximal descending aorta at the aortic isthmus just distal to the left subclavian artery. Stanford Type B dissections spare the ascending aorta; uncomplicated cases are typically managed initially with blood-pressure and heart-rate control, while rupture or malperfusion requires urgent intervention.',
     explore: 'Find the diaphragm and follow the aorta below it. Where does the name of the vessel change?',
     reading: statPearls('Aorta', 537319),
   },
@@ -102,7 +102,7 @@ const CARDS: Record<string, MedicalCard> = {
   'ligamentum arteriosum': {
     summary: 'This fibrous remnant of the fetal ductus arteriosus joins the left pulmonary artery to the aortic arch.',
     attachments: 'Tethers the proximal left pulmonary artery to the inferior concavity of the aortic arch just distal to the origin of the left subclavian artery.',
-    clinical: 'The left recurrent laryngeal nerve hooks directly beneath the aortic arch lateral to this ligament. Failure of fetal closure leaves a patent ductus arteriosus (continuous "machine-like" murmur, responsive to indomethacin); its tethering also predisposes the adjacent aortic isthmus to coarctation and deceleration shear injury.',
+    clinical: 'The left recurrent laryngeal nerve hooks directly beneath the aortic arch lateral to this ligament. Failure of fetal closure leaves a patent ductus arteriosus (continuous "machine-like" murmur; indomethacin can aid closure in premature neonates), and the nearby aortic isthmus is a classic site of coarctation and deceleration injury.',
     explore: 'Identify the attachment beneath the arch. Use the recurrent laryngeal diagram to see the nearby loop of the left nerve.',
     reading: statPearls('Aortic arch development', 553173),
   },
@@ -353,7 +353,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Vasa vasorum supplying the tunica adventitia and outer media.',
     function: 'Distributes oxygenated blood to the entire systemic circulation and buffers systolic pulse pressure via elastic recoil (Windkessel effect).',
     clinical:
-      'Aortic dissection (intimal tear propagating through the media) presents with sudden, tearing chest/back pain and blood-pressure asymmetry; Stanford Type A (ascending) requires emergent surgery, while Type B is typically managed medically.',
+      'Aortic dissection (intimal tear propagating through the media) presents with sudden, severe chest or back pain and blood-pressure asymmetry; acute Stanford Type A (ascending) requires urgent surgical evaluation, while uncomplicated Type B is typically managed initially with medical therapy.',
   },
   'ascending aorta': {
     summary:
@@ -474,7 +474,7 @@ const CARDS: Record<string, MedicalCard> = {
     attachments:
       'Contains trabeculae carneae, three papillary muscles, the moderator band (septomarginal trabecula carrying the right bundle branch), and the smooth conus arteriosus leading to the pulmonary valve.',
     bloodSupply: 'Right coronary artery (right marginal branch) and anterior interventricular (LAD) branches anteriorly.',
-    function: 'Pumps deoxygenated blood into the low-pressure pulmonary circuit (~25/5 mmHg).',
+    function: 'Pumps deoxygenated blood into the low-pressure pulmonary circuit; resting right ventricular pressure is roughly 25 mmHg systolic and 4 mmHg end-diastolic.',
     clinical:
       'Because it lies directly behind the sternum, the right ventricle is the chamber most frequently injured in penetrating anterior chest trauma.',
   },
@@ -484,7 +484,7 @@ const CARDS: Record<string, MedicalCard> = {
     attachments:
       'Contains fine trabeculae carneae, two large papillary muscles (anterolateral and posteromedial), and the smooth aortic vestibule leading to the aortic valve.',
     bloodSupply: 'LAD (anterior wall, apex, anterior two-thirds of septum), LCx (lateral wall), and PDA (inferior wall, posterior one-third of septum).',
-    function: 'Generates high systemic pressure (~120/80 mmHg) to perfuse the entire systemic circulation.',
+    function: 'Generates the pressure needed to perfuse the systemic circulation through the aorta (a systemic arterial pressure of 120/80 mmHg reflects arterial systolic/diastolic pressure, not ventricular diastolic pressure).',
     clinical:
       'The posteromedial papillary muscle has a single blood supply (PDA), making it far more vulnerable to ischemic rupture and acute severe mitral regurgitation after inferior MI than the dual-supplied anterolateral muscle (LAD + LCx).',
   },
@@ -574,7 +574,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Dual circulation: pulmonary arteries/veins (gas exchange) and bronchial arteries/veins (systemic nutrition of airways).',
     function: 'Performs alveolar–capillary gas exchange (O₂ uptake and CO₂ elimination) across an ~70 m² blood–air barrier.',
     clinical:
-      'Thoracentesis is performed along the superior border of a rib (typically 7th–9th ICS, midaxillary/posterior axillary line) to avoid the neurovascular bundle (VAN) in the costal groove.',
+      'The main intercostal neurovascular bundle runs in the costal groove near the inferior border of each rib, so thoracentesis enters along the superior border of the lower rib. Use ultrasound to locate pleural fluid and guide site selection rather than relying on rib level alone.',
   },
   'costal cartilage': {
     summary:
@@ -1632,7 +1632,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Divided anatomically into peripheral (70%, palpable on DRE), central (25%), and transitional (5%, periurethral) zones; pierced posteriorly by the ejaculatory ducts.',
     innervation: 'Prostatic plexus (inferior hypogastric plexus; cavernous nerves run along its posterolateral capsule).',
     bloodSupply: 'Inferior vesical and middle rectal arteries; drains into the prostatic venous plexus communicating with Batson vertebral venous plexus.',
-    function: 'Secretes slightly alkaline fluid (~30% of semen volume) containing PSA and citrate to nourish and liquefy semen.',
+    function: 'Secretes prostatic fluid (~30% of semen volume) containing citrate and PSA, an enzyme that helps liquefy semen.',
     clinical:
       'Benign prostatic hyperplasia (BPH) enlarges the periurethral transition zone, compressing the prostatic urethra (hesitancy, weak stream, nocturia); prostate adenocarcinoma typically arises in the posterior peripheral zone and metastasizes to the lumbar spine and pelvis via Batson vertebral venous plexus.',
   },
@@ -1736,7 +1736,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Ascends in the hepatoduodenal ligament posterior to the hepatic artery and common bile duct to enter the porta hepatis and branch into hepatic sinusoids.',
     function: 'Delivers ~75% of hepatic blood flow carrying absorbed nutrients, drugs (first-pass metabolism), and pancreatic hormones from the GI tract and spleen to the liver.',
     clinical:
-      'Elevated portal pressure (>10–12 mmHg) opens four classic portacaval anastomoses: esophageal varices (left gastric–azygos), caput medusae (paraumbilical–epigastric), anorectal varices (superior–middle/inferior rectal), and retroperitoneal shunts.',
+      'Portal hypertension can dilate portacaval anastomoses at the esophagus (left gastric–azygos), umbilicus (paraumbilical–epigastric, caput medusae), rectum (superior–middle/inferior rectal), and retroperitoneum. In viral or alcohol-related cirrhosis, an HVPG >=10 mmHg defines clinically significant portal hypertension, and >=12 mmHg is associated with increased variceal bleeding risk.',
   },
   'splenic vein': {
     summary:
@@ -2333,7 +2333,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Anteroinferior component of the hip bone (os coxae) composed of a body, superior pubic ramus, and inferior pubic ramus framing the anterior obturator foramen.',
     attachments:
-      'Contributes the anterior one-fifth of the acetabulum; meets the contralateral pubis at the pubic symphysis; pubic tubercle anchors the medial end of the inguinal ligament and adductor longus.',
+      'Contributes the anterior one-fifth of the acetabulum and meets the contralateral pubis at the pubic symphysis; the pubic tubercle anchors the medial end of the inguinal ligament, while adductor longus originates nearby on the pubic body.',
     bloodSupply: 'Obturator artery and pubic branches of the inferior epigastric artery.',
     function: 'Closes the anterior pelvic ring, transmits weight forces anteriorly, and anchors the abdominal wall and medial thigh adductors.',
     clinical:
@@ -2750,7 +2750,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Filter thoracic lymph, mount immune surveillance against inhaled pathogens, and serve as primary regional staging stations for intrathoracic malignancy.',
     clinical:
-      'Enlargement of hilar and mediastinal nodes is a hallmark of bronchogenic carcinoma staging (N2/N3 disease), sarcoidosis, lymphoma, and tuberculosis. Subcarinal node enlargement can widen the carinal angle on chest imaging.',
+      'Hilar and mediastinal lymph nodes enlarge in lung cancer, sarcoidosis, lymphoma, and tuberculosis; in lung cancer, nodal staging depends on which stations are involved relative to the tumor rather than size alone. Subcarinal node enlargement can widen the carinal angle on chest imaging.',
   },
   'brachial plexus': {
     summary:
@@ -3070,7 +3070,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Receive efferent lymphatics from the external and internal iliac lymph nodes and drain superiorly into the para-aortic (lumbar) lymph nodes.',
     function: 'Serve as the major convergence station relaying pelvic and lower-extremity lymph toward the para-aortic chain.',
     clinical:
-      'Metastatic involvement of common iliac nodes represents advanced regional nodal spread in cervical, endometrial, bladder, and prostate cancers.',
+      'Cervical, endometrial, bladder, and prostate cancers can metastasize to the common iliac nodes; staging significance depends on the primary site (in prostate cancer, common iliac nodes are classified as nonregional).',
   },
   'external iliac lymph nodes': {
     summary:
@@ -3140,7 +3140,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Acts as a functional sphincter retaining the gestation inside the uterine cavity until term labor.',
     clinical:
-      'In placenta previa, placental tissue covers or approaches the internal cervical os, causing painless third-trimester vaginal bleeding and mandating cesarean delivery. Funneling at the internal os on transvaginal ultrasound predicts preterm birth.',
+      'In placenta previa, placental tissue covers the internal cervical os and can cause painless third-trimester vaginal bleeding; a placenta near but not covering the os is classified as low-lying. Funneling at the internal os on transvaginal ultrasound is assessed alongside cervical length when estimating preterm birth risk.',
   },
   'external cervical os': {
     summary:
@@ -3491,7 +3491,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'main lactiferous sinuses': {
     summary:
-      'Fusiform subareolar dilatations of the main lactiferous ducts immediately deep to the areola prior to narrowing into the nipple orifices.',
+      'Classically described as fusiform subareolar dilatations of the main lactiferous ducts immediately deep to the areola prior to narrowing into the nipple orifices.',
     attachments:
       'Lie directly beneath the smooth muscle of the areola, connecting each main lactiferous duct to its terminal opening on the nipple apex.',
     innervation: 'Fourth intercostal nerve (T4).',
@@ -3635,7 +3635,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Run within the mesenchymal cores of stem, intermediate, and terminal chorionic villi, separated from maternal intervillous blood by the syncytiotrophoblast barrier.',
     bloodSupply: 'Fetal circulation driven by the fetal heart via the two umbilical arteries and returning through the single umbilical vein.',
     function:
-      'Maximizes surface area (~11-14 m2 at term) for diffusion of oxygen, glucose, amino acids, and maternal IgG across the placental barrier while clearing fetal CO2 and wastes.',
+      'Maximizes surface area (~11-14 m2 at term) for maternal-fetal exchange while clearing fetal CO2 and wastes: oxygen crosses by simple diffusion, glucose by facilitated diffusion, amino acids by active transporters, and maternal IgG by receptor-mediated transport.',
     clinical:
       'Abnormal villous vascular resistance elevates umbilical artery Doppler systolic/diastolic ratios (absent or reversed end-diastolic flow), signaling severe placental insufficiency and fetal growth restriction (IUGR).',
   },
@@ -3658,7 +3658,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Conducts deoxygenated fetal blood to the placenta for oxygenation and returns nutrient-rich oxygenated blood to the fetus while Wharton jelly resists kinking and compression.',
     clinical:
-      'Single umbilical artery (2-vessel cord instead of 3) is associated with congenital renal and cardiac anomalies. Umbilical cord prolapse during labor causes acute cord compression, severe fetal bradycardia, and requires emergent cesarean delivery.',
+      'Single umbilical artery (2-vessel cord instead of 3) is associated with congenital renal and cardiac anomalies. Umbilical cord prolapse during labor is an obstetric emergency that can cause acute cord compression and severe fetal bradycardia, requiring urgent cesarean delivery unless vaginal birth is imminent.',
   },
   'umbilical artery': {
     summary:
@@ -4265,7 +4265,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Scalloped anterior termination of the light-sensitive neurosensory retina where it transitions abruptly into the non-visual pigmented epithelium of the ciliary body.',
     attachments:
-      'Lies ~6-8 mm posterior to the corneal limbus and marks the posterior border of the firm vitreous base attachment.',
+      'Lies ~6-8 mm posterior to the corneal limbus; the firm vitreous base attachment straddles the ora serrata.',
     bloodSupply: 'Peripheral watershed zone between the retinal and anterior ciliary circulations.',
     function:
       'Forms the anatomical junction between the optical sensory retina and the anterior uveal ciliary epithelium.',
@@ -4454,7 +4454,7 @@ const CARDS: Record<string, MedicalCard> = {
     function:
       'Acts as a high-pressure storage reservoir regulating delivery of formed stool into the rectum.',
     clinical:
-      'Highest intraluminal pressures in the GI tract make the sigmoid colon the most common site of diverticulosis and diverticulitis (left lower quadrant pain, fever) as well as colonic volvulus ("coffee-bean" sign on abdominal X-ray).',
+      'The sigmoid colon is the most common site of diverticulosis and diverticulitis (left lower quadrant pain, fever). A long, mobile sigmoid mesocolon also predisposes it to volvulus ("coffee-bean" sign on abdominal X-ray).',
   },
   'epiploic appendage': {
     summary:
@@ -5728,3 +5728,4 @@ export function medicalCard(name: string): MedicalCard | undefined {
 }
 
 export const MEDICAL_CARD_COUNT = Object.keys(CARDS).length;
+export const medicalCards = () => Object.values(CARDS);
