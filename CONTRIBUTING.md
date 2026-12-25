@@ -37,3 +37,13 @@ node scripts/validate-discovery.mjs --exhaustive
 ```
 
 Keep existing links, structure IDs and saved progress working. For lab changes, check that students can see and select every graded target in the intended model. Update the [course map](docs/course-map.md) if the curriculum changes. Leave `dist/` out of commits.
+
+## First code change
+
+For [search terms](https://github.com/anaba5is/anatomy-studio/issues/4), reproduce the missing query on both models. Check that the structure exists under its anatomical name. In [common-names.ts](app/common-names.ts), append the synonym to the relevant entry. Keep the first term in place since the viewer displays it. Add a regression case in [the discovery checks](scripts/validate-discovery.mjs) and run `node scripts/validate-discovery.mjs`. Include the query and expected structure in your pull request.
+
+## How review works
+
+Use an existing issue when it covers your finding. For an [anatomical review or a new dataset](docs/review-and-models.md), include enough evidence to reproduce the observation. If you would like acknowledgment in the review record, specify a public handle. GitHub lists [code contributors](https://github.com/anaba5is/anatomy-studio/graphs/contributors) separately.
+
+The maintainer reviews scope, evidence and the automated checks before merging. A merge to main runs the production and fallback deployments. Contributors do not need deployment access. Keep feedback specific and respectful. See the [code of conduct](CODE_OF_CONDUCT.md) and [private security reporting instructions](SECURITY.md).

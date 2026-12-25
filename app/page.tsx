@@ -11,6 +11,7 @@ import {
   BookOpen,
   CircleHelp,
   Code2,
+  UsersRound,
   Ellipsis,
   ExternalLink,
   Columns2,
@@ -1874,6 +1875,9 @@ export default function Home() {
               <button onClick={() => openInfo('sources')}><BookOpen /> About</button>
             )}
             <hr />
+            <a href="./contribute/" target="_blank" rel="noopener noreferrer">
+              <UsersRound /> Contribute <ExternalLink className="menu-ext" aria-hidden="true" />
+            </a>
             <a href="https://github.com/anaba5is/anatomy-studio" target="_blank" rel="noopener noreferrer">
               <Code2 /> GitHub <ExternalLink className="menu-ext" aria-hidden="true" />
             </a>
@@ -2538,6 +2542,7 @@ export default function Home() {
               <footer className="info-links">
                 <a href={source.download} rel="noopener noreferrer" target="_blank">Dataset</a>
                 <a href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank" title="Credits and licenses">Credits</a>
+                <a href="./contribute/" rel="noopener noreferrer" target="_blank">Contribute</a>
                 <a href="https://github.com/anaba5is/anatomy-studio" rel="noopener noreferrer" target="_blank">GitHub</a>
                 <a href="https://github.com/slorksmo/Human-Atlas" rel="noopener noreferrer" target="_blank">Human Atlas</a>
               </footer>

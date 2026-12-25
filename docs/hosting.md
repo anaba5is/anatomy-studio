@@ -32,3 +32,9 @@ Study progress is stored per browser origin. Export progress with **Backup** in 
 For Cloudflare setup and troubleshooting, see the [GitHub Actions deployment guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) and the [custom domain guide](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 See the [Workers static asset header guide](https://developers.cloudflare.com/workers/static-assets/headers/), [minimum TLS guidance](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/), [HSTS guidance](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/) and [GitHub environment guidance](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments).
+
+## Contributor release check
+
+Open **More options → Contribute** on both hosts. Check that the page opens in a separate tab, its task links point to the current repository and the atlas link returns to the same host. Check the mobile layout and keyboard focus before announcing a release.
+
+If a release breaks the viewer, identify the last main revision that passed both deployments. Revert the affected change on a branch, open a pull request and require the verify job before merging. Check both publish jobs and repeat the release checks above. Keep the fallback available and avoid rewriting main history.

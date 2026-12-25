@@ -6,6 +6,17 @@ A free, open-source 3D human anatomy atlas and preclinical gross anatomy course 
 
 [![The male model in Anatomy Studio, separated into arteries, veins, skeleton with organs, nerves and muscles, with the list of systems on the left](docs/viewer-preview.jpg)](https://anatomystudio.org/?body=male&layout=explode)
 
+## [Help improve Anatomy Studio](https://anatomystudio.org/contribute/)
+
+| Start with one task | What to share |
+| --- | --- |
+| [Try the viewer on your phone](https://github.com/anaba5is/anatomy-studio/issues/2) | Which control did you try first when switching models? |
+| [Review the female calf muscles](https://github.com/anaba5is/anatomy-studio/issues/6) | Check one attachment on both sides and include a reference. |
+| [Find a female diaphragm dataset](https://github.com/anaba5is/anatomy-studio/issues/5) | Link the original dataset and its reuse terms. |
+| [Improve search](https://github.com/anaba5is/anatomy-studio/issues/4) | Report a missed everyday term or add a tested synonym. |
+
+[All tasks](https://github.com/anaba5is/anatomy-studio/issues) · [Contribution guide](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Contributors](https://github.com/anaba5is/anatomy-studio/graphs/contributors)
+
 ## Explore and study
 
 Explore the [male](https://anatomystudio.org/?body=male) and [female](https://anatomystudio.org/?body=female) models, separate anatomical systems and move individual structures. Search accepts anatomical names and many everyday ones, such as “kneecap”.
@@ -21,19 +32,13 @@ The course includes 57 labs and 285 questions, with guided dissection and spaced
 Use Node.js 24. Models are included.
 
 ```sh
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm run dev
 ```
 
 Open [localhost:3016](http://127.0.0.1:3016/).
 
 For offline study, run `npm ci` while connected, then `npm run build`. Keep the project folder and its dependencies. Use `npm run preview` and [localhost:4173](http://127.0.0.1:4173/) for subsequent sessions.
-
-## Contributing
-
-Anatomical review and usability feedback are welcome. Improving the anatomical coverage of the female model is a current priority.
-
-[Open issues](https://github.com/anaba5is/anatomy-studio/issues) · [Contribution guide](CONTRIBUTING.md)
 
 ## Sources
 
