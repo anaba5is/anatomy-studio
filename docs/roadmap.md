@@ -14,7 +14,7 @@
 
 ### Changes under review
 
-The [Spanish edition](spanish-preview.md) covers the viewer, reference notes, course and quizzes. Review the wording in context, especially laterality, clinical qualifications and labels that describe one specimen. Both editions still need independent clinical review.
+The [language guide](languages.md) lists the published editions and how to test them. They cover the viewer, reference notes, course and quizzes. Independent language and clinical review remains open. Check anatomical sides, clinical qualifications and descriptions that apply to a single specimen.
 
 The local preview uses compact glass controls. The inspector retains its 16 px corners and denser glass background. Check the bars over a close-up as well as the whole body. Reduced transparency restores solid bars. The slider keeps its full touch area around the thinner track.
 

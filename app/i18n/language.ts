@@ -1,12 +1,18 @@
+import { SYSTEMS } from '../anatomy.ts';
+import { editions } from './editions.ts';
+
 type Message = keyof typeof import('./es.ts').messages;
 
+export type Translation = keyof typeof editions;
+export type Locale = 'en' | Translation;
+const codes = Object.keys(editions) as Translation[];
 export const languages = {
   en: 'English',
-  es: 'Español',
-} as const;
-export type Locale = keyof typeof languages;
+  ...Object.fromEntries(codes.map(code => [code, editions[code].name])),
+} as Record<Locale, string>;
+
 export type Catalog = {
-  messages: Record<Message, string>;
+  messages: Record<Message, string> & Record<string, string>;
   terms: Record<string, string[]>;
   searchOnly?: Record<string, string[]>;
   summaries: Record<string, string>;
@@ -15,9 +21,9 @@ export type Catalog = {
 
 export function languageCode(value: unknown): Locale | undefined {
   if (typeof value !== 'string') return;
-  const code = value.toLowerCase();
-  const base = /^(en|es)(?:-[a-z]{2}|-419)?$/.exec(code)?.[1];
-  if (base === 'en' || base === 'es') return base;
+  const code = value.toLowerCase().replaceAll('_', '-');
+  if (/^en(?:-[a-z]{2})?$/.test(code)) return 'en';
+  return codes.find(locale => editions[locale].matches.test(code));
 }
 
 export function preferredLanguage(url: URLSearchParams, saved: unknown, browser: string): Locale {
@@ -30,7 +36,14 @@ export function preserveLanguage(source: string, target: URL) {
 }
 
 export function fold(text: string) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
+  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replaceAll('œ', 'oe').replaceAll('æ', 'ae').replace(/[’‘]/g, "'")
+    .replace(/[‐‑]/g, '-').trim().replace(/\s+/g, ' ');
+}
+
+function tidyName(text: string, locale: Locale) {
+  const name = fold(text).replace(/[.。]$/, '').trim();
+  return locale === 'en' ? name : editions[locale].tidy(name);
 }
 
 type Values = Record<string, string | number>;
@@ -38,13 +51,19 @@ type Values = Record<string, string | number>;
 export function makeText(locale: Locale, catalog?: Catalog) {
   const names = new Map<string, string>();
   const queries = new Map<string, string | null>();
-  if (catalog) {
-    for (const [english, variants] of Object.entries(catalog.terms)) {
+  // A saved system or multi-part section label keeps its own name even when
+  // that name is absent from the underlying model's list of concepts.
+  const labels = catalog && { ...catalog.terms };
+  if (catalog && labels) {
+    for (const name of [...SYSTEMS.map(s => s.name), 'Brachiocephalic trunk', 'Right ilium']) {
+      if (catalog.messages[name] && !labels[name]) labels[name] = [catalog.messages[name]];
+    }
+    for (const [english, variants] of Object.entries(labels)) {
       names.set(fold(english), variants[0]);
       for (const variant of variants) {
         // Different reference models sometimes use different English names
-        // for the same Spanish term. Let the active model resolve these.
-        const key = fold(variant);
+        // for the same localized term. Let the active model resolve these.
+        const key = tidyName(variant, locale);
         queries.set(key, queries.has(key) && queries.get(key) !== english ? null : english);
       }
     }
@@ -56,26 +75,25 @@ export function makeText(locale: Locale, catalog?: Catalog) {
   }
   function searchTerm(input: string) {
     if (!catalog) return input;
-    const key = fold(input);
+    const key = tidyName(input, locale);
     // A shared code like C5 can also identify a nerve. Respect the existing index.
     if (/^[a-z]+[0-9]+$/.test(key)) return input;
-    return queries.get(key) ?? input;
+    return queries.get(key) ?? (/\p{Script=Han}/u.test(key) ? key : input);
   }
   // A quiz checks the complete answer, independently of search and its guesses.
   function answerNames(answer: string) {
-    if (!catalog) return;
+    if (!catalog || !labels) return;
     if (Object.hasOwn(catalog.answers, answer)) return catalog.answers[answer];
-    if (Object.hasOwn(catalog.terms, answer)) return catalog.terms[answer];
+    if (Object.hasOwn(labels, answer)) return labels[answer];
   }
   function acceptsAnswer(input: string, answer: string) {
     if (!catalog) return false;
-    const clean = (s: string) => fold(s).replace(/^(el|la|los|las) /, '').replace(/[.]$/, '');
-    const candidate = clean(input);
-    return answerNames(answer)?.some(name => clean(name) === candidate) ?? false;
+    const candidate = tidyName(input, locale);
+    return !!candidate && (answerNames(answer)?.some(name => tidyName(name, locale) === candidate) ?? false);
   }
   function label(text: string, values?: Values) {
     const translated = catalog && Object.hasOwn(catalog.messages, text)
-      ? catalog.messages[text as Message] : text;
+      ? catalog.messages[text] : text;
     if (!values) return translated;
     return translated.replace(/\{(\w+)\}/g, (token, key) => {
       const value = values[key];
@@ -86,7 +104,7 @@ export function makeText(locale: Locale, catalog?: Catalog) {
     return label(text, values);
   }
   // A regional query can suggest several structures, but must never grade as one.
-  const terms = catalog && { ...catalog.terms };
+  const terms = labels && { ...labels };
   if (terms && catalog?.searchOnly) {
     for (const [name, extra] of Object.entries(catalog.searchOnly)) {
       terms[name] = [...terms[name], ...extra];

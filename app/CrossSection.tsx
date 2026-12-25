@@ -578,7 +578,7 @@ export function CrossSection({
       vertical={transverse}
       at={at}
       text={title + count}
-      ends={axis === 'z' ? [t('Front'), locale === 'es' ? t('Posterior side') : 'Back'] : axis === 'x' ? [t('Patient’s right'), t('Patient’s left')] : undefined}
+      ends={axis === 'z' ? [t('Front'), locale !== 'en' ? t('Posterior side') : 'Back'] : axis === 'x' ? [t('Patient’s right'), t('Patient’s left')] : undefined}
       ticks={ticks}
       marks={marks}
       step={step}

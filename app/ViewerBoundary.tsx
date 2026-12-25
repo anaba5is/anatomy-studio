@@ -28,7 +28,7 @@ function Recovery() {
         <button className="primary" onClick={() => location.reload()}>
           <RotateCcw /> {t('Reload this view')}
         </button>
-        <a href={locale === "es" ? "?body=male&lang=es" : "?body=male"}>{t('Open the male atlas')}</a>
+        <a href={locale === 'en' ? '?body=male' : `?body=male&lang=${locale}`}>{t('Open the male atlas')}</a>
       </section>
     </main>
   );

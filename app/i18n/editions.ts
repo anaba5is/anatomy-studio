@@ -1,0 +1,28 @@
+import type { Catalog } from './language.ts';
+
+export type Copy = Record<string, string>;
+export type Edition = {
+  name: string;
+  matches: RegExp;
+  tidy: (name: string) => string;
+  ui: () => Promise<Catalog>;
+  course: () => Promise<Copy>;
+  reference: () => Promise<Copy>;
+  unavailable: string;
+  close: string;
+};
+
+// One registration controls the menu, locale detection and all three lazy imports.
+// The failure notice must remain usable even when the catalog cannot load.
+export const editions = {
+  es: {
+    name: 'Español',
+    matches: /^es(?:-[a-z]{2}|-419)?$/,
+    tidy: name => name.replace(/^(?:el|la|los|las) /, ''),
+    ui: () => import('./es.ts'),
+    course: () => import('./course-es.ts').then(m => m.course),
+    reference: () => import('./reference-es.ts').then(m => m.reference),
+    unavailable: 'No se pudo cargar el español. Revisa tu conexión y vuelve a cargar la página.',
+    close: 'Cerrar',
+  },
+} satisfies Record<string, Edition>;

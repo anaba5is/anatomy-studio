@@ -72,7 +72,15 @@
 .results svg { width: 16px; height: 16px; flex: none; }
 .result-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .result-name small { margin-inline-start: 6px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
-.result-kind { flex: none; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.result-kind {
+  flex: none;
+  max-width: 36%;
+  overflow-wrap: anywhere;
+  text-align: end;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
 .results [data-active] .result-kind { font-weight: 500; color: var(--accent); }
 
 .search-miss > p { padding: 16px 20px 4px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
@@ -88,6 +96,8 @@
   .modal.search-modal { margin-block-start: 12px; }
   .results { max-height: 53dvh; }
   .result-name small { display: block; margin-inline-start: 0; font-size: 11.5px; }
+  .search-subhead { flex-wrap: wrap; row-gap: 0; }
+  .saved-spotter-bar button { white-space: normal; }
 }
 @media (max-height: 565px) and (orientation: landscape) and (min-width: 541px) {
   .modal.search-modal { margin-block-start: 10px; }

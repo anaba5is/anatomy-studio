@@ -2,7 +2,7 @@
 
 Open the [viewer](https://anatomystudio.org/?lang=es), [full course](https://anatomystudio.org/?lang=es&course=1&track=all&block=foundations) or [naming quiz](https://anatomystudio.org/?lang=es&practical=thoracic-map&quiz=recall) in Spanish. When running locally (`npm run dev`), use `http://127.0.0.1:3016/?lang=es` (or port `4173` for `npm run preview`).
 
-The language button in the top bar switches between English and Spanish. A valid `?lang=es` or `?lang=en` takes precedence for that visit. Using the button saves the choice in this browser. Without a choice, the viewer uses Spanish for a Spanish browser and English otherwise. Progress belongs to the current browser origin, including its port.
+Use the language button in the top bar to switch to Spanish. A valid `?lang=es` or `?lang=en` takes precedence for that visit. Using the button saves the choice in this browser. Without a choice, the viewer checks the browser language and falls back to English. Progress belongs to the current browser origin, including its port. See the [language guide](languages.md) for the available editions.
 
 ## Para revisar la versión en español
 

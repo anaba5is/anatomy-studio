@@ -33,9 +33,12 @@ import { PRACTICALS } from '../app/practicals.ts';
 import { connections } from '../app/question-links.ts';
 import { landmarkDrills } from '../app/landmark-drills.ts';
 import { BLOCKS } from '../app/course-content.ts';
-import { recallNeedsSide, recallPrompt, spotterSet } from '../app/studio.ts';
+import { recallNeedsSide, recallPrompt, reviewDemonstration, spotterSet } from '../app/studio.ts';
+import { reviewIndex } from '../app/curriculum.ts';
 
 const es = makeText('es', spanish), en = makeText('en');
+assert.equal(es.label('T4 vertebral body'), 'Cuerpo vertebral de T4');
+assert.equal(es.label('Arch of the azygos vein'), 'Cayado de la vena ácigos');
 const url = new URL('https://example.org/atlas/?lang=es&body=female&course=1');
 assert.equal(preferredLanguage(url.searchParams, 'en', 'en-US'), 'es');
 assert.equal(preferredLanguage(new URLSearchParams(), 'en', 'es-419'), 'en');
@@ -293,7 +296,9 @@ for (const b of BLOCKS) {
 for (const lab of PRACTICALS) {
   [lab.title, lab.region, lab.summary, ...lab.objectives, connections[lab.id]].forEach(check);
   for (const s of lab.steps) [s.title, s.text, s.clinical, s.cue].forEach(check);
-  for (const q of lab.questions) {
+  for (const [index, q] of lab.questions.entries()) {
+    const review = reviewDemonstration(lab.steps[reviewIndex(lab, index)], q);
+    [review.text, review.cue, review.clinical].forEach(check);
     [q.prompt, q.answer, q.explanation, ...q.options ?? []].forEach(check);
     if (q.correctIds?.length) {
       check(recallPrompt(q));

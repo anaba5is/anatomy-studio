@@ -56,10 +56,10 @@ function Sources({ lesson }: { lesson: Practical }) {
   return (
     <details className="sources">
       <summary>
-        {t(locale === 'es' ? 'Sources in English' : 'Sources')} <ChevronDown />
+        {t(locale !== 'en' ? 'Sources in English' : 'Sources')} <ChevronDown />
       </summary>
       {lesson.sources.map((s) => (
-        <a target="_blank" rel="noopener noreferrer" key={s.url} title={locale === 'es' ? s.title : undefined} href={s.url}>
+        <a target="_blank" rel="noopener noreferrer" key={s.url} title={locale !== 'en' ? s.title : undefined} href={s.url}>
           {label(s.title)}
         </a>
       ))}
@@ -226,8 +226,9 @@ export function Study({
 
   const savedQuiz = lesson.id === 'spotter';
   const refText = useReferenceText(!!inspect || (savedQuiz && (!!response || isResult)));
+  const answerText = (answer: string) => savedQuiz ? anatomy(answer) ?? ui(answer) : course(answer);
   const questionText = (item: typeof q) => savedQuiz
-    ? t('Identify the {name}.', { name: anatomy(item.answer) ?? item.answer })
+    ? t('Identify the {name}.', { name: answerText(item.answer) })
     : course(item.prompt);
   const explanationText = savedQuiz ? refText : course;
   const inspectCard = useMemo(() => {
@@ -548,7 +549,7 @@ export function Study({
             {isLearn
               ? course(step.title)
               : isResult
-                ? t(locale === 'es' && count === 1 ? '{n} of 1 correct' : '{n} of {total} correct', { n: count - missed.length, total: count })
+                ? t(locale !== 'en' && count === 1 ? '{n} of 1 correct' : '{n} of {total} correct', { n: count - missed.length, total: count })
                 : recallMode && q.correctIds?.length
                   ? course(recallPrompt(q))
                   : questionText(q)}
@@ -723,7 +724,7 @@ export function Study({
               <details className="answer-review" key={n}>
                 <summary>
                   {attempts[i].ok ? <CheckCircle2 className="good" /> : <XCircle className="bad" />}
-                  <span>{course(lesson.questions[n].answer)}</span>
+                  <span>{answerText(lesson.questions[n].answer)}</span>
                   <ChevronDown />
                 </summary>
                 <strong>{questionText(lesson.questions[n])}</strong>
@@ -831,8 +832,8 @@ export function Study({
                   {response.ok ? t('Correct') : response.option === -1 ? t('Counted as missed') : t('Incorrect')}
                 </strong>
                 {!response.ok && response.option !== -1 && <p className="your-answer">{t('Your answer')} · {submitted(response)}</p>}
-                {!response.ok && <p className="right-answer">{t('Correct answer')} · <b>{course(q.answer)}</b></p>}
-                {response.ok && <b>{course(q.answer)}</b>}
+                {!response.ok && <p className="right-answer">{t('Correct answer')} · <b>{answerText(q.answer)}</b></p>}
+                {response.ok && <b>{answerText(q.answer)}</b>}
                 <p>{explanationText(q.explanation)}</p>
                 {reviewStep && (
                   <button className="outline review-3d" aria-pressed={reviewing} onClick={review}

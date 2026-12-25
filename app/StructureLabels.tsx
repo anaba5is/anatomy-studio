@@ -51,7 +51,7 @@ function StructureLabels({
   render: React.RefObject<(points: Point[]) => void>;
   remove: (id: string) => void;
 }) {
-  const { t, anatomy } = useLanguage();
+  const { t, anatomy, label } = useLanguage();
   const [points, setPoints] = useState<Point[]>([]);
   useLayoutEffect(() => {
     render.current = setPoints;
@@ -62,7 +62,7 @@ function StructureLabels({
   const labels = layoutLabels(points, frame, window.innerWidth, window.innerHeight).flatMap(
     (position) => {
       const pin = pins.find((item) => item.id === position.point.id);
-      return pin ? [{ ...pin, ...position }] : [];
+      return pin ? [{ ...pin, ...position, name: anatomy(pin.name) ?? label(pin.name) }] : [];
     },
   );
   return (
@@ -78,8 +78,8 @@ function StructureLabels({
       {labels.map(({ id, name, x, y, side, maxWidth }) => (
         <button
           key={id}
-          title={(anatomy(name) ?? name) + " · " + t("Remove label")}
-          aria-label={t("Remove label for {name}", { name: anatomy(name) ?? name })}
+          title={name + " · " + t("Remove label")}
+          aria-label={t("Remove label for {name}", { name })}
           style={{
             left: x,
             top: y,
@@ -88,7 +88,7 @@ function StructureLabels({
           }}
           onClick={() => remove(id)}
         >
-          {anatomy(name) ?? name}
+          {name}
         </button>
       ))}
     </div>

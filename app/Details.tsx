@@ -437,8 +437,8 @@ export function Details({
   const note = modelBoneNote(atlas, concept.name);
   const groupText = groupDescription(concept.id);
   const english = displayName(concept.name);
-  const translated = anatomy(english) ?? (locale === 'es' && concept.id.startsWith('SYS:') ? ui(english) : undefined);
-  const nameOf = (name: string) => anatomy(displayName(name)) ?? displayName(name);
+  const translated = anatomy(english) ?? (locale !== 'en' && ui(english) !== english ? ui(english) : undefined);
+  const nameOf = (name: string) => anatomy(displayName(name)) ?? ui(displayName(name));
   const common = familiar(concept.name, concept.id).label;
   const { cardParent, descParent, parentGroup, region } = inspectorLookup;
   const card = note.variant ? undefined : inspectorLookup.card;
@@ -482,8 +482,8 @@ export function Details({
   const mixed = /^Mixed \((.*)\)$/.exec(prov.label);
   const provenance = mixed
     ? t('Mixed ({tiers})', { tiers: mixed[1].split(', ').map(s => ui(s)).join(', ') })
-    : locale === 'es' && prov.label === 'Registered' ? t('Fitted to the model')
-      : locale === 'es' && prov.label === 'Approximate' ? t('Approximate shape')
+    : locale !== 'en' && prov.label === 'Registered' ? t('Fitted to the model')
+      : locale !== 'en' && prov.label === 'Approximate' ? t('Approximate shape')
         : ui(prov.label);
   const sourceDetails = (
     <details className="structure-source">
@@ -531,7 +531,7 @@ export function Details({
     deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
   });
   // The same source field describes muscle attachments and organ relationships.
-  const useRelations = locale === 'es' && first.system !== 'muscular' && first.system !== 'donor-muscle';
+  const useRelations = locale !== 'en' && first.system !== 'muscular' && first.system !== 'donor-muscle';
   const copyCard = () => {
     const clean = (s: string) => s.replace(/\t+/g, ' ').replace(/\r?\n+/g, '<br>');
     const front = clean(translated ? `${translated} (${english})` : `${english}${common ? ` (${common})` : ''}`);
@@ -747,7 +747,7 @@ export function Details({
               </details>
             )}
             {notes.map(n=><p key={n.summary}>{refText(n.summary)}</p>)}
-            {readings.map(n=><a className="ref-link" target="_blank" rel="noopener noreferrer" key={n.url} title={locale === 'es' ? n.source : undefined} href={n.url}>{ui(n.source)}</a>)}
+            {readings.map(n=><a className="ref-link" target="_blank" rel="noopener noreferrer" key={n.url} title={locale !== 'en' ? n.source : undefined} href={n.url}>{ui(n.source)}</a>)}
           </>
         ) : card ? (
           <>
@@ -874,7 +874,7 @@ export function Details({
           </Section>
         )}
         {!illustrated.length && card?.reading && (
-          <a className="ref-link" href={card.reading.url} title={locale === 'es' ? card.reading.title : undefined} target="_blank" rel="noopener noreferrer">
+          <a className="ref-link" href={card.reading.url} title={locale !== 'en' ? card.reading.title : undefined} target="_blank" rel="noopener noreferrer">
             {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{ui(card.reading.title)}
           </a>
         )}

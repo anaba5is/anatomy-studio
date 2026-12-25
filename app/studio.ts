@@ -461,7 +461,22 @@ export function recallPrompt(question: PracticalQuestion) {
   return recallNeedsSide(question.answer) ? prompt + ' Include the side.' : prompt;
 }
 
+export function gradeRecallAnswer(
+  typed: string, lesson: LessonSet, question: PracticalQuestion, surface: string | undefined,
+  acceptsTranslation: (input: string, answer: string) => boolean,
+) {
+  // Authored questions can accept the model's exact label. A saved concept can
+  // share one surface with a different structure, so grade the saved name alone.
+  const alias = lesson.id !== 'spotter' && question.correctIds?.length === 1 ? surface : undefined;
+  return matchRecallAnswer(typed, question.answer, alias ? [alias] : undefined)
+    || acceptsTranslation(typed, question.answer)
+    || (!!alias && acceptsTranslation(typed, displayName(alias)));
+}
+
 export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {
+  // Dropping a Chinese qualifier from a mixed answer can leave a valid but
+  // unrelated English code. The active language checks these answers in full.
+  if (/\p{Script=Han}/u.test(typed)) return false;
   const typedTokens = normalizeRecallTokens(typed);
   if (!typedTokens.length) return false;
   const baseTargets = [answer, ...(aliases ?? [])].map(normalizeRecallTokens).filter((t) => t.length > 0);

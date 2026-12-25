@@ -576,7 +576,8 @@ export function Library({
                         {Math.max(
                           1,
                           Math.ceil(
-                            block.sections.reduce((sum, s) => sum + course(s.text).split(' ').length, 0) / 185,
+                            // Use the same estimate in every language, including those without word spaces.
+                            block.sections.reduce((sum, s) => sum + s.text.split(/\s+/).length, 0) / 185,
                           ),
                         )}{' '}
                         {t('min read')}
@@ -746,7 +747,7 @@ function References({ sources }: { sources: { title: string; url: string }[] }) 
     <div className="reading-references">
       <h3>{t('Further reading')}</h3>
       {sources.map((s) => (
-        <a key={s.url} title={locale === 'es' ? s.title : undefined} href={s.url} target="_blank" rel="noopener noreferrer">
+        <a key={s.url} title={locale !== 'en' ? s.title : undefined} href={s.url} target="_blank" rel="noopener noreferrer">
           {label(s.title)}
         </a>
       ))}

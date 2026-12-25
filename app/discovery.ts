@@ -125,6 +125,18 @@ export function prepareAtlas(atlas: Atlas): Atlas {
   };
   if (atlas.sex === 'female') {
     parts = fittedBounds(parts);
+    // The HRA right-side group also lists six left-sided deep brain structures.
+    // Use the individual labels and keep both source IDs and meshes unchanged.
+    const left = atlas.concepts.find(c => c.id === 'HRA:brain_hemisphere_L');
+    const right = atlas.concepts.find(c => c.id === 'HRA:brain_hemisphere_R');
+    if (left && right) {
+      const misplaced = new Set(parts.filter(p => p.system === 'brain' && p.name.endsWith('(left)') &&
+        right.elements.includes(p.id)).map(p => p.id));
+      if (misplaced.size) {
+        replacements.set(left.id, [...new Set([...left.elements, ...misplaced])]);
+        replacements.set(right.id, right.elements.filter(id => !misplaced.has(id)));
+      }
+    }
     // The HRA has separate labels for the manubrium, pubis and ischium.
     // https://openstax.org/books/anatomy-and-physiology/pages/8-3-the-pelvic-girdle-and-pelvis
     replace(['HRA:sternum'], ['HRA:sternum', 'HRA:manubrium']);
@@ -676,8 +688,10 @@ function normalize(text: string) {
   return text
     .toLowerCase()
     .normalize('NFKD')
+    .replaceAll('œ', 'oe')
+    .replaceAll('æ', 'ae')
     .replace(/[\u0300-\u036f.]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9\p{Script=Han}]+/gu, ' ')
     .trim()
     .replace(/^fma (\d+)/, 'fma$1')
     .replace(/^rt /, 'right ')
@@ -862,7 +876,9 @@ export function searchBySource(atlas: Atlas, query: string, source: SearchSource
     const hits = new Set(searchAtlas(atlas, query, 'en', Infinity, terms).map(c => c.id));
     const term = normalize(query);
     saved = saved.filter(c => hits.has(c.id) || (!!term && (
-      normalize(displayName(c.name)).includes(term) || c.elements.some(id => normalize(id) === term)
+      normalize(displayName(c.name)).includes(term) ||
+      terms?.[displayName(c.name)]?.some(name => normalize(name).includes(term)) ||
+      c.elements.some(id => normalize(id) === term)
     )));
   }
   if (source === 'all') return saved ?? searchAtlas(atlas, query, 'en', 80, terms);
@@ -886,7 +902,7 @@ function rank(entries: Entry[], q: string): Match[] {
   const tokens = q.split(' ');
   const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
   // Inside a word, a fragment this short is noise: "ear" is not the "heart".
-  const fragment = q.length > 3;
+  const fragment = q.length > 3 || /\p{Script=Han}/u.test(q);
   const found: Match[] = [];
   for (const entry of entries) {
     let score = identifier && entry.id.startsWith(q) ? 5 : Infinity;
@@ -913,6 +929,8 @@ function rank(entries: Entry[], q: string): Match[] {
   return found.sort(
     (a, b) =>
       a.score - b.score ||
+      // The displayed label takes precedence over another structure's synonym.
+      (a.score === 0 ? Number(b.entry.localTerms?.[0] === q) - Number(a.entry.localTerms?.[0] === q) : 0) ||
       // LCA can mean ligamento cruzado anterior or left coronary artery.
       (a.score === 0 ? Number(!!b.entry.localTerms?.includes(q)) - Number(!!a.entry.localTerms?.includes(q)) : 0) ||
       // For a code or clinical alias, lead with the segment surface. Keep
@@ -1073,6 +1091,8 @@ function resolve(entries: Entry[], q: string): Entry[] {
   };
   const matches = forms(q);
   if (matches.length) return matches;
+  // Latin spelling repair can change the side or organ in a short Chinese name.
+  if (/\p{Script=Han}/u.test(q)) return [];
   const plain = q.replace(/^(?:the|my) /, '');
   if (plain !== q) return resolve(entries, plain);
   return [...new Set(repairs(entries, q).flatMap(forms))];

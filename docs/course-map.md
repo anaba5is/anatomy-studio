@@ -1,6 +1,6 @@
 # Regional gross anatomy course map
 
-In the [Spanish edition](spanish-preview.md), choose **Curso → Filtros → Todas las prácticas** to include both models. The Spanish and English views use the same lab IDs, question order and progress records. Spanish naming questions accept either language. Include the anatomical side when requested.
+In the [Spanish edition](spanish-preview.md), choose **Curso → Filtros → Todas las prácticas** to include both models. The [language guide](languages.md) lists the corresponding filters in the other editions. All languages share lab IDs, question order and progress. You can name a structure in the selected language or in English. Include the patient’s anatomical side when requested.
 
 Open a lab and select **Quiz by typing names** to start before completing the reading. Type the name of the highlighted structure. Some labs also include multiple-choice questions. From a block overview, the scored quiz opens the lab numbered on the button. Scores use the same history as the lab practical. After a scored attempt, choose **Recall from new angles** to repeat the quiz. **Copy link** starts a fresh lab quiz in the selected answer mode. Answers and scores stay in your browser. An unfinished scored quiz can be resumed for up to 14 days, with its answer mode and graded answers preserved. Unfinished quizzes are stored separately from the progress backup.
 

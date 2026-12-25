@@ -1,11 +1,11 @@
-import { useLanguage, useSpanishCopy } from './LanguageProvider';
+import { useLanguage, useLocalizedCopy } from './LanguageProvider';
 import { fold } from './language';
 
 // Translate only what is rendered. Lab IDs, question order and progress use
-// the same source records in either language.
+// the same source records in every language.
 export function useCourseText() {
   const { label, answerNames, anatomy, t } = useLanguage();
-  const copy = useSpanishCopy('course');
+  const copy = useLocalizedCopy('course');
   const course = (source: string) => {
     if (!copy) return source;
     if (Object.hasOwn(copy, source)) return copy[source];

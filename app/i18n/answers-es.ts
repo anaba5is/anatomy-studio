@@ -29,7 +29,7 @@ export const answers: Record<string, string[]> = {
   'Fourth lumbar vertebra': ['Cuarta vértebra lumbar', 'L4', 'Vértebra lumbar L4'],
   'Right pronator teres': ['Pronador redondo derecho', 'Músculo pronador redondo derecho'],
   'Right flexor carpi ulnaris': ['Flexor cubital del carpo derecho', 'Flexor ulnar del carpo derecho', 'Cubital anterior derecho', 'Músculo flexor cubital del carpo derecho'],
-  'Trapezium': ['Hueso trapecio', 'Trapecio', 'Trapecio del carpo'],
+  'Trapezium': ['Hueso trapecio', 'Trapecio del carpo'],
   'Flexor retinaculum': ['Retináculo flexor', 'Retináculo de los flexores', 'Ligamento transverso del carpo'],
   'Right anterior cruciate ligament': ['Ligamento cruzado anterior derecho', 'Ligamento cruzado anterior de la rodilla derecha', 'LCA derecho'],
   'Right posterior cruciate ligament': ['Ligamento cruzado posterior derecho', 'Ligamento cruzado posterior de la rodilla derecha', 'LCP derecho'],

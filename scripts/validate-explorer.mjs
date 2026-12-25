@@ -28,8 +28,20 @@ const load = (file) => JSON.parse(readFileSync(new URL(file, src)));
 const raw = load("atlas.json"),
   male = prepareAtlas(raw),
   full = withGuides(male);
-const female = prepareAtlas(load("atlas-female.json"));
+const femaleSource = load("atlas-female.json");
+const female = prepareAtlas(femaleSource);
 const parts = (atlas) => new Map(atlas.parts.map((p) => [p.id, p]));
+{
+  const hemisphere = (atlas, side) =>
+    atlas.concepts.find((c) => c.id === "HRA:brain_hemisphere_" + side).elements;
+  const brain = parts(female);
+  const source = [...hemisphere(femaleSource, "L"), ...hemisphere(femaleSource, "R")];
+  const left = hemisphere(female, "L"), right = hemisphere(female, "R");
+  for (const id of left) assert.ok(brain.get(id).name.endsWith("(left)"), id);
+  for (const id of right) assert.ok(brain.get(id).name.endsWith("(right)"), id);
+  assert.equal(new Set([...left, ...right]).size, left.length + right.length);
+  assert.deepEqual(new Set([...left, ...right]), new Set(source));
+}
 const before = parts(raw),
   after = parts(male);
 const buffers = new Map();

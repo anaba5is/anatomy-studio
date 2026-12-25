@@ -2,7 +2,9 @@
 
 A free, open-source 3D human anatomy atlas and preclinical gross anatomy course for the browser.
 
-**[Open Anatomy Studio](https://anatomystudio.org/)** · [Español](https://anatomystudio.org/?lang=es) · [Course](https://anatomystudio.org/?course=1) · [Compare models](https://anatomystudio.org/?compare=1)
+**[Open Anatomy Studio](https://anatomystudio.org/)** · [Course](https://anatomystudio.org/?course=1) · [Compare models](https://anatomystudio.org/?compare=1)
+
+[English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es)
 
 [![The male model in Anatomy Studio, separated into arteries, veins, skeleton with organs, nerves and muscles, with the list of systems on the left](docs/viewer-preview.jpg)](https://anatomystudio.org/?body=male&layout=explode)
 
@@ -38,7 +40,7 @@ npm run dev
 
 Open [localhost:3016](http://127.0.0.1:3016/).
 
-Anatomy Studio is available in English and [Spanish](https://anatomystudio.org/?lang=es) ([Spanish guide](docs/spanish-preview.md)). Choose **Language → Español** to switch languages without losing your place; the same browser profile keeps your progress in both languages.
+Use **Language** in the top bar to switch without losing your place. The [language guide](docs/languages.md) includes search examples, course filters and review checks.
 
 For offline study, run `npm ci` while connected, then `npm run build`. Keep the project folder and its dependencies. Use `npm run preview` and [localhost:4173](http://127.0.0.1:4173/) for subsequent sessions.
 

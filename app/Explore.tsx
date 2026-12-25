@@ -650,7 +650,7 @@ export function SearchDialog({
   ].filter(Boolean).join(' · ');
   const resultName = (c: Concept) => {
     const english = displayName(c.name);
-    const translated = anatomy(english);
+    const translated = anatomy(english) ?? (locale === 'en' ? undefined : ui(english));
     return translated && translated !== english
       ? <>{translated} <small lang="en">{english}</small></>
       : <span lang={translated ? undefined : 'en'}>{english}</span>;
@@ -775,7 +775,7 @@ export function SearchDialog({
                 {found.system ? <SystemGlyph id={found.system} /> : <Search aria-hidden="true" />}
                 <span className="result-name">{resultName(found.concept)}</span>
                 <span className="result-kind">
-                  {found.sex !== here ? t('Switch to {model}', { model: locale === 'es' ? t(found.sex) : ui(edition(found.sex).label) }) : skeleton ? t('Switch to full atlas') : t('Show all')}
+                  {found.sex !== here ? t('Switch to {model}', { model: locale !== 'en' ? t(found.sex) : ui(edition(found.sex).label) }) : skeleton ? t('Switch to full atlas') : t('Show all')}
                 </span>
               </button>
             </div>

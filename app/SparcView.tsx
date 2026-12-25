@@ -79,7 +79,7 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         role="img"
         aria-label={
           t('{side} {target} and adjacent vagus trunk, {source}', {
-            side: ui(side), target: ui(target), source: t(donor ? 'donor segment' : 'virtual model'),
+            side: ui(side), target: t(target), source: t(donor ? 'donor segment' : 'virtual model'),
           })
         }
       >

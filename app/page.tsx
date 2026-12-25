@@ -82,7 +82,7 @@ import {
   lessonScene,
   reviewScene,
   linkedLesson,
-  matchRecallAnswer,
+  gradeRecallAnswer,
   sourceLesson,
   mixedSet,
   spotterSet,
@@ -176,7 +176,7 @@ function GuideRows({ rows, touch, exploring }: { rows: GuideRow[]; touch: boolea
 
 export default function Home() {
   const { t, label: ui, searchTerm, acceptsAnswer, locale, anatomy, terms } = useLanguage();
-  const contribute = locale === 'es' ? './contribute/es/' : './contribute/';
+  const contribute = locale === 'en' ? './contribute/' : `./contribute/${locale}/`;
   const [maleOnly, setMaleOnly] = useState(startMaleOnly);
   const [courseSelection, setCourseSelection] = useState<string | undefined>(
     urlParams.get('lab') ?? urlParams.get('block') ?? undefined,
@@ -356,7 +356,7 @@ export default function Home() {
     latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const partName = (raw: string) => {
     const name = displayName(raw);
-    return anatomy(name) ?? name;
+    return anatomy(name) ?? ui(name);
   };
   const putBack = dissect && !!lastPart && (!chosen || !scene.selected.includes(lastPart));
   const grid = inventory && !scene.isolate;
@@ -1422,9 +1422,7 @@ export default function Home() {
     if (!trimmed) return;
     const q = run.lesson.questions[run.order[run.index]];
     if (!q.correctIds?.length) return;
-    const exactName = q.correctIds.length === 1 ? parts.get(q.correctIds[0])?.name : undefined;
-    const ok = matchRecallAnswer(trimmed, q.answer, exactName ? [exactName] : undefined)
-      || acceptsAnswer(trimmed, q.answer);
+    const ok = gradeRecallAnswer(trimmed, run.lesson, q, parts.get(q.correctIds[0])?.name, acceptsAnswer);
     setRun({ ...run, attempts: [...run.attempts, { ok, label: trimmed, typed: true }] });
     setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
   };
