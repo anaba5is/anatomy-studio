@@ -117,12 +117,11 @@ function RegionLayerPeel({
     <div className="thorax-peel" role="group" aria-label={cfg.heading}>
       <div className="thorax-peel-head">
         <span>{cfg.heading}</span>
-        <span className="thorax-peel-name">
-          {depth !== undefined
-            ? `${depth + 1}/${layers.length} ${layers[depth].title}`
-            : `0/${layers.length} Default`}
-        </span>
+        <span>{depth === undefined ? 0 : depth + 1} / {layers.length}</span>
       </div>
+      <span className="thorax-peel-name" aria-live="polite">
+        {depth === undefined ? cfg.defaultText : layers[depth].title}
+      </span>
       <input
         type="range"
         min={0}
@@ -139,7 +138,7 @@ function RegionLayerPeel({
           onChange(e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value) - 1)
         }
       />
-      {depth !== undefined && <small aria-live="polite">{layers[depth]?.summary}</small>}
+      {depth !== undefined && <small>{layers[depth]?.summary}</small>}
       <div className="thorax-peel-actions">
         <button
           type="button"
@@ -264,13 +263,12 @@ export function Layers({
     if (!el || collapsed) return;
     const current = el.querySelector('.region-row[aria-pressed="true"]');
     if (current) current.parentElement?.scrollIntoView({ block: 'nearest' });
-    else if (regionTab) el.scrollTop = 0;
-  }, [sex, regionTab, collapsed, activeRegion]);
+    else el.scrollTop = 0;
+  }, [sex, regionTab, collapsed, activeRegion, regionDepth?.depth]);
   const fitted = selectedPreset !== 'native';
   const guideActive = !!activeRegion?.startsWith('guide-');
   // Specialist choices stay folded away until one of them shapes the view.
-  const special = bones || guideActive ||
-    ['all', 'organs', 'skeleton', 'vascular', 'native'].includes(selectedPreset);
+  const special = bones || guideActive;
   const [more, setMore] = useState(special);
   useEffect(() => {
     if (special) setMore(true);
@@ -336,6 +334,37 @@ export function Layers({
               Regions
             </button>
           </div>
+          {!regionTab && (
+            <div className="presets">
+              <span>Preset</span>
+              <label>
+                <Picker
+                  label="Layer preset"
+                  value={selectedPreset}
+                  onChange={preset}
+                  options={[
+                    { value: 'default', label: 'Standard view' },
+                    { value: 'all', label: 'Every system' },
+                    { value: 'organs', label: 'Internal organs' },
+                    { value: 'skeleton', label: 'Skeleton' },
+                    { value: 'vascular', label: 'Blood vessels' },
+                    { value: 'native', label: 'Native only' },
+                    ...(selectedPreset === 'custom' ? [{ value: 'custom', label: 'Custom layers', disabled: true }] : []),
+                    ...(selectedPreset === 'region' ? [{
+                      value: 'region', label: regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram', disabled: true,
+                    }] : []),
+                  ]}
+                />
+                <ChevronDown aria-hidden="true" />
+              </label>
+              <IconButton
+                title={visibleCount > 0 ? 'Hide all' : 'Show all'}
+                onClick={() => preset(visibleCount > 0 ? 'none' : 'all')}
+              >
+                {visibleCount > 0 ? <EyeOff /> : <Eye />}
+              </IconButton>
+            </div>
+          )}
           {regionTab ? (
             <button className={`region-all ${!activeRegion ? 'selected' : ''}`} onClick={() => setRegion()}>
               <Scan />
@@ -478,37 +507,6 @@ export function Layers({
                   ]}
                 />
               </label>
-            )}
-            {!bones && (
-              <div className="presets">
-                <span>Preset</span>
-                <label>
-                  <Picker
-                    label="Layer preset"
-                    value={selectedPreset}
-                    onChange={preset}
-                    options={[
-                      { value: 'default', label: 'Standard view' },
-                      { value: 'all', label: 'Every system' },
-                      { value: 'organs', label: 'Internal organs' },
-                      { value: 'skeleton', label: 'Skeleton' },
-                      { value: 'vascular', label: 'Blood vessels' },
-                      { value: 'native', label: 'Native only' },
-                      ...(selectedPreset === 'custom' ? [{ value: 'custom', label: 'Custom layers', disabled: true }] : []),
-                      ...(selectedPreset === 'region' ? [{
-                        value: 'region', label: regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram', disabled: true,
-                      }] : []),
-                    ]}
-                  />
-                  <ChevronDown aria-hidden="true" />
-                </label>
-                <IconButton
-                  title={visibleCount > 0 ? 'Hide all' : 'Show all'}
-                  onClick={() => preset(visibleCount > 0 ? 'none' : 'all')}
-                >
-                  {visibleCount > 0 ? <EyeOff /> : <Eye />}
-                </IconButton>
-              </div>
             )}
             {!bones && systems.includes('integumentary') && systems.length > 1 && (
               <label className="opacity-control">

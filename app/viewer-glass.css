@@ -97,10 +97,10 @@
   background: var(--glass-selected);
   box-shadow: inset 0 1px 0 var(--glass-lip), 0 0 0 1px var(--glass-edge), 0 2px 5px var(--glass-shade);
 }
-/* Hairline track for the Spread and Opacity sliders. */
+/* Hairline track for the viewer sliders. */
 @media (forced-colors: none) {
   .spacing input,
-  .opacity-control input {
+  :is(.opacity-control, .thorax-peel) input {
     appearance: none;
     -webkit-appearance: none;
     background: transparent;
@@ -109,17 +109,17 @@
   .spacing input {
     --track: linear-gradient(to right, color-mix(in srgb, var(--ink) 78%, transparent) var(--spread), var(--line-strong) var(--spread));
   }
-  .opacity-control input {
+  :is(.opacity-control, .thorax-peel) input {
     --track: var(--line-strong);
   }
   .spacing input::-webkit-slider-runnable-track,
-  .opacity-control input::-webkit-slider-runnable-track {
+  :is(.opacity-control, .thorax-peel) input::-webkit-slider-runnable-track {
     height: 2px;
     background: var(--track);
     border-radius: 2px;
   }
   .spacing input::-webkit-slider-thumb,
-  .opacity-control input::-webkit-slider-thumb {
+  :is(.opacity-control, .thorax-peel) input::-webkit-slider-thumb {
     -webkit-appearance: none;
     margin-top: -5px;
     width: 12px;
@@ -131,17 +131,17 @@
   }
   .spacing input:hover::-webkit-slider-thumb,
   .spacing input:active::-webkit-slider-thumb,
-  .opacity-control input:hover::-webkit-slider-thumb {
+  :is(.opacity-control, .thorax-peel) input:hover::-webkit-slider-thumb {
     transform: scale(1.18);
   }
   .spacing input::-moz-range-track,
-  .opacity-control input::-moz-range-track {
+  :is(.opacity-control, .thorax-peel) input::-moz-range-track {
     height: 2px;
     background: var(--track);
     border-radius: 2px;
   }
   .spacing input::-moz-range-thumb,
-  .opacity-control input::-moz-range-thumb {
+  :is(.opacity-control, .thorax-peel) input::-moz-range-thumb {
     width: 12px;
     height: 12px;
     border: none;
@@ -150,19 +150,19 @@
     box-shadow: var(--thumb-shadow);
   }
   @media (pointer: coarse) {
-    .spacing input, .opacity-control input { min-height: 36px; }
+    .spacing input, :is(.opacity-control, .thorax-peel) input { min-height: 36px; }
     .spacing input::-webkit-slider-runnable-track,
-    .opacity-control input::-webkit-slider-runnable-track { height: 3px; }
+    :is(.opacity-control, .thorax-peel) input::-webkit-slider-runnable-track { height: 3px; }
     .spacing input::-moz-range-track,
-    .opacity-control input::-moz-range-track { height: 3px; }
+    :is(.opacity-control, .thorax-peel) input::-moz-range-track { height: 3px; }
     .spacing input::-webkit-slider-thumb,
-    .opacity-control input::-webkit-slider-thumb {
+    :is(.opacity-control, .thorax-peel) input::-webkit-slider-thumb {
       margin-top: -7.5px;
       width: 18px;
       height: 18px;
     }
     .spacing input::-moz-range-thumb,
-    .opacity-control input::-moz-range-thumb {
+    :is(.opacity-control, .thorax-peel) input::-moz-range-thumb {
       width: 18px;
       height: 18px;
     }

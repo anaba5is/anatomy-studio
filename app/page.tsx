@@ -119,6 +119,8 @@ import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from '
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { ModelProgress, useModel, useViewReady } from './model-resource';
+import { basics, more, shortcuts, type GuideRow } from './guide-controls';
+import { bodyIncomplete, wholeBody } from './whole-body';
 import { canPairCT, initialCut } from './ct-reference';
 import { freshHints, plainVisit, type HintProgress } from './first-hints';
 import type { TurnListener } from './FirstHints';
@@ -155,6 +157,19 @@ const arrivedPlain = plainVisit(urlParams);
 const hintsSeen = readLocal('hintsSeen', false);
 // Anyone with a saved model, progress or bookmarks has been here before.
 const firstVisit = arrivedPlain && !hintsSeen && ['body', 'lessons', 'pins'].every((key) => readLocal(key, null) === null);
+
+function GuideRows({ rows, touch, exploring }: { rows: GuideRow[]; touch: boolean; exploring: boolean }) {
+  return (
+    <div className="control-rows">
+      {rows.filter((row) => exploring || !row.explore).map((row) => (
+        <div key={row.does} className="control-row">
+          <span>{row.does}</span>
+          <span>{touch && row.touch ? row.touch : row.how}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   const [maleOnly, setMaleOnly] = useState(startMaleOnly);
@@ -1031,6 +1046,20 @@ export default function Home() {
   const soloSystem = !bones && !scene.only && scene.visible.length === 1 && defaults.length > 1
     ? scene.visible[0] : undefined;
   const showAll = () => applyLayers(defaults, native ? 'native' : 'default');
+  const incomplete = bodyIncomplete(scene, defaults, hidden.length);
+  function showWholeBody() {
+    if (run) return;
+    if (inventory) changeLayout(0);
+    if (altered) {
+      setRegionId(undefined);
+      setRegionDepth(null);
+      setPresetId(native ? 'native' : 'default');
+    }
+    // A diagram belongs to its own view.
+    if (guide) setChosen(null);
+    setHidden([]);
+    setScene(wholeBody(guide ? { ...scene, selected: [] } : scene, defaults, hidden.length));
+  }
 
   const goRegion = (r?: Region, result?: Concept) => {
     if (room) setClosed(true);
@@ -1541,9 +1570,9 @@ export default function Home() {
       if (run.lesson.questions[run.order[run.index]].options?.[option]) grade(option);
       return;
     }
-    if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
+    if (!run && (e.key === '1' || (!scene.isolate && ['2', '3'].includes(e.key)))) {
       e.preventDefault();
-      if (e.key === '1') changeLayout(0);
+      if (e.key === '1') showWholeBody();
       else if (e.key === '2') changeLayout(SYSTEM_SPREAD, false, 'system');
       else changeLayout(EXPLORE_END, false, 'part');
       return;
@@ -2284,6 +2313,8 @@ export default function Home() {
         {!run && !scene.isolate && (
           <SeparationDock
             scene={scene}
+            incomplete={incomplete}
+            showWhole={showWholeBody}
             change={(value, spreadBy) => changeLayout(value, false, spreadBy)}
             available={visible.length > 0}
             systems={active.length}
@@ -2463,93 +2494,20 @@ export default function Home() {
                   <button type="button" className="outline" onClick={startHints}>Show hints</button>
                 </div>
               )}
-              <div className="control-rows">
-                {(isTouch
-                  ? [
-                      ['Inspect', 'Tap'],
-                      ['Orbit', 'One-finger drag'],
-                      ['Zoom & pan', 'Pinch or two-finger drag'],
-                      ['Move part', 'Move mode + drag'],
-                      ['Cross section', 'Section · Swipe the image'],
-                    ]
-                  : [
-                      ['Inspect', 'Click'],
-                      ['Orbit', 'Drag'],
-                      ['Zoom', 'Scroll or pinch'],
-                      ['Pan', 'Shift + drag or right-drag'],
-                      ['Move part', 'Move mode + drag'],
-                      ['Cross section', 'Section · Scroll the image'],
-                    ]
-                ).map(([label, action]) => (
-                  <div key={label} className="control-row">
-                    <span>{label}</span>
-                    <span>{action}</span>
-                  </div>
-                ))}
-              </div>
-              {isTouch ? (
-                <details className="info-keys-disclosure">
-                  <summary>Keyboard shortcuts</summary>
-                  <div className="key-grid">
-                    {[
-                      ['Search', ['/', '⌘K']],
-                      ['Layers', ['L']],
-                      ['Cross section', ['S']],
-                      ['Zoom to it', ['F']],
-                      ['See it alone', ['I']],
-                      ['Fade the rest', ['G']],
-                      ['Hide', ['H']],
-                      ['Whole body / Pull apart', ['1', '2']],
-                      ['Rotate / Move', ['O', 'M']],
-                      ['Undo / Redo', ['Z', 'Y']],
-                      ['Fit / Reset', ['0', 'R']],
-                      ['Close', ['Esc']],
-                    ].map(([label, keys]) => (
-                      <div key={label as string} className="key-item">
-                        <span>{label as string}</span>
-                        <span className="key-caps">
-                          {(keys as string[]).map((k) => <kbd key={k}>{k}</kbd>)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              ) : (
-                <div className="key-grid" aria-label="Keyboard shortcuts">
-                  {[
-                    ['Search', ['/', '⌘K']],
-                    ['Layers', ['L']],
-                    ['Zoom to it', ['F']],
-                    ['Fit view', ['0']],
-                    ['See it alone', ['I']],
-                    ['Fade the rest', ['G']],
-                    ['Hide', ['H']],
-                    ['Cross section', ['S']],
-                    ['Pan', ['P']],
-                    ['Zoom', ['+', '-']],
-                    ['Layouts', ['1', '2', '3']],
-                    ['Rotate / Move', ['O', 'M']],
-                    ['Move scope', ['Q', 'W', 'E']],
-                    ['Undo / Redo', ['Z', 'Y']],
-                    ['Restore moved', ['X']],
-                    ['Peel region', ['[', ']']],
-                    ['Bookmark', ['B']],
-                    ['Reset', ['R']],
-                    ['Guide', ['?']],
-                    ['Close', ['Esc']],
-                  ].map(([label, keys]) => (
-                    <div key={label as string} className="key-item">
-                      <span>{label as string}</span>
-                      <span className="key-caps">
-                        {(keys as string[]).map((k) => <kbd key={k}>{k}</kbd>)}
-                      </span>
+              <GuideRows rows={basics} touch={isTouch} exploring={!run && !compareMode} />
+              <details className="info-keys-disclosure">
+                <summary>More controls and shortcuts <ChevronDown aria-hidden="true" /></summary>
+                <GuideRows rows={more} touch={isTouch} exploring={!run && !compareMode} />
+                <div className="key-grid" role="group" aria-label="Keyboard shortcuts">
+                  {shortcuts.map(([name, keys]) => (
+                    <div key={name} className="key-item">
+                      <span>{name}</span>
+                      <span className="key-caps">{keys.map((k) => <kbd key={k}>{k}</kbd>)}</span>
                     </div>
                   ))}
                 </div>
-              )}
-              <p className="info-note">
-                Click a system name in Layers to solo it, or the eye to toggle. Striped teal marks a selected structure behind other layers.
-              </p>
+                <p className="info-note">Striped teal marks a selected structure behind other layers.</p>
+              </details>
             </div>
           ) : (
             <div className="info-pane" role="tabpanel">

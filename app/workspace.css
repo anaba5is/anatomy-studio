@@ -166,22 +166,21 @@
   padding-bottom: 10px;
 }
 .layer-more-body .guide-choice,
-.layer-more-body .presets,
 .layer-more-body .opacity-control {
   margin: 0 14px 7px 17px;
   gap: 8px;
   font-size: 12px;
   color: var(--muted);
 }
-.layer-more-body :is(.guide-choice, .presets) > span {
+.layer-more-body .guide-choice > span {
   width: 72px;
   flex-shrink: 0;
 }
-.layer-more-body .presets label > svg:first-of-type {
+.presets label > svg:first-of-type {
   inset-inline: auto 8px;
 }
-.studio .layer-more-body .presets .picker-trigger,
-.layer-more-body .presets select {
+.studio .presets .picker-trigger,
+.presets select {
   padding-inline-start: 9px;
 }
 .layer-count {
@@ -1004,28 +1003,24 @@
   color: var(--muted);
 }
 .thorax-peel-name {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--ink);
-  font-size: 11.5px;
-  font-weight: 540;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 550;
 }
-.thorax-peel-name:hover {
-  color: var(--ink);
+.thorax-peel small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
 }
 .thorax-peel input[type='range'] {
   width: 100%;
-  height: 16px;
+  height: 28px;
   margin: 0;
   cursor: ew-resize;
   accent-color: var(--solid);
+}
+@media (pointer: coarse) {
+  .thorax-peel .thorax-peel-actions button { min-height: 44px; }
 }
 .thorax-peel-actions {
   display: flex;
@@ -1035,7 +1030,7 @@
 }
 .thorax-peel-actions button {
   flex: 1;
-  min-height: 26px;
+  min-height: 34px;
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 7px;

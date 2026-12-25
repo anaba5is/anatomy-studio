@@ -199,7 +199,9 @@ const movementNames = {
 
 export function SeparationDock({
   scene,
+  incomplete,
   change,
+  showWhole,
   slide,
   available,
   systems,
@@ -209,6 +211,9 @@ export function SeparationDock({
   restore,
 }: {
   scene: SceneState;
+  /** A system, region or part is off screen. */
+  incomplete: boolean;
+  showWhole: () => void;
   change: (value: number, spreadBy?: 'system' | 'part') => void;
   slide: (value: number) => void;
   available: boolean;
@@ -241,9 +246,9 @@ export function SeparationDock({
         <div className="layout-modes">
           <button
             className="layout-choice"
-            title={open ? 'Put the body back together (1)' : 'Whole body (1)'}
-            aria-pressed={!open && scene.explode === 0}
-            onClick={() => change(0)}
+            title={incomplete ? 'Bring the whole body back (1)' : open ? 'Put the body back together (1)' : 'Whole body (1)'}
+            aria-pressed={!incomplete && !open && scene.explode === 0}
+            onClick={showWhole}
           >
             <Box />
             <span>Whole body</span>

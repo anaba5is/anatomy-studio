@@ -4,14 +4,16 @@
 
 ## Getting started
 
-Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. Choose **Guide** beside the model for controls and keyboard shortcuts.
+Use **Search anatomy** to find a structure by its everyday or anatomical name. **More options** (•••) opens appearance, panning, fit to view, automatic rotation and full screen when supported. Choose **Guide** beside the model for the basic controls. **More controls and shortcuts** lists the rest.
 
 On a first visit, short hints under the body show the basic controls. To see them again, choose **Guide**, then **Show hints**.
 
 On a phone, select a structure and swipe up on the handle above its name to read more. Swipe down to give the model more space. You can also tap the handle.
 
 - Select **Male** or **Female** in Explore. If the buttons are hidden, open **Layers**. For the CT skeleton, select **Female**, open **More layer options** and choose **CT skeleton**.
-- Choose **Pull apart** and drag the slider to set the spacing. **Whole body** brings the pieces back together in the current region. **Reset** or **R** restores the whole body and default layers.
+- In **Systems**, use **Preset** to switch between views such as Internal organs and Blood vessels. **More layer options** contains the model-specific controls.
+- Choose **Pull apart** and drag the slider to set the spacing. To put a region back together without leaving it, drag the slider to 0%.
+- Choose **Whole body** or press **1** to bring back everything that is hidden, moved or outside the current region. It keeps your selection, pinned labels and open section. **Reset** or **R** also clears those and returns to the starting view.
 - Select a structure, open the **•••** menu beside its name and choose **Pin label** to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
 - In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. For unscored practice, choose the **Practice** button in the lab or its block and find each landmark without the highlight.
 
