@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>参与改进 Anatomy Studio</title>
+  <meta name="description" content="在手机上试用解剖图谱、核对解剖结构或贡献代码。选择一项任务，参与改进 Anatomy Studio。">
+  <link rel="icon" href="../../favicon.svg">
+  <style>
+    :root { color-scheme:light dark; background:#f7f6f2; color:#202726; --line:#ced4d0; --link:#006557 }
+    @media(prefers-color-scheme:dark){ :root { background:#161818; color:#eef2ef; --line:#404745; --link:#86deca } }
+    body { max-width:42rem; margin:auto; padding:2rem 6vw 4rem; font:1rem/1.55 system-ui,sans-serif }
+    a { color:var(--link); text-underline-offset:.2em }
+    a:focus-visible { outline:3px solid; outline-offset:4px }
+    h1 { font:500 clamp(2rem,6vw,3rem)/1.1 Georgia,serif; margin:2rem 0 1rem }
+    section,footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1.25rem }
+    h2 { font-size:1.15rem; margin:0 }
+    p { margin:.5rem 0 }
+    nav { display:flex; flex-wrap:wrap; gap:0 1.5rem }
+    nav a { padding:.65rem 0; font-weight:600 }
+    footer { font-size:.92rem }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../../?lang=zh-CN">← Anatomy Studio</a>
+  <h1>一起改进解剖图谱</h1>
+  <p>选一项任务，在 GitHub 上分享你的发现。无需安装任何软件，就能试用查看器或核对解剖结构。</p>
+  <section>
+    <h2>在手机上试用查看器</h2>
+    <p>打开<a href="../../?lang=zh-CN">图谱</a>，从男性模型切换到女性模型，再切换回来。你最先尝试了哪个按钮？请在反馈中注明手机型号和浏览器。</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/2">分享使用体验</a><a href="https://github.com/anaba5is/anatomy-studio/issues/3">测试键盘导航</a></nav>
+  </section>
+  <section>
+    <h2>核对女性模型</h2>
+    <p>在<a href="../../?lang=zh-CN&amp;body=female">女性模型</a>中搜索“腓肠肌”，对比左右两侧腓肠肌的内侧头。请说明你核对了哪个附着点，并注明参考资料。</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/6">核对小腿肌肉</a><a href="https://github.com/anaba5is/anatomy-studio/issues/5">寻找膈肌数据集</a></nav>
+  </section>
+  <section>
+    <h2>贡献代码</h2>
+    <p>试着用俗称搜索某个结构。如果用解剖学名称能找到，用俗称却找不到，请分享这个例子，或在 <code>app/i18n/terms-zh-CN.ts</code> 中添加同义词，并验证两个名称都能找到同一结构。</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/4">改进搜索</a><a href="https://github.com/anaba5is/anatomy-studio/blob/main/CONTRIBUTING.md">搭建开发环境</a></nav>
+  </section>
+  <footer>
+    GitHub 上的评论对所有人公开。请勿发布患者信息、私人图片或导出的学习记录。如果你想提供数据集，请先说明来源和许可协议，再上传文件。
+    <nav>
+      <a href="https://github.com/anaba5is/anatomy-studio/issues">全部任务</a>
+      <a href="../../ATTRIBUTION.md">模型来源与致谢</a>
+      <a href="../" lang="en" hreflang="en">English</a>
+      <a href="../es/" lang="es" hreflang="es">Español</a>
+      <a href="../pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+      <a href="../fr/" lang="fr" hreflang="fr">Français</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>

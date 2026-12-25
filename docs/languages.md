@@ -12,6 +12,7 @@ Open an edition below. For local use, add the same query parameter to the develo
 | [Español](https://anatomystudio.org/?lang=es) | corazón | riñón izquierdo | Curso → Filtros → Todas las prácticas |
 | [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) | coração | rim esquerdo | Curso → Filtrar → Todas as aulas |
 | [Français](https://anatomystudio.org/?lang=fr) | cœur | rein gauche | Cours → Filtrer → Toutes les séances |
+| [简体中文](https://anatomystudio.org/?lang=zh-CN) | 心脏 | 左肾 | 课程 → 筛选 → 全部实验课 |
 
 1. Search in the selected language or English. In Spanish, try **corazon** without its accent. Isolate the heart, then change the language and check the same view. The smaller English name helps match the original source.
 2. In **Course**, include both models to see 57 labs. Try a naming question in the selected language, then another in English. If the prompt asks for a side, use the patient’s side.
@@ -20,7 +21,7 @@ Open an edition below. For local use, add the same query parameter to the develo
 
 ## Language choice and storage
 
-An explicit `?lang=` takes precedence for that visit. The menu saves the language on this browser. With neither preference set, the app checks the browser language, then falls back to English. A shared URL carries an explicit language but never contains the learner’s answers.
+An explicit `?lang=` takes precedence for that visit. The menu saves the language on this browser. With neither preference set, the app checks the browser language, then falls back to English. The Chinese edition uses Simplified characters. Traditional Chinese browser settings do not automatically select it. A shared URL carries an explicit language but never contains the learner’s answers.
 
 The viewer downloads the chosen language and loads course and reference text when needed. A loading error gives the reader an English fallback and a localized notice. Some publication titles, source names, license identifiers and external articles remain in their original language.
 

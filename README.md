@@ -4,7 +4,7 @@ A free, open-source 3D human anatomy atlas and preclinical gross anatomy course 
 
 **[Open Anatomy Studio](https://anatomystudio.org/)** · [Course](https://anatomystudio.org/?course=1) · [Compare models](https://anatomystudio.org/?compare=1)
 
-[English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr)
+[English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr) · [简体中文](https://anatomystudio.org/?lang=zh-CN)
 
 [![The male model in Anatomy Studio, separated into arteries, veins, skeleton with organs, nerves and muscles, with the list of systems on the left](docs/viewer-preview.jpg)](https://anatomystudio.org/?body=male&layout=explode)
 

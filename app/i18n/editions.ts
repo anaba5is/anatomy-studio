@@ -45,4 +45,15 @@ export const editions = {
     unavailable: 'Impossible de charger le contenu en français. Vérifiez votre connexion et rechargez la page.',
     close: 'Fermer',
   },
+  'zh-CN': {
+    name: '简体中文',
+    // Do not automatically select Simplified Chinese for Traditional locales.
+    matches: /^zh(?:-hans)?(?:-cn|-sg|-my)?$/,
+    tidy: name => name.replace(/\s+/g, ''),
+    ui: () => import('./zh-CN.ts'),
+    course: () => import('./course-zh-CN.ts').then(m => m.course),
+    reference: () => import('./reference-zh-CN.ts').then(m => m.reference),
+    unavailable: '无法加载简体中文内容。请检查网络连接，然后刷新页面。',
+    close: '关闭',
+  },
 } satisfies Record<string, Edition>;
