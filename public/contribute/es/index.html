@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Colabora con Anatomy Studio</title>
+  <meta name="description" content="Prueba el atlas en tu teléfono, revisa las estructuras anatómicas o contribuye con código.">
+  <link rel="icon" href="../../favicon.svg">
+  <style>
+    :root { color-scheme:light dark; background:#f7f6f2; color:#202726; --line:#ced4d0; --link:#006557 }
+    @media(prefers-color-scheme:dark){ :root { background:#161818; color:#eef2ef; --line:#404745; --link:#86deca } }
+    body { max-width:42rem; margin:auto; padding:2rem 6vw 4rem; font:1rem/1.55 system-ui,sans-serif }
+    a { color:var(--link); text-underline-offset:.2em }
+    a:focus-visible { outline:3px solid; outline-offset:4px }
+    h1 { font:500 clamp(2rem,6vw,3rem)/1.1 Georgia,serif; margin:2rem 0 1rem }
+    section,footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1.25rem }
+    h2 { font-size:1.15rem; margin:0 }
+    p { margin:.5rem 0 }
+    nav { display:flex; flex-wrap:wrap; gap:0 1.5rem }
+    nav a { padding:.65rem 0; font-weight:600 }
+    footer { font-size:.92rem }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../../?lang=es">← Anatomy Studio</a>
+  <h1>Ayúdanos a mejorar el atlas</h1>
+  <p>Elige una tarea y cuéntanos en GitHub qué encontraste. Puedes probar el visor o revisar la anatomía sin instalar nada.</p>
+  <section>
+    <h2>Prueba el visor en tu teléfono</h2>
+    <p>Abre el <a href="../../?lang=es">atlas</a>, cambia del modelo masculino al femenino y vuelve al primero. ¿Qué botón probaste primero? Indica qué teléfono y navegador usaste.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/2">Cuéntanos tu experiencia</a><a href="https://github.com/anaba5is/anatomy-studio/issues/3">Probar la navegación con el teclado</a></nav>
+  </section>
+  <section>
+    <h2>Revisa el modelo femenino</h2>
+    <p>Busca «gastrocnemio» en el <a href="../../?lang=es&amp;body=female">modelo femenino</a>. Compara la cabeza medial de ambas piernas. Indica qué inserción revisaste y cita la fuente que consultaste.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/6">Revisar los músculos de la pantorrilla</a><a href="https://github.com/anaba5is/anatomy-studio/issues/5">Buscar datos sobre el diafragma</a></nav>
+  </section>
+  <section>
+    <h2>Contribuye con código</h2>
+    <p>Busca una estructura por su nombre común. Si solo la encuentras con el término anatómico, comparte el ejemplo o añade un sinónimo en <code>app/i18n/terms-es.ts</code> y comprueba que apunta a la misma estructura.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/4">Mejorar la búsqueda</a><a href="https://github.com/anaba5is/anatomy-studio/blob/main/CONTRIBUTING.md">Preparar el entorno de desarrollo</a></nav>
+  </section>
+  <footer>
+    Los comentarios en GitHub son públicos. No compartas información de pacientes, imágenes privadas ni archivos de progreso. Si quieres aportar datos, indica la fuente y la licencia antes de subir los archivos.
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues">Todas las tareas</a><a href="../../ATTRIBUTION.md">Créditos de los modelos</a><a href="../" lang="en">English</a></nav>
+  </footer>
+</main>
+</body>
+</html>

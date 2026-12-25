@@ -1,3 +1,6 @@
+import { useReferenceText } from './i18n/useReferenceText';
+import { displayName } from './discovery';
+import { useLanguage } from './i18n/LanguageProvider';
 import { Picker } from './Picker';
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -13,6 +16,16 @@ type Props = {
 };
 
 export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
+  const { t, label: ui, anatomy, locale } = useLanguage();
+  const sideLabel = (s: string) => locale === 'en' ? s : t(s === 'Left' ? 'Left side' : 'Right side');
+  const refText = useReferenceText();
+  const routeName = (name: string) => name.split(' · ').map(s =>
+    s === 'Left' || s === 'Right' ? sideLabel(s) : refText(s)
+  ).join(' · ');
+  const stageText = (text: string) => {
+    const count = /^(\d+) matching parts$/.exec(text);
+    return count ? t('{n} matching parts', { n: Number(count[1]) }) : anatomy(displayName(text)) ?? refText(text);
+  };
   const routes = useMemo(() => pathwaysFor(atlas, concept), [atlas, concept]);
   const [choice, setChoice] = useState(0);
   const [index, setIndex] = useState<number | null>(null);
@@ -42,31 +55,31 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
       }}
     >
       <summary>
-        {compareOnly ? "Compare left and right" : "Explore connections"}
-        {routes.length > 1 && <span>{routes.length} views</span>}
+        {compareOnly ? t('Compare left and right') : t('Explore connections')}
+        {routes.length > 1 && <span>{t('{n} views', { n: routes.length })}</span>}
         <ChevronDown aria-hidden="true" />
       </summary>
       {routes.length > 1 && (
         <Picker
-          label="Anatomy view"
+          label={t('Anatomy view')}
           value={String(choice)}
           onChange={value => show(0, Number(value))}
-          options={routes.map((route, i) => ({ value: String(i), label: route.kind + " · " + route.name }))}
+          options={routes.map((route, i) => ({ value: String(i), label: ui(route.kind) + " · " + routeName(route.name) }))}
         />
       )}
       {routes.length === 1 && !compareOnly && (
         <strong>
-          {route.kind} · {route.name}
+          {ui(route.kind)} · {routeName(route.name)}
         </strong>
       )}
       <p className="pathways-note">
         {route.kind === "Attachments"
-          ? "Select a stage to highlight the whole attachment bone or muscle. Exact footprints are not mapped."
+          ? t('Select a stage to highlight the whole attachment bone or muscle. Exact footprints are not mapped.')
           : route.kind === "Compare"
-            ? "Select a side to highlight it in the pair. Mirrored anatomy may repeat the same shape."
+            ? t('Select a side to highlight it in the pair. Mirrored anatomy may repeat the same shape.')
             : route.kind === "Nerve"
-              ? "Select a stage to follow the nerve and its targets. Small connecting branches may be absent."
-              : "Select a stage to trace the direction of blood flow through these vessels."}
+              ? t('Select a stage to follow the nerve and its targets. Small connecting branches may be absent.')
+              : t('Select a stage to trace the direction of blood flow through these vessels.')}
       </p>
       <div className="pathways-steps">
         {route.stages.map((s, i) => (
@@ -77,17 +90,17 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
             onClick={() => show(i)}
           >
             <span>{i + 1}</span>
-            {s.name}
+            {route.kind === 'Compare' ? sideLabel(s.name) : refText(s.name)}
           </button>
         ))}
       </div>
       <div aria-live="polite">
-        {stage && !revealed && <p>{stage.text}</p>}
+        {stage && !revealed && <p>{stageText(stage.text)}</p>}
         {route.lesion && (
           <div className="pathways-lesion">
-            <strong>Localize the lesion</strong>
-            <p>{route.lesion.question}</p>
-            {revealed && <p>{route.lesion.result}</p>}
+            <strong>{t('Localize the lesion')}</strong>
+            <p>{refText(route.lesion.question)}</p>
+            {revealed && <p>{refText(route.lesion.result)}</p>}
             <button
               type="button"
               aria-expanded={revealed}
@@ -101,14 +114,14 @@ export function Pathways({ atlas, concept, onShow, onRestore }: Props) {
                 onShow(routeIds(route), route.lesion!.ids);
               }}
             >
-              {revealed ? "Return to route" : "Reveal muscle targets"}
+              {revealed ? t('Return to route') : t('Reveal muscle targets')}
             </button>
           </div>
         )}
       </div>
       {index !== null && (
         <button className="pathways-return" type="button" onClick={restore}>
-          Show all
+          {t('Show all')}
         </button>
       )}
       {route.source && (

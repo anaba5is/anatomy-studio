@@ -4,6 +4,7 @@ import { commonGroups, everyday, familiar, groupTerms, knownWords, nearMissing }
 import { isGuide } from './guides.ts';
 import { provenanceOf, nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
+import { resolveGroup } from './dissection.ts';
 
 // These are view-level corrections. Keep the original files, identifiers, geometry,
 // and source names intact so a selection can always be traced to its dataset.
@@ -736,6 +737,7 @@ interface Entry {
   concept: Concept;
   id: string;
   terms: string[];
+  localTerms?: string[];
   label: string;
   tissue?: 'muscle' | 'bone';
 }
@@ -818,21 +820,54 @@ function indexFor(atlas: Atlas): Entry[] {
   return entries;
 }
 
+// The optional bilingual index shares each concept with the original catalogue.
+// Cache it per dictionary and per atlas, never on the model objects themselves.
+type Translations = Record<string, string[]>;
+const bilingualIndexes = new WeakMap<Translations, WeakMap<Atlas, Entry[]>>();
+function searchIndex(atlas: Atlas, terms?: Translations): Entry[] {
+  if (!terms) return indexFor(atlas);
+  let indexes = bilingualIndexes.get(terms);
+  if (!indexes) {
+    indexes = new WeakMap();
+    bilingualIndexes.set(terms, indexes);
+  }
+  let entries = indexes.get(atlas);
+  if (!entries) {
+    const base = indexFor(atlas);
+    const existing = new Set(base.map(entry => entry.label));
+    entries = base.map(entry => {
+      const localTerms = terms[displayName(entry.concept.name)]?.map(normalize);
+      // Dissection can combine several heads into a muscle that has no single
+      // catalogue entry. Offer its actual parts when the learner types that name.
+      if (entry.tissue === 'muscle' && entry.concept.elements.length === 1) {
+        const group = resolveGroup(atlas, entry.concept.elements[0], 'organ').concept;
+        const name = displayName(group.name);
+        if (group.id.startsWith('MUSCLE:') && !existing.has(normalize(name))) {
+          localTerms?.push(normalize(name), ...(terms[name] ?? []).map(normalize));
+        }
+      }
+      return localTerms ? { ...entry, localTerms, terms: [...entry.terms, ...localTerms] } : entry;
+    });
+    indexes.set(atlas, entries);
+  }
+  return entries;
+}
+
 export type SearchSource = 'all' | 'native' | 'registered' | 'approximate' | 'diagrams';
 
-export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[]) {
+export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[], terms?: Translations) {
   if (saved && query.trim()) {
     // A saved selection can be a single member of a larger atlas concept.
     // Preserve the saved geometry and order when matching names and aliases.
-    const hits = new Set(searchAtlas(atlas, query, 'en', Infinity).map(c => c.id));
+    const hits = new Set(searchAtlas(atlas, query, 'en', Infinity, terms).map(c => c.id));
     const term = normalize(query);
     saved = saved.filter(c => hits.has(c.id) || (!!term && (
       normalize(displayName(c.name)).includes(term) || c.elements.some(id => normalize(id) === term)
     )));
   }
-  if (source === 'all') return saved ?? searchAtlas(atlas, query);
+  if (source === 'all') return saved ?? searchAtlas(atlas, query, 'en', 80, terms);
   // A source applies to the full index, including entries beyond the first page.
-  const candidates = saved ?? (query.trim() ? searchAtlas(atlas, query, 'en', Infinity) : atlas.concepts);
+  const candidates = saved ?? (query.trim() ? searchAtlas(atlas, query, 'en', Infinity, terms) : atlas.concepts);
   const matches = candidates.filter((c) => {
     if (source === 'diagrams') return isGuide(c.id);
     if (isGuide(c.id)) return false;
@@ -878,6 +913,8 @@ function rank(entries: Entry[], q: string): Match[] {
   return found.sort(
     (a, b) =>
       a.score - b.score ||
+      // LCA can mean ligamento cruzado anterior or left coronary artery.
+      (a.score === 0 ? Number(!!b.entry.localTerms?.includes(q)) - Number(!!a.entry.localTerms?.includes(q)) : 0) ||
       // For a code or clinical alias, lead with the segment surface. Keep
       // original names and exact source ID resolution in their existing order.
       (a.score === 0 && !q.includes('bronchopulmonary')
@@ -1071,7 +1108,7 @@ export function nearMatches(atlas: Atlas, query: string, limit = 3): Concept[] {
 }
 
 /** Source names remain searchable alongside their clinical and everyday names. */
-export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', limit = 80): Concept[] {
+export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', limit = 80, terms?: Translations): Concept[] {
   const atlas = prepareAtlas(raw);
   const max = Math.max(0, Math.floor(limit));
   if (!max) return [];
@@ -1098,7 +1135,7 @@ export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', l
   const q = normalize(query);
   if (!q) return [];
   const collection = collections.get(collectionNames.get(q) ?? q);
-  const entries = indexFor(atlas);
+  const entries = searchIndex(atlas, terms);
   if (collection) {
     return collection
       .map((label) => entries.find((entry) => entry.label === label)?.concept)

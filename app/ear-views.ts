@@ -45,7 +45,7 @@ export function earMatches(query: string) {
   const term = q.replace(/^(left|right) /, "");
   if (term.length < 3) return [];
   const ids = earViews.map(([key]) => "ZA:ear-" + key + "-" + side);
-  if (/^(ear|middle ear|inner ear|ossicles|hearing|balance)$/.test(term)) {
+  if (/^(ear|middle ear|inner ear|middle and inner ear|ossicles|hearing|balance)$/.test(term)) {
     return [{ id: "ZA:ear-" + side, name: "Middle and inner ear", elements: ids }];
   }
   return earViews.flatMap(([, label], i) =>

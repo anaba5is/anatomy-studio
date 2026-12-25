@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { X } from 'lucide-react';
 import { HINTS, currentHint, followHints, hintText, type HintProgress, type HintState } from './first-hints';
@@ -5,7 +6,7 @@ import './first-hints.css';
 
 type Direction = [number, number, number];
 export type TurnListener = (...to: Direction) => void;
-const controlNames = /(Show all|Systems|Layers|Heart)/;
+
 
 export function FirstHints({
   progress,
@@ -33,6 +34,7 @@ export function FirstHints({
   onFinish: () => void;
   onDismiss: () => void;
 }) {
+  const { t, label } = useLanguage();
   const [turns, setTurns] = useState(progress.last?.turns ?? 0);
   const [typing, setTyping] = useState(false);
   const full = { ...state, turns };
@@ -90,7 +92,8 @@ export function FirstHints({
   if (hidden || !id) return null;
   const { act, keys } = hintText(id, state.listOpen);
   const step = Math.min(next.done.length + 1, HINTS.length);
-  const line = typing && keys ? keys : act;
+  const line = label(typing && keys ? keys : act);
+  const controlNames = new RegExp('(' + [t('Show all'), t('Systems'), t('Layers'), t('Heart')].join('|') + ')');
   const other = touch || !keys ? '' : typing ? act : keys;
   return (
     <div className="explore-hint first-hint float">
@@ -98,21 +101,21 @@ export function FirstHints({
         {HINTS.map((hint, i) => <i key={hint} data-on={i < step || undefined} />)}
       </span>
       <span role="status" aria-atomic="true">
-        <span className="hint-spoken">Hint {step} of {HINTS.length}. </span>
+        <span className="hint-spoken">{t('Hint {n} of {total}.', { n: step, total: HINTS.length })} </span>
         <span className="hint-line" key={line}>
           {line.split(controlNames).map((text, i) => i % 2 ? <strong key={i}>{text}</strong> : text)}
         </span>
-        {other && <span className="hint-spoken">. {other}.</span>}
+        {other && <span className="hint-spoken">. {label(other)}.</span>}
       </span>
       <button
         type="button"
         className="hint-close"
-        aria-label="Hide hints"
-        title="Hide hints"
+        aria-label={t('Hide hints')}
+        title={t('Hide hints')}
         onClick={(event) => {
           // From the keyboard, continue at the control that brings the hints back.
           if (event.detail === 0)
-            document.querySelector<HTMLElement>('.tools [aria-label="Controls and guide"]')?.focus();
+            document.querySelector<HTMLElement>('.tools .open-guide')?.focus();
           onDismiss();
         }}
       >

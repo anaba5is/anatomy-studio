@@ -163,7 +163,7 @@ const ORDINAL = '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|t
 // Accepts a model name such as "Long head of right biceps brachii" or
 // "Trigeminal nerve (V)". Returns nothing unless the whole structure, or a
 // named head, part, wall or cavity of it, has its own sentence.
-export function plainSummary(name: string): string | undefined {
+export function plainSummary(name: string, messages = PLAIN_SUMMARIES): string | undefined {
   const full = name
     .toLowerCase()
     .trim()
@@ -176,13 +176,13 @@ export function plainSummary(name: string): string | undefined {
   for (const text of [full, whole]) {
     const plain = text.replace(/^(?:left|right) /, '');
     const key = [text, plain].find((k) => Object.hasOwn(PLAIN_SUMMARIES, k));
-    if (key) return PLAIN_SUMMARIES[key];
-    if (new RegExp(`^(?:${ORDINAL} rib|rib \\d+)$`).test(plain)) return PLAIN_SUMMARIES.rib;
+    if (key) return messages[key];
+    if (new RegExp(`^(?:${ORDINAL} rib|rib \\d+)$`).test(plain)) return messages.rib;
     const spine = plain.match(new RegExp(`^(?:${ORDINAL} )?(cervical|thoracic|lumbar) vertebra(?: \\d+)?$`));
     if (spine) {
-      if (/^first cervical|^cervical vertebra 1$/.test(plain)) return PLAIN_SUMMARIES.atlas;
-      if (/^second cervical|^cervical vertebra 2$/.test(plain)) return PLAIN_SUMMARIES.axis;
-      return PLAIN_SUMMARIES[`${spine[1]} vertebra`];
+      if (/^first cervical|^cervical vertebra 1$/.test(plain)) return messages.atlas;
+      if (/^second cervical|^cervical vertebra 2$/.test(plain)) return messages.axis;
+      return messages[`${spine[1]} vertebra`];
     }
   }
   return undefined;

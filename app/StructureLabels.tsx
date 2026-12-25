@@ -1,3 +1,4 @@
+import { useLanguage } from "./i18n/LanguageProvider";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Concept } from "./anatomy";
 import { displayName } from "./discovery";
@@ -50,6 +51,7 @@ function StructureLabels({
   render: React.RefObject<(points: Point[]) => void>;
   remove: (id: string) => void;
 }) {
+  const { t, anatomy } = useLanguage();
   const [points, setPoints] = useState<Point[]>([]);
   useLayoutEffect(() => {
     render.current = setPoints;
@@ -76,8 +78,8 @@ function StructureLabels({
       {labels.map(({ id, name, x, y, side, maxWidth }) => (
         <button
           key={id}
-          title={name + " · Remove label"}
-          aria-label={"Remove label for " + name}
+          title={(anatomy(name) ?? name) + " · " + t("Remove label")}
+          aria-label={t("Remove label for {name}", { name: anatomy(name) ?? name })}
           style={{
             left: x,
             top: y,
@@ -86,7 +88,7 @@ function StructureLabels({
           }}
           onClick={() => remove(id)}
         >
-          {name}
+          {anatomy(name) ?? name}
         </button>
       ))}
     </div>

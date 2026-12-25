@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { readChunk } from "./lib/read-chunk.mjs";
 import { Box3, Vector3 } from "three";
-import { prepareAtlas, getRegions, searchAtlas, nativeCatalog } from "../app/discovery.ts";
+import { prepareAtlas, getRegions, searchAtlas, nativeCatalog, displayName } from "../app/discovery.ts";
 import { initial, visibleIds, spotterSet, recallPrompt, verifiedScene, missedReviewSet } from "../app/studio.ts";
 import { withGuides, guides, guideFor } from "../app/guides.ts";
 import { maleAliases, maleOverlapAliases, distinctMaleSurfaces } from "../app/male-duplicates.ts";
@@ -93,6 +93,11 @@ for (const guide of guides) {
 for (const atlas of [full, female, prepareAtlas(load("bonehub.json"))]) {
   const native = nativeCatalog(atlas);
   const available = parts(native);
+  for (const c of atlas.concepts.filter(item => item.elements.length === 1)) {
+    const linked = lookupSelection(atlas, selectionKey(atlas, c));
+    assert.equal(displayName(linked.name).toLowerCase(), displayName(c.name).toLowerCase(), 'Shared selection: ' + c.id);
+    assert.deepEqual(linked.elements, c.elements);
+  }
   for (const region of getRegions(native))
     assert.ok(
       region.elements.every((id) => available.has(id)),

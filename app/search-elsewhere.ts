@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { edition, type Atlas, type Concept, type Sex, type SystemId } from './anatomy';
 import { prepareAtlas, searchAtlas } from './discovery';
+import type { Catalog } from './i18n/language';
 import { selectionKey } from './explorer-state';
 
 export type Elsewhere = { sex: Sex; key: string; concept: Concept; system?: SystemId };
@@ -23,7 +24,7 @@ function catalogue(sex: Sex): Promise<Atlas> {
 }
 
 /** Look for a missed query in the given full models, in order. Null skips the search. */
-export function useElsewhere(query: string | null, models: string): ElsewhereState | null {
+export function useElsewhere(query: string | null, models: string, terms?: Catalog['terms']): ElsewhereState | null {
   const [found, setFound] = useState<{ request: string; state: ElsewhereState } | null>(null);
   const request = query === null ? null : models + ':' + query;
   useEffect(() => {
@@ -36,7 +37,7 @@ export function useElsewhere(query: string | null, models: string): ElsewhereSta
         for (const sex of models.split(',') as Sex[]) {
           const atlas = await catalogue(sex);
           if (!active) return;
-          const concept = searchAtlas(atlas, query, 'en', 1)[0];
+          const concept = searchAtlas(atlas, query, 'en', 1, terms)[0];
           const key = concept && selectionKey(atlas, concept);
           if (concept && key) {
             state = { status: 'found', sex, key, concept, system: atlas.parts.find((p) => p.id === concept.elements[0])?.system };
@@ -52,7 +53,7 @@ export function useElsewhere(query: string | null, models: string): ElsewhereSta
       active = false;
       clearTimeout(timer);
     };
-  }, [query, models, request]);
+  }, [query, models, request, terms]);
   if (request === null) return null;
   return found?.request === request ? found.state : { status: 'checking' };
 }

@@ -1,8 +1,10 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import { Picker } from './Picker';
 import { useState } from "react";
 import models from "./sparc.json";
 
 export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean }) {
+  const { t, label: ui } = useLanguage();
   const [side, setSide] = useState<"left" | "right">(right ? "right" : "left");
   const [donor, setDonor] = useState(false);
   const [angle, setAngle] = useState(35);
@@ -35,7 +37,7 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
   return (
     <details className="members sparc">
       <summary>
-        Explore SPARC · {cardiac ? "Deep cardiac branches" : "Recurrent laryngeal nerves"}
+        {t('Explore SPARC')} · {cardiac ? t('Deep cardiac branches') : t('Recurrent laryngeal nerves')}
       </summary>
       <div className="sparc-options">
         {(["left", "right"] as const).map((s) => (
@@ -47,28 +49,28 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
               setSide(s);
             }}
           >
-            {s === "left" ? "Left" : "Right"}
+            {s === "left" ? t('Left') : t('Right')}
           </button>
         ))}
       </div>
       {!cardiac && (
         <div className="sparc-options">
           <button aria-pressed={!donor} onClick={() => setDonor(false)}>
-            Virtual path
+            {t('Virtual path')}
           </button>
           <button aria-pressed={donor} onClick={() => setDonor(true)}>
-            Donor segment
+            {t('Donor segment')}
           </button>
         </div>
       )}
       {donor && (
         <label>
-          Source · {branch.length} points
+          {t('Source · {n} points', { n: branch.length })}
           <Picker
-            label="Donor source"
+            label={t('Donor source')}
             value={current.key}
             onChange={setSubject}
-            options={options.map(o => ({ value: o.key, label: o.name }))}
+            options={options.map(o => ({ value: o.key, label: o.name.split(" · ").map(s => ui(s)).join(" · ") }))}
           />
         </label>
       )}
@@ -76,11 +78,9 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         viewBox="0 0 260 260"
         role="img"
         aria-label={
-          side +
-          " " +
-          target +
-          " and adjacent vagus trunk, " +
-          (donor ? "donor segment" : "virtual model")
+          t('{side} {target} and adjacent vagus trunk, {source}', {
+            side: ui(side), target: ui(target), source: t(donor ? 'donor segment' : 'virtual model'),
+          })
         }
       >
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -98,7 +98,7 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         ))}
       </svg>
       <label>
-        Rotate view · {angle}°
+        {t('Rotate view')} · {angle}°
         <input
           type="range"
           min="0"
@@ -108,19 +108,20 @@ export function SparcView({ cardiac, right }: { cardiac: boolean; right: boolean
         />
       </label>
       <p>
-        Blue shows the vagus trunk. Orange traces the{" "}
-        {cardiac ? "cardiac branch" : "recurrent laryngeal nerve"} from the white junction.
+         {t(cardiac
+          ? 'Blue shows the vagus trunk. Orange traces the cardiac branch from the white junction.'
+          : 'Blue shows the vagus trunk. Orange traces the recurrent laryngeal nerve from the white junction.')}
       </p>
       <p>
         {donor
-          ? `${current.name}. This segment ends where the source labeling stops. It cannot establish the full route to the larynx.${subject === "male" ? " Switching sides also switches donors." : ""}`
+          ? <>{current.name.split(' · ').map(s => ui(s)).join(' · ')}. {t('This segment ends where the source labeling stops. It cannot establish the full route to the larynx.')}
+            {subject === 'male' && ' ' + t('Switching sides also switches donors.')}</>
           : cardiac
-            ? "Virtual model M000. This branch leads toward the deep cardiac plexus. The network itself is omitted."
-            : "Virtual model M000. The branch follows a literature-based route. Compare the turn on each side."}
+            ? t('Virtual model M000. This branch leads toward the deep cardiac plexus. The network itself is omitted.')
+            : t('Virtual model M000. The branch follows a literature-based route. Compare the turn on each side.')}
       </p>
       <p>
-        Each view fits its own source coordinates. Lines connect source points and do not show nerve
-        thickness.
+        {t('Each view fits its own source coordinates. Lines connect source points and do not show nerve thickness.')}
       </p>
       <a
         className="ref-link"

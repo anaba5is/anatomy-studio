@@ -98,7 +98,7 @@ export function visibleIds(atlas: Atlas, scene: SceneState) {
     .filter((p) => !excluded.has(p.id) && (scene.visible.includes(p.system) || selected.has(p.id)))
     .map((p) => p.id);
 }
-export type Attempt = { ok: boolean; label: string; option?: number };
+export type Attempt = { ok: boolean; label: string; option?: number; typed?: boolean };
 export type LessonSet = Practical & { modules?: Practical[]; round?: number; spotterKeys?: string[] };
 export type Session = {
   lesson: LessonSet;

@@ -1,3 +1,6 @@
+import { useReferenceText } from './i18n/useReferenceText';
+import { modelBoneNote } from './bone-notes';
+import { useLanguage } from './i18n/LanguageProvider';
 import { familiar } from './common-names';
 import { Picker } from './Picker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -96,6 +99,7 @@ interface CompareProps {
 }
 
 export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache }: CompareProps) {
+  const { t, label: ui, anatomy } = useLanguage();
   const { pane, frame } = usePaneFraming();
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
   const [view, setView] = useState<View | 'right'>('front');
@@ -214,37 +218,40 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
 
   const maleSelectedPart = maleSelectedId ? maleParts.get(maleSelectedId) : undefined;
   const femaleSelectedPart = femaleSelectedId ? femaleParts.get(femaleSelectedId) : undefined;
+  const refText = useReferenceText(!!maleSelectedPart || !!femaleSelectedPart);
   const maleCard = maleSelectedPart ? medicalCard(maleSelectedPart.name) : undefined;
-  const femaleCard = femaleSelectedPart ? medicalCard(femaleSelectedPart.name) : undefined;
+  const femaleSummary = femaleSelectedPart && femaleAtlas
+    ? modelBoneNote(femaleAtlas, femaleSelectedPart.name).text ?? medicalCard(femaleSelectedPart.name)?.summary
+    : undefined;
 
   return (
-    <section className="compare-view" aria-label="Male vs. Female Anatomical Comparison">
+    <section className="compare-view" aria-label={t('Male vs. Female Anatomical Comparison')}>
       <div className="compare-bar">
         <div className="compare-bar-row">
-          <div className="compare-presets" role="group" aria-label="Comparison presets">
+          <div className="compare-presets" role="group" aria-label={t('Comparison presets')}>
             {PRESETS.map((p) => (
               <button
                 key={p.id}
                 aria-pressed={p.id === presetId}
                 onClick={() => selectPreset(p.id)}
               >
-                {p.label}
+                {ui(p.label)}
               </button>
             ))}
           </div>
-          <div className="compare-controls" role="group" aria-label="Synchronized views">
+          <div className="compare-controls" role="group" aria-label={t('Synchronized views')}>
             <label className="compare-view-select">
               <Picker
-                label="Synchronized camera projection"
+                label={t('Synchronized camera projection')}
                 value={view}
                 onChange={(next) => applyView(next as View | 'right')}
-                options={VIEWS.map(({ id, label }) => ({ value: id, label }))}
+                options={VIEWS.map(({ id, label }) => ({ value: id, label: ui(label) }))}
               />
               <ChevronDown aria-hidden="true" />
             </label>
-            <button onClick={resetAll} title="Reset both views">
+            <button onClick={resetAll} title={t('Reset both views')}>
               <RotateCcw />
-              <span>Reset</span>
+              <span>{t('Reset')}</span>
             </button>
             <i className="compare-sep" aria-hidden="true" />
             <button
@@ -254,25 +261,25 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
                 if (!syncOrbit) setResetTick(n => n + 1);
                 setSyncOrbit(s => !s);
               }}
-              title={syncOrbit ? 'Orbit, pan and zoom together' : 'Align both views and synchronize movement'}
+              title={syncOrbit ? t('Orbit, pan and zoom together') : t('Align both views and synchronize movement')}
             >
               {syncOrbit ? <Link2 /> : <Unlink2 />}
-              <span>Sync</span>
+              <span>{t('Sync')}</span>
             </button>
           </div>
         </div>
-        <p className="compare-note">{preset.note}</p>
+        <p className="compare-note">{ui(preset.note)}</p>
         <details className="compare-note-disclosure">
-          <summary><ChevronDown aria-hidden="true" /> About these references</summary>
-          <p>{preset.note}</p>
+          <summary><ChevronDown aria-hidden="true" /> {t('About these references')}</summary>
+          <p>{ui(preset.note)}</p>
         </details>
       </div>
 
       <div className="compare-stage">
-        <div className="compare-pane" ref={pane} aria-label="Male reference">
+        <div className="compare-pane" ref={pane} aria-label={t('Male reference')}>
           <div className="compare-badge">
             <Mars />
-            <span>Male · BodyParts3D 4.0</span>
+            <span>{t('Male · BodyParts3D 4.0')}</span>
           </div>
           {maleAtlas && (
             <AnatomyScene
@@ -291,7 +298,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             <div className={`compare-loading ${maleError ? 'issue' : ''}`} role={maleError ? 'alert' : 'status'}>
               {maleError ? (
                 <>
-                  <strong>{maleError}</strong>
+                  <strong>{ui(maleError)}</strong>
                   <button
                     className="primary"
                     onClick={() => {
@@ -299,12 +306,12 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
                       setMaleReload((n) => n + 1);
                     }}
                   >
-                    Reload male
+                    {t('Reload male')}
                   </button>
                 </>
               ) : (
                 <>
-                  <span>Loading male reference</span>
+                  <span>{t('Loading male reference')}</span>
                   <ModelProgress progress={male.progress} comparison />
                 </>
               )}
@@ -314,15 +321,15 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             <div className="compare-chip" role="status">
               <div className="compare-chip-body">
                 <div className="compare-chip-head">
-                  <strong>{displayName(maleSelectedPart.name, 'en')}</strong>
-                  <span>{familiar(maleSelectedPart.name).label ?? systemName(maleSelectedPart.system)}</span>
+                  <strong>{anatomy(displayName(maleSelectedPart.name)) ?? displayName(maleSelectedPart.name)}</strong>
+                  <span>{anatomy(displayName(maleSelectedPart.name)) ? displayName(maleSelectedPart.name) : familiar(maleSelectedPart.name).label ?? ui(systemName(maleSelectedPart.system))}</span>
                 </div>
-                {maleCard?.summary && <p>{maleCard.summary}</p>}
+                {maleCard?.summary && <p>{refText(maleCard.summary)}</p>}
               </div>
               <button
                 className="compare-chip-close"
                 onClick={() => setMaleSelectedId(null)}
-                aria-label="Clear male selection"
+                aria-label={t('Clear male selection')}
               >
                 <X />
               </button>
@@ -330,11 +337,11 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
           )}
         </div>
 
-        <div className="compare-pane" aria-label="Female reference">
+        <div className="compare-pane" aria-label={t('Female reference')}>
           <div className="compare-badge">
             <Venus />
             <span>
-              {preset.femaleSource === 'bonehub' ? 'Female · BoneHub CT' : 'Female · HRA v1.10'}
+              {preset.femaleSource === 'bonehub' ? t('Female · BoneHub CT') : t('Female · HRA v1.10')}
             </span>
           </div>
           {femaleAtlas && (
@@ -357,7 +364,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             >
               {femaleError ? (
                 <>
-                  <strong>{femaleError}</strong>
+                  <strong>{ui(femaleError)}</strong>
                   <button
                     className="primary"
                     onClick={() => {
@@ -365,15 +372,15 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
                       setFemaleReload((n) => n + 1);
                     }}
                   >
-                    Reload female
+                    {t('Reload female')}
                   </button>
                 </>
               ) : (
                 <>
                   <span>
                     {preset.femaleSource === 'bonehub'
-                      ? 'Loading female CT skeleton'
-                      : 'Loading female reference'}
+                      ? t('Loading female CT skeleton')
+                      : t('Loading female reference')}
                   </span>
                   <ModelProgress progress={female.progress} comparison />
                 </>
@@ -384,15 +391,15 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             <div className="compare-chip" role="status">
               <div className="compare-chip-body">
                 <div className="compare-chip-head">
-                  <strong>{displayName(femaleSelectedPart.name, 'en')}</strong>
-                  <span>{familiar(femaleSelectedPart.name).label ?? systemName(femaleSelectedPart.system)}</span>
+                  <strong>{anatomy(displayName(femaleSelectedPart.name)) ?? displayName(femaleSelectedPart.name)}</strong>
+                  <span>{anatomy(displayName(femaleSelectedPart.name)) ? displayName(femaleSelectedPart.name) : familiar(femaleSelectedPart.name).label ?? ui(systemName(femaleSelectedPart.system))}</span>
                 </div>
-                {femaleCard?.summary && <p>{femaleCard.summary}</p>}
+                {femaleSummary && <p>{refText(femaleSummary)}</p>}
               </div>
               <button
                 className="compare-chip-close"
                 onClick={() => setFemaleSelectedId(null)}
-                aria-label="Clear female selection"
+                aria-label={t('Clear female selection')}
               >
                 <X />
               </button>

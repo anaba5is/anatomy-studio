@@ -1,3 +1,4 @@
+import { preserveLanguage } from './i18n/language.ts';
 import { canonicalPart } from "./male-duplicates.ts";
 import type { Atlas, Concept, Part, SceneState, Sex, SystemId } from "./anatomy.ts";
 import { commonGroups } from "./common-names.ts";
@@ -66,6 +67,12 @@ export function sanitizePins(value: unknown): Record<Sex, Concept[]> {
 export function lookupSelection(atlas: Atlas, key: string): Concept | undefined {
   if (!key) return;
   const part = atlas.parts.find((p) => p.id === canonicalPart(key));
+  // A teaching diagram can share its ID with its mesh. Keep the qualifier
+  // added by withGuides when a fitted anatomical path also exists.
+  if (part?.id.startsWith('GUIDE:')) {
+    const diagram = atlas.concepts.find(c => c.id === part.id && c.elements.length === 1 && c.elements[0] === part.id);
+    if (diagram) return diagram;
+  }
   if (part) return { id: part.conceptId, name: part.name, elements: [part.id] };
   return atlas.concepts.find((c) => c.id === key) ?? commonGroups(atlas).find((c) => c.id === key);
 }
@@ -94,7 +101,17 @@ export function resolvePin(atlas: Atlas, saved: Concept): Concept | undefined {
 // Structure links encode a single source ID, never the user's session,
 // progress, hidden parts, query history, or incidental camera offsets.
 export function selectionKey(atlas: Atlas, selection: Concept): string | null {
-  if (selection.elements.length === 1) return selection.elements[0];
+  if (selection.elements.length === 1) {
+    const [id] = selection.elements;
+    // A single surface can stand for more than one named structure. A link
+    // to the cecum, for example, must reopen its own card and quiz answer.
+    const part = atlas.parts.find(p => p.id === id);
+    if (part && part.name.toLowerCase() !== selection.name.toLowerCase()) {
+      const match = atlas.concepts.find(c => c.id === selection.id);
+      if (match?.name === selection.name && match.elements.length === 1 && match.elements[0] === id) return match.id;
+    }
+    return id;
+  }
   const resolved = lookupSelection(atlas, selection.id);
   if (!resolved || resolved.elements.length !== selection.elements.length) return null;
   const members = new Set(resolved.elements);
@@ -110,6 +127,7 @@ export function structureURL(
 ) {
   const url = new URL(href);
   url.search = "";
+  preserveLanguage(href, url);
   url.hash = "";
   url.searchParams.set("body", sex);
   if (bones) url.searchParams.set("model", "bonehub");
@@ -144,6 +162,7 @@ export function spotterURL(
 ) {
   const url = new URL(href);
   url.search = "";
+  preserveLanguage(href, url);
   url.hash = "";
   url.searchParams.set("body", sex);
   if (bones) url.searchParams.set("model", "bonehub");

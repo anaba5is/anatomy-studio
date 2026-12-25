@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { fold } from './i18n/language';
 import './picker.css';
 
 type Option = { value: string; label: string; group?: string; disabled?: boolean };
@@ -149,12 +150,12 @@ function DesktopPicker({
         : step < 0 && selected?.disabled ? entries.length - 1 : index;
       setActive(entries[next].value);
     } else if (key.length === 1 && !event.altKey) {
-      const letter = key.toLowerCase();
+      const letter = fold(key);
       const prefix = event.timeStamp - typed.current.time < 650 ? typed.current.prefix : '';
       const query = prefix === letter ? letter : prefix + letter;
       typed.current = { prefix: query, time: event.timeStamp };
       const start = open && query.length === 1 ? index + 1 : 0;
-      const match = [...entries.slice(start), ...entries.slice(0, start)].find(o => o.label.toLowerCase().startsWith(query));
+      const match = [...entries.slice(start), ...entries.slice(0, start)].find(o => fold(o.label).startsWith(query));
       if (match) setActive(match.value);
     } else return;
     event.preventDefault();

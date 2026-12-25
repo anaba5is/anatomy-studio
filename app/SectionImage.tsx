@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import {
   useEffect,
   useId,
@@ -248,6 +249,7 @@ export function SectionImage({
   donor,
   line,
 }: Props) {
+  const { t, label: ui } = useLanguage();
   const howId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
@@ -450,7 +452,10 @@ export function SectionImage({
   const photoShowing = comparing || effective === 'photo';
   const usable = !!labels?.some((l) => !l.photoOnly || photoShowing);
   const percent = Math.round(at * 100);
-  const alt = `${comparing ? 'Color photograph and CT' : MODES.find((m) => m.id === effective)!.alt}, transverse section at ${slice.level}`;
+  const alt = t('{mode}, transverse section at {level}', {
+    mode: comparing ? t('Color photograph and CT') : ui(MODES.find((m) => m.id === effective)!.alt),
+    level: slice.level,
+  });
   const crowded = namesOn && points.length > 0 && !names;
 
   return (
@@ -465,7 +470,7 @@ export function SectionImage({
           ? { height: Math.max(fullWidth / ratio, 286) }
           : { aspectRatio: `${frame.width} / ${frame.height}` }}
         role="group"
-        aria-label={`Cross section image, ${slice.level}. Up and down arrow keys change slice.`}
+        aria-label={t('Cross section image, {level}. Up and down arrow keys change slice.', { level: slice.level })}
         aria-describedby={howId}
         tabIndex={0}
         onPointerDown={onPointerDown}
@@ -548,19 +553,19 @@ export function SectionImage({
 
         {splitView && (
           <>
-            <span className="section-side" aria-hidden="true">Photograph</span>
-            <span className="section-side" data-side="right" aria-hidden="true">CT</span>
+            <span className="section-side" aria-hidden="true">{t('Photograph')}</span>
+            <span className="section-side" data-side="right" aria-hidden="true">{t('CT')}</span>
             <div
               className="section-split"
               style={{ left: plane.left + at * plane.width }}
               role="slider"
               tabIndex={0}
-              aria-label="Compare photograph and CT"
+              aria-label={t('Compare photograph and CT')}
               aria-orientation="horizontal"
               aria-valuemin={Math.round(lo * 100)}
               aria-valuemax={Math.round((1 - lo) * 100)}
               aria-valuenow={percent}
-              aria-valuetext={`Photograph ${percent} percent, CT ${100 - percent} percent`}
+              aria-valuetext={t('Photograph {photo} percent, CT {ct} percent', { photo: percent, ct: 100 - percent })}
               onPointerDown={(e) => {
                 if (e.button) return;
                 dragging.current = true;
@@ -585,7 +590,7 @@ export function SectionImage({
             type="button"
             className="section-dot"
             style={{ left: px(l), top: py(l) }}
-            aria-label={l.name + (l.ids?.length && onPick ? ', select in the model' : '')}
+            aria-label={l.ids?.length && onPick ? t('{name}, select in the model', { name: l.name }) : l.name}
             aria-hidden={names ? true : undefined}
             tabIndex={names ? -1 : 0}
             data-active={l === activeLabel || undefined}
@@ -657,18 +662,18 @@ export function SectionImage({
 
         {(failed || !baseUrl) && !dimmed && (
           <div className="section-hold" role="status">
-            <span>{baseUrl ? 'This image did not load.' : 'No image at this level.'}</span>
-            {baseUrl && <button type="button" onClick={retry}>Try again</button>}
+            <span>{baseUrl ? t('This image did not load.') : t('No image at this level.')}</span>
+            {baseUrl && <button type="button" onClick={retry}>{t('Try again')}</button>}
           </div>
         )}
       </div>
 
       {hasLabelTool && (usable || namesOn) && (
         <button type="button" className="section-draft" aria-pressed={namesOn} onClick={() => setNamesOn(!namesOn)}>
-          Draft labels
+          {t('Draft labels')}
         </button>
       )}
-      <div className="section-types" role="group" aria-label="Image type">
+      <div className="section-types" role="group" aria-label={t('Image type')}>
         {MODES.filter((m) => slice[m.id]).map((m) => (
           <button
             key={m.id}
@@ -679,23 +684,26 @@ export function SectionImage({
               onMode(m.id);
             }}
           >
-            {m.name}
+            {ui(m.name)}
           </button>
         ))}
       </div>
-      {donor === 'female' && <p className="section-credit">Donated body. Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.</p>}
+      {donor === 'female' && <p className="section-credit">{t('Donated body. Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.')}</p>}
       {canCompare && (
         <button type="button" className="section-link section-compare section-extra" aria-pressed={comparing} onClick={() => setCompare(!compare)}>
-          {comparing ? 'Stop comparing' : 'Compare photograph and CT'}
+          {comparing ? t('Stop comparing') : t('Compare photograph and CT')}
         </button>
       )}
       <p id={howId} className="section-how">
         {line
-          ? `The line on this ${slice.level} image is your cut, seen from the feet.`
-          : "Seen from the feet, so the patient's right is on your left."}
+          ? t('The line on this {level} image is your cut, seen from the feet.', { level: slice.level })
+          : t('Seen from the feet, so the patient\'s right is on your left.')}
         {hasLabelTool && (usable || namesOn) && !quiet && (usable
-          ? ` Draft labels${comparing || effective !== 'photo' ? ', placed on the photograph and' : ','} not yet reviewed by an anatomist.${crowded ? ' Select a dot to read a name that does not fit.' : ''}`
-          : ' No labels on this slice.')}
+          ? <> {comparing || effective !== 'photo'
+              ? t('Draft labels, placed on the photograph and not yet reviewed by an anatomist.')
+              : t('Draft labels, not yet reviewed by an anatomist.')}
+              {crowded && ' ' + t('Select a dot to read a name that does not fit.')}</>
+          : ' ' + t('No labels on this slice.'))}
       </p>
     </div>
   );

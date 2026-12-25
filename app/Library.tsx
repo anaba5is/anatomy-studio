@@ -1,3 +1,6 @@
+import { fold } from './i18n/language';
+import { useCourseText } from './i18n/useCourseText';
+import { useLanguage } from './i18n/LanguageProvider';
 import './course.css';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { Practical } from './practicals';
@@ -21,7 +24,7 @@ import { practiceItems, practiceSession, practiceState } from './practice-round'
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
-import { dropQuiz, quizPlace, readQuiz, savedRound, startOver, type UnfinishedQuiz } from './quiz-resume';
+import { dropQuiz, readQuiz, savedRound, startOver, type UnfinishedQuiz } from './quiz-resume';
 import {
   begin,
   beginRecall,
@@ -61,6 +64,10 @@ export function Library({
   onClose: () => void;
   onRestore?: (records: RecordsByLesson) => void;
 }) {
+  const { t } = useLanguage();
+  const { course, matches, retryLabel } = useCourseText();
+  const quizPlace = ({ session }: UnfinishedQuiz, capital = false) =>
+    t(capital ? 'Question {step} of {total}' : 'question {step} of {total}', { step: session.index + 1, total: session.order.length });
   const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
   const mixedKey = maleOnly ? 'mixed-male' : 'mixed';
   const allMissed = missedReviewSet(path, records);
@@ -113,13 +120,10 @@ export function Library({
   const fileInput = useRef<HTMLInputElement>(null);
   const completed = path.filter((u) => records[u.id]?.score != null);
   const due = path.filter((u) => isDueForReview(records[u.id]));
-  const needle = query.toLowerCase().trim();
+  const needle = fold(query);
   const choices = chapters
     .map((b) => {
-      const blockMatch = [b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])]
-        .join(' ')
-        .toLowerCase()
-        .includes(needle);
+      const blockMatch = matches([b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])], needle);
       return {
         ...b,
         blockMatch: !!needle && blockMatch,
@@ -129,10 +133,7 @@ export function Library({
           if (filter === 'open' && records[u.id]?.score != null) return false;
           return (
             blockMatch ||
-            [u.title, u.region, u.summary, ...u.objectives, ...u.steps.flatMap((s) => [s.title, s.text])]
-              .join(' ')
-              .toLowerCase()
-              .includes(needle)
+            matches([u.title, u.region, u.summary, ...u.objectives, ...u.steps.flatMap((s) => [s.title, s.text])], needle)
           );
         }),
       };
@@ -154,32 +155,32 @@ export function Library({
   // One recommended action per lab: finish the steps, then the quiz, then anything missed.
   const nextFor = (l: Practical) => {
     const r = records[l.id] ?? {};
-    const questions = `${l.questions.length} questions, scored`;
+    const questions = t('{n} questions, scored', { n: l.questions.length });
     const quiz = quizzes.labs.get(l.id);
     if (quiz)
       return {
-        kicker: 'Quiz not finished',
-        label: `Resume quiz, ${quizPlace(quiz)}`,
-        hint: 'Your answers so far are kept.',
+        kicker: t('Quiz not finished'),
+        label: t('Resume quiz, {place}', { place: quizPlace(quiz) }),
+        hint: t('Your answers so far are kept.'),
         run: () => resume(quiz),
       };
     if (r.score != null) {
       return r.misses?.length
         ? {
-            kicker: 'Retry',
-            label: `Retry ${r.misses.length} missed`,
-            hint: `Last score ${r.score} of ${l.questions.length}`,
+            kicker: t('Retry'),
+            label: retryLabel(r.misses.length),
+            hint: t('Last score {n} of {total}', { n: r.score, total: l.questions.length }),
             run: () => start(begin(l, 'quiz', 0, r.misses)),
           }
-        : { kicker: 'Review', label: 'Retake quiz', hint: questions, run: () => start(beginRecall(l, r)) };
+        : { kicker: t('Review'), label: t('Retake quiz'), hint: questions, run: () => start(beginRecall(l, r)) };
     }
     if (r.read)
-      return { kicker: 'Lab done, quiz next', label: 'Take the quiz', hint: questions, run: () => start(begin(l, 'quiz')) };
+      return { kicker: t('Lab done, quiz next'), label: t('Take the quiz'), hint: questions, run: () => start(begin(l, 'quiz')) };
     const step = r.step ?? 0;
     return {
-      kicker: step ? 'Continue' : Object.keys(records).length ? 'Next lab' : 'Start here',
-      label: step ? `Resume at step ${step + 1}` : `Start lab ${labNumber(l.id)}`,
-      hint: `${l.steps.length} guided steps in 3D, about ${l.minutes} min, then a ${l.questions.length}-question quiz`,
+      kicker: step ? t('Continue') : Object.keys(records).length ? t('Next lab') : t('Start here'),
+      label: step ? t('Resume at step {n}', { n: step + 1 }) : t('Start lab {n}', { n: labNumber(l.id) }),
+      hint: t('{steps} guided steps in 3D, about {min} min, then a {n}-question quiz', { steps: l.steps.length, min: l.minutes, n: l.questions.length }),
       run: () => start(begin(l, 'learn', step)),
     };
   };
@@ -189,7 +190,7 @@ export function Library({
   const paneAction = paneLab && nextFor(paneLab);
   const practiceButton = round.length > 0 && (
     <button className="mode-action" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
-      Practice {round.length} {round.length === 1 ? 'landmark' : 'landmarks'}
+      {t(round.length === 1 ? 'Practice 1 landmark' : 'Practice {n} landmarks', { n: round.length })}
     </button>
   );
   const choose = (key: string) => {
@@ -240,14 +241,14 @@ export function Library({
     link.download = `anatomy-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    showBackupNote('Backup downloaded');
+    showBackupNote(t('Backup downloaded'));
   };
   const importProgress = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !onRestore) return;
     if (file.size > 512 * 1024) {
-      showBackupNote('Backup file exceeds 512 KB');
+      showBackupNote(t('Backup file exceeds 512 KB'));
       return;
     }
     try {
@@ -257,25 +258,27 @@ export function Library({
       onRestore({ ...records, ...parsed });
       const count = Object.keys(parsed).length;
       const skipped = Object.keys(raw.records ?? raw).length - count;
-      showBackupNote(`Restored ${count} ${count === 1 ? 'record' : 'records'}${skipped ? `, skipped ${skipped}` : ''}`);
+      showBackupNote(t(count === 1 ? 'Restored 1 record' : 'Restored {n} records', { n: count })
+        + (skipped ? ', ' + t('skipped {n}', { n: skipped }) : ''));
     } catch {
-      showBackupNote('Invalid backup file');
+      showBackupNote(t('Invalid backup file'));
     }
   };
   return (
-    <Modal label="Gross anatomy course" kind="course-dialog" onClose={onClose}>
+    <Modal label={t('Gross anatomy course')} kind="course-dialog" onClose={onClose}>
       <div className="course-bar">
         <div className="course-brand">
           <BrandMark size={22} />
-          <strong tabIndex={-1} data-autofocus>Gross anatomy</strong>
+          <strong tabIndex={-1} data-autofocus>{t('Gross anatomy')}</strong>
           <span>
-            {chapters.length} blocks · {path.length} labs · {path.reduce((n, l) => n + l.questions.length, 0)}{' '}
-            questions
+            {t('{blocks} blocks · {labs} labs · {questions} questions', {
+              blocks: chapters.length, labs: path.length, questions: path.reduce((n, l) => n + l.questions.length, 0),
+            })}
           </span>
         </div>
         <div className="course-status">
           <span>
-            {completed.length} of {path.length} labs tested
+            {t('{n} of {total} labs tested', { n: completed.length, total: path.length })}
           </span>
         </div>
         <Close onClick={onClose} />
@@ -288,8 +291,8 @@ export function Library({
               ref={search}
               type="search"
               value={query}
-              placeholder="Find a system or topic"
-              aria-label="Search curriculum"
+              placeholder={t('Find a system or topic')}
+              aria-label={t('Search curriculum')}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
                 const first = choices[0]?.labs[0];
@@ -308,27 +311,27 @@ export function Library({
               aria-pressed={filter === 'review'}
               onClick={() => setFilter(filter === 'review' ? 'all' : 'review')}
             >
-              {due.length} {due.length === 1 ? 'lab' : 'labs'} due for review
-              <span>{filter === 'review' ? 'Show all' : 'Show'}</span>
+              {t(due.length === 1 ? '1 lab due for review' : '{n} labs due for review', { n: due.length })}
+              <span>{filter === 'review' ? t('Show all') : t('Show')}</span>
             </button>
           )}
           <details className="course-filter">
           <summary>
             <ListFilter />
             <span>
-              Filter <small>{[maleOnly ? 'Male labs' : 'All labs', filter === 'open' && 'Not tested', filter === 'review' && 'Due for review'].filter(Boolean).join(' · ')}</small>
+              {t('Filter')} <small>{[maleOnly ? t('Male labs') : t('All labs'), filter === 'open' && t('Not tested'), filter === 'review' && t('Due for review')].filter(Boolean).join(' · ')}</small>
             </span>
             <ChevronDown />
           </summary>
-          <div className="track-select" role="group" aria-label="Model">
+          <div className="track-select" role="group" aria-label={t('Model')}>
             <button aria-pressed={!maleOnly} onClick={() => onTrack(false)}>
-              All labs
+              {t('All labs')}
             </button>
             <button aria-pressed={maleOnly} onClick={() => onTrack(true)}>
-              Male labs
+              {t('Male labs')}
             </button>
           </div>
-          <div className="course-filters" role="group" aria-label="Progress">
+          <div className="course-filters" role="group" aria-label={t('Progress')}>
             {(
               [
                 ['all', 'Any progress', path.length],
@@ -337,13 +340,13 @@ export function Library({
               ] as const
             ).map(([id, label, count]) => (
               <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
-                {label} <span>{count}</span>
+                {t(label)} <span>{count}</span>
               </button>
             ))}
           </div>
           </details>
           <div className="course-search-status" role="status" aria-live="polite">
-            {needle && matchCount > 0 && `${matchCount} ${matchCount === 1 ? 'lab' : 'labs'} shown`}
+            {needle && matchCount > 0 && t(matchCount === 1 ? '1 lab shown' : '{n} labs shown', { n: matchCount })}
           </div>
           <div className="syllabus" ref={list}>
             {choices.map((b) => (
@@ -359,10 +362,10 @@ export function Library({
                 >
                   <span className="block-ordinal">{ordinal(b.index)}</span>
                   <span>
-                    {b.title}
+                    {course(b.title)}
                     <small>
-                      {b.labs.length} {b.labs.length === 1 ? 'lab' : 'labs'} ·{' '}
-                      {b.blockMatch ? 'Block matches search' : b.systems.slice(0, 2).join(' / ')}
+                      {b.labs.length} {b.labs.length === 1 ? t('lab') : t('labs')} ·{' '}
+                      {b.blockMatch ? t('Block matches search') : b.systems.slice(0, 2).map(course).join(' / ')}
                     </small>
                   </span>
                   {b.labs.every((l) => records[l.id]?.score != null) ? (
@@ -378,28 +381,28 @@ export function Library({
                       <button
                         key={u.id}
                         className="lab-link"
-                        aria-label={u.title}
+                        aria-label={course(u.title)}
                         aria-current={lab?.id === u.id ? 'page' : undefined}
                         onClick={() => choose(u.id)}
                       >
                         <img alt="" src={`./plates/${u.id}.png`} />
                         <span>
                           <small>
-                            Lab {labNumber(u.id)}
-                            {!maleOnly && (u.sex === 'male' ? ' · Male' : ' · Female')} ·{' '}
+                            {t('Lab')} {labNumber(u.id)}
+                            {!maleOnly && (' · ' + t(u.sex === 'male' ? 'Male' : 'Female'))} ·{' '}
                             {quizzes.labs.has(u.id)
-                              ? `Quiz ${quizPlace(quizzes.labs.get(u.id)!)}`
+                              ? `${t('Quiz')} · ${quizPlace(quizzes.labs.get(u.id)!)}`
                               : r?.score == null && r?.read
-                              ? 'Quiz next'
+                              ? t('Quiz next')
                               : r?.score == null && r?.step
-                                ? `Step ${r.step + 1} of ${u.steps.length}`
+                                ? t('Step {step} of {total}', { step: r.step + 1, total: u.steps.length })
                                 : `${u.minutes} min`}
                           </small>
-                          {u.title}
+                          {course(u.title)}
                         </span>
                         {r?.score != null ? (
                           <span className="lab-badges">
-                            {isDueForReview(r) && <em className="due-pill">Due</em>}
+                            {isDueForReview(r) && <em className="due-pill">{t('Due')}</em>}
                             <b className={r.misses?.length ? 'miss' : 'passed'}>
                               {r.score}/{u.questions.length}
                             </b>
@@ -416,12 +419,12 @@ export function Library({
               <div className="no-lessons">
                 <p role="status">
                   {query
-                    ? 'No matching lessons.'
+                    ? t('No matching lessons.')
                     : filter === 'review'
                       ? retryMixed
-                        ? 'Only missed course quiz questions remain.'
-                        : 'No labs due for review.'
-                      : 'Every lab has been tested.'}
+                        ? t('Only missed course quiz questions remain.')
+                        : t('No labs due for review.')
+                      : t('Every lab has been tested.')}
                 </p>
                 <button
                   className="quiet"
@@ -431,7 +434,7 @@ export function Library({
                     requestAnimationFrame(() => search.current?.focus());
                   }}
                 >
-                  {query ? 'Clear search' : 'Return to course'}
+                  {query ? t('Clear search') : t('Return to course')}
                 </button>
               </div>
             )}
@@ -441,13 +444,13 @@ export function Library({
             <button className="mixed-launch" onClick={() => quizzes.missed ? resume(quizzes.missed) : start(begin(allMissed, 'quiz'))}>
               <RotateCcw />
               <span>
-                {quizzes.missed ? 'Resume missed questions' : 'Retry all missed'}
-                <small>{quizzes.missed ? quizPlace(quizzes.missed).replace('q', 'Q') : <>{allMissed.questions.length} {allMissed.questions.length === 1 ? 'question' : 'questions'} from lab quizzes</>}</small>
+                {quizzes.missed ? t('Resume missed questions') : t('Retry all missed')}
+                <small>{quizzes.missed ? quizPlace(quizzes.missed, true) : t(allMissed.questions.length === 1 ? '1 question from lab quizzes' : '{n} questions from lab quizzes', { n: allMissed.questions.length })}</small>
               </span>
               <ArrowRight />
             </button>
             {quizzes.missed && (
-              <button className="start-over" aria-label="Start over: missed questions" onClick={() => restart(quizzes.missed!)}>Start over</button>
+              <button className="start-over" aria-label={t('Start over: missed questions')} onClick={() => restart(quizzes.missed!)}>{t('Start over')}</button>
             )}
             </div>
           )}
@@ -455,28 +458,28 @@ export function Library({
           <button className="mixed-launch" onClick={quizzes.course ? () => resume(quizzes.course!) : retryMixed ? () => start(retryMixed) : openMixed}>
             {retryMixed ? <RotateCcw /> : <Shuffle />}
             <span>
-              {quizzes.course ? 'Resume course quiz' : 'Course quiz'}
+              {quizzes.course ? t('Resume course quiz') : t('Course quiz')}
               <small>
                 {quizzes.course
-                  ? quizPlace(quizzes.course).replace('q', 'Q')
+                  ? quizPlace(quizzes.course, true)
                   : retryMixed
-                  ? 'Retry ' + retryMixed.order.length + ' missed'
+                  ? retryLabel(retryMixed.order.length)
                   : results?.score != null && results?.total === path.length
-                    ? `Last score ${results.score} of ${path.length} · New round`
-                    : 'One question per lab, scored'}
+                    ? t('Last score {n} of {total} · New round', { n: results.score, total: path.length })
+                    : t('One question per lab, scored')}
               </small>
             </span>
             <ArrowRight />
           </button>
           {quizzes.course && (
-            <button className="start-over" aria-label="Start over: course quiz" onClick={() => restart(quizzes.course!)}>Start over</button>
+            <button className="start-over" aria-label={t('Start over: course quiz')} onClick={() => restart(quizzes.course!)}>{t('Start over')}</button>
           )}
           </div>
           {upNext && upNextAction && (
             <div className={`course-start${paneLab === upNext ? ' in-pane' : ''}`}>
               <span>
                 <small>{upNextAction.kicker}</small>
-                <strong>{upNext.title}</strong>
+                <strong>{course(upNext.title)}</strong>
                 <small>{upNextAction.hint}</small>
               </span>
               <button className={paneLab === upNext ? 'primary' : 'primary browse'} onClick={upNextAction.run}>
@@ -486,7 +489,7 @@ export function Library({
           )}
         </aside>
         {block && lead && paneLab && paneAction ? (
-          <section className="unit" aria-label="Lesson overview">
+          <section className="unit" aria-label={t('Lesson overview')}>
             <button className="back-to-course" ref={back} onClick={() => {
               setSmall(false);
               requestAnimationFrame(() => {
@@ -494,72 +497,72 @@ export function Library({
                 (current ?? search.current)?.focus();
               });
             }}>
-              ‹ Course contents
+              ‹ {t('Course contents')}
             </button>
             <div ref={scroll} className="unit-scroll">
               {lab ? (
                 <>
                   <div className="unit-image">
-                    <div>Lab {labNumber(lab.id)}</div>
-                    <img src={`./plates/${lab.id}.png`} alt={lab.region + ' anatomy'} />
+                    <div>{t('Lab')} {labNumber(lab.id)}</div>
+                    <img src={`./plates/${lab.id}.png`} alt={t('{region} anatomy', { region: course(lab.region) })} />
                     <span>
-                      {lab.sex === 'female' ? 'Human Reference Atlas · Female' : 'BodyParts3D · Male'}
+                      {lab.sex === 'female' ? t('Human Reference Atlas · Female') : t('BodyParts3D · Male')}
                     </span>
                   </div>
                   <div className="unit-copy">
                     <button className="chapter-return" onClick={goToReading}>
                       <BookOpen />
-                      Block {ordinal(block.index)} · {block.title}
+                      {t('Block')} {ordinal(block.index)} · {course(block.title)}
                       <ChevronRight />
                     </button>
-                    <h2 ref={title} tabIndex={-1}>{lab.title}</h2>
-                    <p>{lab.summary}</p>
+                    <h2 ref={title} tabIndex={-1}>{course(lab.title)}</h2>
+                    <p>{course(lab.summary)}</p>
                     <dl className="study-modes">
                       <div>
-                        <dt>Lab</dt>
-                        <dd>{lab.steps.length} guided steps on the 3D model, about {lab.minutes} min.</dd>
+                        <dt>{t('Lab')}</dt>
+                        <dd>{t('{n} guided steps on the 3D model, about {min} min.', { n: lab.steps.length, min: lab.minutes })}</dd>
                       </div>
                       {practiceButton && (
                         <div>
-                          <dt>Practice</dt>
+                          <dt>{t('Practice')}</dt>
                           <dd>
-                            Not scored. Find landmarks without the highlight.
+                            {t('Not scored. Find landmarks without the highlight.')}
                             {practiceButton}
                           </dd>
                         </div>
                       )}
                       <div>
-                        <dt>Quiz</dt>
+                        <dt>{t('Quiz')}</dt>
                         <dd>
-                          {lab.questions.length} questions, scored. Missed questions come back for review.
+                          {t('{n} questions, scored. Missed questions come back for review.', { n: lab.questions.length })}
                           {!labQuiz && status.score == null && lab.questions.some((q) => q.correctIds?.length) && (
                             <button className="mode-action" onClick={() => start(beginRecall(lab, status))}>
-                              Quiz by typing names
+                              {t('Quiz by typing names')}
                             </button>
                           )}
                         </dd>
                       </div>
                     </dl>
-                    <h3 className="lab-route">Steps</h3>
+                    <h3 className="lab-route">{t('Steps')}</h3>
                     <ol className="step-links">
                       {lab.steps.map((s, i) => (
                         <li key={s.title}>
                           <button onClick={() => start(begin(lab, 'learn', i))}>
                             <span>{i + 1}</span>
-                            {s.title}
+                            {course(s.title)}
                           </button>
                         </li>
                       ))}
                     </ol>
-                    <h3 className="lab-route">What you will learn</h3>
+                    <h3 className="lab-route">{t('What you will learn')}</h3>
                     <ul className="objectives">
                       {lab.objectives.map((o) => (
-                        <li key={o}>{o}</li>
+                        <li key={o}>{course(o)}</li>
                       ))}
                     </ul>
                     <div className="case-scenario">
-                      <strong>Clinical question</strong>
-                      <p>{connections[lab.id]}</p>
+                      <strong>{t('Clinical question')}</strong>
+                      <p>{course(connections[lab.id])}</p>
                     </div>
                     <References sources={lab.sources} />
                   </div>
@@ -569,46 +572,46 @@ export function Library({
                   <div className="chapter-opener">
                     <div>
                       <div className="overline">
-                        Block {ordinal(block.index)} ·{' '}
+                        {t('Block')} {ordinal(block.index)} ·{' '}
                         {Math.max(
                           1,
                           Math.ceil(
-                            block.sections.reduce((sum, s) => sum + s.text.split(' ').length, 0) / 185,
+                            block.sections.reduce((sum, s) => sum + course(s.text).split(' ').length, 0) / 185,
                           ),
                         )}{' '}
-                        min read
+                        {t('min read')}
                       </div>
-                      <h2 ref={title} tabIndex={-1}>{block.title}</h2>
-                      <p>{block.summary}</p>
+                      <h2 ref={title} tabIndex={-1}>{course(block.title)}</h2>
+                      <p>{course(block.summary)}</p>
                     </div>
                     <img alt="" src={`./plates/${lead.id}.png`} />
                   </div>
-                  <div className="chapter-systems">{block.systems.join('  ·  ')}</div>
+                  <div className="chapter-systems">{block.systems.map(course).join('  ·  ')}</div>
                   {block.sections.map((section) => (
                     <section key={section.title}>
-                      <h3>{section.title}</h3>
-                      <p>{section.text}</p>
+                      <h3>{course(section.title)}</h3>
+                      <p>{course(section.text)}</p>
                     </section>
                   ))}
                   <References sources={block.sources} />
                   <div className="block-practice">
-                    <h3>Labs in this block</h3>
+                    <h3>{t('Labs in this block')}</h3>
                     {shown?.labs.map((u) => (
                       <button key={u.id} onClick={() => choose(u.id)}>
-                        Lab {labNumber(u.id)} · {u.title}
+                        {t('Lab')} {labNumber(u.id)} · {course(u.title)}
                         <ChevronRight />
                       </button>
                     ))}
                     {practiceButton && (
                       <p className="block-practice-note">
-                        Practice is not scored. Find this block’s landmarks without the highlight.
+                        {t('Practice is not scored. Find this block’s landmarks without the highlight.')}
                         {practiceButton}
                       </p>
                     )}
                   </div>
                   {chapters[block.index + 1] && (
                     <button className="next-reading" onClick={() => choose(chapters[block.index + 1].id)}>
-                      Next reading · {chapters[block.index + 1].title}
+                      {t('Next reading')} · {course(chapters[block.index + 1].title)}
                       <ArrowRight />
                     </button>
                   )}
@@ -618,15 +621,14 @@ export function Library({
             <div className="unit-actions">
               <div className={`next-action${labQuiz ? ' has-quiz' : ''}`}>
                 <span>
-                  <small>{lab && !labQuiz && status.score != null ? 'Your scores' : paneAction.kicker}</small>
+                  <small>{lab && !labQuiz && status.score != null ? t('Your scores') : paneAction.kicker}</small>
                   {lab && !labQuiz && status.score != null ? (
                     <strong>
-                      Last {status.score} of {lab.questions.length} · Best {status.best ?? status.score} of{' '}
-                      {lab.questions.length}
+                      {t('Last {last} of {total} · Best {best} of {total}', { last: status.score, best: status.best ?? status.score, total: lab.questions.length })}
                     </strong>
                   ) : (
                     <>
-                      {!lab && <strong>{paneLab.title}</strong>}
+                      {!lab && <strong>{course(paneLab.title)}</strong>}
                       <small>{paneAction.hint}</small>
                     </>
                   )}
@@ -634,31 +636,31 @@ export function Library({
                 <div>
                   {labQuiz && (
                     <button className="outline" onClick={() => restart(labQuiz)}>
-                      Start over
+                      {t('Start over')}
                     </button>
                   )}
                   {lab && !labQuiz && status.score == null && !!status.step && !status.read && (
-                    <button title="Restart lab" aria-label="Restart lab" className="outline" onClick={() => start(begin(lab))}>
+                    <button title={t('Restart lab')} aria-label={t('Restart lab')} className="outline" onClick={() => start(begin(lab))}>
                       <RotateCcw />
                     </button>
                   )}
                   {lab && (labQuiz || status.score != null || status.read) && (
                     <button className="outline" onClick={() => start(begin(lab, 'learn', status.read ? 0 : status.step))}>
-                      {labQuiz && !status.read ? 'Open lab' : 'Revisit lab'}
+                      {labQuiz && !status.read ? t('Open lab') : t('Revisit lab')}
                     </button>
                   )}
                   {lab && !labQuiz && status.score == null && !status.read && (
                     <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
-                      Skip to quiz
+                      {t('Skip to quiz')}
                     </button>
                   )}
                   {lab && !labQuiz && status.score != null && !!status.misses?.length && (
                     <button
                       className="outline"
-                      title="All questions in a new order. You name the highlighted structures."
+                      title={t('All questions in a new order. You name the highlighted structures.')}
                       onClick={() => start(beginRecall(lab, status))}
                     >
-                      Retake quiz
+                      {t('Retake quiz')}
                     </button>
                   )}
                   <button className="primary" onClick={paneAction.run}>
@@ -674,13 +676,13 @@ export function Library({
             <GraduationCap />
             <h2>
               {retryMixed
-                ? 'Missed course quiz questions'
+                ? t('Missed course quiz questions')
                 : filter === 'review' && !query
-                  ? 'Nothing due for review'
-                  : 'No labs to show'}
+                  ? t('Nothing due for review')
+                  : t('No labs to show')}
             </h2>
             <button className="outline" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
-              {retryMixed ? 'Retry ' + retryMixed.order.length + ' missed' : 'Start the course quiz'}
+              {retryMixed ? retryLabel(retryMixed.order.length) : t('Start the course quiz')}
             </button>
           </div>
         )}
@@ -692,10 +694,10 @@ export function Library({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Course map
+            {t('Course map')}
           </a>
-          <span>Not faculty-reviewed.</span>
-          <span>Progress is saved in this browser only.</span>
+          <span>{t('Not faculty-reviewed.')}</span>
+          <span>{t('Progress is saved in this browser only.')}</span>
         </span>
         <span className="course-backup">
           {backupNote && (
@@ -704,13 +706,13 @@ export function Library({
             </em>
           )}
           <button type="button" aria-expanded={showBackup} onClick={() => setShowBackup(!showBackup)}>
-            Back up progress
+            {t('Back up progress')}
             {showBackup ? <X /> : <ChevronDown />}
           </button>
           {showBackup && (
-            <button type="button" onClick={exportProgress} title="Download study progress as JSON">
+            <button type="button" onClick={exportProgress} title={t('Download study progress as JSON')}>
               <Download />
-              Download
+              {t('Download')}
             </button>
           )}
           {onRestore && showBackup && (
@@ -718,10 +720,10 @@ export function Library({
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                title="Restore matching labs from JSON and keep other local progress"
+                title={t('Restore matching labs from JSON and keep other local progress')}
               >
                 <Upload />
-                Restore
+                {t('Restore')}
               </button>
               <input
                 ref={fileInput}
@@ -739,12 +741,13 @@ export function Library({
 }
 
 function References({ sources }: { sources: { title: string; url: string }[] }) {
+  const { t, label, locale } = useLanguage();
   return (
     <div className="reading-references">
-      <h3>Further reading</h3>
+      <h3>{t('Further reading')}</h3>
       {sources.map((s) => (
-        <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">
-          {s.title}
+        <a key={s.url} title={locale === 'es' ? s.title : undefined} href={s.url} target="_blank" rel="noopener noreferrer">
+          {label(s.title)}
         </a>
       ))}
     </div>

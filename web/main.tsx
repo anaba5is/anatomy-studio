@@ -1,9 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/newsreader';
+import { LanguageProvider } from '../app/i18n/LanguageProvider';
 import Home from '../app/page';
 import { ViewerBoundary } from '../app/ViewerBoundary';
 import '../app/globals.css';
 import '../app/workspace.css';
 import '../app/viewer-glass.css';
-createRoot(document.getElementById('root')!).render(<ViewerBoundary><Home /></ViewerBoundary>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><ViewerBoundary><Home /></ViewerBoundary></LanguageProvider>);

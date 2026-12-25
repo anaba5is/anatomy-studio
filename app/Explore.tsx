@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import { guides, isComparison, isGuide } from './guides';
 import { isThoraxFit } from './thorax-fit';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves';
@@ -111,16 +112,17 @@ function RegionLayerPeel({
   depth?: number;
   onChange: (depth?: number) => void;
 }) {
+  const { t, label: ui } = useLanguage();
   if (!layers.length) return null;
   const cfg = PEEL_CONFIG[region];
   return (
-    <div className="thorax-peel" role="group" aria-label={cfg.heading}>
+    <div className="thorax-peel" role="group" aria-label={ui(cfg.heading)}>
       <div className="thorax-peel-head">
-        <span>{cfg.heading}</span>
+        <span>{ui(cfg.heading)}</span>
         <span>{depth === undefined ? 0 : depth + 1} / {layers.length}</span>
       </div>
       <span className="thorax-peel-name" aria-live="polite">
-        {depth === undefined ? cfg.defaultText : layers[depth].title}
+        {ui(depth === undefined ? cfg.defaultText : layers[depth].title)}
       </span>
       <input
         type="range"
@@ -128,34 +130,34 @@ function RegionLayerPeel({
         max={layers.length}
         step={1}
         value={depth === undefined ? 0 : depth + 1}
-        aria-label={cfg.sliderLabel}
+        aria-label={ui(cfg.sliderLabel)}
         aria-valuetext={
           depth !== undefined
-            ? `${depth + 1} of ${layers.length}, ${layers[depth].title}`
-            : cfg.defaultText
+            ? t('{n} of {total}, {name}', { n: depth + 1, total: layers.length, name: ui(layers[depth].title) })
+            : ui(cfg.defaultText)
         }
         onChange={(e) =>
           onChange(e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value) - 1)
         }
       />
-      {depth !== undefined && <small>{layers[depth]?.summary}</small>}
+      {depth !== undefined && <small>{ui(layers[depth].summary)}</small>}
       <div className="thorax-peel-actions">
         <button
           type="button"
           disabled={depth === undefined}
           onClick={() => onChange(depth ? depth - 1 : undefined)}
         >
-          Back
+          {t('Back')}
         </button>
         <button
           type="button"
           disabled={depth === layers.length - 1}
           onClick={() => onChange(depth === undefined ? 0 : Math.min(layers.length - 1, depth + 1))}
         >
-          {depth === undefined ? 'Start' : 'Deeper'}
+          {depth === undefined ? t('Start') : t('Deeper')}
         </button>
         <button type="button" disabled={depth === undefined} onClick={() => onChange(undefined)}>
-          Restore
+          {t('Restore')}
         </button>
       </div>
     </div>
@@ -199,18 +201,19 @@ type LayerProps = {
 };
 
 export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) => void }) {
+  const { t, label: ui } = useLanguage();
   return (
-    <div className="body-picker" role="group" aria-label="Anatomy model">
+    <div className="body-picker" role="group" aria-label={t('Anatomy model')}>
       {(['male', 'female'] as const).map((s) => (
         <button
           key={s}
           aria-pressed={s === sex}
-          aria-label={edition(s).label}
-          title={edition(s).label}
+          aria-label={ui(edition(s).label)}
+          title={ui(edition(s).label)}
           onClick={() => setSex(s)}
         >
           {s === 'male' ? <Mars aria-hidden="true" /> : <Venus aria-hidden="true" />}
-          <span className="body-label">{edition(s).label}</span>
+          <span className="body-label">{ui(edition(s).label)}</span>
         </button>
       ))}
     </div>
@@ -252,6 +255,7 @@ export function Layers({
   setTab,
   modal,
 }: LayerProps) {
+  const { t, label: ui } = useLanguage();
   const counts = useMemo(() => {
     const c = new Map<SystemId, number>();
     for (const p of atlas.parts) if (!isGuide(p.id)) c.set(p.system, (c.get(p.system) ?? 0) + 1);
@@ -274,12 +278,12 @@ export function Layers({
     if (special) setMore(true);
   }, [special]);
   const regionTitle = guides.find((g) => g.id === activeRegion)?.title ?? regions.find((r) => r.id === activeRegion)?.title;
-  const showing = soloSystem ? `${systemName(soloSystem)} only`
-    : regionTitle ? `${regionTitle} only`
-    : visibleCount === 0 ? 'Every system is hidden.'
-      : sex === 'female' && selectedPreset === 'organs' ? 'Skull and teeth hidden.'
-      : sex === 'female' && selectedPreset === 'native' ? 'No fitted jaws or gums.'
-      : altered ? 'Some systems are hidden.' : 'Choose a system to see it alone.';
+  const showing = soloSystem ? t('{name} only', { name: ui(systemName(soloSystem)) })
+    : regionTitle ? t('{name} only', { name: ui(regionTitle) })
+    : visibleCount === 0 ? t('Every system is hidden.')
+      : sex === 'female' && selectedPreset === 'organs' ? t('Skull and teeth hidden.')
+      : sex === 'female' && selectedPreset === 'native' ? t('No fitted jaws or gums.')
+      : altered ? t('Some systems are hidden.') : t('Choose a system to see it alone.');
   const peelLayers: Record<PeelRegion, readonly PeelLayer[]> = {
     thorax: thoraxLayers(sex),
     abdomen: abdomenLayers(sex),
@@ -294,11 +298,11 @@ export function Layers({
       className={`layers panel ${collapsed ? 'collapsed' : ''}`}
       role={modal ? 'dialog' : undefined}
       aria-modal={modal || undefined}
-      aria-label={'Anatomical layers'}
+      aria-label={t('Anatomical layers')}
     >
       <div className="model-row">
         <ModelPicker sex={sex} setSex={setSex} />
-        <IconButton title="Close layers" className="collapse" onClick={onClose}>
+        <IconButton title={t('Close layers')} className="collapse" onClick={onClose}>
           <PanelLeftClose />
         </IconButton>
       </div>
@@ -307,18 +311,18 @@ export function Layers({
           <button className="bone-note" onClick={onInfo}>
             <Info />
             <span>
-              Visible Human Female <small>143 structures · Incomplete elbows</small>
+              Visible Human Female <small>{t('143 structures · Incomplete elbows')}</small>
             </span>
           </button>
-          <div className="system-list bone-list" tabIndex={0} aria-label="Skeletal regions">
+          <div className="system-list bone-list" tabIndex={0} aria-label={t('Skeletal regions')}>
             <button onClick={() => setRegion()} aria-pressed={!activeRegion}>
               <Scan />
-              Entire skeleton <small>{atlas.parts.length}</small>
+              {t('Entire skeleton')} <small>{atlas.parts.length}</small>
             </button>
             {regions.map((r) => (
               <button key={r.id} aria-pressed={r.id === activeRegion} onClick={() => setRegion(r)}>
                 <SystemGlyph id="skeletal" />
-                {r.title}
+                {ui(r.title)}
                 <small>{r.elements.length}</small>
               </button>
             ))}
@@ -328,37 +332,37 @@ export function Layers({
         <>
           <div className="tabs">
             <button aria-pressed={!regionTab} onClick={() => setTab(false)}>
-              Systems
+              {t('Systems')}
             </button>
             <button aria-pressed={regionTab} onClick={() => setTab(true)}>
-              Regions
+              {t('Regions')}
             </button>
           </div>
           {!regionTab && (
             <div className="presets">
-              <span>Preset</span>
+              <span>{t('Preset')}</span>
               <label>
                 <Picker
-                  label="Layer preset"
+                  label={t('Layer preset')}
                   value={selectedPreset}
                   onChange={preset}
                   options={[
-                    { value: 'default', label: 'Standard view' },
-                    { value: 'all', label: 'Every system' },
-                    { value: 'organs', label: 'Internal organs' },
-                    { value: 'skeleton', label: 'Skeleton' },
-                    { value: 'vascular', label: 'Blood vessels' },
-                    { value: 'native', label: 'Native only' },
-                    ...(selectedPreset === 'custom' ? [{ value: 'custom', label: 'Custom layers', disabled: true }] : []),
+                    { value: 'default', label: t('Standard view') },
+                    { value: 'all', label: t('Every system') },
+                    { value: 'organs', label: t('Internal organs') },
+                    { value: 'skeleton', label: t('Skeleton') },
+                    { value: 'vascular', label: t('Blood vessels') },
+                    { value: 'native', label: t('Native only') },
+                    ...(selectedPreset === 'custom' ? [{ value: 'custom', label: t('Custom layers'), disabled: true }] : []),
                     ...(selectedPreset === 'region' ? [{
-                      value: 'region', label: regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram', disabled: true,
+                      value: 'region', label: ui(regions.find((r) => r.id === activeRegion)?.title ?? t('3D diagram')), disabled: true,
                     }] : []),
                   ]}
                 />
                 <ChevronDown aria-hidden="true" />
               </label>
               <IconButton
-                title={visibleCount > 0 ? 'Hide all' : 'Show all'}
+                title={visibleCount > 0 ? t('Hide all') : t('Show all')}
                 onClick={() => preset(visibleCount > 0 ? 'none' : 'all')}
               >
                 {visibleCount > 0 ? <EyeOff /> : <Eye />}
@@ -368,18 +372,18 @@ export function Layers({
           {regionTab ? (
             <button className={`region-all ${!activeRegion ? 'selected' : ''}`} onClick={() => setRegion()}>
               <Scan />
-              {'Whole body'}
+              {t('Whole body')}
               {!activeRegion && <Check />}
             </button>
           ) : (
             <div className="systems-hint">
               <span role="status">{showing}</span>
               {altered && (
-                <button onClick={showAll} title="Return to the whole body">Show all</button>
+                <button onClick={showAll} title={t('Return to the whole body')}>{t('Show all')}</button>
               )}
             </div>
           )}
-          <div className="system-list" ref={list} tabIndex={0} aria-label={regionTab ? 'Regions' : 'Systems'}>
+          <div className="system-list" ref={list} tabIndex={0} aria-label={regionTab ? t('Regions') : t('Systems')}>
             {regionTab
               ? regions.map((r) => (
                   <div key={r.id}>
@@ -390,29 +394,32 @@ export function Layers({
                     >
                       <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
                       <span>
-                        <strong>{r.title}</strong>
-                        <small>{fitted ? r.description : 'Native only · ' + r.elements.length + ' source structures'}</small>
+                        <strong>{ui(r.title)}</strong>
+                        <small>{fitted ? ui(r.description) : t('Native only · {n} source structures', { n: r.elements.length })}</small>
                       </span>
                       <ChevronRight />
                     </button>
                     {activeRegion === 'thorax' && r.id === 'thorax' && sex === 'male' && fitted && (
                       <div className="thorax-topics">
-                        <label>Inspect in thorax
+                        <label>{t('Inspect in thorax')}
                           <Picker
-                            label="Inspect in thorax"
+                            label={t('Inspect in thorax')}
                             value={thoraxTarget ?? ''}
                             onChange={onThoraxTarget}
                             options={[
-                              { value: '', label: 'Choose a structure' },
-                              ...thoraxTopics.map(t => ({
-                                value: t.id,
-                                label: t.title,
-                                group: t.modeled ? 'Reconstructed surfaces' : 'Illustrative overlays',
+                              { value: '', label: t('Choose a structure') },
+                              ...thoraxTopics.map(topic => ({
+                                value: topic.id,
+                                label: ui(topic.title),
+                                group: topic.modeled ? t('Reconstructed surfaces') : t('Illustrative overlays'),
                               })),
                             ]}
                           />
                         </label>
-                        <small>{thoraxTopics.filter(t => t.modeled).length} reconstructed topics and {thoraxTopics.filter(t => !t.modeled).length} diagram-only topics. Positions are approximate.</small>
+                        <small>{t('{n} reconstructed topics and {m} diagram-only topics. Positions are approximate.', {
+                          n: thoraxTopics.filter(topic => topic.modeled).length,
+                          m: thoraxTopics.filter(topic => !topic.modeled).length,
+                        })}</small>
                       </div>
                     )}
                     {!bones && activeRegion === r.id && r.id in peelLayers && (
@@ -428,7 +435,7 @@ export function Layers({
               : SYSTEMS.map(({ id }) => {
                     const count = counts.get(id);
                     if (!count) return null;
-                    const name = systemName(id),
+                    const name = ui(systemName(id)),
                       on = systems.includes(id);
                     return (
                       <div className={`system-row ${on ? 'enabled' : ''}`} key={id}>
@@ -436,12 +443,12 @@ export function Layers({
                           className="system-name"
                           onClick={() => toggle(id, true)}
                           aria-pressed={soloSystem === id}
-                          title={soloSystem === id ? 'Show all systems' : `Show only ${name} (${count} ${count === 1 ? 'part' : 'parts'})`}
+                          title={soloSystem === id ? t('Show all systems') : t(count === 1 ? 'Show only {name} (1 part)' : 'Show only {name} ({n} parts)', { name, n: count })}
                         >
                           <SystemGlyph id={id} />
                           <span>{name}</span>
                         </button>
-                        <IconButton title={`${on ? 'Hide' : 'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
+                        <IconButton title={t(on ? 'Hide {name}' : 'Show {name}', { name })} active={on} onClick={() => toggle(id, false)}>
                           {on ? <Eye /> : <EyeOff />}
                         </IconButton>
                       </div>
@@ -451,10 +458,10 @@ export function Layers({
         </>
       )}
       {!bones && fitted && activeRegion === 'lungs' && (
-        <div className="organ-shortcuts" role="group" aria-label="Lung layers">
+        <div className="organ-shortcuts" role="group" aria-label={t('Lung layers')}>
           {(['Surfaces', 'Branches', 'Both'] as const).map((layer) => (
             <button key={layer} aria-pressed={layer === lungLayer} onClick={() => setLungLayer(layer)}>
-              {layer}
+              {t(layer)}
             </button>
           ))}
         </div>
@@ -463,7 +470,7 @@ export function Layers({
         <footer className="layer-foot">
           <button className="restore" onClick={restore}>
             <Undo2 />
-            Show all ({hidden} hidden)
+            {t('Show all ({n} hidden)', { n: hidden })}
           </button>
         </footer>
       )}
@@ -475,34 +482,34 @@ export function Layers({
           aria-controls="layer-more"
           onClick={() => setMore(!more)}
         >
-          More layer options <ChevronDown aria-hidden="true" />
+          {t('More layer options')} <ChevronDown aria-hidden="true" />
         </button>
         {more && (
           <div id="layer-more" className="layer-more-body">
             {sex === 'female' && (
-              <div className="female-mode" role="group" aria-label="Female data source">
+              <div className="female-mode" role="group" aria-label={t('Female data source')}>
                 <button onClick={() => switchBones(false)} aria-pressed={!bones}>
-                  Full atlas
+                  {t('Full atlas')}
                 </button>
                 <button onClick={() => switchBones(true)} aria-pressed={bones}>
-                  CT skeleton
+                  {t('CT skeleton')}
                 </button>
               </div>
             )}
             {sex === 'male' && selectedPreset !== 'native' && (
               <label className="guide-choice">
-                <span>3D diagrams</span>
+                <span>{t('3D diagrams')}</span>
                 <Picker
-                  label="Anatomy diagrams and source comparisons"
+                  label={t('Anatomy diagrams and source comparisons')}
                   value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
                   onChange={value => value === 'ear' ? openEar() : setRegion(guides.find(g => g.id === value))}
                   options={[
-                    { value: '', label: 'Choose a topic' },
-                    { value: 'ear', label: 'Middle and inner ear', group: 'Focused anatomy' },
+                    { value: '', label: t('Choose a topic') },
+                    { value: 'ear', label: t('Middle and inner ear'), group: t('Focused anatomy') },
                     ...guides.map(g => ({
                       value: g.id,
-                      label: g.title,
-                      group: isComparison(g.target.id) ? 'BodyParts3D 4.3 comparisons' : 'Teaching diagrams',
+                      label: ui(g.title),
+                      group: isComparison(g.target.id) ? t('BodyParts3D 4.3 comparisons') : t('Teaching diagrams'),
                     })),
                   ]}
                 />
@@ -510,20 +517,20 @@ export function Layers({
             )}
             {!bones && systems.includes('integumentary') && systems.length > 1 && (
               <label className="opacity-control">
-                Skin
+                {t('Skin')}
                 <input
                   type="range"
                   min="0"
                   max="45"
                   value={Math.round(100 * skinOpacity)}
-                  aria-label="Body surface opacity"
+                  aria-label={t('Body surface opacity')}
                   onChange={(e) => setSkinOpacity(Number(e.currentTarget.value) / 100)}
                 />
                 <output>{Math.round(100 * skinOpacity)}%</output>
               </label>
             )}
             <p className="layer-count">
-              {visibleCount.toLocaleString('en-US')} {visibleCount === 1 ? 'part' : 'parts'} visible
+              {t(visibleCount === 1 ? '1 part visible' : '{n} parts visible', { n: visibleCount })}
             </p>
           </div>
         )}
@@ -557,7 +564,9 @@ export function SearchDialog({
   onCopySpotter?: () => void;
   onClose: () => void;
 }) {
+  const { t, label: ui, anatomy, searchTerm, terms, locale } = useLanguage();
   const [query, setQuery] = useState('');
+  const term = searchTerm(query);
   const [row, setRow] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SearchSource>('all');
@@ -575,23 +584,23 @@ export function SearchDialog({
     return items;
   }, [atlas, history]);
   const matches = useMemo(() => {
-    const found = searchBySource(atlas, query, sourceFilter, bookmarked ? pins : undefined);
-    if (!query.trim() && !bookmarked && sourceFilter === 'all' && recent.length) {
+    const found = searchBySource(atlas, term, sourceFilter, bookmarked ? pins : undefined, terms);
+    if (!term.trim() && !bookmarked && sourceFilter === 'all' && recent.length) {
       return [...recent, ...found.filter(c => !recent.some(item => item.id === c.id))];
     }
     return includeEar && !bookmarked && (sourceFilter === 'all' || sourceFilter === 'registered')
-      ? [...earMatches(query), ...found]
+      ? [...earMatches(term), ...found]
       : found;
-  }, [atlas, query, bookmarked, pins, includeEar, sourceFilter, recent]);
+  }, [atlas, term, bookmarked, pins, includeEar, sourceFilter, recent, terms]);
   useEffect(() => {
     list.current?.children[row]?.scrollIntoView({ block: 'nearest' });
   }, [row, query, bookmarked, sourceFilter]);
   const skeleton = atlas.version === boneSource.dataset;
   const here: Sex = atlas.sex ?? (skeleton ? 'female' : 'male');
   const other: Sex = here === 'male' ? 'female' : 'male';
-  const missed = !matches.length && !bookmarked && sourceFilter === 'all' && query.trim().length > 2 ? query.trim() : null;
+  const missed = !matches.length && !bookmarked && sourceFilter === 'all' && term.trim().length > 2 ? term.trim() : null;
   const ear = useMemo(() => missed && !includeEar ? earMatches(missed)[0] : undefined, [missed, includeEar]);
-  const elsewhere = useElsewhere(ear ? null : missed, skeleton || filtered ? here + ',' + other : other);
+  const elsewhere = useElsewhere(ear ? null : missed, skeleton || filtered ? here + ',' + other : other, terms);
   const near = useMemo(
     () => missed && elsewhere?.status === 'absent' ? nearMatches(atlas, missed) : [],
     [atlas, missed, elsewhere?.status],
@@ -617,12 +626,12 @@ export function SearchDialog({
   // Codes help only a reader who typed one, or two results with the same name.
   const byCode = /^(?:fma|fj|hra|bh|vhf|bp43|za|fit)[\s:_]*\w*\d|:/i.test(query.trim());
   const kind = (c: Concept) => {
-    if (c.id.startsWith('ZA:ear-')) return 'Ear study';
-    if (isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id)) return 'Reconstructed · Approximate';
-    if (isComparison(c.id)) return 'Source comparison';
-    if (isGuide(c.id)) return 'Illustrative 3D guide';
+    if (c.id.startsWith('ZA:ear-')) return t('Ear study');
+    if (isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id)) return t('Reconstructed · Approximate');
+    if (isComparison(c.id)) return t('Source comparison');
+    if (isGuide(c.id)) return t('Illustrative 3D guide');
     const system = mainSystem(c);
-    return system ? systemName(system) : '';
+    return system ? ui(systemName(system)) : '';
   };
   // One everyday name is enough. The sides and parts below it would only repeat it.
   const named = useMemo(() => {
@@ -635,10 +644,17 @@ export function SearchDialog({
     }));
   }, [matches]);
   const detail = (c: Concept) => [
-    named.has(c) && familiar(c.name, c.id).label,
-    c.id.startsWith('MUSCLE:') && 'Both heads',
-    (byCode || repeated.has(label(c))) && (c.id.startsWith('GROUP:') ? c.elements.length + ' parts' : c.id),
+    locale === 'en' && named.has(c) && familiar(c.name, c.id).label,
+    c.id.startsWith('MUSCLE:') && t('Both heads'),
+    (byCode || repeated.has(label(c))) && (c.id.startsWith('GROUP:') ? t('{n} parts', { n: c.elements.length }) : c.id),
   ].filter(Boolean).join(' · ');
+  const resultName = (c: Concept) => {
+    const english = displayName(c.name);
+    const translated = anatomy(english);
+    return translated && translated !== english
+      ? <>{translated} <small lang="en">{english}</small></>
+      : <span lang={translated ? undefined : 'en'}>{english}</span>;
+  };
   const found = elsewhere?.status === 'found' ? elsewhere : undefined;
   const filterable = matches.length > 0 || filtering || sourceFilter !== 'all';
   const openMiss = () => {
@@ -646,16 +662,16 @@ export function SearchDialog({
     else if (elsewhere?.status === 'found') onOpenElsewhere(elsewhere.sex, elsewhere.key);
   };
   return (
-    <Modal kind="search-modal" label={'Find anatomy'} onClose={onClose}>
+    <Modal kind="search-modal" label={t('Find anatomy')} onClose={onClose}>
       <div className="search-input">
         <Search />
         <input
           type="search"
           ref={input}
           data-autofocus
-          placeholder={bookmarked ? 'Search saved structures' : 'Try kneecap or ACL'}
+          placeholder={bookmarked ? t('Search saved structures') : t('Try kneecap or ACL')}
           value={query}
-          aria-label={'Search named anatomical structures'}
+          aria-label={t('Search named anatomical structures')}
           autoComplete="off"
           role="combobox"
           aria-expanded="true"
@@ -666,12 +682,13 @@ export function SearchDialog({
             setRow(0);
           }}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
               if (matches.length)
                 setRow((row + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
             }
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing && matches[row]) {
+            if (e.key === 'Enter' && matches[row]) {
               e.preventDefault();
               onSelect(matches[row]);
             } else if (e.key === 'Enter' && !e.nativeEvent.isComposing && !matches.length) {
@@ -685,27 +702,27 @@ export function SearchDialog({
             setQuery('');
             setRow(0);
             input.current?.focus();
-          }}>Clear</button>
+          }}>{t('Clear')}</button>
         )}
-        <Close onClick={onClose} label={'Close search'} />
+        <Close onClick={onClose} label={t('Close search')} />
       </div>
       {(filterable || pins.length > 0) && (
         <div className="search-subhead">
           {filterable && (!filtering && sourceFilter === 'all' ? (
-            <button type="button" className="search-source" onClick={() => setFiltering(true)}>Filter by source</button>
+            <button type="button" className="search-source" onClick={() => setFiltering(true)}>{t('Filter by source')}</button>
           ) : <Picker
-            label="Filter by source"
+            label={t('Filter by source')}
             value={sourceFilter}
             onChange={(value) => {
               setSourceFilter(value as SearchSource);
               setRow(0);
             }}
             options={[
-              { value: 'all', label: 'All sources' },
-              { value: 'native', label: 'Native and mirrored' },
-              { value: 'registered', label: 'Registered' },
-              { value: 'approximate', label: 'Approximate' },
-              ...(includeEar ? [{ value: 'diagrams', label: 'Diagrams' }] : []),
+              { value: 'all', label: t('All sources') },
+              { value: 'native', label: t('Native and mirrored') },
+              { value: 'registered', label: t('Registered') },
+              { value: 'approximate', label: t('Approximate') },
+              ...(includeEar ? [{ value: 'diagrams', label: t('Diagrams') }] : []),
             ]}
           />)}
           {pins.length > 0 && (
@@ -718,7 +735,7 @@ export function SearchDialog({
                 setBookmarked(!bookmarked);
               }}
             >
-              <Bookmark aria-hidden="true" /> Saved · {pins.length}
+              <Bookmark aria-hidden="true" /> {t('Saved')} · {pins.length}
             </button>
           )}
         </div>
@@ -727,12 +744,12 @@ export function SearchDialog({
         <div className="saved-spotter-bar">
           {onQuizPins && (
             <button type="button" className="primary" onClick={onQuizPins}>
-              Quiz saved ({pins.length})
+              {t('Quiz saved ({n})', { n: pins.length })}
             </button>
           )}
           {onCopySpotter && (
             <button type="button" className="outline" onClick={onCopySpotter}>
-              Copy spotter link
+              {t('Copy spotter link')}
             </button>
           )}
         </div>
@@ -740,59 +757,59 @@ export function SearchDialog({
       {!matches.length && missed && (
         <div className="search-miss">
           {ear ? <>
-            <p role="status">Not in this view. The ear study has it, on a separate male reference.</p>
+            <p role="status">{t('Not in this view. The ear study has it, on a separate male reference.')}</p>
             <div className="results">
               <button type="button" data-active onClick={openMiss}>
                 <SystemGlyph id="sensory" />
-                <span className="result-name">{displayName(ear.name)}</span>
-                <span className="result-kind">Open ear study</span>
+                <span className="result-name">{resultName(ear)}</span>
+                <span className="result-kind">{t('Open ear study')}</span>
               </button>
             </div>
           </> : found ? <>
             <p role="status">{found.sex !== here
-              ? 'Not on the ' + here + ' model. The ' + found.sex + ' model has it.'
-              : skeleton ? 'The CT skeleton has bones only. The full atlas has it.'
-                : 'Hidden in this view. Native only shows a single source.'}</p>
+              ? t('Not on the {here} model. The {other} model has it.', { here: t(here), other: t(found.sex) })
+              : skeleton ? t('The CT skeleton has bones only. The full atlas has it.')
+                : t('Hidden in this view. Native only shows a single source.')}</p>
             <div className="results">
               <button type="button" data-active onClick={openMiss}>
                 {found.system ? <SystemGlyph id={found.system} /> : <Search aria-hidden="true" />}
-                <span className="result-name">{displayName(found.concept.name)}</span>
+                <span className="result-name">{resultName(found.concept)}</span>
                 <span className="result-kind">
-                  {found.sex !== here ? 'Switch to ' + edition(found.sex).label : skeleton ? 'Switch to full atlas' : 'Show all'}
+                  {found.sex !== here ? t('Switch to {model}', { model: locale === 'es' ? t(found.sex) : ui(edition(found.sex).label) }) : skeleton ? t('Switch to full atlas') : t('Show all')}
                 </span>
               </button>
             </div>
           </> : elsewhere?.status === 'absent' ? <>
-            <p role="status">Not in this atlas yet. {near.length ? 'These are close:' : 'Check the spelling, or try another name.'}</p>
+            <p role="status">{t('Not in this atlas yet.')} {near.length ? t('These are close:') : t('Check the spelling, or try another name.')}</p>
             {near.length > 0 && <div className="results">
               {near.map(c => {
                 const system = mainSystem(c);
                 return (
                   <button type="button" key={c.id} onClick={() => onSelect(c)}>
                     {system && <SystemGlyph id={system} />}
-                    <span className="result-name">{displayName(c.name)}</span>
+                    <span className="result-name">{resultName(c)}</span>
                     <span className="result-kind">{kind(c)}</span>
                   </button>
                 );
               })}
             </div>}
           </> : <p role="status">{elsewhere?.status === 'unknown'
-            ? 'Not on the ' + here + ' model. The ' + other + ' model could not be checked.'
-            : 'Checking the ' + other + ' model.'}</p>}
+            ? t('Not on the {here} model. The {other} model could not be checked.', { here: t(here), other: t(other) })
+            : t('Checking the {other} model.', { other: t(other) })}</p>}
         </div>
       )}
       {!matches.length && !missed && (
         <div className="empty">
-          <p role="status">{bookmarked ? 'No saved structures match.'
-              : sourceFilter !== 'all' ? 'No matches in this source.'
-                : 'No structures match your search.'}</p>
+          <p role="status">{bookmarked ? t('No saved structures match.')
+              : sourceFilter !== 'all' ? t('No matches in this source.')
+                : t('No structures match your search.')}</p>
           {(bookmarked || sourceFilter !== 'all') && (
             <button className="search-all" onClick={() => {
               setBookmarked(false);
               setSourceFilter('all');
               setRow(0);
               input.current?.focus();
-            }}>Search all structures</button>
+            }}>{t('Search all structures')}</button>
           )}
         </div>
       )}
@@ -808,13 +825,13 @@ export function SearchDialog({
           >
             <SystemGlyph id={c.id.startsWith('ZA:ear-') ? 'sensory' : mainSystem(c) ?? 'connective'} />
             <span className="result-name">
-              {displayName(c.name)}
+              {resultName(c)}
               {detail(c) && ' '}
               {detail(c) && <small>{detail(c)}</small>}
             </span>
             <span className="result-kind">
               {recent.includes(c) && !bookmarked && !query.trim() && sourceFilter === 'all'
-                ? 'Recent' : kind(c)}
+                ? t('Recent') : kind(c)}
             </span>
           </button>
         ))}
@@ -825,8 +842,8 @@ export function SearchDialog({
         </span>
         {(matches.length > 0 || ear || found) && (
           <span className="search-keys">
-            {matches.length > 1 && <><kbd>↑</kbd><kbd>↓</kbd> Navigate</>}
-            <kbd>↵</kbd> Open
+            {matches.length > 1 && <><kbd>↑</kbd><kbd>↓</kbd> {t('Navigate')}</>}
+            <kbd>↵</kbd> {t('Open')}
           </span>
         )}
       </div>

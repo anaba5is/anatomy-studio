@@ -22,6 +22,7 @@ import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
 import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
+import { useLanguage } from './i18n/LanguageProvider';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
 import { clipHeld, liveClip, movedByHandle, moveClip, subscribeClip } from './section-bridge';
@@ -367,7 +368,13 @@ function inventoryOverlay(host: HTMLElement, navigation: Navigation) {
     if (before && tiles.has(before)) style(tiles.get(before)!, before);
     if (id && tiles.has(id)) style(tiles.get(id)!, id);
   }
-  function draw(layout: Inventory | undefined, selected: string[], frame: Insets) {
+  let previousNames: ReturnType<typeof useLanguage>['anatomy'] | undefined;
+  function draw(layout: Inventory | undefined, selected: string[], frame: Insets, anatomy: ReturnType<typeof useLanguage>['anatomy']) {
+    if (previousNames !== anatomy) {
+      previousNames = anatomy;
+      layer.replaceChildren();
+      tiles.clear();
+    }
     if (!layout?.order.length) {
       if (tiles.size) {
         layer.replaceChildren();
@@ -404,7 +411,8 @@ function inventoryOverlay(host: HTMLElement, navigation: Navigation) {
             const label = document.createElement('span');
             label.style.cssText =
               'position:absolute;inset-inline:5%;bottom:4%;font-weight:500;line-height:1.1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;';
-            label.textContent = displayName(part.name, 'en');
+            const name = displayName(part.name);
+            label.textContent = anatomy(name) ?? name;
             tile.appendChild(label);
             layer.appendChild(tile);
             tiles.set(id, tile);
@@ -604,15 +612,22 @@ function focusPass(selection: T.DataTexture, mask: boolean) {
 
 export default function AnatomyScene(props: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const language = useLanguage();
+  const labels = useRef(language);
   const latest = useRef(props);
   const redraw = useRef<(() => void) | null>(null);
   const orbitHandler = useRef<((view: ComparisonPose) => void) | null>(null);
   useLayoutEffect(() => {
     latest.current = props;
+    labels.current = language;
   });
   useLayoutEffect(() => {
+    const canvas = host.current?.querySelector('canvas');
+    if (canvas) canvas.ariaLabel = labels.current.t('Interactive human anatomy. Drag to orbit, Shift-drag to pan, pinch or scroll to zoom, and tap a structure to inspect it.');
+  }, [language.locale]);
+  useLayoutEffect(() => {
     redraw.current?.();
-  }, [props.state, props.framing, props.contextIds, props.previewIds, props.dark, props.labelIds]);
+  }, [language.locale, props.state, props.framing, props.contextIds, props.previewIds, props.dark, props.labelIds]);
   useLayoutEffect(() => {
     const ref = props.compareBridge;
     if (!ref) return;
@@ -656,7 +671,7 @@ export default function AnatomyScene(props: Props) {
     renderer.localClippingEnabled = true;
     canvas.setAttribute(
       'aria-label',
-      'Interactive human anatomy. Drag to orbit, Shift-drag to pan, pinch or scroll to zoom, and tap a structure to inspect it.',
+      labels.current.t('Interactive human anatomy. Drag to orbit, Shift-drag to pan, pinch or scroll to zoom, and tap a structure to inspect it.'),
     );
     canvas.style.touchAction = 'none';
     el.appendChild(canvas);
@@ -2038,8 +2053,8 @@ export default function AnatomyScene(props: Props) {
         onDirection(direction.x, direction.y, direction.z);
         lastDirection.copy(direction);
       }
-      const range = board.draw(inventory ? collection : undefined, s.selected, framing);
-      const rangeKey = range.join(',');
+      const range = board.draw(inventory ? collection : undefined, s.selected, framing, labels.current.anatomy);
+      const rangeKey = labels.current.locale + range.join(',');
       if (reportedRange !== rangeKey) {
         reportedRange = rangeKey;
         latest.current.onInventoryRange?.(range[0], range[1], range[2]);

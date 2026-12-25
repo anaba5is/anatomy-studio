@@ -46,6 +46,11 @@ const retry = { ...begin(lab, 'quiz', 0, [1, 3]), attempts: [right], index: 1 };
 saveQuiz(retry, false, now);
 assert.deepEqual(readQuiz(lab, now).session, retry);
 
+// Language switches should never translate the learner's own typed text.
+const typed = { ...begin(lab, 'quiz'), order: [0, 1, 2, 3, 4], attempts: [{ ...miss, label: 'Mi respuesta', typed: true }], index: 1 };
+saveQuiz(typed, true, now);
+assert.deepEqual(readQuiz(lab, now).session, typed);
+
 // Expiry and changed questions.
 saveQuiz(run, true, now);
 assert.ok(readQuiz(lab, now + 14 * DAY - 1));
@@ -64,6 +69,7 @@ for (const [name, change] of Object.entries({
   label: (v) => (v.attempts[0].label = {}),
   option: (v) => (v.attempts[0].option = 99),
   typed: (v) => delete v.typed,
+  typedAnswer: (v) => (v.attempts[0].typed = 'yes'),
   round: (v) => (v.recallRound = -1),
   date: (v) => (v.at = now + 9 * DAY),
 })) {

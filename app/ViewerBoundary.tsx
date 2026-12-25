@@ -1,3 +1,4 @@
+import { useLanguage } from "./i18n/LanguageProvider";
 import { Component, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 
@@ -10,21 +11,25 @@ export class ViewerBoundary extends Component<{ children: ReactNode }, { failed:
 
   render() {
     if (!this.state.failed) return this.props.children;
-    return (
-      <main className="viewer-recovery">
-        <section role="alert">
-          <span className="overline">Anatomy Studio</span>
-          <h1>The viewer stopped responding.</h1>
-          <p>
-            Reload this view or open the male atlas with the default layers. Neither option clears
-            saved study progress.
-          </p>
-          <button className="primary" onClick={() => location.reload()}>
-            <RotateCcw /> Reload this view
-          </button>
-          <a href="?body=male">Open the male atlas</a>
-        </section>
-      </main>
-    );
+    return <Recovery />;
   }
+}
+
+function Recovery() {
+  const { t, locale } = useLanguage();
+  return (
+    <main className="viewer-recovery">
+      <section role="alert">
+        <span className="overline">Anatomy Studio</span>
+        <h1>{t('The viewer stopped responding.')}</h1>
+        <p>
+          {t('Reload this view or open the male atlas with the default layers. Neither option clears saved study progress.')}
+        </p>
+        <button className="primary" onClick={() => location.reload()}>
+          <RotateCcw /> {t('Reload this view')}
+        </button>
+        <a href={locale === "es" ? "?body=male&lang=es" : "?body=male"}>{t('Open the male atlas')}</a>
+      </section>
+    </main>
+  );
 }

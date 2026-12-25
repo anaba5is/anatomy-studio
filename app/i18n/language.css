@@ -1,0 +1,50 @@
+.language-menu .tool-trigger { padding-inline: 8px; }
+.language-menu .tool-trigger svg { width: 18px; height: 18px; }
+.language-menu .tool-panel {
+  top: calc(100% + 8px);
+  width: min(242px, calc(100vw - 76px));
+}
+.language-menu .tool-panel button svg { margin-inline-start: auto; }
+.language-menu p {
+  margin: 9px 10px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+#root:has(dialog[open]) > .language-error { display: none; }
+dialog .float.language-error {
+  position: absolute;
+  inset: 8px 8px auto 8px;
+  max-width: none;
+}
+.float.language-error {
+  position: fixed;
+  z-index: 300;
+  inset: max(74px, env(safe-area-inset-top)) 14px auto auto;
+  max-width: min(380px, calc(100vw - 28px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+@media (max-width: 1050px), (max-height: 550px) {
+  .language-menu .tool-trigger span { display: none; }
+}
+@media (max-width: 485px) {
+  .studio .mode-tabs svg { display: none; }
+  .studio .mode-tabs button { padding-inline: 6px; }
+}
+@media (max-width: 359px) {
+  .studio .app-header .brand { display: none; }
+}
+@media (max-width: 390px) {
+  .studio .mode-tabs button { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .studio:has(.section-beside) .region-label {
+    left: 78px;
+    max-width: calc(100vw - 148px);
+  }
+}

@@ -1,3 +1,6 @@
+import type { Atlas } from './anatomy.ts';
+import { boneSource } from './osteology.ts';
+
 // These notes describe the BoneHub Visible Human Female specimen. The atlas
 // and OpenStax have different conventions for counting a few structures.
 type BoneNote = { text: string; url: string };
@@ -272,4 +275,18 @@ export function boneNote(name: string): BoneNote | undefined {
       .toLowerCase()
       .replace(/^(left|right) /, ''),
   );
+}
+
+// The CT skeleton and the composite female model label L6. Never pair the
+// specimen's numbering with a general card that assumes an L5–S1 junction.
+export function modelBoneNote(atlas: Atlas, name: string) {
+  const ct = atlas.version === boneSource.dataset;
+  const note = ct ? boneNote(name) : undefined;
+  const lumbar = /^(?:lumbar vertebra [1-6]|lumbar spine|sacrum(?: and coccyx)?|vertebral column)$/i.test(name);
+  const variant = lumbar && atlas.parts.some(p => p.name.toLowerCase() === 'lumbar vertebra 6');
+  return {
+    text: note?.text ?? (variant ? 'This reference labels six lumbar vertebrae. L6 lies between L5 and the sacrum.' : undefined),
+    url: note?.url,
+    variant,
+  };
 }

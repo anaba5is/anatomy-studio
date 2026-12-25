@@ -1,3 +1,5 @@
+import { useCourseText } from './i18n/useCourseText';
+import { useLanguage } from './i18n/LanguageProvider';
 import { Picker } from './Picker';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, RotateCcw, User } from 'lucide-react';
@@ -37,6 +39,8 @@ export function LandmarkPractice({
   missedCount = 0,
   retryMissed,
 }: Props) {
+  const { t, locale, anatomy } = useLanguage();
+  const { course } = useCourseText();
   const { item, picked, result } = state;
   const index = items.findIndex(
     (entry) => entry.labId === item.labId && entry.step === item.step && entry.prompt === item.prompt,
@@ -83,49 +87,49 @@ export function LandmarkPractice({
   }
   const pickedPart = picked && parts.get(picked);
   return (
-    <aside className="study reader panel drill" aria-label="Landmark practice">
+    <aside className="study reader panel drill" aria-label={t('Landmark practice')}>
       <header className="panel-head">
         <button className="back-link" onClick={() => change(null)}>
-          <ChevronLeft /> Back to step
+          <ChevronLeft /> {t('Back to step')}
         </button>
         {toggleContext && (
           <button
             className="drill-context"
             disabled={!ready}
             onClick={toggleContext}
-            aria-label="Body outline"
+            aria-label={t('Body outline')}
             aria-pressed={bodyContext}
-            title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
+            title={bodyContext ? t('Hide orientation outlines') : t('Show orientation outlines')}
           >
             <User size={16} />
-            <span>Outline</span>
+            <span>{t('Outline')}</span>
           </button>
         )}
         <button className="back-link" disabled={!ready} onClick={reset}>
-          <RotateCcw /> Reset view
+          <RotateCcw /> {t('Reset view')}
         </button>
       </header>
       <div className="reader-scroll" ref={reader}>
         <span className="category">
-          {state.retryItems ? 'Retry' : 'Practice'}{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Not scored
+          {state.retryItems ? t('Retry') : t('Practice')}{items.length > 1 && index >= 0 && ' ' + t('{n} of {total}', { n: number, total: items.length })} · {t('Not scored')}
         </span>
         {sequenceSpansSteps && (
           <span className="drill-reference">
             {labTitle && (
               <>
-                <span className="drill-reference-name" title={labTitle}>
-                  {labTitle}
+                <span className="drill-reference-name" title={course(labTitle)}>
+                  {course(labTitle)}
                 </span>
                 <span aria-hidden="true">·</span>
               </>
             )}
-            <span>Step {item.step}</span>
+            <span>{t('Step')} {item.step}</span>
           </span>
         )}
         <h2 ref={heading} tabIndex={-1}>
-          {item.prompt}
+          {course(item.prompt)}
         </h2>
-        {!result && <p className="drill-how">Select it on the 3D model, or choose its name below.</p>}
+        {!result && <p className="drill-how">{t('Select it on the 3D model, or choose its name below.')}</p>}
         {!result && (
           <form
             className="drill-picker"
@@ -136,19 +140,20 @@ export function LandmarkPractice({
             }}
           >
             <Picker
-              label="Structure in this view"
+              label={t('Structure in this view')}
               describedBy="drill-feedback"
               value={choice}
               disabled={!ready}
               onEscape={() => change(null)}
               onChange={setChoice}
               options={[
-                { value: '', label: 'Choose a structure' },
-                ...[...labels.keys()].sort().map(label => ({ value: label, label })),
+                { value: '', label: t('Choose a structure') },
+                ...[...labels.keys()].map(value => ({ value, label: anatomy(value) ?? value }))
+                  .sort((a, b) => a.label.localeCompare(b.label, locale)),
               ]}
             />
             <button className="outline" disabled={!ready || !choice}>
-              Check
+              {t('Check')}
             </button>
           </form>
         )}
@@ -156,13 +161,13 @@ export function LandmarkPractice({
           {result ? (
             <>
               <strong>
-                {result === 'found' ? 'Correct' : 'Answer'} · {item.answer}
+                {result === 'found' ? t('Correct') : t('Answer')} · {course(item.answer)}
               </strong>
-              <p>{item.explanation}</p>
+              <p>{course(item.explanation)}</p>
             </>
           ) : pickedPart ? (
             <p>
-              You selected <strong>{displayName(pickedPart.name, 'en')}</strong>. Try again.
+              {t('You selected')} <strong>{anatomy(displayName(pickedPart.name)) ?? displayName(pickedPart.name)}</strong>. {t('Try again.')}
             </p>
           ) : null}
         </div>
@@ -176,9 +181,9 @@ export function LandmarkPractice({
                   advanceFrom.current = event.currentTarget;
                   retryMissed();
                 }}>
-                  Retry missed ({missedCount}) <ArrowRight />
+                  {t('Retry missed ({n})', { n: missedCount })} <ArrowRight />
                 </button>
-                <button className="quiet" onClick={() => change(null)}>Return to step</button>
+                <button className="quiet" onClick={() => change(null)}>{t('Return to step')}</button>
               </>
             ) : (
               <>
@@ -186,21 +191,21 @@ export function LandmarkPractice({
                   if (next) advanceFrom.current = event.currentTarget;
                   change(next ? { item: next } : null);
                 }}>
-                  {next ? 'Next landmark' : 'Return to step'} <ArrowRight />
+                  {next ? t('Next landmark') : t('Return to step')} <ArrowRight />
                 </button>
                 <button className="quiet" onClick={(event) => {
                   advanceFrom.current = event.currentTarget;
                   setChoice('');
                   change({ item });
                 }}>
-                  Try again
+                  {t('Try again')}
                 </button>
               </>
             )}
           </>
         ) : (
           <button className="outline" disabled={!ready} onClick={() => change({ ...state, result: 'shown' })}>
-            Show answer
+            {t('Show answer')}
           </button>
         )}
       </footer>

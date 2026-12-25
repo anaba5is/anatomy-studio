@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import { useMemo, useState } from "react";
 import { Close, Modal } from "./controls";
 import { assembleEar } from "./male-ear";
@@ -22,6 +23,7 @@ const stepFor = (id: string) =>
   );
 
 export default function EarStudy({ start, onClose }: { start: string; onClose: () => void }) {
+  const { t, label: ui } = useLanguage();
   const [side, setSide] = useState(start.endsWith("-r") ? "r" : "l");
   const [step, setStep] = useState(stepFor(start));
   const [isolate, setIsolate] = useState(false);
@@ -45,23 +47,23 @@ export default function EarStudy({ start, onClose }: { start: string; onClose: (
   }, [side, key, isolate, reset]);
 
   return (
-    <Modal kind="ear-study" label="Middle and inner ear" onClose={onClose}>
+    <Modal kind="ear-study" label={t('Middle and inner ear')} onClose={onClose}>
       <header>
-        <h2>Middle and inner ear</h2>
-        <Close label="Close ear study" onClick={onClose} />
+        <h2>{t('Middle and inner ear')}</h2>
+        <Close label={t('Close ear study')} onClick={onClose} />
       </header>
       <div className="ear-toolbar">
-        <div role="group" aria-label="Ear side">
+        <div role="group" aria-label={t('Ear side')}>
           {["l", "r"].map((s) => (
             <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>
-              {s === "l" ? "Left" : "Right"}
+              {s === "l" ? t('Left') : t('Right')}
             </button>
           ))}
         </div>
         <button aria-pressed={isolate} onClick={() => setIsolate(!isolate)}>
-          {isolate ? "Show all" : "Isolate"}
+          {isolate ? t('Show all') : t('Isolate')}
         </button>
-        <button onClick={() => setReset((r) => r + 1)}>Refocus</button>
+        <button onClick={() => setReset((r) => r + 1)}>{t('Refocus')}</button>
       </div>
       <div className="ear-model">
         <AnatomyScene
@@ -71,22 +73,22 @@ export default function EarStudy({ start, onClose }: { start: string; onClose: (
           onProgress={setLoaded}
           onError={setError}
         />
-        {(error || loaded < 100) && <span role="status">{error || "Loading ear…"}</span>}
+        {(error || loaded < 100) && <span role="status">{ui(error) || t('Loading ear…')}</span>}
       </div>
       <section className="ear-guide">
-        <div role="group" aria-label="Ear structures">
+        <div role="group" aria-label={t('Ear structures')}>
           {earViews.map(([id, title], i) => (
             <button key={id} aria-pressed={step === i} onClick={() => setStep(i)}>
-              {title}
+              {ui(title)}
             </button>
           ))}
         </div>
         <div aria-live="polite">
-          <h3>{label}</h3>
-          <p>{description}</p>
+          <h3>{ui(label)}</h3>
+          <p>{ui(description)}</p>
         </div>
         <small>
-          Isolated Z-Anatomy meshes · CC BY-SA 4.0. The reference skull omits the ear cavities.{" "}
+          {t('Isolated Z-Anatomy meshes · CC BY-SA 4.0. The reference skull omits the ear cavities.')}{" "}
           <a
             href={
               "https://teachmeanatomy.info/head/organs/ear/" +

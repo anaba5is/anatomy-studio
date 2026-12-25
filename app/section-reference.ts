@@ -308,13 +308,15 @@ export function spineDepth(parts: readonly Part[]) {
   const t8 = parts.find((p) => vertebraLevel(p.name) === 'T8');
   return t8 ? { back: t8.bounds[0][2], front: t8.bounds[1][2] } : null;
 }
-export function planeName(axis: ClipAxis, coordinate: number, spine: ReturnType<typeof spineDepth>) {
-  const cm = (value: number) => `${Math.max(1, Math.round(Math.abs(value) * 100))} cm`;
+export function planeName(axis: ClipAxis, coordinate: number, spine: ReturnType<typeof spineDepth>,
+  format = (text: string, { n }: { n: number }) => text.replace('{n}', String(n)),
+) {
+  const cm = (value: number) => Math.max(1, Math.round(Math.abs(value) * 100));
   if (axis === 'x')
-    return Math.abs(coordinate) < 0.005 ? 'midline' : `${cm(coordinate)} to the ${coordinate > 0 ? 'left' : 'right'} of the midline`;
+    return Math.abs(coordinate) < 0.005 ? 'midline' : format(coordinate > 0 ? '{n} cm to the left of the midline' : '{n} cm to the right of the midline', { n: cm(coordinate) });
   if (!spine) return '';
-  if (coordinate > spine.front) return `${cm(coordinate - spine.front)} in front of the spine`;
-  if (coordinate < spine.back) return `${cm(coordinate - spine.back)} behind the spine`;
+  if (coordinate > spine.front) return format('{n} cm in front of the spine', { n: cm(coordinate - spine.front) });
+  if (coordinate < spine.back) return format('{n} cm behind the spine', { n: cm(coordinate - spine.back) });
   return 'through the spine';
 }
 

@@ -1,3 +1,5 @@
+import { useCourseText } from './i18n/useCourseText';
+import { useLanguage } from './i18n/LanguageProvider';
 import { ChevronRight } from "lucide-react";
 import { PRACTICALS, type Practical } from "./practicals";
 import { relatedStudy } from "./related-study";
@@ -14,29 +16,31 @@ export default function RelatedStudy({
   quiz: (lesson: Practical) => void;
   open: (lesson: Practical, step: number) => void;
 }) {
+  const { t } = useLanguage();
+  const { course } = useCourseText();
   const links = relatedStudy(PRACTICALS, sex, ids);
   if (!links.length) return null;
   const target = links.find(({ lesson }) =>
     lesson.questions.some(q => q.correctIds?.some(id => ids.includes(id)))
   )?.lesson;
   return (
-    <section className="related-study" aria-label="Related labs">
-      <h3>Study in a lab</h3>
+    <section className="related-study" aria-label={t('Related labs')}>
+      <h3>{t('Study in a lab')}</h3>
       {links.map(({ lesson, index }) => (
         <button key={lesson.id} type="button" onClick={() => open(lesson, index)}>
           <img src={"./plates/" + lesson.id + ".png"} alt="" loading="lazy" />
           <span>
             <small>
-              {lesson.title} · Step {index + 1}
+              {course(lesson.title)} · {t('Step')} {index + 1}
             </small>
-            {lesson.steps[index].title}
+            {course(lesson.steps[index].title)}
           </span>
           <ChevronRight aria-hidden="true" />
         </button>
       ))}
       {target && (
         <button type="button" className="lab-quiz" onClick={() => quiz(target)}>
-          Scored quiz · {target.title}
+          {t('Scored quiz')} · {course(target.title)}
         </button>
       )}
     </section>

@@ -54,10 +54,10 @@ assert.ok(words <= 32, `Keep the hints short: ${words} words`);
 const source = (file) => readFileSync(new URL('../app/' + file, import.meta.url), 'utf8');
 const page = source('page.tsx'), explore = source('Explore.tsx');
 assert.equal(systemName('cardiac'), 'Heart');
-assert.match(explore, />\s*Systems\s*</);
-assert.match(explore, />Show all</);
-assert.match(page, /<strong>Show all<\/strong>/);
-assert.match(page, /'Parts' : 'Layers'/);
+assert.ok(explore.includes("{t('Systems')}"));
+assert.ok(explore.includes("{t('Show all')}"));
+assert.ok(page.includes("<strong>{t('Show all')}</strong>"));
+assert.ok(page.includes("t('Parts') : t('Layers')"));
 for (const file of ['atlas.json', 'atlas-female.json'])
   assert.ok(JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url))).parts.some((p) => p.system === 'cardiac'));
 

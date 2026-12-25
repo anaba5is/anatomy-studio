@@ -1,3 +1,4 @@
+import { LanguageWarning, useLanguage } from './i18n/LanguageProvider';
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import {
   Activity,
@@ -94,12 +95,14 @@ export function Modal({
       }}
     >
       <div className="dialog-inner">{children}</div>
+      <LanguageWarning />
     </dialog>
   );
 }
-export function Close({ onClick, label = 'Close' }: { onClick: () => void; label?: string }) {
+export function Close({ onClick, label }: { onClick: () => void; label?: string }) {
+  const { t } = useLanguage();
   return (
-    <IconButton title={label} onClick={onClick} className="close">
+    <IconButton title={label ?? t('Close')} onClick={onClick} className="close">
       <X />
     </IconButton>
   );
@@ -173,8 +176,9 @@ export function ViewCube({
   onView: (v: View, angle?: number) => void;
   disabled: boolean;
 }) {
+  const { t } = useLanguage();
   return (
-    <div className="cube-space" dir="ltr" aria-label={'Anatomical orientation'}>
+    <div className="cube-space" dir="ltr" aria-label={t('Anatomical orientation')}>
       <div className="view-cube" ref={inner}>
         {(
           [
@@ -187,8 +191,8 @@ export function ViewCube({
           <button
             key={letter}
             style={{ transform: `rotateY(${a}deg) translateZ(var(--half))` }}
-            aria-label={name}
-            title={name}
+            aria-label={t(name)}
+            title={t(name)}
             onClick={() => onView(v, a)}
             disabled={disabled}
           >
@@ -197,8 +201,8 @@ export function ViewCube({
         ))}
         <button
           style={{ transform: 'rotateX(90deg) translateZ(var(--half))' }}
-          title={'Superior'}
-          aria-label={'Superior'}
+          title={t('Superior')}
+          aria-label={t('Superior')}
           disabled={disabled}
           onClick={() => onView('superior')}
         >
@@ -206,8 +210,8 @@ export function ViewCube({
         </button>
         <button
           style={{ transform: 'rotateX(-90deg) translateZ(var(--half))' }}
-          title={'Inferior'}
-          aria-label={'Inferior'}
+          title={t('Inferior')}
+          aria-label={t('Inferior')}
           disabled={disabled}
           onClick={() => onView('inferior')}
         >

@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/LanguageProvider';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Atlas, SceneState } from './anatomy';
 import { prepareAtlas } from './discovery';
@@ -10,15 +11,16 @@ export function ModelProgress({ progress, streaming, comparison }: {
   streaming?: boolean;
   comparison?: boolean;
 }) {
+  const { t } = useLanguage();
   const percent = useSyncExternalStore(progress.subscribe, progress.value);
   if (streaming && percent > 0)
-    return <progress className="stream-progress" aria-label="Loading anatomy" max="100" value={percent} />;
+    return <progress className="stream-progress" aria-label={t('Loading anatomy')} max="100" value={percent} />;
   const meter = <>
     <b>{percent}%</b>
-    <progress aria-label="Loading anatomy" max="100" value={percent} />
+    <progress aria-label={t('Loading anatomy')} max="100" value={percent} />
   </>;
   if (comparison) return meter;
-  return <div className="loading" role="status"><span>Preparing the anatomy</span>{meter}</div>;
+  return <div className="loading" role="status"><span>{t('Preparing the anatomy')}</span>{meter}</div>;
 }
 
 export function useModel(cache: Map<string, Atlas>, key: string, url: string | null, reload: number, block?: string) {
