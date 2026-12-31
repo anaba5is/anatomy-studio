@@ -96,6 +96,13 @@ assert.equal(distinctMaleSurfaces(female), female);
 assert.equal(parseComparePreset("lungs"), "thorax");
 assert.equal(parseComparePreset("bones"), "skeleton");
 assert.equal(parseComparePreset(null), null);
+// Side-by-side links accept more region names than the three checked above.
+assert.equal(parseComparePreset("skeleton"), "skeleton");
+assert.equal(parseComparePreset("thorax"), "thorax");
+assert.equal(parseComparePreset("abdomen"), "abdomen");
+assert.equal(parseComparePreset("viscera"), "pelvic-organs");
+assert.equal(parseComparePreset("pelvic-organs"), "pelvic-organs");
+assert.equal(parseComparePreset("pelvis-organs"), "pelvic-organs");
 for (const plane of ["axial", "coronal", "sagittal"]) assert.equal(sectionName(parseSection(plane)), plane);
 assert.equal(parseSection("Axial "), "y");
 for (const bad of [null, "", "y", "constructor"]) assert.equal(parseSection(bad), null);
