@@ -4,7 +4,7 @@ import type { Atlas, Concept } from './anatomy';
 // The first familiar term is the one shown alongside the anatomical name.
 const terms: Record<string, string[]> = {
   clavicle: ['Collarbone', 'collar bone', 'collarbones', 'collar bones'],
-  scapula: ['Shoulder blade', 'shoulder blades', 'shoulderblade', 'shoulderblades'],
+  scapula: ['Shoulder blade', 'shoulder blades', 'shoulderblade', 'shoulderblades', 'wing bone'],
   sternum: ['Breastbone', 'breast bone'],
   patella: ['Kneecap', 'knee cap', 'kneecaps', 'knee caps'],
   femur: ['Thigh bone', 'thighbone', 'thigh bones', 'thighbones'],

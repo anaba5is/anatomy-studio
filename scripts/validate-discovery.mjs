@@ -102,6 +102,7 @@ const everydayQueries = [
   ['birth canal', null, 'Vagina'], ['eye tooth', 'Canine tooth', null], ['eye teeth', 'Canine tooth', null],
   ['white of the eye', 'Sclera', 'Left sclera'], ['whites of the eyes', 'Sclera', 'Left sclera'], ['left white of eye', 'Left sclera'],
   ['butterfly gland', 'Thyroid gland'],
+  ['wing bone', 'Scapula', 'Left scapula'], ['left wing bone', 'Left scapula'], ['right wing bone', 'Right scapula'],
   ['kidney left', 'Left kidney'], ['R kidney', 'Right kidney'], ['L femur', 'Left femur'], ['the heart', 'Heart'],
   ['CN II', 'Optic nerve', 'Left optic nerve'], ['CN I', null], ['CN V', 'Trigeminal nerve (V)', null],
   ['CN7', 'Facial nerve (VII)', null], ['7th cranial nerve', 'Facial nerve (VII)', null], ['CN X', 'Vagus nerve', null],
