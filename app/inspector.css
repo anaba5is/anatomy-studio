@@ -107,8 +107,10 @@
 .details .detail-actions .actions-row svg { width: 15px; height: 15px; }
 
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px), (max-height: 565px) and (orientation: landscape) {
-  /* One row of plain words, so the sheet keeps its room for reading. */
-  .details .detail-actions button { white-space: nowrap; }
+  /* Keep the action row usable when a translated label needs another line. */
+  .details .detail-actions button,
+  .details .detail-actions .actions-row button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .details .detail-actions .actions-row { min-width: 0; }
   .details .detail-actions :is(.primary, .outline) svg { display: none; }
   .details .panel-head { padding-inline: 16px 8px; }
   .details .reader-scroll { padding: 4px 16px 12px; }
