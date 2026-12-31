@@ -392,6 +392,9 @@ export function Details({
   const common = familiar(concept.name, concept.id).label;
   const { cardParent, descParent, parentGroup, region } = inspectorLookup;
   const card = note.variant ? undefined : inspectorLookup.card;
+  // This comparison needs both muscles in the active catalog.
+  const explore = card?.explore && (card !== medicalCard('splenius capitis') ||
+    atlas.parts.some(p => /\bsemispinalis capitis$/i.test(p.name))) ? card.explore : undefined;
   const returnGroup = onReturnGroup && memberParent.current?.atlas === atlas && concept.elements.length === 1 &&
     concept.elements[0] === memberParent.current.memberId ? memberParent.current.group : null;
   const ownDescribed =
@@ -741,8 +744,8 @@ export function Details({
             <Pathways key={concept.id} atlas={atlas} concept={concept} onShow={onShowPath} onRestore={onRestorePath} />
           </Suspense>
         )}
-        {!illustrated.length && card?.explore && (
-          <Section id="explore" title={t('Try in 3D')}><p>{refText(card.explore)}</p></Section>
+        {!illustrated.length && explore && (
+          <Section id="explore" title={t('Try in 3D')}><p>{refText(explore)}</p></Section>
         )}
         {!illustrated.length && card?.clinical && (
           <Section id="clinical" title={t('Clinical notes')}><p>{refText(card.clinical)}</p></Section>

@@ -3,6 +3,14 @@
 // Priority: critical = needed for the flagship thorax lab or common exam topics;
 // high = core M1 anatomy; medium = useful detail.
 // The thorax is the flagship region and is listed in full. Other regions list known gaps.
+// Distinct names, counted once regardless of side or number of surfaces.
+// FIPAT, Terminologia Anatomica 2, part 5, entries 6191, 6203, 6214 and 6332.
+// https://fipat.library.dal.ca/wp-content/uploads/2021/08/FIPAT-TA2-Part-5.pdf
+const cranial = [
+  'olfactory', 'optic', 'oculomotor', 'trochlear', 'trigeminal', 'abducens', 'facial',
+  'vestibulocochlear', 'glossopharyngeal', 'vagus', 'accessory', 'hypoglossal',
+].map(name => name + ' nerve');
+
 export const COVERAGE = [
   // Thoracic wall
   { region: 'Thorax: wall', structure: 'Sternum', match: 'sternum|manubrium', priority: 'critical' },
@@ -26,7 +34,7 @@ export const COVERAGE = [
   { region: 'Thorax: pleura and lungs', structure: 'Lung lobes', match: 'lobe of (left |right )?lung|^lung (upper|middle|lower) lobe', priority: 'critical' },
   { region: 'Thorax: pleura and lungs', structure: 'Bronchopulmonary segments', match: 'bronchopulmonary segment', priority: 'high' },
   { region: 'Thorax: pleura and lungs', structure: 'Trachea', match: '^trachea$', priority: 'critical' },
-  { region: 'Thorax: pleura and lungs', structure: 'Main bronchi', match: 'main bronch', priority: 'critical' },
+  { region: 'Thorax: pleura and lungs', structure: 'Main bronchi', match: '^(left |right )?main bronch(us|i)\\b', priority: 'critical' },
   { region: 'Thorax: pleura and lungs', structure: 'Segmental bronchi', match: 'segmental bronch|bronchial tree|^(left|right) (apical|anterior|posterior|superior|medial|lateral|lingula (superior|inferior))( basal)? bronch(us|i)$', priority: 'high' },
   { region: 'Thorax: pleura and lungs', structure: 'Pulmonary arteries', match: 'pulmonary arter', priority: 'critical' },
   { region: 'Thorax: pleura and lungs', structure: 'Pulmonary veins', match: 'pulmonary vein', priority: 'critical' },
@@ -38,15 +46,15 @@ export const COVERAGE = [
   { region: 'Thorax: heart and pericardium', structure: 'Cardiac valves', match: 'valve|cusp', exclude: 'ileocecal|anal|venous', priority: 'critical' },
   { region: 'Thorax: heart and pericardium', structure: 'Papillary muscles', match: 'papillary muscle', priority: 'high' },
   { region: 'Thorax: heart and pericardium', structure: 'Interventricular septum', match: 'interventricular septum', priority: 'high' },
-  { region: 'Thorax: heart and pericardium', structure: 'Right coronary artery', match: 'right coronary artery', priority: 'critical' },
-  { region: 'Thorax: heart and pericardium', structure: 'Left anterior descending artery', match: 'anterior interventricular (branch|artery)|anterior descending', priority: 'critical' },
-  { region: 'Thorax: heart and pericardium', structure: 'Circumflex artery', match: 'circumflex branch of left coronary|circumflex artery', exclude: 'femoral|humeral|iliac|scapular', priority: 'critical' },
+  { region: 'Thorax: heart and pericardium', structure: 'Right coronary artery', match: '^(trunk of )?right coronary artery$', priority: 'critical' },
+  { region: 'Thorax: heart and pericardium', structure: 'Left anterior descending artery', match: '^(trunk of )?((anterior interventricular|anterior descending) (branch|artery)( of left coronary artery)?|left anterior descending artery)$', priority: 'critical' },
+  { region: 'Thorax: heart and pericardium', structure: 'Circumflex artery', match: '^((left )?circumflex artery|circumflex branch of left coronary artery)$', priority: 'critical' },
   { region: 'Thorax: heart and pericardium', structure: 'Coronary sinus', match: 'coronary sinus', priority: 'high' },
   { region: 'Thorax: heart and pericardium', structure: 'Conduction system (SA/AV node)', match: 'sinoatrial|atrioventricular node|bundle of his|atrioventricular bundle', priority: 'medium' },
   // Great vessels and mediastinum
   { region: 'Thorax: mediastinum', structure: 'Ascending aorta', match: 'ascending aorta', priority: 'critical' },
-  { region: 'Thorax: mediastinum', structure: 'Arch of aorta', match: 'arch of aorta|aortic arch', priority: 'critical' },
-  { region: 'Thorax: mediastinum', structure: 'Descending thoracic aorta', match: 'descending (thoracic )?aorta|thoracic aorta', priority: 'critical' },
+  { region: 'Thorax: mediastinum', structure: 'Arch of aorta', match: '^(arch of aorta|aortic arch)$', priority: 'critical' },
+  { region: 'Thorax: mediastinum', structure: 'Descending thoracic aorta', match: '^(descending (thoracic )?aorta|thoracic aorta)\\b', names: ['thoracic aorta'], priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Pulmonary trunk', match: 'pulmonary trunk', priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Superior vena cava', match: 'superior vena cava', priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Inferior vena cava', match: 'inferior vena cava', priority: 'critical' },
@@ -66,18 +74,18 @@ export const COVERAGE = [
   { region: 'Thorax: nerves', structure: 'Sympathetic trunk', match: 'sympathetic trunk|sympathetic chain|paravertebral ganglion', priority: 'critical' },
   { region: 'Thorax: nerves', structure: 'Splanchnic nerves', match: 'splanchnic', priority: 'high' },
   { region: 'Thorax: nerves', structure: 'Cardiac plexus', match: 'cardiac plexus', priority: 'medium' },
-  { region: 'Thorax: nerves', structure: 'Spinal cord (thoracic)', match: 'spinal cord', priority: 'high' },
+  { region: 'Thorax: nerves', structure: 'Spinal cord (thoracic)', match: 'thoracic spinal cord|^(white matter|anterior horn|posterior horn) of spinal cord$', names: ['thoracic spinal cord'], priority: 'high' },
   // Known gaps in other regions
   { region: 'Other regions', structure: 'Brachial plexus', match: 'brachial plexus|trunk of brachial|cord of brachial', priority: 'critical' },
-  { region: 'Other regions', structure: 'Median / ulnar / radial nerves', match: '^(left |right )?(median|ulnar|radial) nerve', priority: 'critical' },
+  { region: 'Other regions', structure: 'Median / ulnar / radial nerves', match: '^(left |right )?(median|ulnar|radial) nerve', names: ['median nerve', 'ulnar nerve', 'radial nerve'], priority: 'critical' },
   { region: 'Other regions', structure: 'Lumbosacral plexus', match: 'lumbar plexus|sacral plexus|lumbosacral', priority: 'critical' },
-  { region: 'Other regions', structure: 'Sciatic / femoral nerves', match: '^(left |right )?(sciatic|femoral) nerve', priority: 'critical' },
-  { region: 'Other regions', structure: 'Cranial nerves (any)', match: 'optic nerve|oculomotor|trochlear nerve|trigeminal|abducens|facial nerve|vestibulocochlear|glossopharyngeal|hypoglossal|accessory nerve', priority: 'high' },
+  { region: 'Other regions', structure: 'Sciatic / femoral nerves', match: '^(left |right )?(sciatic|femoral) nerve', names: ['sciatic nerve', 'femoral nerve'], priority: 'critical' },
+  { region: 'Other regions', structure: 'Cranial nerves (any)', match: '^(trunk of )?(left |right )?(' + cranial.join('|') + ')\\b', names: cranial, priority: 'high' },
   { region: 'Other regions', structure: 'Rectus abdominis', match: 'rectus abdominis', priority: 'critical' },
   { region: 'Other regions', structure: 'Internal oblique', match: 'internal oblique|internal abdominal oblique', priority: 'critical' },
   { region: 'Other regions', structure: 'Transversus abdominis', match: 'transversus abdominis', priority: 'critical' },
-  { region: 'Other regions', structure: 'Inguinal ligament / canal', match: 'inguinal', exclude: 'lymph', priority: 'high' },
-  { region: 'Other regions', structure: 'Peritoneum / greater omentum', match: 'peritoneum|omentum', priority: 'high' },
+  { region: 'Other regions', structure: 'Inguinal ligament / canal', match: 'inguinal (ligament|canal)', names: ['inguinal ligament', 'inguinal canal'], priority: 'high' },
+  { region: 'Other regions', structure: 'Peritoneum / greater omentum', match: '^(peritoneum|greater omentum|omentum)$', names: ['peritoneum', 'greater omentum'], priority: 'high' },
   { region: 'Other regions', structure: 'Lymph nodes (any)', match: 'lymph node', priority: 'high' },
   { region: 'Other regions', structure: 'Cisterna chyli', match: 'cisterna chyli', priority: 'medium' },
   { region: 'Other regions', structure: 'Joint ligaments (any)', match: 'ligament', exclude: 'arteriosum|falciform|round ligament|ligamentum teres|ligamentum venosum|coronary ligament of liver|triangular ligament of liver|hepatoduodenal|check ligament|suspensory ligament|uterosacral|cardinal ligament|ovarian ligament|broad ligament|inguinal ligament|vocal ligament', priority: 'high' },

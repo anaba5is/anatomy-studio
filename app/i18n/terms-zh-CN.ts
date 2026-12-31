@@ -598,7 +598,7 @@ export const terms: Record<string, string[]> = {
   'Duodenum horizontal': ['十二指肠水平部'],
   'Duodenum superior': ['十二指肠上部'],
   'Dural venous sinuses': ['硬脑膜静脉窦', '硬脑膜窦'],
-  'Efferent lymph node': ['输出淋巴管'],
+  'Efferent lymphatic vessel': ['输出淋巴管'],
   'Eighth rib': ['第八肋', '第8肋'],
   'Eighth thoracic intervertebral symphysis': ['第八胸椎间联合'],
   'Eighth thoracic spinal cord segment': ['胸髓第8节', 'T8节段'],

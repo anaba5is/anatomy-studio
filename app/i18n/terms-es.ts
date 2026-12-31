@@ -598,7 +598,7 @@ export const terms: Record<string, string[]> = {
   'Duodenum horizontal': ['Porción horizontal del duodeno'],
   'Duodenum superior': ['Porción superior del duodeno'],
   'Dural venous sinuses': ['Senos venosos de la duramadre'],
-  'Efferent lymph node': ['Vaso linfático eferente'],
+  'Efferent lymphatic vessel': ['Vaso linfático eferente'],
   'Eighth rib': ['Octava costilla'],
   'Eighth thoracic intervertebral symphysis': ['Octava sínfisis intervertebral torácica'],
   'Eighth thoracic spinal cord segment': ['Octavo segmento torácico de la médula espinal'],

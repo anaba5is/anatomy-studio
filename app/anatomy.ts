@@ -622,6 +622,13 @@ export function nativeExclusions(atlas: Atlas): string[] {
  return atlas.parts.filter(p => provenanceOf(atlas.sex,p.id) !== 'native').map(p => p.id);
 }
 
+// These two male vessel groups can retain only shared or right-side branches after filtering.
+// A saved subset must also contain a surface assigned to the named vessel in the active catalog.
+export function missingVesselSource(atlas: Atlas, selection: Concept): boolean {
+ if (atlas.sex !== 'male' || (selection.id !== 'FMA4062' && selection.id !== 'FMA4066')) return false;
+ return !atlas.parts.some(p => p.conceptId === selection.id && selection.elements.includes(p.id));
+}
+
 export function isMammaryPart(part: Pick<Part, 'id'>): boolean {
  return /^HRAF00(0[4-9]|1[0-9])$/.test(part.id);
 }

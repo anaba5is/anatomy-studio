@@ -1,6 +1,8 @@
+import { prepareAtlas, nativeCatalog, displayName } from '../app/discovery.ts';
+import { provenanceOf } from '../app/anatomy.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
-import { assembleMaleThoraxNerves, isEstimatedThoraxNerve } from '../app/male-thorax-nerves.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 // Anatomy quality audit: provenance, coverage, mesh geometry and thoracic registration.
 //
 //   npm run audit                              # writes docs/anatomy-audit.md and docs/anatomy-audit.json
@@ -11,7 +13,7 @@ import { assembleMaleThoraxNerves, isEstimatedThoraxNerve } from '../app/male-th
 // correctness; it makes coverage gaps, mixed sources and mesh defects visible and repeatable.
 import fs from 'node:fs';
 import { readChunk } from './lib/read-chunk.mjs';
-import { assembleThorax, isThoraxFit } from '../app/thorax-fit.ts';
+import { assembleThorax } from '../app/thorax-fit.ts';
 import { COVERAGE } from './anatomy-coverage.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -35,44 +37,37 @@ function load(file) {
   return { atlas, geometry };
 }
 
-// ---------------------------------------------------------------- provenance
-// native        reference dataset, including documented position adjustments
-// mirrored      published by the source as a mirrored copy of the contralateral mesh
-// registered    another same-sex specimen aligned onto this body
-// approximate   cross-sex donor or CT label aligned by landmarks
-function provenance(sex, part, atlas) {
-  const id = part.id;
-  if (sex === 'male') {
-    if (isThoraxFit(id) || isEstimatedThoraxNerve(id)) return { tier: 'approximate', source: 'BodyParts3D landmark reconstruction' };
-    if (id === 'FIT:fibrous-pericardium') return { tier:'approximate', source:'Derived BodyParts3D heart envelope' };
-    if (id.startsWith('FIT:visceral-pleura')) return { tier: 'approximate', source: 'Derived shell from HuBMAP male lung' };
-    if (id === 'FIT:interventricular-septum') return { tier: 'registered', source: 'HuBMAP heart, male v1.3' };
-    if (id.startsWith('FIT:lung')) return { tier: 'registered', source: 'HuBMAP lung, male v1.4' };
-    if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different male)' };
-    if (id.startsWith('BP43:')) return { tier: 'registered', source: 'BodyParts3D 4.3 (CC BY-SA 2.1 JP)' };
-    if (id.startsWith('ZA:')) return { tier: 'registered', source: 'Z-Anatomy (CC BY-SA 4.0)' };
-    if (/^FJ\d+M$/.test(id)) return { tier: 'mirrored', source: atlas.source };
-    return { tier: 'native', source: atlas.source };
-  }
-  if (id === 'HRAF0456' || id === 'HRAF0457') return { tier: 'approximate', source: 'HRA gingival margins and teeth with BoneHub CT support' };
-  if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'Female organ interfaces (HRA and CT Lite)' };
-  if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different female)' };
-  if (id.startsWith('BM')) return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
-  if (id.startsWith('BH:COSTAL_')) return { tier:'approximate', source:'BoneHub female ribs and HRA sternum landmarks' };
-  if (id.startsWith('BH:')) return { tier: 'registered', source: 'BoneHub Visible Human Female CT (CC BY 4.0)' };
-  if (id.startsWith('VHF')) return { tier: 'registered', source: 'Visible Human Female lower limb' };
-  return { tier: 'native', source: atlas.source };
+// ---------------------------------------------------------------- coverage
+// Count retained memberships on the same prepared body used for selection. Omit diagrams.
+function nativeSummary(atlas) {
+  const viewer = prepareAtlas(atlas), native = nativeCatalog(viewer);
+  const size = new Map(viewer.concepts.map(c => [c.id, c.elements.length]));
+  return {
+    viewerParts: viewer.parts.length,
+    nativeParts: native.parts.length,
+    retainedGroups: native.concepts.length,
+    partialGroups: native.concepts.filter(c => c.elements.length < size.get(c.id)).length,
+  };
 }
 
-// ---------------------------------------------------------------- coverage
+function matcher(item) {
+  const re = new RegExp(item.match, 'i');
+  const not = item.exclude ? new RegExp(item.exclude, 'i') : null;
+  return (name) => re.test(name) && !(not && not.test(name));
+}
+
+function coverageName(entry) {
+  // The HRA crosswalk identifies this source label as UBERON:0010397.
+  if (entry.id === 'HRAF0819' || entry.id === 'HRA:efferent_lymph_node') return displayName(entry.name);
+  return entry.name;
+}
+
 function coverage(sex, atlas) {
   const parts = atlas.parts;
   return COVERAGE.map((item) => {
-    const re = new RegExp(item.match, 'i');
-    const not = item.exclude ? new RegExp(item.exclude, 'i') : null;
-    const ok = (name) => re.test(name) && !(not && not.test(name));
-    const meshes = parts.filter((p) => ok(p.name));
-    const concepts = atlas.concepts.filter((c) => ok(c.name) && !meshes.some((p) => p.conceptId === c.id));
+    const ok = matcher(item);
+    const meshes = parts.filter((p) => ok(coverageName(p)));
+    const concepts = atlas.concepts.filter((c) => ok(coverageName(c)) && !meshes.some((p) => p.conceptId === c.id));
     const status = meshes.length ? 'mesh' : concepts.length ? 'grouped' : 'missing';
     return {
       region: item.region,
@@ -80,8 +75,12 @@ function coverage(sex, atlas) {
       priority: item.priority,
       status,
       meshes: meshes.length,
-      examples: [...new Set(meshes.map((p) => p.name))].slice(0, 3),
-      tiers: [...new Set(meshes.map((p) => provenance(sex, p, atlas).tier))],
+      ...(item.names && {
+        directNames: item.names.filter(name => meshes.some(p => coverageName(p).toLowerCase().includes(name))),
+        checkedNames: item.names.length,
+      }),
+      examples: [...new Set(meshes.map(coverageName))].slice(0, 3),
+      tiers: [...new Set(meshes.map((p) => provenanceOf(sex, p.id)))],
     };
   });
 }
@@ -165,7 +164,7 @@ function meshStats(pos, idx) {
 function geometry(sex, atlas, geo) {
   const rows = atlas.parts.map((p) => {
     const { pos, idx } = geo(p);
-    return { id: p.id, name: p.name, system: p.system, tier: provenance(sex, p, atlas).tier, ...meshStats(pos, idx) };
+    return { id: p.id, name: p.name, system: p.system, tier: provenanceOf(sex, p.id), ...meshStats(pos, idx) };
   });
   const sum = (f) => rows.reduce((s, r) => s + f(r), 0);
   return {
@@ -366,7 +365,7 @@ function run() {
     const tiers = {};
     const tierTris = {};
     for (const p of atlas.parts) {
-      const t = provenance(sex, p, atlas).tier;
+      const t = provenanceOf(sex, p.id);
       tiers[t] = (tiers[t] ?? 0) + 1;
       tierTris[t] = (tierTris[t] ?? 0) + p.indexCount / 3;
     }
@@ -383,6 +382,7 @@ function run() {
       provenance: tiers,
       provenanceTriangles: tierTris,
       systems,
+      nativeOnly: nativeSummary(atlas),
       coverage: coverage(sex, atlas),
       geometry: geom.summary,
       worstParts: geom.rows
@@ -404,7 +404,7 @@ function report(out) {
   const { male, female } = out.models;
   L.push('# Anatomy model audit', '');
   L.push(`Generated by \`node scripts/audit-anatomy.mjs\` on ${out.generated}. The summary measurements are in [anatomy-audit.json](anatomy-audit.json); add \`--parts\` for per-mesh geometry.`, '');
-  L.push('This audit measures the shipped geometry. It finds coverage gaps, mixed sources and mesh defects. It does not establish anatomical correctness, which still needs review by an anatomist.', '');
+  L.push('This audit counts assembled model parts before the viewer combines duplicate surfaces. It uses the same source tiers as the viewer. It does not establish anatomical correctness, which still needs review by an anatomist.', '');
 
   L.push('The male count includes the reconstructed thoracic duct, cisterna chyli, ligamentum arteriosum and bilateral phrenic and recurrent laryngeal nerve courses. Estimated surfaces are labeled approximate. Diagram-only topics do not count as dedicated meshes. [Methods and limitations](male-guides.md#reconstructed-thoracic-surfaces)', '');
   L.push('## Provenance', '');
@@ -413,7 +413,7 @@ function report(out) {
     native: 'Reference dataset with documented position adjustments',
     mirrored: 'Source-published mirror of the contralateral mesh',
     registered: 'Additional geometry aligned to this reference',
-    approximate: 'Derived from surfaces or landmarks',
+    approximate: 'Includes reconstructions and male muscles fitted to the female reference',
   };
   for (const t of Object.keys(meaning)) L.push(`| ${t} | ${meaning[t]} | ${fmt(male.provenance[t] ?? 0)} | ${fmt(female.provenance[t] ?? 0)} |`);
   L.push('');
@@ -422,7 +422,17 @@ function report(out) {
   L.push(`Male lymphatic meshes: ${male.systems.lymphatic ?? 0}. Female muscular meshes: ${female.systems.muscular ?? 0}. Separate female lower-limb donor meshes: ${female.systems['donor-muscle'] ?? 0}.`, '');
 
   L.push('## Coverage', '', 'The [optional diagrams](male-guides.md) are excluded from these counts. Their markers have no specimen-level evidence.', '');
-  L.push('`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; male lung views combine the original branches with fitted HuBMAP surfaces. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.', '');
+  L.push('`mesh` means one or more part names matched the checklist rule. A match can represent a component or branch. `grouped` means only a concept name matched. `missing` means neither matched. Counts do not establish completeness, laterality or separate selection. Parentheses show matching part counts and any additional source tiers.', '');
+  L.push('For selected rows, the name fraction counts distinct terms found on individual parts, ignoring side and repeated surfaces. It is separate from the mesh count. A general label can match a row without naming its specific target. For example, the female model labels one surface Omentum without specifying greater or lesser.', '');
+  L.push('The male cord has three continuous parts spanning the thoracic region, without separately named levels. The female cord has individual thoracic segments. See [cord sources](../public/ATTRIBUTION.md#dural-venous-sinuses-spinal-cord-and-lumbar-roots).', '');
+  L.push('The female lymph-node row counts matching component surfaces. It does not count individual lymph nodes.', '');
+  L.push('### Native only', '', 'These counts use the viewer catalog after duplicate removal and before optional guides. Partial groups retain at least one member while losing others. A surviving group name can therefore describe more than the displayed selection.', '');
+  L.push('| Model | Viewer parts | Native parts | Retained concepts | Partly retained |', '| --- | ---: | ---: | ---: | ---: |');
+  for (const [name, model] of [['Male', male], ['Female', female]]) {
+    const c = model.nativeOnly;
+    L.push(`| ${name} | ${fmt(c.viewerParts)} | ${fmt(c.nativeParts)} | ${fmt(c.retainedGroups)} | ${fmt(c.partialGroups)} |`);
+  }
+  L.push('');
   const regions = [...new Set(male.coverage.map((c) => c.region))];
   const gaps = [];
   for (const region of regions) {
@@ -431,7 +441,13 @@ function report(out) {
     male.coverage.forEach((m, i) => {
       if (m.region !== region) return;
       const f = female.coverage[i];
-      const cell = (c) => (c.status === 'mesh' ? `mesh (${c.meshes}${c.tiers.some((t) => t !== 'native' && t !== 'mirrored') ? `, ${c.tiers.join('/')}` : ''})` : c.status);
+      const cell = (c) => {
+        if (c.status !== 'mesh') return c.status;
+        const tiers = c.tiers.some(t => t !== 'native' && t !== 'mirrored') ? ', ' + c.tiers.join('/') : '';
+        const label = `mesh (${c.meshes}${tiers})`;
+        if (c.checkedNames === 1) return label + (c.directNames.length ? ' · specific term present' : ' · general label only');
+        return c.checkedNames ? `${label} · ${c.directNames.length}/${c.checkedNames} names` : label;
+      };
       L.push(`| ${m.structure} | ${m.priority} | ${cell(m)} | ${cell(f)} | ${m.examples[0] ?? ''} |`);
       if (m.status === 'missing' && f.status === 'missing') gaps.push(m);
     });
@@ -491,11 +507,50 @@ function check(out) {
   const base = JSON.parse(fs.readFileSync(new URL('docs/anatomy-audit.json', root)));
   const problems = [];
   const rank = { missing: 0, grouped: 1, mesh: 2 };
+  // A numerically unchanged row can still count a neighboring structure.
+  for (const [structure, target, other] of [
+    ['Main bronchi', 'Right main bronchus proper', 'Cartilage of main bronchus (right)'],
+    ['Spinal cord (thoracic)', 'Sixth thoracic spinal cord segment', 'First lumbar spinal cord segment'],
+    ['Left anterior descending artery', 'Left anterior descending artery', 'Diagonal branch of left anterior descending artery'],
+    ['Cranial nerves (any)', 'Left vagus nerve', 'Left infratrochlear nerve'],
+  ]) {
+    const rule = COVERAGE.find(c => c.structure === structure);
+    if (!rule || !matcher(rule)(target) || matcher(rule)(other)) problems.push(`Check the name rule for ${structure}`);
+  }
+  const lymph = COVERAGE.find(c => c.structure === 'Lymph nodes (any)');
+  const nodeMatch = lymph && matcher(lymph);
+  const femaleCatalog = JSON.parse(fs.readFileSync(new URL(MODELS.female, models)));
+  const efferent = [
+    femaleCatalog.parts.find(p => p.id === 'HRAF0819'),
+    femaleCatalog.concepts.find(c => c.id === 'HRA:efferent_lymph_node'),
+  ];
+  const afferent = femaleCatalog.parts.find(p => p.id === 'HRAF0816');
+  const capsule = femaleCatalog.parts.find(p => p.id === 'HRAF0817');
+  if (!nodeMatch || efferent.some(entry => !entry || coverageName(entry) !== 'Efferent lymphatic vessel' ||
+    nodeMatch(coverageName(entry))) || !afferent || nodeMatch(coverageName(afferent)) ||
+    !capsule || !nodeMatch(coverageName(capsule))) {
+    problems.push('female: lymph-node coverage must count the capsule and exclude both lymphatic vessels');
+  }
+  const femaleNodes = out.models.female.coverage.find(c => c.structure === lymph?.structure);
+  const savedFemaleNodes = base.models.female.coverage.find(c => c.structure === lymph?.structure);
+  if (femaleNodes?.meshes !== savedFemaleNodes?.meshes ||
+      JSON.stringify(femaleNodes?.examples) !== JSON.stringify(savedFemaleNodes?.examples)) {
+    problems.push('female: stale lymph-node surface count or examples');
+  }
   for (const sex of Object.keys(MODELS)) {
     const now = out.models[sex], was = base.models[sex];
+    // Filtering can change the displayed counts without changing any checklist rank.
+    for (const key of ['viewerParts', 'nativeParts', 'retainedGroups', 'partialGroups']) {
+      if (was.nativeOnly?.[key] !== now.nativeOnly[key])
+        problems.push(`${sex}: stale Native only ${key} (${was.nativeOnly?.[key]} recorded, ${now.nativeOnly[key]} current)`);
+    }
     for (const c of was.coverage) {
       const n = now.coverage.find((x) => x.structure === c.structure);
-      if (n && rank[n.status] < rank[c.status]) problems.push(`${sex}: ${c.structure} dropped from ${c.status} to ${n.status}`);
+      if (!n) { problems.push(`${sex}: missing checklist row ${c.structure}`); continue; }
+      for (const name of c.directNames ?? []) {
+        if (!n.directNames?.includes(name)) problems.push(`${sex}: ${c.structure} lost the named target ${name}`);
+      }
+      if (rank[n.status] < rank[c.status]) problems.push(`${sex}: ${c.structure} dropped from ${c.status} to ${n.status}`);
     }
     for (const k of ['open', 'nonManifold', 'inconsistentWinding', 'inverted']) {
       if (now.geometry[k] > was.geometry[k]) problems.push(`${sex}: meshes with ${k} rose from ${was.geometry[k]} to ${now.geometry[k]}`);

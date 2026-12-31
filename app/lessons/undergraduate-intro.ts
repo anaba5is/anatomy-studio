@@ -294,7 +294,7 @@ export const cavities = lab('ug-cavities', {
       title: 'The chest', short: 'Thoracic', only: chest, highlight: [pericardium], angle: 0,
       ...spoken(
         { text: 'The front of the body has a larger space, the ventral cavity. Its upper part is the thoracic cavity, inside the ribs.', labels: [[lungs[0], 'Right lung'], [lungs[1], 'Left lung'], [pericardium, 'Heart in its sac']] },
-        { text: 'Each lung has its own pleural cavity. Between the lungs is the mediastinum, which holds the heart, trachea and esophagus.', labels: [[pericardium, 'Mediastinum'], [trachea, 'Trachea']], highlight: [pericardium, trachea, esophagus] },
+        { text: 'Each lung has its own pleural cavity. Between the lungs is the mediastinum, which holds the heart, trachea and esophagus.', labels: [[pericardium, 'Pericardium'], [trachea, 'Trachea']], highlight: [pericardium, trachea, esophagus] },
       ),
       cue: 'If one lung collapses, the other can keep working. Its pleural cavity is separate.',
     },

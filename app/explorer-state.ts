@@ -1,6 +1,6 @@
 import { preserveLanguage } from './i18n/language.ts';
 import { canonicalPart } from "./male-duplicates.ts";
-import type { Atlas, ClipAxis, Concept, Part, SceneState, Sex, SystemId } from "./anatomy.ts";
+import { missingVesselSource, type Atlas, type ClipAxis, type Concept, type Part, type SceneState, type Sex, type SystemId } from "./anatomy.ts";
 import { commonGroups } from "./common-names.ts";
 import { clearMoves } from "./dissection.ts";
 
@@ -87,6 +87,7 @@ export function lookupSelection(atlas: Atlas, key: string): Concept | undefined 
 // while keeping intentionally partial selections (e.g. a single muscle head).
 export function resolvePin(atlas: Atlas, saved: Concept): Concept | undefined {
   saved = { ...saved, elements: [...new Set(saved.elements.map(canonicalPart))] };
+  if (missingVesselSource(atlas, saved)) return;
   if (saved.elements.length === 1) {
     const current = atlas.concepts.find((c) => c.id === saved.id);
     if (current?.elements.length === 1) return current;
@@ -107,6 +108,7 @@ export function resolvePin(atlas: Atlas, saved: Concept): Concept | undefined {
 // Structure links encode a single source ID, never the user's session,
 // progress, hidden parts, query history, or incidental camera offsets.
 export function selectionKey(atlas: Atlas, selection: Concept): string | null {
+  if (missingVesselSource(atlas, selection)) return null;
   if (selection.elements.length === 1) {
     const [id] = selection.elements;
     // A single surface can stand for more than one named structure. A link

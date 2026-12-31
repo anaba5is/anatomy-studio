@@ -70,6 +70,7 @@ import {
   systemName,
   edition,
   nativeExclusions,
+  missingVesselSource,
 } from './anatomy';
 
 import { displayName, getRegions, nativeCatalog } from './discovery';
@@ -322,10 +323,8 @@ export default function Home() {
   useEffect(() => {
     setSelectionHistory({ items: [], index: -1 });
   }, [body, bones]);
-  const canGoBack = !run && !compareMode && selectionHistory.index > 0;
-  const canGoForward = !run && !compareMode && selectionHistory.index < selectionHistory.items.length - 1;
   const stepSelectionHistory = (delta: -1 | 1) => {
-    const targetIndex = selectionHistory.index + delta;
+    const targetIndex = delta === -1 ? previousSelection : nextSelection;
     const target = selectionHistory.items[targetIndex];
     if (!target || !atlas || run || compareMode) return;
     skipHistoryRef.current = true;
@@ -502,6 +501,14 @@ export default function Home() {
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
   const native = presetId === 'native' && !bones && !run;
   const catalog = useMemo(() => atlas && native ? nativeCatalog(atlas) : atlas, [atlas, native]);
+  const historyIndex = (delta: -1 | 1) => {
+    let i = selectionHistory.index + delta;
+    while (catalog && selectionHistory.items[i] && missingVesselSource(catalog, selectionHistory.items[i])) i += delta;
+    return i;
+  };
+  const previousSelection = historyIndex(-1), nextSelection = historyIndex(1);
+  const canGoBack = !run && !compareMode && previousSelection >= 0;
+  const canGoForward = !run && !compareMode && nextSelection < selectionHistory.items.length;
   const regions = useMemo(
     () => catalog ? (bones ? boneRegions(catalog) : getRegions(catalog)).filter(r => r.elements.length) : [],
     [catalog, bones],
@@ -2728,6 +2735,13 @@ export default function Home() {
           atlas={catalog}
           history={selectionHistory.items}
           pins={compatiblePins}
+          unavailable={pinEntries.flatMap(({ saved, current }, index) =>
+            !current && atlas && missingVesselSource(atlas, saved) ? [{ saved, index }] : [])}
+          removeUnavailable={async saved => {
+            const result = await editBookmark(catalog, sex, pins[sex], saved, saved);
+            if (result) setPins(result.pins);
+            if (!result?.ok) setNotice('Try again.');
+          }}
           includeEar={sex === 'male' && !native && !bones}
           filtered={native}
           onOpenElsewhere={(next, key) => {

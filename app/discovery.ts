@@ -2,7 +2,7 @@ import { canonicalPart, distinctMaleSurfaces } from './male-duplicates.ts';
 import { correctMaleLaterality } from './male-laterality.ts';
 import { commonGroups, everyday, familiar, groupTerms, knownWords, nearMissing } from './common-names.ts';
 import { isGuide } from './guides.ts';
-import { provenanceOf, nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
+import { provenanceOf, nativeExclusions, missingVesselSource, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
 import { lineaAlbaBounds, lineaAlbaId } from './male-abdomen-fit.ts';
 import { pelvicVeinBounds } from './male-pelvic-fit.ts';
@@ -474,6 +474,8 @@ const preferred = new Map(
     'right cardiac atrium': 'Right atrium',
     'ginviva of upper jaw': 'Gingiva of upper jaw',
     'epiglotic cartilage': 'Epiglottic cartilage',
+    // The HRA crosswalk labels this node UBERON:0010397, an efferent vessel.
+    'efferent lymph node': 'Efferent lymphatic vessel',
     // In the HRA eye group these sleeves run from each globe toward
     // the chiasm. The source labels alone suggest the entire cranial dura.
     'dura mater right': 'Right optic nerve sheath',
@@ -890,6 +892,7 @@ const startsWord = (name: string, term: string) =>
   /\p{Script=Han}/u.test(term) ? name.includes(term) : (' ' + name).includes(' ' + term);
 
 export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[], terms?: Translations) {
+  if (saved) saved = saved.filter(c => !missingVesselSource(atlas, c));
   if (saved && query.trim()) {
     // A saved selection can be a single member of a larger atlas concept.
     // Preserve the saved geometry and order when matching names and aliases.
@@ -1221,7 +1224,7 @@ export function nativeCatalog(atlas: Atlas): Atlas {
     parts: atlas.parts.filter((p) => !excluded.has(p.id)),
     concepts: atlas.concepts
       .map((c) => ({ ...c, elements: c.elements.filter((id) => !excluded.has(id)) }))
-      .filter((c) => c.elements.length),
+      .filter((c) => c.elements.length && !missingVesselSource(atlas, c)),
   };
   prepared.set(result, result);
   return result;

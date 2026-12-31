@@ -1,6 +1,6 @@
 import { searchView } from './common-names.ts';
 import type { Concept } from './anatomy';
-import { defaultVisible, explanation, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
+import { defaultVisible, explanation, missingVesselSource, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
 import { displayName } from './discovery.ts';
 import { selectionKey } from './explorer-state.ts';
 import { findNeighbors } from './neighbors.ts';
@@ -222,7 +222,7 @@ export function spotterSet(atlas: Atlas, concepts: Concept[]): LessonSet {
   const sex: Sex = atlas.sex ?? 'male';
   const partMap = new Map(atlas.parts.map((p) => [p.id, p]));
   const visible = new Set(defaultVisible(sex));
-  const valid = concepts.filter((c) => c.elements.length > 0 && c.elements.every((id) => partMap.has(id)));
+  const valid = concepts.filter((c) => !missingVesselSource(atlas, c) && c.elements.length > 0 && c.elements.every((id) => partMap.has(id)));
   const keys = valid.map(c => selectionKey(atlas, c));
   const allSaved = [...new Set(valid.flatMap((c) => c.elements))];
   const questions = valid.map((c) => {

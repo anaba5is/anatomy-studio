@@ -570,6 +570,8 @@ function LayerContents({
 export function SearchDialog({
   atlas,
   pins,
+  unavailable,
+  removeUnavailable,
   history,
   includeEar,
   filtered,
@@ -581,6 +583,8 @@ export function SearchDialog({
 }: {
   atlas: Atlas;
   pins: Concept[];
+  unavailable: { saved: Concept; index: number }[];
+  removeUnavailable: (saved: Concept) => void;
   history: Concept[];
   includeEar: boolean;
   /** The catalogue is limited to native structures. */
@@ -684,6 +688,8 @@ export function SearchDialog({
       : <span lang={translated ? undefined : 'en'}>{english}</span>;
   };
   const found = elsewhere?.status === 'found' ? elsewhere : undefined;
+  const savedCount = pins.length + unavailable.length;
+  const showUnavailable = bookmarked && !query.trim() && sourceFilter === 'all' && unavailable.length > 0;
   const filterable = matches.length > 0 || filtering || sourceFilter !== 'all';
   const openMiss = () => {
     if (ear) onSelect(ear);
@@ -734,7 +740,7 @@ export function SearchDialog({
         )}
         <Close onClick={onClose} label={t('Close search')} />
       </div>
-      {(filterable || pins.length > 0) && (
+      {(filterable || savedCount > 0) && (
         <div className="search-subhead">
           {filterable && (!filtering && sourceFilter === 'all' ? (
             <button type="button" className="search-source" onClick={() => setFiltering(true)}>{t('Filter by source')}</button>
@@ -753,7 +759,7 @@ export function SearchDialog({
               ...(includeEar ? [{ value: 'diagrams', label: t('Diagrams') }] : []),
             ]}
           />)}
-          {pins.length > 0 && (
+          {savedCount > 0 && (
             <button
               type="button"
               className="search-saved"
@@ -763,7 +769,7 @@ export function SearchDialog({
                 setBookmarked(!bookmarked);
               }}
             >
-              <Bookmark aria-hidden="true" /> {t('Saved')} · {pins.length}
+              <Bookmark aria-hidden="true" /> {t('Saved')} · {savedCount}
             </button>
           )}
         </div>
@@ -826,7 +832,23 @@ export function SearchDialog({
             : t('Checking the {other} model.', { other: t(other) })}</p>}
         </div>
       )}
-      {!matches.length && !missed && (
+      {showUnavailable && (
+        <div className="results">
+          {unavailable.map(({ saved, index }) => (
+            <div key={index}>
+              <p className="result-name" id={`saved-${index}`}>
+                {index + 1}. {resultName(saved)} <small>{saved.id}</small>
+                <br />{t('This structure is unavailable in the selected reference.')}
+              </p>
+              <button type="button" aria-describedby={`saved-${index}`} onClick={() => {
+                input.current?.focus();
+                removeUnavailable(saved);
+              }}>{t('Remove bookmark')}</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {!matches.length && !missed && !showUnavailable && (
         <div className="empty">
           <p role="status">{bookmarked ? t('No saved structures match.')
               : sourceFilter !== 'all' ? t('No matches in this source.')

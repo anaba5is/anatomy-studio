@@ -36,6 +36,12 @@
     "reproductive": 12,
     "urinary": 6
    },
+   "nativeOnly": {
+    "viewerParts": 2545,
+    "nativeParts": 1985,
+    "retainedGroups": 3220,
+    "partialGroups": 461
+   },
    "coverage": [
     {
      "region": "Thorax: wall",
@@ -470,11 +476,9 @@
      "structure": "Right coronary artery",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 27,
+     "meshes": 1,
      "examples": [
-      "Marginal branch of right coronary artery",
-      "First anterior ventricular branch of right coronary artery",
-      "Posterior interventricular branch of right coronary artery"
+      "Trunk of right coronary artery"
      ],
      "tiers": [
       "native"
@@ -485,11 +489,9 @@
      "structure": "Left anterior descending artery",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 21,
+     "meshes": 1,
      "examples": [
-      "Trunk of anterior interventricular branch of left coronary artery",
-      "First right anterior branch of anterior interventricular branch of left coronary artery",
-      "Diagonal branch of anterior descending branch of left coronary artery"
+      "Trunk of anterior interventricular branch of left coronary artery"
      ],
      "tiers": [
       "native"
@@ -548,10 +550,9 @@
      "structure": "Arch of aorta",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 2,
+     "meshes": 1,
      "examples": [
-      "Arch of aorta",
-      "Bronchial branch of arch of aorta"
+      "Arch of aorta"
      ],
      "tiers": [
       "native"
@@ -562,11 +563,14 @@
      "structure": "Descending thoracic aorta",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 3,
+     "meshes": 2,
+     "directNames": [
+      "thoracic aorta"
+     ],
+     "checkedNames": 1,
      "examples": [
       "Descending thoracic aorta",
-      "Descending aorta",
-      "Set of oesophageal branches of thoracic aorta"
+      "Descending aorta"
      ],
      "tiers": [
       "native"
@@ -813,14 +817,15 @@
      "structure": "Spinal cord (thoracic)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 4,
+     "meshes": 3,
+     "directNames": [],
+     "checkedNames": 1,
      "examples": [
-      "Central canal of spinal cord",
       "White matter of spinal cord",
-      "Anterior horn of spinal cord"
+      "Anterior horn of spinal cord",
+      "Posterior horn of spinal cord"
      ],
      "tiers": [
-      "native",
       "registered"
      ]
     },
@@ -844,6 +849,12 @@
      "priority": "critical",
      "status": "mesh",
      "meshes": 6,
+     "directNames": [
+      "median nerve",
+      "ulnar nerve",
+      "radial nerve"
+     ],
+     "checkedNames": 3,
      "examples": [
       "Left median nerve",
       "Right median nerve",
@@ -868,6 +879,11 @@
      "priority": "critical",
      "status": "mesh",
      "meshes": 4,
+     "directNames": [
+      "sciatic nerve",
+      "femoral nerve"
+     ],
+     "checkedNames": 2,
      "examples": [
       "Left sciatic nerve",
       "Right sciatic nerve",
@@ -882,11 +898,25 @@
      "structure": "Cranial nerves (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 30,
+     "meshes": 24,
+     "directNames": [
+      "optic nerve",
+      "oculomotor nerve",
+      "trochlear nerve",
+      "trigeminal nerve",
+      "abducens nerve",
+      "facial nerve",
+      "vestibulocochlear nerve",
+      "glossopharyngeal nerve",
+      "vagus nerve",
+      "accessory nerve",
+      "hypoglossal nerve"
+     ],
+     "checkedNames": 12,
      "examples": [
-      "Inferior branch of left oculomotor nerve",
-      "Left infratrochlear nerve",
-      "Left optic nerve"
+      "Left optic nerve",
+      "Left trochlear nerve",
+      "Right optic nerve"
      ],
      "tiers": [
       "native",
@@ -941,6 +971,10 @@
      "priority": "high",
      "status": "mesh",
      "meshes": 2,
+     "directNames": [
+      "inguinal ligament"
+     ],
+     "checkedNames": 2,
      "examples": [
       "Left inguinal ligament",
       "Right inguinal ligament"
@@ -954,10 +988,13 @@
      "structure": "Peritoneum / greater omentum",
      "priority": "high",
      "status": "mesh",
-     "meshes": 2,
+     "meshes": 1,
+     "directNames": [
+      "greater omentum"
+     ],
+     "checkedNames": 2,
      "examples": [
-      "Greater omentum",
-      "Lesser omentum"
+      "Greater omentum"
      ],
      "tiers": [
       "registered"
@@ -1881,14 +1918,14 @@
    "triangles": 3159089,
    "sourceTriangles": 7786935,
    "provenance": {
-    "native": 973,
-    "approximate": 5,
-    "registered": 305
+    "native": 962,
+    "approximate": 122,
+    "registered": 199
    },
    "provenanceTriangles": {
-    "native": 2173733,
-    "approximate": 88966,
-    "registered": 896390
+    "native": 2138595,
+    "approximate": 414966,
+    "registered": 605528
    },
    "systems": {
     "integumentary": 20,
@@ -1909,6 +1946,12 @@
     "connective": 79,
     "donor-muscle": 76,
     "endocrine": 3
+   },
+   "nativeOnly": {
+    "viewerParts": 1283,
+    "nativeParts": 962,
+    "retainedGroups": 1170,
+    "partialGroups": 3
    },
    "coverage": [
     {
@@ -1980,7 +2023,7 @@
       "Right pectoralis major"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -1994,7 +2037,7 @@
       "Right pectoralis minor"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -2008,7 +2051,7 @@
       "Right serratus anterior"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -2023,7 +2066,7 @@
       "Left internal intercostal muscles"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -2037,7 +2080,7 @@
       "Right transversus thoracis"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -2163,10 +2206,9 @@
      "structure": "Main bronchi",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 4,
+     "meshes": 2,
      "examples": [
       "Right main bronchus",
-      "Cartilage of main bronchus (right)",
       "Left main bronchus"
      ],
      "tiers": [
@@ -2324,10 +2366,9 @@
      "structure": "Left anterior descending artery",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 2,
+     "meshes": 1,
      "examples": [
-      "Left anterior descending artery",
-      "Diagonal branch of left anterior descending artery"
+      "Left anterior descending artery"
      ],
      "tiers": [
       "native"
@@ -2338,10 +2379,9 @@
      "structure": "Circumflex artery",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 2,
+     "meshes": 1,
      "examples": [
-      "Left circumflex artery",
-      "Left posterior descending branch of circumflex branch of left coronary artery"
+      "Left circumflex artery"
      ],
      "tiers": [
       "native"
@@ -2401,6 +2441,8 @@
      "priority": "critical",
      "status": "mesh",
      "meshes": 2,
+     "directNames": [],
+     "checkedNames": 1,
      "examples": [
       "Descending aorta a",
       "Descending aorta b"
@@ -2608,11 +2650,15 @@
      "structure": "Spinal cord (thoracic)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 29,
+     "meshes": 12,
+     "directNames": [
+      "thoracic spinal cord"
+     ],
+     "checkedNames": 1,
      "examples": [
-      "C 1 segment of cervical spinal cord",
-      "C 2 segment of cervical spinal cord",
-      "C 3 segment of cervical spinal cord"
+      "First thoracic spinal cord segment",
+      "Second thoracic spinal cord segment",
+      "Third thoracic spinal cord segment"
      ],
      "tiers": [
       "native"
@@ -2633,6 +2679,8 @@
      "priority": "critical",
      "status": "missing",
      "meshes": 0,
+     "directNames": [],
+     "checkedNames": 3,
      "examples": [],
      "tiers": []
     },
@@ -2651,6 +2699,8 @@
      "priority": "critical",
      "status": "missing",
      "meshes": 0,
+     "directNames": [],
+     "checkedNames": 2,
      "examples": [],
      "tiers": []
     },
@@ -2660,6 +2710,10 @@
      "priority": "high",
      "status": "mesh",
      "meshes": 2,
+     "directNames": [
+      "optic nerve"
+     ],
+     "checkedNames": 12,
      "examples": [
       "Right optic nerve",
       "Left optic nerve"
@@ -2679,7 +2733,7 @@
       "Right rectus abdominis"
      ],
      "tiers": [
-      "native"
+      "approximate"
      ]
     },
     {
@@ -2693,7 +2747,7 @@
       "Right internal abdominal oblique"
      ],
      "tiers": [
-      "native"
+      "approximate"
      ]
     },
     {
@@ -2707,7 +2761,7 @@
       "Right transversus abdominis"
      ],
      "tiers": [
-      "native"
+      "approximate"
      ]
     },
     {
@@ -2716,12 +2770,16 @@
      "priority": "high",
      "status": "mesh",
      "meshes": 2,
+     "directNames": [
+      "inguinal ligament"
+     ],
+     "checkedNames": 2,
      "examples": [
       "Left inguinal ligament",
       "Right inguinal ligament"
      ],
      "tiers": [
-      "native"
+      "approximate"
      ]
     },
     {
@@ -2730,6 +2788,8 @@
      "priority": "high",
      "status": "mesh",
      "meshes": 1,
+     "directNames": [],
+     "checkedNames": 2,
      "examples": [
       "Omentum"
      ],
@@ -2742,11 +2802,11 @@
      "structure": "Lymph nodes (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 6,
+     "meshes": 5,
      "examples": [
       "Capsule of lymph node",
       "Follicles of lymph node",
-      "Efferent lymph node"
+      "Medulla of lymph node"
      ],
      "tiers": [
       "native"
