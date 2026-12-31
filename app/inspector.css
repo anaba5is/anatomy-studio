@@ -102,15 +102,14 @@
 .hd-tag { margin-left: 0.45em; font-size: 0.75em; font-weight: 500; letter-spacing: 0.04em; opacity: 0.62; }
 
 .details .detail-actions { gap: 8px; padding: 12px 20px 16px; }
-.details .detail-actions .actions-row { gap: 8px; }
-.details .detail-actions .actions-row button { flex: 1 1 auto; padding-inline: 4px; gap: 6px; white-space: nowrap; }
+.details .detail-actions .actions-row { gap: 8px; flex-wrap: wrap; }
+.details .detail-actions .actions-row button { flex: 1 1 auto; min-width: min-content; padding-inline: 4px; gap: 6px; white-space: normal; }
 .details .detail-actions .actions-row svg { width: 15px; height: 15px; }
 
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px), (max-height: 565px) and (orientation: landscape) {
-  /* Keep the action row usable when a translated label needs another line. */
-  .details .detail-actions button,
-  .details .detail-actions .actions-row button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-  .details .detail-actions .actions-row { min-width: 0; }
+  /* Give action labels room before moving the secondary controls to a new line. */
+  .details .detail-actions > .primary { flex-basis: auto; min-width: min-content; white-space: normal; }
+  .details .detail-actions .actions-row { min-width: 0; flex-grow: 1; }
   .details .detail-actions :is(.primary, .outline) svg { display: none; }
   .details .panel-head { padding-inline: 16px 8px; }
   .details .reader-scroll { padding: 4px 16px 12px; }
