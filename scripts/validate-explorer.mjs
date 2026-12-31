@@ -171,6 +171,11 @@ for (const k of [
 ])
   assert.equal(current[k], moved[k]);
 assert.notEqual(focusSelection(current, focus).focus, current.focus);
+// Centering a structure in isolation leaves the surrounding parts hidden.
+const isolated = focusSelection({ ...initial("male"), isolate: true, selected: [...focus.elements] }, focus);
+assert.equal(isolated.isolate, true);
+assert.deepEqual(isolated.selected, focus.elements);
+assert.deepEqual(isolated.focus, focus.elements);
 // Same motion with different body proportions, offsets and available height.
 for (const [w, h] of [
   [406, 210],
