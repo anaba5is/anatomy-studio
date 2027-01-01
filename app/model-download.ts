@@ -237,7 +237,17 @@ export async function retryDownload<T>(
       return await load(attempt ? (url, init) => fetch(url, { ...init, cache: 'reload' }) : fetch);
     } catch (error) {
       if (signal.aborted || attempt === waits.length) throw error;
-      await new Promise((done) => setTimeout(done, waits[attempt]));
+      await new Promise<void>((resolve, reject) => {
+        const onAbort = () => {
+          clearTimeout(timer);
+          reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+        };
+        const timer = setTimeout(() => {
+          signal.removeEventListener('abort', onAbort);
+          resolve();
+        }, waits[attempt]);
+        signal.addEventListener('abort', onAbort, { once: true });
+      });
       signal.throwIfAborted();
     }
   }

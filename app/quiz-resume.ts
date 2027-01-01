@@ -21,6 +21,21 @@ type SavedQuiz = {
   round?: number;
 };
 export type UnfinishedQuiz = { session: Session; typed: boolean; at: number };
+export type QuizSnapshot = {
+  quizzes: Record<string, unknown>;
+  records: ReturnType<typeof readStoredProgressRecords>;
+  lessons: Record<string, { lastTest?: number }>;
+  undergraduateLessons: Record<string, { lastTest?: number }>;
+};
+
+export function readQuizSnapshot(): QuizSnapshot {
+  return {
+    quizzes: stored(),
+    records: readStoredProgressRecords(),
+    lessons: readLocal<Record<string, { lastTest?: number }>>('lessons', {}),
+    undergraduateLessons: readLocal<Record<string, { lastTest?: number }>>('undergraduateLessons', {}),
+  };
+}
 
 export const quizKey = (lesson: LessonSet) =>
   lesson.modules?.length && lesson.modules.every((l) => l.sex === 'male') ? `${lesson.id}-male` : lesson.id;
@@ -49,17 +64,19 @@ const keep = (all: Record<string, unknown>, now: number) =>
 
 // A retake can have the same clock time as its preceding result. Bind new
 // checkpoints to that grade, ignoring ordinary reading and review activity.
-function gradeFor(key: string) {
-  const record = readStoredProgressRecords()[key];
+function gradeFor(key: string, snapshot?: QuizSnapshot) {
+  const record = (snapshot ? snapshot.records : readStoredProgressRecords())[key];
   // Retain the first-question guard for older, timestamp-only rows.
-  const fallback = !record && readLocal<Record<string, { lastTest?: number }>>(
-    key === 'body-directions' || key.startsWith('ug-') ? 'undergraduateLessons' : 'lessons', {})[key]?.lastTest;
+  const isUndergrad = key === 'body-directions' || key.startsWith('ug-');
+  const fallback = !record && (snapshot
+    ? (isUndergrad ? snapshot.undergraduateLessons : snapshot.lessons)
+    : readLocal<Record<string, { lastTest?: number }>>(isUndergrad ? 'undergraduateLessons' : 'lessons', {}))[key]?.lastTest;
   const lastTest = record?.lastTest ?? (typeof fallback === 'number' && whole(fallback, Number.MAX_SAFE_INTEGER) ? fallback : undefined);
   return { lastTest, stamp: JSON.stringify([lastTest, record?.attempts]) };
 }
 
-function current(key: string, row: Record<string, unknown>) {
-  const { lastTest, stamp } = gradeFor(key);
+function current(key: string, row: Record<string, unknown>, snapshot?: QuizSnapshot) {
+  const { lastTest, stamp } = gradeFor(key, snapshot);
   if (row.priorGrade !== undefined) return row.priorGrade === stamp;
   // Legacy rows have no grade identity. Do not offer a checkpoint superseded
   // by a recorded result. Keep the stored bytes intact until explicit play.
@@ -140,16 +157,16 @@ export function quizCursor(start: Session) {
 }
 
 // The course quiz changes with each round. Read the round before rebuilding it.
-export function savedRound(key: string) {
-  const all = stored();
+export function savedRound(key: string, snapshot?: QuizSnapshot) {
+  const all = snapshot ? snapshot.quizzes : stored();
   const saved = Object.hasOwn(all, key) ? all[key] : null;
-  return object(saved) && whole(saved.round, 4) && current(key, saved) ? saved.round : 0;
+  return object(saved) && whole(saved.round, 4) && current(key, saved, snapshot) ? saved.round : 0;
 }
 
-export function readQuiz(lesson: LessonSet, now = Date.now()): UnfinishedQuiz | null {
-  const all = stored();
+export function readQuiz(lesson: LessonSet, now = Date.now(), snapshot?: QuizSnapshot): UnfinishedQuiz | null {
+  const all = snapshot ? snapshot.quizzes : stored();
   const v = Object.hasOwn(all, quizKey(lesson)) ? all[quizKey(lesson)] : null;
-  if (!object(v) || !recent(v, now) || !current(quizKey(lesson), v) || v.questions !== questionMark(lesson)) return null;
+  if (!object(v) || !recent(v, now) || !current(quizKey(lesson), v, snapshot) || v.questions !== questionMark(lesson)) return null;
   const { order, attempts, index, retry, typed, recallRound } = v;
   const size = lesson.questions.length;
   if (!Array.isArray(order) || !order.length || !order.every((i) => whole(i, size - 1))) return null;

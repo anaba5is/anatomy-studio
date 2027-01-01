@@ -23,7 +23,7 @@ import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
 import { ToolMenu } from './ToolMenu';
-import { dropQuiz, readQuiz, savedRound, startOver, withQuizLock, type UnfinishedQuiz } from './quiz-resume';
+import { dropQuiz, readQuiz, readQuizSnapshot, savedRound, startOver, withQuizLock, type UnfinishedQuiz } from './quiz-resume';
 import {
   begin,
   beginRecall,
@@ -105,15 +105,17 @@ export function Library({
     };
   }, []);
   const quizzes = useMemo(() => {
+    const now = Date.now();
+    const snapshot = readQuizSnapshot();
     const labs = labsFor(level, maleOnly);
     const missed = missedReviewSet(labs, records);
     return {
       labs: new Map(everyLab.flatMap((l) => {
-        const quiz = readQuiz(l);
+        const quiz = readQuiz(l, now, snapshot);
         return quiz ? [[l.id, quiz] as const] : [];
       })),
-      course: beginner ? null : readQuiz(mixedSet(labs, savedRound(mixedKey))),
-      missed: missed && readQuiz(missed),
+      course: beginner ? null : readQuiz(mixedSet(labs, savedRound(mixedKey, snapshot)), now, snapshot),
+      missed: missed && readQuiz(missed, now, snapshot),
     };
   }, [beginner, level, maleOnly, mixedKey, records, returnedAt]);
   const resume = (quiz: UnfinishedQuiz) => start(quiz.session, quiz.typed);
