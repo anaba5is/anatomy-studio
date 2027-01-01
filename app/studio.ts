@@ -581,7 +581,8 @@ export function lessonScene(run: Session, reset: number, options?: LessonSceneOp
     ...initial(sourceLesson(run).sex),
     view: 'front',
     only: target.only,
-    focus: target.focus ?? target.only,
+    // A find-it question frames everything shown, so the camera cannot point at the answer.
+    focus: is3dQuiz && !options?.recallMode ? target.only : target.focus ?? target.only,
     focusBounds: target.focusBounds,
     sheets: target.sheets,
     angle: (target.angle ?? 0) + angleShift,

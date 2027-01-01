@@ -82,7 +82,8 @@ function verifyView(session, target, expectedLesson) {
   const scene = lessonScene(session, ++views);
   const learning = session.phase === 'learn';
   assert.deepEqual(visibleIds(atlas, scene), target.only);
-  assert.deepEqual(scene.focus, target.focus ?? target.only);
+  // A find-it question frames everything shown, never a smaller set that could be the answer.
+  assert.deepEqual(scene.focus, !learning && target.correctIds ? target.only : target.focus ?? target.only);
   assert.deepEqual(scene.selected, learning ? target.highlight : []);
   assert.equal(scene.angle, target.angle ?? 0);
   assert.equal(scene.reset, views);

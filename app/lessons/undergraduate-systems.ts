@@ -1,4 +1,4 @@
-import { hips, leftArm, ribs, rightArm, rightHand, rightLeg, skull, spine, sternum } from './basics.ts';
+import { hips, leftArm, ribs, rightArm, rightHand, leftLeg, rightLeg, skull, spine, sternum } from './basics.ts';
 import { choose, fj, lab, openstax, pair, tap, type Box } from './lab-kit.ts';
 import { spoken } from './spoken.ts';
 import { heart, kidneys, legs, liver, muscles, skeleton } from './undergraduate-intro.ts';
@@ -54,7 +54,7 @@ export const skeletonTour = lab('ug-skeleton', {
   ],
   questions: [
     choose('Which of these belongs to the axial skeleton?', ['Clavicle', 'Femur', 'Scapula', 'Sternum'], 3, 'The axial skeleton is the skull, spine, ribs and sternum. The other three belong to the limbs and their girdles.', { only: skeleton }),
-    tap('Select the right-sided sesamoid bone in front of the knee.', [patella], 'Right patella', 'The patella forms inside the tendon of the thigh muscles.', { only: legs, focusBounds: [[-0.14, 0.38, -0.05], [-0.02, 0.56, 0.05]] }),
+    tap('Select the right-sided sesamoid bone in front of the knee.', [patella], 'Right patella', 'The patella forms inside the tendon of the thigh muscles.', { only: legs, focusBounds: [[-0.12, 0.35, -0.1], [0.12, 0.6, 0.1]] }),
     choose('A finger bone is only a few centimeters long. Why is it still called a long bone?', ['It is longer than a rib', 'It has a shaft with two ends', 'It lies inside a tendon', 'It protects an organ'], 1, 'The word describes the shape, not the size. A long bone is longer than it is wide, with a shaft and two ends.', { only: [...rightArm, ...rightHand], focus: rightHand }),
     tap('Select the flat bone that the true ribs reach at the front.', sternum, 'Sternum', 'Ribs 1 to 7 each have their own cartilage that joins the sternum.', { only: [...ribs, ...sternum, ...spine, clavicle, 'FJ3237'], focusBounds: cage }),
     choose('Which ribs have no link to the sternum at all?', ['Pairs 11 and 12', 'Pairs 1 and 2', 'Pairs 5 to 7', 'Pairs 8 to 10'], 0, 'The last two pairs are floating ribs. Their front ends stop in the muscle of the wall.', { only: [...ribs, ...sternum, ...spine], focusBounds: cage, angle: -60 }),
@@ -114,9 +114,9 @@ export const muscleTour = lab('ug-muscles', {
     ), cue: 'Flexor carpi radialis is new to you. Flexor bends, carpi is the wrist and radialis is the radius side. Now you know what it does.' },
   ],
   questions: [
-    tap('Select the muscle on the patient’s right that you would feel working in a push-up, across the chest.', pec, 'Right pectoralis major', 'Pectoralis major pulls the arm in and across the chest.', { only: muscleBody, focusBounds: [[-0.25, 1.05, -0.05], [0.05, 1.45, 0.1]] }),
+    tap('Select the muscle on the patient’s right that you would feel working in a push-up, across the chest.', pec, 'Right pectoralis major', 'Pectoralis major pulls the arm in and across the chest.', { only: muscleBody, focusBounds: [[-0.3, 0.85, -0.1], [0.3, 1.6, 0.1]] }),
     choose('When you bend your elbow, the biceps shortens. What is the triceps called in that movement?', ['Prime mover', 'Tendon', 'Antagonist', 'Ligament'], 2, 'The antagonist is the muscle that would make the opposite movement. It relaxes to let the elbow bend.', { only: [...rightArm, ...rightHand, ...bicep, ...tricep], angle: 60 }),
-    tap('Select the right-sided muscle that lifts you out of a deep chair, seen from behind.', [glute], 'Gluteus maximus', 'Gluteus maximus extends the hip.', { only: muscleBody, focusBounds: [[-0.18, 0.72, -0.12], [0.12, 1.1, 0.05]], angle: 180 }),
+    tap('Select the right-sided muscle that lifts you out of a deep chair, seen from behind.', [glute], 'Gluteus maximus', 'Gluteus maximus extends the hip.', { only: muscleBody, focusBounds: [[-0.25, 0.5, -0.1], [0.25, 1.35, 0.1]], angle: 180 }),
     choose('What does the name quadriceps tell you?', ['It has four heads', 'It is square', 'It bends four joints', 'It is the fourth largest muscle'], 0, 'Ceps refers to heads. Biceps has two, triceps three and quadriceps four.', { only: muscleBody, focusBounds: [[-0.19, 0.4, -0.1], [0.05, 1.0, 0.1]] }),
     choose('A sprinter feels a sudden pain in the back of the thigh. Which group is most likely torn?', ['Quadriceps', 'Hamstrings', 'Deltoid', 'Trapezius'], 1, 'The hamstrings fill the back of the thigh and work hard in a sprint.', { only: muscleBody, focusBounds: [[-0.19, 0.4, -0.1], [0.05, 1.0, 0.1]], angle: 180 }),
   ],
@@ -179,7 +179,7 @@ export const jointTour = lab('ug-joints', {
     choose('Which joint is a hinge?', ['Hip', 'Shoulder', 'Elbow', 'Atlas and axis'], 2, 'The elbow bends and straightens in one plane. The hip and shoulder are ball-and-socket joints, and the atlas turns on a pivot.', { only: rightArm, angle: 160 }),
     tap('Select the vertebra that turns with the skull when you shake your head no.', [atlas], 'Atlas', 'The atlas carries the skull and spins around the peg of the axis.', { only: [atlas, axis, ...fj(3161, 3164, 3167)], angle: 30 }),
     choose('Why does the shoulder dislocate more often than the hip?', ['It has no ligaments', 'It bears more weight', 'It is a hinge', 'Its socket is shallower'], 3, 'A shallow socket allows a wide range of movement but holds the head less firmly.', { only: [scapula, clavicle, humerus, ...ribs] , focus: [scapula, humerus] }),
-    tap('Select the right-sided bone whose round head fits into the hip socket.', [femur], 'Right femur', 'The head of the femur sits deep in the socket of the hip bone.', { only: [...hips, 'FJ3393', ...rightLeg], focusBounds: [[-0.17, 0.6, -0.06], [0.02, 1.0, 0.05]] }),
+    tap('Select the right-sided bone whose round head fits into the hip socket.', [femur], 'Right femur', 'The head of the femur sits deep in the socket of the hip bone.', { only: [...hips, 'FJ3393', ...rightLeg, ...leftLeg], focusBounds: [[-0.16, 0.33, -0.1], [0.16, 0.75, 0.1]] }),
     choose('After a sudden twist, a player’s tibia slides too far forward. Which structure has likely torn?', ['Anterior cruciate ligament', 'Medial meniscus', 'Patella', 'Calcaneal tendon'], 0, 'The anterior cruciate ligament holds the tibia back. When it tears, the tibia can slide forward.', { only: knee, focusBounds: kneeBox }),
   ],
   sources: [openstax('Classification of joints', '9-1-classification-of-joints'), openstax('Synovial joints', '9-4-synovial-joints')],
@@ -469,7 +469,7 @@ export const lymphTour = lab('ug-lymph', {
     ), cue: 'A sore throat makes nodes swell under the jaw. Which nodes would react to a cut on the hand?' },
   ],
   questions: [
-    tap('Select the organ that filters blood and removes old red cells.', [spleen], 'Spleen', 'The spleen filters blood. Lymph nodes filter lymph.', { only: [spleen, ...kidneys, ...thymus, ...heart, ...spine], focusBounds: [[-0.1, 1.04, -0.06], [0.13, 1.27, 0.08]], angle: 50 }),
+    tap('Select the organ that filters blood and removes old red cells.', [spleen], 'Spleen', 'The spleen filters blood. Lymph nodes filter lymph.', { only: [spleen, ...kidneys, ...thymus, ...heart, ...spine], focusBounds: [[-0.14, 0.95, -0.1], [0.14, 1.3, 0.1]] }),
     choose('What is lymph?', ['Blood without oxygen', 'A digestive juice', 'Extra fluid collected from the tissues', 'A hormone'], 2, 'Fluid that leaks from small blood vessels and is picked up by lymph vessels is called lymph.', { only: [...nodes, spleen, ...thymus, ...aortaAll, ...spine, ...hips] }),
     choose('A patient has tender, swollen nodes in the right groin. Where should you look for an infection first?', ['The right foot and leg', 'The left hand', 'The scalp', 'The right ear'], 0, 'The inguinal nodes drain the leg on the same side.', { only: [...groin, ...pelvicNodes, ...hips, ...legs.filter((id) => !hips.includes(id))] }),
     choose('Which organ is large in a child and mostly fat in an older adult?', ['Spleen', 'Thymus', 'Heart', 'Kidney'], 1, 'The thymus trains T cells early in life and shrinks after puberty.', { only: [...thymus, ...heart, ...bronchi, arch, svc, spleen] }),
