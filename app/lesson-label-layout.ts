@@ -131,3 +131,69 @@ export function layoutLessonLabels(
   }
   return order === items ? placed : items.map(p => placed[order.indexOf(p)]);
 }
+
+export type Slice = { y: number; left: number; right: number };
+export type Side = -1 | 1;
+
+// The body's edge on one side over a box's height, read between the measured slices.
+function edge(body: readonly Slice[], side: Side, top: number, bottom: number) {
+  const value = (slice: Slice) => side < 0 ? slice.left : slice.right;
+  const at = (y: number) => {
+    const next = body.findIndex((slice) => slice.y >= y);
+    if (next <= 0) return value(body[next < 0 ? body.length - 1 : 0]);
+    const a = body[next - 1], b = body[next];
+    return value(a) + (value(b) - value(a)) * ((y - a.y) / (b.y - a.y || 1));
+  };
+  const all = [at(top), at(bottom), ...body.filter((slice) => slice.y > top && slice.y < bottom).map(value)];
+  return side < 0 ? Math.min(...all) : Math.max(...all);
+}
+
+/** On a wide screen, set the names in the open space on either side of the body. Every
+ * position follows the camera smoothly, and a name changes sides only when its pin has
+ * clearly crossed the middle. `sides` carries that choice from one frame to the next. */
+export function layoutBesideBody(
+  items: readonly Item[], bounds: Rect, body: readonly Slice[],
+  obstacles: readonly Rect[], sides: Map<string, Side>,
+): Position[] {
+  const slices = [...body].sort((a, b) => a.y - b.y);
+  const boxes = [...obstacles];
+  const placed = new Map<string, Position>();
+  const count = { [-1]: 0, [1]: 0 };
+  for (const p of [...items].sort((a, b) => a.y - b.y)) {
+    const { width: w, height: h } = p;
+    const middle = (edge(slices, -1, p.y, p.y) + edge(slices, 1, p.y, p.y)) / 2;
+    const off = p.x - middle;
+    const side: Side = Math.abs(off) > 36 ? (off < 0 ? -1 : 1)
+      : sides.get(p.id) ?? (count[-1] <= count[1] ? -1 : 1);
+    const boxAt = (s: Side, top: number): Rect => {
+      const outer = edge(slices, s, top, top + h) + s * 28;
+      // Stay within reach of the pin when the body fills the screen.
+      const x = s < 0 ? Math.min(Math.max(outer, p.x - 300) - w, p.x - w - 24)
+        : Math.max(Math.min(outer, p.x + 300), p.x + 24);
+      const left = clamp(x, bounds.left, bounds.right - w);
+      return { left, top, right: left + w, bottom: top + h };
+    };
+    const clear = (a: Rect) => boxes.every((b) =>
+      a.right + 7 <= b.left || a.left >= b.right + 7 || a.bottom + 7 <= b.top || a.top >= b.bottom + 7) &&
+      items.every((q) => q.x < a.left - 7 || q.x > a.right + 7 || q.y < a.top - 7 || q.y > a.bottom + 7);
+    const level = clamp(p.y - h / 2, bounds.top, bounds.bottom - h);
+    const tops = [level, ...boxes.flatMap((b) => [b.bottom + 7, b.top - h - 7])]
+      .filter((t) => t >= bounds.top && t <= bounds.bottom - h)
+      .sort((a, b) => Math.abs(a - level) - Math.abs(b - level));
+    let chosen = side, box: Rect | undefined;
+    for (const s of [side, -side as Side]) {
+      const top = tops.find((t) => clear(boxAt(s, t)));
+      if (top === undefined || (box && Math.abs(top - level) >= Math.abs(box.top - level))) continue;
+      box = boxAt(s, top);
+      chosen = s;
+      // Cross over only when the near side would push the name far from its pin.
+      if (Math.abs(top - level) <= 2 * h) break;
+    }
+    box ??= boxAt(side, level);
+    sides.set(p.id, chosen);
+    count[chosen]++;
+    boxes.push(box);
+    placed.set(p.id, attach(p, box));
+  }
+  return items.map((p) => placed.get(p.id)!);
+}

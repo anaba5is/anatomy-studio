@@ -1,4 +1,5 @@
 import { layoutLabels } from '../app/label-layout.ts';
+import { layoutBesideBody } from '../app/lesson-label-layout.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Box3, BufferGeometry, Float32BufferAttribute, Mesh, Vector3, Euler, PerspectiveCamera, Vector2, Plane, Raycaster } from 'three';
@@ -444,4 +445,19 @@ for (const [w, h, insets] of frames) {
       assert(a.right <= b.left || b.right <= a.left || Math.abs(a.y - b.y) >= 40, 'Overlapping labels');
     }
   });
+}
+
+// Lab names on a wide screen stay off the body, move with their pins and keep their side.
+{
+  const bounds = { left: 8, top: 80, right: 1432, bottom: 800 };
+  const body = [{ y: 100, left: 690, right: 750 }, { y: 250, left: 620, right: 820 }, { y: 700, left: 640, right: 800 }];
+  const label = (id, x, y) => ({ id, x, y, width: 140, height: 32, radius: 10 });
+  const sides = new Map();
+  let last;
+  for (let shift = 0; shift <= 30; shift += 3) {
+    const placed = layoutBesideBody([label('a', 700 + shift, 120), label('b', 705 + shift, 260)], bounds, body, [], sides);
+    for (const p of placed) assert.ok(p.left + 140 <= 662 || p.left >= 778, 'a name covers the body');
+    if (last) placed.forEach((p, i) => assert.ok(Math.abs(p.left - last[i].left) < 10, 'a name jumped'));
+    last = placed;
+  }
 }

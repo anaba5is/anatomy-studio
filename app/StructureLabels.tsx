@@ -5,11 +5,27 @@ import { displayName } from "./discovery";
 import { layoutLabels, type LabelPoint as Point } from "./label-layout";
 import type { Insets as Frame } from "./scene-math";
 import "./structure-labels.css";
-import { layoutLessonLabels } from "./lesson-label-layout";
+import { layoutBesideBody, layoutLessonLabels, type Side, type Slice } from "./lesson-label-layout";
 import { canKeepSlot, placeSlot } from "./practice-slot";
 
 export type Label = { id: string; name: string; target?: boolean; note?: 'open' | 'closed'; slot?: ReactNode };
 const NONE: Label[] = [];
+
+// A rough outline of the standing body in atlas metres: height and half width. Projecting
+// it shows where the screen is open beside the model at any angle or zoom.
+const OUTLINE = [[1.72, 0.08], [1.55, 0.1], [1.43, 0.22], [1.25, 0.27], [1.05, 0.31], [0.85, 0.36], [0.6, 0.19], [0.35, 0.16], [0.02, 0.15]];
+const DEPTH = 0.13;
+const OUTLINE_POINTS = OUTLINE.flatMap(([y, x]) => [`@${-x},${y},0`, `@${x},${y},0`, `@0,${y},${-DEPTH}`, `@0,${y},${DEPTH}`]);
+
+function slices(points: Point[]): Slice[] {
+  const at = new Map(points.map((p) => [p.id, p]));
+  return OUTLINE.flatMap((_, i) => {
+    const four = OUTLINE_POINTS.slice(i * 4, i * 4 + 4).flatMap((id) => at.get(id) ?? []);
+    if (four.length < 4) return [];
+    const xs = four.map((p) => p.x);
+    return [{ y: four.reduce((sum, p) => sum + p.y, 0) / 4, left: Math.min(...xs), right: Math.max(...xs) }];
+  });
+}
 
 // A captioned lab supplies its own labels. They cannot be removed.
 export function useStructureLabels(selection: Concept | null, visible: string[], exploring: boolean, taught: Label[] = NONE, onNote?: (id: string) => void) {
@@ -19,11 +35,13 @@ export function useStructureLabels(selection: Concept | null, visible: string[],
   const render = useRef<(points: Point[]) => void>(() => {});
   const onLabelPositions = useCallback((points: Point[]) => render.current(points), []);
   const labelIds = useMemo(() => (enabled ? pins.map((pin) => pin.id) : []), [pins, enabled]);
+  // Captioned labels also ask where the body's outline falls.
+  const tracked = useMemo(() => (pins.some((pin) => 'note' in pin) && taught.length ? [...labelIds, ...OUTLINE_POINTS] : labelIds), [labelIds, pins, taught]);
   const remove = (id: string) => setPins((old) => old.filter((pin) => pin.id !== id));
   const anchor = selection?.elements.find((id) => visible.includes(id));
   const active = pins.find((pin) => pin.id === anchor);
   return {
-    labelIds,
+    labelIds: tracked,
     onLabelPositions,
     clear: () => setPins([]),
     control:
@@ -180,7 +198,12 @@ function LessonLabels({ pins, points, onNote }: {
   // return to its old side, but only the scene can supply its current point.
   const previous = useRef<{ metrics: typeof metrics; offsets: Map<string, { x: number; y: number }> } | null>(null);
   const offsets = previous.current?.metrics === metrics ? previous.current?.offsets : undefined;
-  const placed = metrics && items.length ? layoutLessonLabels(items, metrics.bounds, metrics.obstacles, offsets) : [];
+  const body = slices(points);
+  const sides = useRef(new Map<string, Side>());
+  const roomy = !!metrics && metrics.bounds.right - metrics.bounds.left >= 960 && body.length > 1;
+  const placed = !metrics || !items.length ? []
+    : roomy ? layoutBesideBody(items, metrics.bounds, body, metrics.obstacles, sides.current)
+    : layoutLessonLabels(items, metrics.bounds, metrics.obstacles, offsets);
   useLayoutEffect(() => {
     const next = new Map(offsets);
     placed.forEach(({ id, left, top }, i) => next.set(id, { x: left - items[i].x, y: top - items[i].y }));
