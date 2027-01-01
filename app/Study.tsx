@@ -279,6 +279,7 @@ export function Study({
 
   const shared = {
     title: course(lessonTitle(lesson)),
+    lab: lesson.modules ? undefined : referenced.id,
     panel,
     onLibrary: () => onLibrary(),
     onClose,
@@ -418,7 +419,7 @@ export function Study({
           : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} onClick={goNext}><ArrowRight /></button>
       ) : (
         <>
-          {!confirm && <button key="skip" className="name-mode" disabled={!ready} onClick={skip}>{t('Skip')}</button>}
+          <button key="skip" className="name-mode" disabled={!ready} onClick={skip}>{t('Skip')}</button>
           <button key="show" className="name-mode" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
             {confirm ? t('Show answer and count as missed') : t('Show answer')}
           </button>

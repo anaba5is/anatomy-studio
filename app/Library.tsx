@@ -2,6 +2,7 @@ import { fold } from './i18n/language';
 import { useCourseText } from './i18n/useCourseText';
 import { useLanguage } from './i18n/LanguageProvider';
 import './library.css';
+import { labPlace } from './lab-place';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { Practical } from './practicals';
 import {
@@ -57,6 +58,7 @@ export function Library({
   level,
   onLevel,
   onRestore,
+  onReset,
   readProgress,
   onQuizConflict,
   isTemporary,
@@ -72,6 +74,8 @@ export function Library({
   onClose: () => void;
   onRestore?: (records: RecordsByLesson, approved: RecordsByLesson | undefined,
     signal: AbortSignal) => Promise<RecordsByLesson | null>;
+  /** Clears one lab, or every lab when none is given. */
+  onReset: (lab?: Practical) => Promise<void>;
   isTemporary: () => boolean;
   onQuizConflict: () => void;
   readProgress: () => Promise<RecordsByLesson>;
@@ -157,18 +161,19 @@ export function Library({
     parsed: RecordsByLesson; skipped: number; pending: RecordsByLesson;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState<Practical | 'all' | null>(null);
   const operation = useRef<AbortController | null>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const courseBar = useRef<HTMLDivElement>(null);
   const returning = useRef(false);
   useLayoutEffect(() => () => operation.current?.abort(), []);
   useLayoutEffect(() => {
-    if (review) cancel.current?.focus();
+    if (review || resetting) cancel.current?.focus();
     else if (returning.current) {
       courseBar.current?.querySelector<HTMLButtonElement>('.course-menu > .tool-trigger')?.focus({ preventScroll: true });
     }
-    returning.current = !!review;
-  }, [review]);
+    returning.current = !!review || !!resetting;
+  }, [review, resetting]);
   const completed = path.filter((u) => records[u.id]?.score != null);
   // A due review shows at either level, or switching would hide it.
   const due = everyLab.filter((u) => isDueForReview(records[u.id]));
@@ -366,6 +371,12 @@ export function Library({
       }
     }
   });
+  const confirmReset = async () => {
+    if (!resetting) return;
+    await onReset(resetting === 'all' ? undefined : resetting);
+    setResetting(null);
+    showBackupNote(t('Progress reset'));
+  };
   const closeCourse = () => {
     dismissRestore();
     onClose();
@@ -391,6 +402,26 @@ export function Library({
       </section>
     </Modal>
   );
+  if (resetting) {
+    const heading = resetting === 'all' ? t('Reset all lab progress?') : t('Reset this lab?');
+    return (
+      <Modal label={heading} kind="course-dialog restore-review" onClose={() => setResetting(null)}>
+        <section>
+          <h2>{heading}</h2>
+          {resetting !== 'all' && <p><strong>{t('Lab')} {labPlace(resetting.id)?.number} · {course(resetting.title)}</strong></p>}
+          <p id="reset-explanation">{resetting === 'all'
+            ? t('This clears the saved steps, quiz scores, missed questions, review dates and unfinished quizzes for every lab at both levels, and the course quiz results. Bookmarks are kept.')
+            : t('This clears the saved step, quiz score, best score, missed questions, review date and any unfinished quiz for this lab. Other labs and course quiz results are kept.')}</p>
+          <div role="status">{backupNote}</div>
+          <footer>
+            <button className="primary" ref={cancel} aria-describedby="reset-explanation" onClick={() => setResetting(null)}>{t('Cancel')}</button>
+            <button className="outline" disabled={busy} onClick={exportProgress}><Download /> {t('Back up progress')}</button>
+            <button className="outline" disabled={busy} onClick={e => { if (e.detail < 2) void confirmReset(); }}>{t('Reset progress')}</button>
+          </footer>
+        </section>
+      </Modal>
+    );
+  }
   return (
     <Modal label={t('Gross anatomy course')} kind="course-dialog" onClose={closeCourse}>
       <div ref={courseBar} data-notice={!!backupNote || undefined} className={`course-bar ${small ? 'detail-open' : ''}`}>
@@ -420,6 +451,9 @@ export function Library({
               <Upload /> {t('Restore')}
             </button>
           )}
+          <button disabled={busy} onClick={() => setResetting('all')}>
+            <RotateCcw /> {t('Reset all progress')}
+          </button>
           <hr />
           <a href="https://github.com/anaba5is/anatomy-studio/blob/main/docs/course-map.md" target="_blank" rel="noopener noreferrer">
             <MapIcon /> {t('Course map')}
@@ -559,6 +593,7 @@ export function Library({
                       >
                         <img alt="" src={thumbnail(u.id)} loading="lazy" width={43} height={43} />
                         <span>
+                          <i className="lab-number">{labPlace(u.id)?.number}</i>
                           {course(u.title)}
                           {note && <small>{note}</small>}
                         </span>
@@ -675,6 +710,7 @@ export function Library({
                 <>
                   <header className="course-opener">
                     <div>
+                      <p className="lab-place">{t('Lab')} {labPlace(lab.id)?.number} · {course(block.title)}</p>
                       <h2 ref={title} tabIndex={-1}>{course(lab.title)}</h2>
                       <p>{course(lab.summary)}</p>
                       <p className="course-facts">
@@ -717,6 +753,9 @@ export function Library({
                     <References sources={lab.sources}>
                       <button onClick={goToReading}>{course(block.title)}</button>
                     </References>
+                    {(records[lab.id] || labQuiz) && (
+                      <button className="reset-lab" onClick={() => setResetting(lab)}>{t('Reset this lab')}</button>
+                    )}
                   </div>
                 </>
               ) : (

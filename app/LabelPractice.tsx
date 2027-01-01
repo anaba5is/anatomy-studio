@@ -102,8 +102,9 @@ function NameField({ check, focus }: { focus: boolean; check: (name: string) => 
 }
 
 const lift = 44;
-export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, onClose }: {
+export function LabelPractice({ practice, lab, title, ready, quiz, back, onLibrary, onClose }: {
   practice: ReturnType<typeof useLabelPractice>;
+  lab: string;
   title: string;
   ready: boolean;
   quiz: () => void;
@@ -141,6 +142,7 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
     <LabCaption
       panel={panel}
       title={course(title)}
+      lab={lab}
       label={t('Practice the names')}
       place={place}
       note={practice.note}

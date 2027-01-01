@@ -106,7 +106,7 @@ import {
   canReuseExplorer,
   reviewScene,
 } from './studio';
-import { quizCursor, readQuiz, withQuizLock } from './quiz-resume';
+import { dropAllQuizzes, dropQuiz, quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
 import { activeSystems, focusSelection, parseComparePreset, parseSection, sectionName, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
@@ -2451,6 +2451,7 @@ export default function Home() {
       {run && placing && (
         <LabelPractice
           practice={naming}
+          lab={run.lesson.id}
           title={run.lesson.title}
           ready={ready && valid}
           quiz={() => transition(begin(run.lesson, 'quiz'))}
@@ -2729,6 +2730,15 @@ export default function Home() {
                 return plan.next;
               });
               return pending;
+            }}
+            onReset={async (lab) => {
+              await saveProgress((latest) => {
+                if (!lab) return {};
+                const next = { ...latest };
+                delete next[lab.id];
+                return next;
+              });
+              withQuizLock(() => (lab ? dropQuiz(lab) : dropAllQuizzes()), () => setNotice('This quiz changed or is unavailable. Open Course to check your progress.'));
             }}
             onQuizConflict={quizConflict}
             readProgress={progressStore.forExport}

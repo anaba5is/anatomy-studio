@@ -94,6 +94,8 @@ export function dropQuiz(lesson: LessonSet, now = Date.now()) {
   writeLocal(KEY, next);
 }
 
+export const dropAllQuizzes = () => writeLocal(KEY, {});
+
 // Serialize checkpoint mutations across cooperating tabs. Keep the existing JSON format.
 export function withQuizLock(change: () => void, unavailable: () => void) {
   if (!navigator.locks) return change();

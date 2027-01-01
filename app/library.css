@@ -194,6 +194,7 @@
 .lab-link img { flex: none; width: 34px; height: 34px; object-fit: contain; }
 .block-link > span,
 .lab-link > span:first-of-type { flex: 1; min-width: 0; }
+.lab-number { margin-right: 7px; color: var(--muted); font-size: 12px; font-style: normal; font-variant-numeric: tabular-nums; }
 .lab-link small { display: block; margin-top: 2px; color: var(--accent); font-size: 12px; }
 .block-link svg { width: 15px; height: 15px; color: var(--muted); }
 .course-due:hover,
@@ -512,3 +513,6 @@
 .restore-review footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .restore-review footer button { min-height: 44px; height: auto; white-space: normal; flex: 1 1 auto; }
 .restore-review footer button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.course-opener .lab-place { grid-column: 1 / -1; margin: 0 0 4px; color: var(--muted); font-size: 12.5px; }
+.reset-lab { display: block; min-height: 44px; margin-top: 14px; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }

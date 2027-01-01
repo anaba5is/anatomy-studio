@@ -5,6 +5,7 @@ import { useLanguage } from './i18n/LanguageProvider';
 import { useCourseText } from './i18n/useCourseText';
 import type { PartNote } from './practicals';
 import type { LessonSet } from './studio';
+import { labPlace } from './lab-place';
 import './lab-caption.css';
 
 // These labs put the words on the model and keep one short caption below it.
@@ -22,10 +23,12 @@ function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   if (studio.style.getPropertyValue('--reading-height') !== height) studio.style.setProperty('--reading-height', height);
 }
 
-export function LabCaption({ label, title, path, keys, marks, place, note, more, chip, back, next, children, onLibrary, onClose, panel }: {
+export function LabCaption({ label, title, lab, path, keys, marks, place, note, more, chip, back, next, children, onLibrary, onClose, panel }: {
   panel?: Ref<HTMLElement>;
   label: string;
   title: string;
+  /** The saved id of the lab on screen, to show its number and block. */
+  lab?: string;
   path?: Stretch[];
   /** Show that the Left and Right keys work the arrows. */
   keys?: boolean;
@@ -43,6 +46,7 @@ export function LabCaption({ label, title, path, keys, marks, place, note, more,
 }) {
   const { t, locale } = useLanguage();
   const { course } = useCourseText();
+  const where = lab ? labPlace(lab) : undefined;
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -107,7 +111,11 @@ export function LabCaption({ label, title, path, keys, marks, place, note, more,
         }
       }}>
         <button className="caption-course" onClick={onLibrary}>
-          <ChevronLeft /> <span>{title}</span>
+          <ChevronLeft />
+          <span>
+            {title}
+            {where && <small>{t('Lab')} {where.number}<em> · {course(where.block)}</em></small>}
+          </span>
         </button>
         {more && (
           <button ref={toggle} className="caption-icon" aria-expanded={open} aria-controls={open ? 'caption-more' : undefined} aria-label={t('More')} title={t('More')}
