@@ -13,11 +13,11 @@ The male count includes the reconstructed thoracic duct, cisterna chyli, ligamen
 | native | Reference dataset with documented position adjustments | 1,993 | 962 |
 | mirrored | Source-published mirror of the contralateral mesh | 242 | 0 |
 | registered | Additional geometry aligned to this reference | 308 | 199 |
-| approximate | Includes reconstructions and male muscles fitted to the female reference | 10 | 124 |
+| approximate | Includes reconstructions and male muscles fitted to the female reference | 10 | 142 |
 
-Native geometry carries 70.2% of male triangles and 67.3% of female triangles.
+Native geometry carries 70.2% of male triangles and 66.9% of female triangles.
 
-Male lymphatic meshes: 20. Female muscular meshes: 135. Separate female lower-limb donor meshes: 76.
+Male lymphatic meshes: 20. Female muscular meshes: 151. Separate female lower-limb donor meshes: 76.
 
 ## Coverage
 
@@ -38,7 +38,7 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Model | Viewer parts | Native parts | Retained concepts | Partly retained |
 | --- | ---: | ---: | ---: | ---: |
 | Male | 2,545 | 1,985 | 3,220 | 461 |
-| Female | 1,285 | 962 | 1,174 | 3 |
+| Female | 1,303 | 962 | 1,174 | 3 |
 
 ### Thorax: wall
 
@@ -152,19 +152,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,553 | 1,285 |
-| Closed, manifold surfaces | 2,269 | 737 |
+| Meshes | 2,553 | 1,303 |
+| Closed, manifold surfaces | 2,269 | 746 |
 | Meshes with holes (boundary edges) | 37 | 463 |
-| Meshes with non-manifold edges | 256 | 104 |
+| Meshes with non-manifold edges | 256 | 113 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
 | Meshes with small detached fragments | 242 | 83 |
-| Degenerate triangles | 3,421 | 964 |
+| Degenerate triangles | 3,421 | 968 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,812,925 of 6,885,850 source triangles (59.1% removed); female 3,179,609 of 7,786,935 (59.2% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,812,925 of 6,885,850 source triangles (59.1% removed); female 3,197,559 of 7,786,935 (58.9% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

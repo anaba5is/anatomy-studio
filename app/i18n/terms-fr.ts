@@ -4981,4 +4981,6 @@ export const terms: Record<string, string[]> = {
   'Right bulb of vestibule': ['Bulbe du vestibule droit'],
   'Right labium majus': ['Grande lèvre droite'],
   'Right labium minus': ['Petite lèvre droite'],
+  'Flexor hallucis brevis': ["Court fléchisseur de l'hallux"],
+  'Adductor hallucis': ["Adducteur de l'hallux"],
 };

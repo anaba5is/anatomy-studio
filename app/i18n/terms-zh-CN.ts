@@ -4981,4 +4981,6 @@ export const terms: Record<string, string[]> = {
   'Right bulb of vestibule': ['右前庭球'],
   'Right labium majus': ['右大阴唇'],
   'Right labium minus': ['右小阴唇'],
+  'Flexor hallucis brevis': ['拇短屈肌'],
+  'Adductor hallucis': ['拇收肌'],
 };

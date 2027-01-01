@@ -95,7 +95,7 @@ const everydayQueries = [
   ['right elbow', 'Right humerus'], ['left hand', 'Left hand', 'Left metacarpal 1'], ['forearm bones', 'Radius', 'Left radius'],
   ['ankle', 'Talus', 'Left talus'], ['big toe', 'Left big toe', 'Left great toe phalanges'], ['legs', 'Femur', 'Left femur'],
   ['bum', 'Gluteal muscles'], ['back of thigh', 'Hamstrings'], ['shin muscle', 'Tibialis anterior', 'Left tibialis anterior'],
-  ['achilles heel', 'Calcaneal tendon', null], ['sit bones', 'Hip bone', 'Ischium'], ['head', 'Head', 'Skull'],
+  ['achilles heel', 'Calcaneal tendon'], ['sit bones', 'Hip bone', 'Ischium'], ['head', 'Head', 'Skull'],
   ['neck', 'Neck', 'Cervical vertebra 1'], ['neck muscles', 'Muscle of neck', 'Sternocleidomastoid'], ['face muscles', null],
   ['temple', 'Temporal bone', null], ['lips', 'Lip', null], ['tonsils', null, 'Palatine tonsil'], ['teeth', 'Tooth', 'Tooth row'],
   ['voice box', 'Laryngeal cartilage'], ['ear', 'External ear', null], ['pee tube', 'Urethra', 'Female urethra'],
@@ -110,7 +110,7 @@ const everydayQueries = [
   // Spelling repair keeps the side and never swaps in another real structure.
   ['scapla', 'Scapula', 'Left scapula'], ['trachia', 'Trachea'], ['esophogus', 'Esophagus'], ['clavical', 'Clavicle', 'Left clavicle'],
   ['femer', 'Femur', 'Left femur'], ['pattela', 'Patella', 'Left patella'], ['left kidny', 'Left kidney'], ['diafram', 'Diaphragm'],
-  ['achiles tendon', 'Calcaneal tendon', null], ['salivay', 'Salivary gland', 'Major salivary gland'], ['sternoclidomastoid', 'Sternocleidomastoid'],
+  ['achiles tendon', 'Calcaneal tendon'], ['salivay', 'Salivary gland', 'Major salivary gland'], ['sternoclidomastoid', 'Sternocleidomastoid'],
   ['sternocleidomastiod', 'Sternocleidomastoid'], ['thyriod', 'Thyroid gland'],
   ['trapezious', 'Trapezius'], ['farynx', 'Muscle of pharynx', null], ['pharynx', 'Muscle of pharynx', null],
   ['uterus', null, 'Uterus'], ['coccix', null, 'Coccyx'], ['malleolus', null], ['fibia', null],
