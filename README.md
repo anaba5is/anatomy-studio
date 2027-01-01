@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/763b56ea-34c4-497a-a9cd-21bf177cc98d
 
 [English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr) · [简体中文](https://anatomystudio.org/?lang=zh-CN) · [Deutsch](https://anatomystudio.org/?lang=de) · [Italiano](https://anatomystudio.org/?lang=it) · [Русский](https://anatomystudio.org/?lang=ru) · [Українська](https://anatomystudio.org/?lang=uk)
 
-Every edition covers the viewer, search, reference notes, preclinical lessons and quizzes. [@yakiiivcom](https://github.com/yakiiivcom) contributed the German, Italian, Russian and Ukrainian translations. To fix a phrase in one of these, edit a spreadsheet and follow the [translation guide](docs/translating.md). Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
+All nine languages are available for the viewer, search, reference notes, preclinical lessons and quizzes. [@yakiiivcom](https://github.com/yakiiivcom) contributed the German, Italian, Russian and Ukrainian translations. The [translation guide](docs/translating.md) shows how to correct text in those four languages using a spreadsheet. Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
 
 [![The French atlas with the language menu open](docs/media/language-menu.jpg)](https://anatomystudio.org/?lang=fr)
 
@@ -41,8 +41,8 @@ This checks the model’s source. [Independent anatomical review](docs/review-an
 | [Try the viewer on your phone](https://github.com/anaba5is/anatomy-studio/issues/2) | Which control did you try first when switching models? |
 | [Review the female calf muscles](https://github.com/anaba5is/anatomy-studio/issues/6) | Check one attachment on both sides and include a reference. |
 | [Find a female diaphragm dataset](https://github.com/anaba5is/anatomy-studio/issues/5) | Link the original dataset and its reuse terms. |
-| [Test offline study on Windows](https://github.com/anaba5is/anatomy-studio/issues/28) | After restarting the browser and preview offline, does Course show your completed lab at the same address in the same profile? |
-| [Help with localization](https://github.com/anaba5is/anatomy-studio/issues/23) | Discuss a language you would like to help add. |
+| [Try a quiz using only the keyboard](https://github.com/anaba5is/anatomy-studio/issues/3) | In **Preclinical**, open **Trachea and bronchial branching**, switch quiz modes and copy the link. Does it open in the same mode in a new tab? |
+| [Help translate the atlas](https://github.com/anaba5is/anatomy-studio/issues/23) | Suggest a language you would like to help add. |
 
 [All tasks](https://github.com/anaba5is/anatomy-studio/issues) · [Contribution guide](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Contributors](https://github.com/anaba5is/anatomy-studio/graphs/contributors)
 

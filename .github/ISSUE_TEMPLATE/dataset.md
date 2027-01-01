@@ -11,6 +11,6 @@ Include model, side and a viewer link. If an issue already covers this structure
 Link the source, version and license. Describe any attribution or redistribution conditions you found.
 
 **How was the structure obtained?**
-Mention the donor model, format, units and whether the geometry was segmented directly, fitted or estimated. Mark unknowns.
+List the donor model, file format and units if known. Describe how the 3D structure was made. For example, it may have been segmented from a scan, fitted from another model or estimated. Say which details are unknown.
 
 Please share links only. Do not attach scans, private records or model files.

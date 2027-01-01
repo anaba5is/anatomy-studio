@@ -2,13 +2,13 @@
 
 Open the [viewer](https://anatomystudio.org/?lang=es), [full course](https://anatomystudio.org/?lang=es&course=1&track=all&block=foundations) or [naming quiz](https://anatomystudio.org/?lang=es&practical=thoracic-map&quiz=recall) in Spanish. When running locally (`npm run dev`), use `http://127.0.0.1:3016/?lang=es` (or port `4173` for `npm run preview`).
 
-Use the language button in the top bar to switch to Spanish. A valid `?lang=es` or `?lang=en` takes precedence for that visit. Using the button saves the choice in this browser. Without a choice, the viewer checks the browser language and falls back to English. Progress belongs to the current browser origin, including its port. See the [language guide](languages.md) for the available editions.
+Use the language button in the top bar to switch to Spanish. A valid `?lang=es` or `?lang=en` takes precedence for that visit. Using the button saves the choice in this browser. Without a choice, the viewer checks the browser language and falls back to English. To see your saved progress, use the same site and browser profile. For a local copy, use the same hostname and port number. See the [language guide](languages.md) for the available editions.
 
 ## Para revisar la versión en español
 
 1. Busca **corazón** o **corazon**. Selecciona la estructura y pulsa **Aislar**. Cambia de idioma sin cerrar la ficha. El modelo debe conservar la selección y la orientación.
 2. Busca **LCA**. Comprueba que aparezcan los ligamentos cruzados anteriores de las dos rodillas. En inglés, esta sigla también se usa para la arteria coronaria izquierda. Fíjate en el nombre completo y en el lado antes de elegir.
-3. En **Curso**, abre **Filtros** y elige **Todas las prácticas** para ver las 57 prácticas. Las 50 del modelo masculino se muestran de forma predeterminada. En las preguntas de identificación puedes escribir en español o en inglés. Se aceptan respuestas sin tildes. Cuando se pida el lado, indica el del paciente.
+3. En **Curso**, abre **Filtros** y elige **Todas las prácticas** para ver las prácticas de ambos modelos. De forma predeterminada se muestran las del modelo masculino. En las preguntas de identificación puedes escribir en español o en inglés. Se aceptan respuestas sin tildes. Cuando se pida el lado, indica el del paciente.
 4. Compara las prácticas de circulación coronaria. El modelo masculino muestra dominancia derecha y el femenino, izquierda. Es una diferencia entre los dos corazones representados. El sexo por sí solo no determina la dominancia.
 5. En el esqueleto de la TC, busca **L6**. La numeración de esta donante difiere de la disposición habitual de cinco vértebras lumbares.
 
@@ -18,7 +18,7 @@ Las lecturas externas conservan sus fuentes originales y muchas están en inglé
 
 Use clear Latin American Spanish, addressing the learner as *tú*. Retain medical terms alongside a short explanation when needed. Describe the patient’s anatomical side independently of screen orientation. Distinguish a measured surface, an estimated course and a diagram. Keep publication titles, credits, identifiers and license names traceable to their sources.
 
-| File in [app/i18n](../app/i18n/) | What to edit |
+| [Translation source files](../app/i18n/) | What to edit |
 | --- | --- |
 | `es.ts` | Interface text, dynamic labels, source captions and variable names in braces |
 | `terms-es.ts` | Display names and equivalents for bilingual search |

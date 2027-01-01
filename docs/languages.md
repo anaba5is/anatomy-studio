@@ -4,7 +4,7 @@ Use the language button in the top bar to switch while inspecting a structure or
 
 ## Try the viewer
 
-Open an edition below. For local use, add the same query parameter to the development server on port 3016 or the built preview on port 4173. Keep using the same host, port and browser profile to see the same study records.
+Open the atlas in one of the languages below. If you run the atlas on your computer, add the same `?lang=` setting to your local address. Use the same site and browser profile to see your saved study records. For a local copy, use the same hostname and port number.
 
 | Edition | Search for the heart | Search for the left kidney | Include both reference models |
 | --- | --- | --- | --- |
@@ -25,13 +25,13 @@ Open an edition below. For local use, add the same query parameter to the develo
 
 ## Language choice and storage
 
-An explicit `?lang=` takes precedence for that visit. The menu saves the language on this browser. With neither preference set, the app checks the browser language, then falls back to English. The Chinese edition uses Simplified characters. Traditional Chinese browser settings do not automatically select it. A shared URL carries an explicit language but never contains the learner’s answers.
+A link with a supported `?lang=` setting opens the atlas in that language. Otherwise, the atlas uses your last choice from the language menu. On your first visit without a language in the link, the atlas uses your browser’s language if supported and English otherwise. The Chinese edition uses Simplified characters. Traditional Chinese browser settings do not automatically select it. A shared link keeps a supported `?lang=` setting from the current address. Your answers stay in your browser.
 
-The viewer downloads the chosen language and loads course and reference text when needed. A loading error gives the reader an English fallback and a localized notice. Some publication titles, source names, license identifiers and external articles remain in their original language.
+The atlas loads course and reference text in your chosen language as you open it. If that text fails to load, the atlas shows it in English with a notice in your chosen language. Some publication titles, source names, license identifiers and external articles remain in their original language.
 
 ## Maintaining an edition
 
-German, Italian, Russian and Ukrainian are kept as spreadsheets. Follow the [translation guide](translating.md) to change them. Each translation has one registration in [editions.ts](../app/i18n/editions.ts). Its matching rules determine the supported browser and link codes. In [app/i18n](../app/i18n/), each locale has interface messages, structure names, short summaries, accepted answers, course text and reference passages. Use the original English keys and preserve all placeholders. Keep alternate search hints separate from complete answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
+German, Italian, Russian and Ukrainian use spreadsheets. Follow the [translation guide](translating.md) to edit them. The [language settings](../app/i18n/editions.ts) list each language and which browser settings and link codes select it. The [translation source files](../app/i18n/) cover buttons and messages, structure names, short summaries, accepted answers, course text and reference notes. Keep the original English text and any placeholders, such as `{n}`, intact. Keep search suggestions separate from accepted quiz answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
 
 When changing an English lesson, check both its guided text and the wording returned by `reviewDemonstration`. A review can highlight only part of the lesson. Check the active model before changing a term that identifies a side, a borrowed surface or a specimen variant.
 

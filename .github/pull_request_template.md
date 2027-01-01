@@ -1,6 +1,6 @@
 ## What changes for the learner?
 
-Include a view link and steps to check the result. Link the agreed proposal for new UI or changed interactions.
+Share a link to the affected view and explain how to check the change. For a new control or a change in how the viewer works, link the proposal accepted by the maintainer.
 
 ## Verification
 

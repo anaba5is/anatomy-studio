@@ -4,6 +4,10 @@ Anatomy Studio is entirely volunteer-run. We do not monetize the project or pay 
 
 [Report a problem or suggest a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose). You can report a missing structure or a confusing lab step without writing code. In the viewer, select a structure, open its **•••** menu and choose **Report a problem** to start an issue with the details filled in.
 
+## Translation
+
+To report a wording problem, share the page or structure link, the language, the wording you saw and the wording you suggest. The [translation guide](docs/translating.md) explains how to edit the German, Italian, Russian and Ukrainian spreadsheets.
+
 ## Anatomy and teaching
 
 Copy the structure or lesson link and tell us which model and side you were looking at. Describe what you saw and what you expected. A reference image or citation helps us check a label, a spatial relationship or a quiz answer.
@@ -22,7 +26,7 @@ For visible changes, include before and after screenshots of the same task at 12
 
 ## Run the project
 
-Fork the repository and work on a branch. Use Node.js 24 to match CI.
+Fork the repository and work on a branch. Use Node.js 24, the version used for the automated checks.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
