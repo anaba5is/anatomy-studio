@@ -259,6 +259,10 @@ export const planes = lab('ug-planes', {
 });
 
 const pericardium = 'FIT:fibrous-pericardium', diaphragm = 'FJ3131', omentum = 'ZA:abd-greater-omentum';
+// The left ribs stand in for the chest wall, with the left lung out of the way.
+const leftRibs = range(3225, 3236);
+// A point on the parietal pleura mesh (ZA:pleura), against the left ribs.
+const wallLining = '@0.112,1.324,0.005';
 const chest = [...spine, ...lungs, pericardium, ...heart, trachea, esophagus, diaphragm];
 const bellyOrgans = [stomach, ...liver, gallbladder, spleen, duodenum, ...smallGut, ...colon, rectum, appendix];
 export const cavities = lab('ug-cavities', {
@@ -308,11 +312,11 @@ export const cavities = lab('ug-cavities', {
       cue: 'Take a deep breath and watch your belly rise. The diaphragm moved down and pushed the organs below it.',
     },
     {
-      title: 'Two layers that slide', short: 'Linings', only: [...spine, ...lungs, pericardium], highlight: lungs, target: 'Lungs in their pleura', angle: 0,
+      title: 'Two layers that slide', short: 'Linings', only: [...spine, ...leftRibs, lungs[0], pericardium], highlight: [lungs[0]], target: 'Right lung in its pleura', angle: 0,
       ...spoken(
-        { text: 'A thin double lining wraps the lungs, heart and many belly organs. It is called a serous membrane.', labels: [[lungs[0], 'Right lung'], [pericardium, 'Heart in its sac']] },
-        { text: 'The visceral layer clings to the organ. The parietal layer lines the wall. They are one sheet, folded back on itself.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], ['@0.135,1.33,0.03', 'Parietal pleura (chest wall)']] },
-        { text: 'A little fluid between them lets the organ move without rubbing. If the pleura is inflamed, each breath can hurt.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], ['@0.135,1.33,0.03', 'Parietal pleura (chest wall)']] },
+        { text: 'A thin double lining wraps the lungs, heart and many belly organs. It is called a serous membrane. The left lung is hidden so that you can see the chest wall.', labels: [[lungs[0], 'Right lung'], [pericardium, 'Heart in its sac']] },
+        { text: 'The visceral layer clings to the organ. The parietal layer lines the wall. They are one sheet, folded back on itself.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], [wallLining, 'Parietal pleura (chest wall)']] },
+        { text: 'A little fluid between them lets the organ move without rubbing. If the pleura is inflamed, each breath can hurt.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], [wallLining, 'Parietal pleura (chest wall)']] },
       ),
       cue: 'Rub two wet glass slides together, then try to pull them apart. The pleura works in much the same way.',
     },
