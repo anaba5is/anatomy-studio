@@ -1,12 +1,13 @@
 import { prepareAtlas } from '../../app/discovery.ts';
 import { fitFemaleChunk } from '../../app/female-fit.ts';
-import { femaleOverviewExclusions, initial } from '../../app/studio.ts';
+import { femaleOverviewExclusions, initial, maleOverviewExclusions } from '../../app/studio.ts';
 import { readChunk } from './read-chunk.mjs';
 
 /** What Explore shows first: the state, and the triangles of every part in it. */
 export function openingView(atlas, dir) {
   const { sex } = atlas, state = initial(sex);
   if (sex === 'female') state.hidden = femaleOverviewExclusions(state, false, 'default');
+  if (sex === 'male') state.hidden = maleOverviewExclusions(state);
   const visible = new Set(state.visible), hidden = new Set(state.hidden);
   const buffers = atlas.chunks.map((chunk, index) => {
     const { buffer } = Uint8Array.from(readChunk(dir, chunk.url));

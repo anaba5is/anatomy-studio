@@ -100,6 +100,7 @@ import {
   organSystems,
   searchScene,
   femaleOverviewExclusions,
+  maleOverviewExclusions,
   visibleIds,
   verifiedScene,
   canReuseExplorer,
@@ -527,11 +528,11 @@ export default function Home() {
     if (run) return [];
     if (native && atlas) return [
       ...hidden, ...nativeExclusions(atlas),
-      ...(sex === 'female' ? femaleOverviewExclusions(scene, inventory) : []),
+      ...(sex === 'female' ? femaleOverviewExclusions(scene, inventory) : maleOverviewExclusions(scene)),
     ];
     if (sex==='male' && !scene.only) {
       const excluded = hiddenGuides(guide);
-      return [...hidden,...excluded];
+      return [...hidden, ...excluded, ...maleOverviewExclusions(scene)];
     }
     if (scene.regionLayout === 'lungs' && scene.only && scene.lungLayer !== 'Both') {
       const excluded = scene.only.filter((id) =>

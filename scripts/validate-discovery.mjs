@@ -20,7 +20,7 @@ import { resolveGroup, moveGroup, moveAndSelect, undoMove, redoMove, restoreGrou
 
 import { medicalCard } from '../app/medical-notes.ts';
 import { familiar } from '../app/common-names.ts';
-import { initial, matchRecallAnswer, searchScene, visibleIds, organSystems, femaleOverviewExclusions } from '../app/studio.ts';
+import { initial, matchRecallAnswer, searchScene, visibleIds, organSystems, femaleOverviewExclusions, maleOverviewExclusions, MALE_REPRODUCTIVE_ASSOCIATED_IDS } from '../app/studio.ts';
 
 const regionIds = [
   'thorax',
@@ -845,6 +845,19 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     includes('abdomen', 'stomach');
     includes('pelvis', 'prostate');
     assert.ok(!region('thorax').elements.some((id) => ['FJ2041', 'FJ2044'].includes(id)));
+    const maleOverview = initial('male');
+    const maleHidden = maleOverviewExclusions(maleOverview);
+    const maleShown = new Set(visibleIds(atlas, { ...maleOverview, hidden: maleHidden }));
+    const maleWithRepro = { ...maleOverview, visible: [...maleOverview.visible, 'reproductive'] };
+    const maleShownWithRepro = new Set(visibleIds(atlas, { ...maleWithRepro, hidden: maleOverviewExclusions(maleWithRepro) }));
+    for (const id of MALE_REPRODUCTIVE_ASSOCIATED_IDS) {
+      assert.ok(parts.has(id), id + ' missing from male atlas');
+      assert.ok(maleHidden.includes(id), id + ' must be hidden when reproductive is off');
+      assert.ok(!maleShown.has(id), id + ' shown when reproductive is off');
+      assert.ok(maleShownWithRepro.has(id), id + ' hidden when reproductive is on');
+      assert.ok(!maleOverviewExclusions({ ...maleOverview, selected: [id] }).includes(id), id + ' hidden when selected');
+      assert.ok(!maleOverviewExclusions({ ...maleOverview, only: [id] }).includes(id), id + ' hidden in only view');
+    }
   }
   console.log(file + ' passed anatomical search, attribution-aware region and source mapping checks.');
 }
