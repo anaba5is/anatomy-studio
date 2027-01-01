@@ -1,3 +1,4 @@
+import { lookupSelection, selectionKey, structureURL } from '../app/explorer-state.ts';
 import { plainSummary } from '../app/plain-summaries.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -125,6 +126,14 @@ for (const [typed, answer] of [['femer', 'Femur'], ['scapla', 'Right scapula'], 
 for (const [saved, shown] of [['Delts', 'Deltoid'], ['left traps', 'Left trapezius'], ['Quadriceps', 'Quadriceps femoris'], ['right calf muscles', 'Right triceps surae']]) {
   assert.equal(displayName(saved), shown);
 }
+// Verified upper-to-lower membership of the female HRA cord in the released frame.
+const femaleCord = [
+  ['REGION:female-cervical-spinal-cord', 'Cervical spinal cord', [353,354,355,356,357,358,359,360]],
+  ['REGION:female-thoracic-spinal-cord', 'Thoracic spinal cord', [361,362,363,364,365,368,366,367,369,370,371,372]],
+  ['REGION:female-lumbar-spinal-cord', 'Lumbar spinal cord', [373,374,375,376,377]],
+  ['REGION:female-sacral-spinal-cord', 'Sacral spinal cord (S1–S4)', [378,379,380,381]],
+].map(([id, name, numbers]) => ({ id, name, elements: numbers.map(n => 'HRAF0' + n) }));
+
 for (const file of ['atlas.json', 'atlas-female.json']) {
   const raw = JSON.parse(await readFile(new URL('../public/models/' + file, import.meta.url), 'utf8'));
   const original = JSON.stringify(raw);
@@ -178,7 +187,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.equal(original, JSON.stringify(raw), 'source input mutated');
   assert.deepEqual(
     atlas.concepts.map((c) => c.id),
-    [...raw.concepts.map((c) => c.id), ...(female ? [] : ['REVIEW:FJ2190'])],
+    [...raw.concepts.map((c) => c.id), ...(female ? femaleCord.map(c => c.id) : ['REVIEW:FJ2190'])],
   );
   for (const c of atlas.concepts) {
     assert.ok(c.elements.length && c.elements.every((id) => parts.has(id)), c.id + ' invalid selection');
@@ -473,6 +482,57 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
+  if (female) {
+    const cord = concepts.get('HRA:spinal_cord');
+    const ordered = femaleCord.flatMap(c => c.elements);
+    assert.equal(new Set(ordered).size, 29);
+    assert.deepEqual(cord.elements, ordered);
+    assert.deepEqual(new Set(ordered), new Set(raw.concepts.find(c => c.id === cord.id).elements));
+    for (let i = 1; i < ordered.length; i++) {
+      const previous = parts.get(ordered[i - 1]).bounds;
+      const current = parts.get(ordered[i]).bounds;
+      assert.ok(previous[0][1] + previous[1][1] > current[0][1] + current[1][1], ordered[i] + ' cord order');
+    }
+    for (const group of femaleCord) {
+      assert.deepEqual(concepts.get(group.id), group);
+      assert.deepEqual(find(group.name), group);
+      assert.deepEqual(searchAtlas(native, group.name)[0], group);
+      assert.ok(searchBySource(atlas, group.name, 'native').some(c => c.id === group.id));
+      assert.equal(selectionKey(atlas, group), group.id);
+      assert.equal(selectionKey(atlas, { ...group, elements: group.elements.slice(1) }), null);
+      const url = new URL(structureURL('https://example.invalid/?lang=fr', group.id, 'female', false, true));
+      assert.equal(url.searchParams.get('lang'), 'fr');
+      assert.equal(url.searchParams.get('body'), 'female');
+      assert.equal(url.searchParams.get('isolate'), '1');
+      const restored = lookupSelection(native, url.searchParams.get('structure'));
+      assert.deepEqual(restored, group);
+      assert.deepEqual(visibleIds(native, {
+        ...searchScene('female', restored, 1, true),
+        isolate: true,
+      }), group.elements);
+      for (const side of ['left', 'right']) {
+        assert.ok(!searchAtlas(atlas, side + ' ' + group.name).some(c => c.id === group.id));
+      }
+    }
+    const wholeCordURL = new URL(structureURL('https://example.invalid/', cord.id, 'female', false, false));
+    assert.deepEqual(lookupSelection(atlas, wholeCordURL.searchParams.get('structure')), cord);
+    for (const id of ordered) {
+      const p = parts.get(id);
+      const expected = { id: p.conceptId, name: p.name, elements: [id] };
+      assert.deepEqual(lookupSelection(atlas, id), expected);
+      assert.deepEqual(lookupSelection(native, id), expected);
+      assert.deepEqual(lookupSelection(atlas, selectionKey(atlas, expected)), expected);
+      assert.deepEqual(find(p.name).elements, [id]);
+    }
+    for (const [name, number] of [
+      ['Sixth thoracic spinal cord segment', 368],
+      ['Seventh thoracic spinal cord segment', 366],
+      ['Eighth thoracic spinal cord segment', 367],
+      ['Fourth sacral spinal cord segment', 381],
+    ]) assert.deepEqual(find(name).elements, ['HRAF0' + number]);
+    assert.equal(find('Sacral spinal cord').id, 'REGION:female-sacral-spinal-cord');
+    assert.ok(!searchAtlas(atlas, 'Fifth sacral spinal cord segment').some(c => c.elements.some(id => ordered.includes(id))));
+  }
   // Two of the 964 HRA structures now have a mixed-source gingival fit.
   assert.equal(nativeCatalog(raw).parts.length, female ? 962 : 1993);
   assert.equal(native.parts.length, female ? 962 : 1985);

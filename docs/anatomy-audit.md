@@ -38,7 +38,7 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Model | Viewer parts | Native parts | Retained concepts | Partly retained |
 | --- | ---: | ---: | ---: | ---: |
 | Male | 2,545 | 1,985 | 3,220 | 461 |
-| Female | 1,283 | 962 | 1,170 | 3 |
+| Female | 1,283 | 962 | 1,174 | 3 |
 
 ### Thorax: wall
 

@@ -12,6 +12,25 @@ import { resolveGroup } from './dissection.ts';
 // and source names intact so a selection can always be traced to its dataset.
 const prepared = new WeakMap<Atlas, Atlas>();
 
+// Upper-to-lower order checked against the female HRA source and released surfaces.
+// T6 is stored after T8 in the source manifest. These groups preserve source IDs.
+const femaleCordRegions = [
+  ['cervical', 'Cervical spinal cord', [353, 354, 355, 356, 357, 358, 359, 360]],
+  ['thoracic', 'Thoracic spinal cord', [361, 362, 363, 364, 365, 368, 366, 367, 369, 370, 371, 372]],
+  ['lumbar', 'Lumbar spinal cord', [373, 374, 375, 376, 377]],
+  ['sacral', 'Sacral spinal cord (S1–S4)', [378, 379, 380, 381]],
+] as const;
+const femaleCordGroups: Concept[] = femaleCordRegions.map(([region, name, numbers]) => ({
+  id: `REGION:female-${region}-spinal-cord`,
+  name,
+  elements: numbers.map(n => `HRAF0${n}`),
+}));
+const femaleCordRegionIds = new Set(femaleCordGroups.map(c => c.id));
+const femaleCordLevels = new Map(femaleCordRegions.flatMap(([region, , numbers]) =>
+  numbers.map((number, i): [string, string] => [region[0] + (i + 1), `HRAF0${number}`]),
+));
+
+
 /** Expand source concepts or individual mesh IDs, preserving order and avoiding
  * duplicates. Never introduce a part from a different reference body. */
 function selection(atlas: Atlas) {
@@ -231,7 +250,7 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     replace(['FMA9577'], maleAbdomen);
     replace(['FMA9578'], malePelvis);
   }
-  const concepts = atlas.concepts.map((c) => {
+  const concepts = atlas.concepts.filter(c => !femaleCordRegionIds.has(c.id)).map((c) => {
     let elements = replacements.get(c.id) ?? c.elements;
     // BP3D puts two abdominal meshes, below the lung bases by the right
     // kidney, in the right upper lobe tree. Omit them from lung selections.
@@ -243,6 +262,20 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     }
     return elements === c.elements || !elements.length ? c : { ...c, elements };
   });
+  if (atlas.sex === 'female') {
+    const cord = concepts.find(c => c.id === 'HRA:spinal_cord');
+    if (cord) {
+      const members = new Set(cord.elements);
+      const ordered = femaleCordGroups.flatMap(c => c.elements).filter(id => members.has(id));
+      if (ordered.length === cord.elements.length) {
+        concepts[concepts.indexOf(cord)] = { ...cord, elements: ordered };
+      }
+      const available = new Set(parts.map(p => p.id));
+      for (const group of femaleCordGroups) {
+        if (group.elements.every(id => members.has(id) && available.has(id))) concepts.push(group);
+      }
+    }
+  }
   const result = { ...atlas, parts, concepts };
   prepared.set(sourceAtlas, result);
   prepared.set(result, result);
@@ -1188,7 +1221,20 @@ export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', l
   const q = normalize(query);
   if (!q) return [];
   const collection = collections.get(collectionNames.get(q) ?? q);
-  const entries = searchIndex(atlas, terms);
+  const index = searchIndex(atlas, terms);
+  if (atlas.sex === 'female') {
+    const explicit = /^(?:(co|[ctls]) ?(\d+) spinal cord(?: segment)?|spinal cord(?: segment)? (co|[ctls]) ?(\d+))$/.exec(q);
+    if (explicit) {
+      const id = femaleCordLevels.get((explicit[1] ?? explicit[3]) + (explicit[2] ?? explicit[4]));
+      if (!id || !atlas.parts.some(part => part.id === id)) return [];
+      const segment = index.find(entry => entry.concept.elements.length === 1 && entry.concept.elements[0] === id);
+      return segment ? [segment.concept] : [];
+    }
+  }
+  // Bare level codes retain their existing anatomical meanings and ranking.
+  const entries = /^(?:co|[ctls]) ?\d+$/.test(q)
+    ? index.filter(entry => !femaleCordRegionIds.has(entry.concept.id))
+    : index;
   if (collection) {
     return collection
       .map((label) => entries.find((entry) => entry.label === label)?.concept)
@@ -1223,6 +1269,7 @@ export function nativeCatalog(atlas: Atlas): Atlas {
     ...atlas,
     parts: atlas.parts.filter((p) => !excluded.has(p.id)),
     concepts: atlas.concepts
+      .filter(c => !femaleCordRegionIds.has(c.id) || c.elements.every(id => !excluded.has(id)))
       .map((c) => ({ ...c, elements: c.elements.filter((id) => !excluded.has(id)) }))
       .filter((c) => c.elements.length && !missingVesselSource(atlas, c)),
   };
