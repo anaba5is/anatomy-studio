@@ -355,7 +355,8 @@ export default function Home() {
     if (destination && next) return transition(destination, false, next);
     if (next?.item !== drill?.item) setLink(run, next);
     setDrill(next);
-    setScene(s => ({ ...s, reset: s.reset + 1 }));
+    // Practice hides the highlight, so a faded view from the step must not carry over.
+    setScene(s => ({ ...s, ghost: false, reset: s.reset + 1 }));
   }
   const [inspect, setInspect] = useState('');
   const [inspectIds, setInspectIds] = useState<string[]>([]);
@@ -2492,6 +2493,9 @@ export default function Home() {
             onResetView={reset}
             labMove={labMove}
             onToggleLabMove={run.phase === 'learn' && !drill ? toggleStudyMove : undefined}
+            faded={!!scene.ghost}
+            onToggleFade={run.phase === 'learn' && !labMove && scene.selected.length
+              ? () => setScene((s) => ({ ...s, ghost: !s.ghost })) : undefined}
             onWidenView={run.phase === 'learn' && !labMove && run.lesson.steps[run.index].focusBounds
               ? () => {
                   const step = run.lesson.steps[run.index];

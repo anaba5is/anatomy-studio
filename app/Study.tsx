@@ -67,6 +67,8 @@ export function Study({
   onWidenView,
   labMove,
   onToggleLabMove,
+  faded,
+  onToggleFade,
   bodyContext,
   onToggleBodyContext,
   ready,
@@ -96,6 +98,8 @@ export function Study({
   onWidenView?: () => void;
   labMove?: boolean;
   onToggleLabMove?: () => void;
+  faded?: boolean;
+  onToggleFade?: () => void;
   bodyContext: boolean;
   onToggleBodyContext?: () => void;
   ready: boolean;
@@ -309,6 +313,11 @@ export function Study({
         place={t('{n} of {total}', { n: at + 1, total })}
         path={path}
         keys={!labMove}
+        chip={onToggleFade && (
+          <button type="button" disabled={!ready} aria-pressed={faded} onClick={onToggleFade}>
+            {faded ? t('Show all') : t('Fade the rest')}
+          </button>
+        )}
         note={note}
         more={
           <>

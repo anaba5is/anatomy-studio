@@ -22,7 +22,7 @@ function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   if (studio.style.getPropertyValue('--reading-height') !== height) studio.style.setProperty('--reading-height', height);
 }
 
-export function LabCaption({ label, title, path, keys, marks, place, note, more, back, next, children, onLibrary, onClose, panel }: {
+export function LabCaption({ label, title, path, keys, marks, place, note, more, chip, back, next, children, onLibrary, onClose, panel }: {
   panel?: Ref<HTMLElement>;
   label: string;
   title: string;
@@ -33,6 +33,8 @@ export function LabCaption({ label, title, path, keys, marks, place, note, more,
   place: string;
   note?: PartNote;
   more?: ReactNode;
+  /** A view control that sits just above the bar. */
+  chip?: ReactNode;
   back?: ReactNode;
   next: ReactNode;
   children: ReactNode;
@@ -123,6 +125,7 @@ export function LabCaption({ label, title, path, keys, marks, place, note, more,
         </div>
       )}
       <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} data-quiz={(!reading && !practice) || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
+        {chip && <div className="caption-chip">{chip}</div>}
         {back}
         <div className="caption-body">
           {children}

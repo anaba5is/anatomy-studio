@@ -312,6 +312,13 @@
   .lab-caption[data-reading] .caption-body { padding-inline: 6px; }
   .lab-caption[data-reading] .caption-text { font-size: 1rem; }
 }
+/* It floats off the bar's right end, so the bar keeps its height. */
+.caption-chip { position: absolute; right: 0; bottom: calc(100% + 8px); }
+.lab-caption .caption-chip button { min-height: 36px; padding: 0 14px; border: 1px solid var(--glass-edge); border-radius: 12px; background: var(--surface); box-shadow: var(--glass-shadow); color: var(--ink); font-size: 13.5px; }
+.lab-caption .caption-chip button[aria-pressed='true'] { border-color: var(--target); color: var(--target); }
+@media (pointer: coarse) {
+  .lab-caption .caption-chip button { min-height: 44px; }
+}
 /* A quiet pair of keys after the progress line, only where there is a keyboard. */
 .caption-keys { display: none; }
 @media (hover: hover) and (pointer: fine) {
