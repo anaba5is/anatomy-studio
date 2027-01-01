@@ -68,6 +68,8 @@ function shape(m, fitted) {
     if (m.id === skin) {
       assert.ok((p.y > 65 && p.y < 494 && p.z === q.z && p.distanceTo(q) < 11.1) ||
         (p.y > 476 && p.y < 790 && p.z === q.z && Math.abs(p.x) < 190 && p.distanceTo(q) < 8.3) ||
+        (p.y > 790 && p.y < 1060 && p.z === q.z && Math.abs(p.x) > 96 && Math.abs(p.x) < 198 &&
+          p.z > -120 && p.z < 38 && p.distanceTo(q) < 7.0) ||
         (p.y > 924 && p.y < 1380 && p.x === q.x && Math.abs(p.x) < 146 && p.z > 38 &&
           p.distanceTo(q) < 5) ||
         (p.y > 1380 && p.y < 1510 && p.x === q.x && Math.abs(p.x) < 74 &&
@@ -94,7 +96,7 @@ function shape(m, fitted) {
     const sliver = m.id === skin && f.getArea() < 25 && f.a.y > 476 && f.a.y < 790;
     assert.ok(sliver ? ratio > 0.55 && ratio < 1.8 : ratio > 0.73 && ratio < 1.34, m.id + ' triangle area');
   }
-  assert.ok(Math.abs(volume1 / volume0 - 1) < (heads.includes(m.id) ? 0.02 : 0.003), m.id + ' volume change');
+  assert.ok(Math.abs(volume1 / volume0 - 1) < (heads.includes(m.id) ? 0.02 : 0.004), m.id + ' volume change');
 }
 source.forEach((m, i) => shape(m, changed[i]));
 

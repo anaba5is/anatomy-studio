@@ -59,6 +59,18 @@ function thigh(x: number, y: number, z: number) {
   return Math.sign(x) * (outer - inner);
 }
 
+// Ease lateral hip skin outward over the proximal iliotibial tract (FJ1423/FJ1423M).
+function hip(x: number, y: number, z: number) {
+  const across = Math.abs(x);
+  if (y <= 790 || y >= 1060 || across <= 96 || across >= 198 || z <= -120 || z >= 38 || x === 0) return 0;
+  const grid = x < 0 ? field.hipRight : field.hipLeft;
+  const row = (y - 760) / 28, col = (z + 100) / 20;
+  return Math.sign(x) * offset(grid, row, col, 11, 8) *
+    fade(96, 145, across) * fade(198, 168, across) *
+    fade(790, 845, y) * fade(1060, 1005, y) *
+    fade(-120, -76, z) * fade(38, -5, z);
+}
+
 function skin(x: number, y: number, z: number) {
   if (y > 1380 && y < 1510 && Math.abs(x) < 74 && z > -25) {
     return offset(field.neck, (y - 1380) / 14, (x + 72) / 12, 11, 13) *
@@ -92,6 +104,7 @@ export function fitMaleSkin(id: string, positions: Float32Array, normals: Int16A
     const x = 1000 * positions[i], y = 1000 * positions[i + 1], z = 1000 * positions[i + 2];
     if (id === 'FJ2810') {
       fitted[y > 924 ? i + 2 : i] += skin(x, y, z) / 1000;
+      fitted[i] += hip(x, y, z) / 1000;
       continue;
     }
     // Preserve both attachments. The posterior venous branch follows the
