@@ -321,7 +321,7 @@ export const armNetwork: Practical = {
       title: 'Pass behind the collarbone', short: 'Collarbone', only: network, focusBounds: neckToArm, highlight: [clavicle], angle: 0,
       ...spoken(
         { text: 'The network passes behind the clavicle and over the first rib. Then it enters the armpit.', labels: [[clavicle, 'Clavicle'], [firstRib, 'First rib']] },
-        { text: 'Above the clavicle, it lies close to the skin. A deep cut or a hard pull there can injure it.', labels: [[plexus, 'Brachial plexus'], [clavicle, 'Clavicle']], highlight: [plexus, clavicle] },
+        { text: 'Above the clavicle, the network lies close to the skin. A deep cut or a hard pull there can injure it.', labels: [[plexus, 'Brachial plexus'], [clavicle, 'Clavicle']], highlight: [plexus, clavicle] },
       ),
       cue: 'Place a finger in the hollow above your own collarbone. The network runs under it.',
     },

@@ -286,7 +286,7 @@ export const cavities = lab('ug-cavities', {
       title: 'The space at the back', short: 'Dorsal', only: [...brain, ...spine], highlight: brain, target: 'Brain', angle: 70,
       ...spoken(
         { text: 'The cranial cavity is inside the skull and holds the brain. The skull is hidden here so that you can see it.', labels: [[brain[0], 'Brain (cranial cavity)']] },
-        { text: 'It continues down through the vertebral canal, which holds the spinal cord. Together, they form the dorsal, or posterior, cavity.', labels: [['FJ3170', 'Vertebral canal'], [brain[0], 'Cranial cavity']], highlight: spine },
+        { text: 'The cranial cavity continues down through the vertebral canal, which holds the spinal cord. Together, they form the dorsal, or posterior, cavity.', labels: [['FJ3170', 'Vertebral canal'], [brain[0], 'Cranial cavity']], highlight: spine },
       ),
       cue: 'Run a finger down the bumps along your spine. The canal lies just in front of them.',
     },

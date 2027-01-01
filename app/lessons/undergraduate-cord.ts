@@ -39,7 +39,7 @@ export const spinalCord = lab('ug-spinal-cord', {
   steps: [
     { title: 'Follow it down', short: 'Path', only: [...base, white, cauda, l1, l2], focusBounds: whole, highlight: [white], angle: 180, ...spoken(
       { text: 'The spinal cord leaves the brain at the base of the skull and runs down inside the spine. Most of the vertebrae are hidden here.', labels: [[white, 'Spinal cord']] },
-      { text: 'It stops sooner than you might expect, near the first or second lumbar vertebra.', labels: [[l1, 'L1'], [l2, 'L2']], highlight: [white, l1, l2] },
+      { text: 'The cord stops sooner than you might expect, near the first or second lumbar vertebra.', labels: [[l1, 'L1'], [l2, 'L2']], highlight: [white, l1, l2] },
       { text: 'Below that, long nerve roots hang down like a horse’s tail. That is what cauda equina means. Only its upper part is modeled.', labels: [[cauda, 'Cauda equina']], highlight: [cauda] },
     ), cue: 'Put your hands on your hips and move your thumbs to your spine. Your cord ends several finger widths above them.' },
     { title: 'See the nerves leave', short: 'Nerves', only: [...base, white, cauda, ...arm, ...trunk, ...leg], focusBounds: ribs, highlight: [...arm, ...trunk, ...leg], target: 'Nerves of the arms, trunk and legs', angle: 0, ...spoken(

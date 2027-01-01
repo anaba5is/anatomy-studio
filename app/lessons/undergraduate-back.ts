@@ -51,7 +51,7 @@ export const backMuscles = lab('ug-back', {
     ), cue: 'Look over your right shoulder. Your right splenius muscles help turn your head that way.' },
     { title: 'Find the long columns', short: 'Columns', only: [...bones, ...erector], focusBounds: back, highlight: erector, angle: 180, ...spoken(
       { text: 'Along the spine runs the erector spinae. It straightens your back and keeps you from falling forward.', labels: [['FJ1535', 'Erector spinae']] },
-      { text: 'It has three columns. The outermost, iliocostalis, runs along the ribs.', labels: [['FJ1528', 'Iliocostalis']], highlight: iliocostalis },
+      { text: 'The erector spinae has three columns. The outermost, iliocostalis, runs along the ribs.', labels: [['FJ1528', 'Iliocostalis']], highlight: iliocostalis },
       { text: 'Longissimus is the middle column and reaches the skull. Spinalis is thin and lies right beside the spine.', labels: [['FJ1535', 'Longissimus'], ['FJ1544', 'Spinalis']], highlight: longissimus },
       { text: 'These are true back muscles. They move the spine itself, and the back branches of the spinal nerves supply them.', labels: [['FJ1535', 'Erector spinae']] },
     ), cue: 'Put your hands beside your lower spine and lean forward a little. The two firm ridges are your erector spinae.' },

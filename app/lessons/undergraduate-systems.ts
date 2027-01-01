@@ -31,7 +31,7 @@ export const skeletonTour = lab('ug-skeleton', {
   steps: [
     { title: 'Find the central axis', short: 'Axial', only: skeleton, highlight: axial, target: 'Axial skeleton', angle: 0, ...spoken(
       { text: 'An adult has about 206 bones. The axial skeleton runs down the middle: the skull, spine, ribs and sternum.', labels: [['FJ3200', 'Skull'], [body, 'Sternum'], [l3, 'Spine']] },
-      { text: 'It has 80 bones. It carries the head and trunk, and it protects the brain, spinal cord, heart and lungs.', labels: [['FJ3200', 'Skull'], [body, 'Sternum']] },
+      { text: 'The axial skeleton has 80 bones. It carries the head and trunk, and it protects the brain, spinal cord, heart and lungs.', labels: [['FJ3200', 'Skull'], [body, 'Sternum']] },
     ), cue: 'Tap your skull, then your breastbone. Both are guarding something soft.' },
     { title: 'Add the limbs', short: 'Appendicular', only: skeleton, highlight: limbs, target: 'Appendicular skeleton', angle: 0, ...spoken(
       { text: 'The appendicular skeleton is everything that hangs from the axis: the limbs and the bones that attach them.', labels: [[humerus, 'Upper limb'], [femur, 'Lower limb']] },
@@ -158,7 +158,7 @@ export const jointTour = lab('ug-joints', {
     ), cue: 'Bend a fingertip. Now try to move it sideways without moving the rest of the finger.' },
     { title: 'Roll in a socket', short: 'Ball and socket', only: [...hips, 'FJ3393', femur, 'FJ3259'], focusBounds: [[-0.18, 0.78, -0.08], [0.02, 1.02, 0.06]], highlight: [femur], target: 'Femur', angle: -15, ...spoken(
       { text: 'In a ball-and-socket joint, a round head fits into a cup. At the hip, the head of the femur sits in a deep socket.', labels: [[femur, 'Femur'], [hips[0], 'Hip bone']] },
-      { text: 'It moves in every direction: forward, back, sideways and around. The shoulder is the same type, with a shallower cup.', labels: [[femur, 'Femur'], [hips[0], 'Hip bone']] },
+      { text: 'The hip moves in every direction: forward, back, sideways and around. The shoulder is the same type, with a shallower cup.', labels: [[femur, 'Femur'], [hips[0], 'Hip bone']] },
       { text: 'A shallow cup allows more movement but slips more easily. That is why shoulders dislocate far more often than hips.', labels: [[femur, 'Femur'], [hips[0], 'Hip bone']] },
     ), cue: 'Draw a big circle with your arm, then with your leg. Which circle is larger?' },
     { title: 'Turn on a peg', short: 'Pivot', only: [atlas, axis, ...fj(3161, 3164)], highlight: [atlas], angle: 25, ...spoken(
@@ -268,7 +268,7 @@ export const glandTour = lab('ug-glands', {
     { title: 'Meet the director', short: 'Pituitary', only: [pituitary, pineal, ...stem, ...fj(1781, 1830)], highlight: [pituitary], angle: 60, ...spoken(
       { text: 'A hormone is a chemical message. A gland releases it into the blood, and it acts on cells that can recognize it.', labels: [[pituitary, 'Pituitary gland']] },
       { text: 'The pituitary hangs under the brain. It is small, but its hormones direct growth, the thyroid, the adrenals, and the ovaries or testes.', labels: [[pituitary, 'Pituitary gland']] },
-      { text: 'It takes its own orders from the brain just above it, the hypothalamus, which is hidden here.', labels: [[pituitary, 'Pituitary gland'], [stem[4], 'Brainstem']] },
+      { text: 'The pituitary takes its own orders from the brain just above it, the hypothalamus, which is hidden here.', labels: [[pituitary, 'Pituitary gland'], [stem[4], 'Brainstem']] },
     ), cue: 'Point between your eyes, then straight in toward the middle of your head. The pituitary is about there.' },
     { title: 'Set the pace', short: 'Thyroid', only: [thyroid, trachea, voiceBox, 'FJ2769', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]], highlight: [thyroid], angle: 20, ...spoken(
       { text: 'The thyroid wraps the front of the windpipe, just below the voice box. Its hormone sets how fast your cells use energy.', labels: [[thyroid, 'Thyroid gland'], [voiceBox, 'Voice box']] },
@@ -341,7 +341,7 @@ export const arteryTour = lab('ug-arteries', {
     ), cue: 'Feel gently beside your windpipe for the carotid pulse. Press on one side only.' },
     { title: 'Go down the arm', short: 'Arm', only: [...aortaAll.slice(0, 2), brachioceph, ...armVessels, ...rightArm, ...rightHand], focusBounds: [[-0.32, 0.8, -0.07], [0.02, 1.46, 0.06]], highlight: armVessels, target: 'Arteries of the arm', angle: 0, ...spoken(
       { text: 'One long vessel supplies the arm. It takes a new name in each region: subclavian, axillary, then brachial.', labels: [['FJ3579', 'Subclavian'], ['FJ2268', 'Axillary'], ['FJ2271', 'Brachial']] },
-      { text: 'Near the elbow, it splits into the radial and ulnar arteries, named for the bones beside them.', labels: [['FJ2294', 'Radial artery'], ['FJ2310', 'Ulnar artery']], highlight: fj(2294, 2310) },
+      { text: 'Near the elbow, the vessel splits into the radial and ulnar arteries, named for the bones beside them.', labels: [['FJ2294', 'Radial artery'], ['FJ2310', 'Ulnar artery']], highlight: fj(2294, 2310) },
     ), cue: 'Find the pulse below the base of your thumb. That is the radial artery against the radius.' },
     { title: 'Feed the belly', short: 'Belly', only: [chestAorta, bellyAorta, celiac, ...sma, ima, ...renal, ...iliacs, ...kidneys, ...spine, ...hips], focusBounds: [[-0.13, 0.95, -0.06], [0.13, 1.23, 0.06]], highlight: [bellyAorta], target: 'Abdominal aorta', angle: 20, ...spoken(
       { text: 'Below the diaphragm, the vessel is called the abdominal aorta. A renal artery leaves on each side for a kidney.', labels: [[bellyAorta, 'Abdominal aorta'], [renal[0], 'Renal artery']] },
@@ -394,7 +394,7 @@ export const veinTour = lab('ug-veins', {
     ), cue: 'An artery is defined by direction, not by color. Which way does blood flow in a vein?' },
     { title: 'Drain the head', short: 'Neck', only: [svc, ...brachiocephalicVeins, ...jugulars, ...subclavianVeins, atrium, 'FJ2428', ...spine], focusBounds: [[-0.12, 1.3, -0.06], [0.12, 1.53, 0.06]], highlight: jugulars, target: 'Internal jugular veins', angle: 0, ...spoken(
       { text: 'An internal jugular vein runs down each side of the neck and drains the brain.', labels: [[jugulars[0], 'Internal jugular'], [subclavianVeins[0], 'Subclavian']] },
-      { text: 'It joins the subclavian vein from the arm to form a brachiocephalic vein. The two brachiocephalic veins form the superior vena cava.', labels: [[brachiocephalicVeins[1], 'Left brachiocephalic'], [svc, 'Superior vena cava']], highlight: [...brachiocephalicVeins, svc] },
+      { text: 'The jugular vein joins the subclavian vein from the arm to form a brachiocephalic vein. The two brachiocephalic veins form the superior vena cava.', labels: [[brachiocephalicVeins[1], 'Left brachiocephalic'], [svc, 'Superior vena cava']], highlight: [...brachiocephalicVeins, svc] },
     ), cue: 'Arteries have one brachiocephalic trunk. Count how many brachiocephalic veins there are.' },
     { title: 'Find the blood-test vein', short: 'Arm', only: [cephalic, basilic, cubital, axillaryVein, subclavianVeins[0], ...rightArm, ...rightHand], focusBounds: [[-0.32, 0.8, -0.07], [-0.04, 1.46, 0.06]], highlight: [cephalic, basilic, cubital], target: 'Superficial veins of the arm', angle: 0, ...spoken(
       { text: 'Superficial veins lie just under the skin. The cephalic vein runs up the thumb side, and the basilic up the other.', labels: [[cephalic, 'Cephalic vein'], [basilic, 'Basilic vein']] },

@@ -100,7 +100,7 @@ export const scapularWinging: Words = {
       title: 'Find the nerve that is easy to injure', short: 'Nerve', focusBounds: chestSide, ...shoulderBlade, angle: -80,
       ...spoken(
         { text: 'The long thoracic nerve supplies serratus anterior. It runs down the outer surface of the muscle, along the side of the chest.', labels: [[longThoracic, 'Long thoracic nerve']] },
-        { text: 'Out there, it is easy to injure during surgery near the armpit. Serratus weakens, and the medial border can wing.', labels: [[longThoracic, 'Long thoracic nerve'], [serratus, 'Serratus anterior']], highlight: [longThoracic, serratus] },
+        { text: 'Out there, the nerve is easy to injure during surgery near the armpit. Serratus weakens, and the medial border can wing.', labels: [[longThoracic, 'Long thoracic nerve'], [serratus, 'Serratus anterior']], highlight: [longThoracic, serratus] },
       ),
       cue: 'Trace the nerve downward and notice that it stays on the outside of the muscle.',
     },
@@ -323,7 +323,7 @@ export const armPulses: Words = {
       title: 'Reach the elbow', short: 'Brachial', ...armArteries, angle: 0,
       ...spoken(
         { text: 'The brachial artery runs down the inner side of the arm to the front of the elbow. A blood pressure cuff squeezes it.', labels: [[brachial, 'Brachial artery']] },
-        { text: 'Near the elbow, it usually splits in two. One branch follows the thumb side, and the other follows the little-finger side.', labels: [[radialArtery, 'Radial artery'], [ulnarArtery, 'Ulnar artery']], highlight: [radialArtery, ulnarArtery] },
+        { text: 'Near the elbow, the brachial artery usually splits in two. One branch follows the thumb side, and the other follows the little-finger side.', labels: [[radialArtery, 'Radial artery'], [ulnarArtery, 'Ulnar artery']], highlight: [radialArtery, ulnarArtery] },
         { text: 'A break just above the elbow can damage the artery. That is why the wrist pulse is checked after this injury.', labels: [[brachial, 'Brachial artery'], [humerus, 'Humerus']], highlight: [brachial, humerus] },
       ),
       cue: 'Follow the artery to the front of the elbow and find where it splits.',
@@ -486,7 +486,7 @@ export const footDrop: Words = {
       title: 'Stand on tiptoe', short: 'Tibial', focusBounds: undefined, ...leg,
       ...spoken(
         { text: 'The tibial nerve runs down the back of the leg. It supplies the calf muscles, which point the foot down.', labels: [[tibial, 'Tibial nerve']] },
-        { text: 'It does not pass the neck of the fibula. So a person with an injury there can have foot drop and still stand on tiptoe.', labels: [[tibial, 'Tibial nerve'], [commonFibular, 'Common fibular nerve']], highlight: [tibial, commonFibular] },
+        { text: 'The tibial nerve does not pass the neck of the fibula. So a person with an injury there can have foot drop and still stand on tiptoe.', labels: [[tibial, 'Tibial nerve'], [commonFibular, 'Common fibular nerve']], highlight: [tibial, commonFibular] },
       ),
       cue: 'Rise onto your toes and feel your calf work.',
     },
