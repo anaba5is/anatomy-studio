@@ -91,6 +91,24 @@ export function femaleOverviewExclusions(
   return extras.filter(id => !scene.selected.includes(id));
 }
 
+// Penile vessels, testicular vessels, and the penile urethra lie in the
+// external genital region. Keep their anatomical system classifications, but
+// hide them in whole-body views whenever the reproductive layer is off unless
+// explicitly selected or shown in a focused view (AS-152).
+export const MALE_REPRODUCTIVE_ASSOCIATED_IDS = [
+  'FJ3496', 'FJ3497', 'FJ3592', 'FJ3593', // dorsal arteries of penis
+  'FJ2056', 'FJ2208', 'FJ3426', 'FJ3637', // dorsal veins of penis
+  'FJ3532', 'FJ3617', 'FJ3533', 'FJ3618', // testicular arteries and veins
+  'FJ3148',                                // male urethra (penile/spongy course)
+] as const;
+
+export function maleOverviewExclusions(
+  scene: Pick<SceneState, 'visible' | 'selected' | 'only'>,
+) {
+  if (scene.only || scene.visible.includes('reproductive')) return [];
+  return MALE_REPRODUCTIVE_ASSOCIATED_IDS.filter((id) => !scene.selected.includes(id));
+}
+
 export function visibleIds(atlas: Atlas, scene: SceneState) {
   if (scene.isolate) return scene.selected;
   const excluded = new Set(scene.hidden);
