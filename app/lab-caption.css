@@ -134,7 +134,10 @@
 }
 
 .caption-hint { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
-.caption-hint button { color: var(--accent); font: inherit; }
+/* Actions in the text are blue and underlined, apart from the green and coral of a graded answer. */
+.lab-caption { --action: #1d5c9e; }
+:root[data-theme='dark'] .lab-caption { --action: #93c5f4; }
+.caption-hint button { color: var(--action); font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 @media (pointer: coarse) {
   /* A fingertip-sized target around a line of text. */
   .caption-hint button { position: relative; overflow: visible; }
