@@ -5,6 +5,7 @@ import { isGuide } from './guides.ts';
 import { provenanceOf, nativeExclusions, missingVesselSource, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
 import { lineaAlbaBounds, lineaAlbaId } from './male-abdomen-fit.ts';
+import { aortaBounds } from './male-aorta-fit.ts';
 import { pelvicVeinBounds } from './male-pelvic-fit.ts';
 import { resolveGroup } from './dissection.ts';
 
@@ -170,6 +171,8 @@ export function prepareAtlas(atlas: Atlas): Atlas {
   } else {
     parts = parts.map((p): Part => {
       if (p.id === lineaAlbaId) return lineaAlbaBounds(p);
+      const aorta = aortaBounds(p);
+      if (aorta !== p) return aorta;
       const pelvic = pelvicVeinBounds(p);
       if (pelvic !== p) return pelvic;
       // These meshes are solid liver segments, despite the venous-sounding
