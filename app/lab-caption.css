@@ -228,7 +228,7 @@
 }
 .lab-caption[data-reading] {
   bottom: var(--reading-edge);
-  padding: 6px 9px 0;
+  padding: 6px 9px;
   column-gap: 13px;
   background: var(--surface);
   border: 1px solid var(--glass-edge);
@@ -305,7 +305,7 @@
   .lab-caption[data-reading] .caption-path button { height: 24px; }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
-  .lab-caption[data-reading] { padding: 10px 8px 5px; column-gap: 7px; row-gap: 2px; }
+  .lab-caption[data-reading] { padding: 10px 8px 8px; column-gap: 7px; row-gap: 2px; }
   .lab-caption[data-reading] .caption-body { padding-inline: 6px; }
   .lab-caption[data-reading] .caption-text { font-size: 1rem; }
 }
