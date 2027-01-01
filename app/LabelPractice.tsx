@@ -9,6 +9,12 @@ import { choiceOrder } from './choice-order';
 import { matchRecallAnswer, withoutShownSide } from './studio';
 import './label-practice.css';
 
+/** The note a guided step shows for this structure. A question about a plane or direction has none of its own. */
+export function noteFor({ notes }: Practical, { name, at, ids, prompt }: NameTask) {
+  return notes?.find((note) => note.name === name) ?? (prompt ? undefined
+    : notes?.find((note) => note.ids.includes(at ?? ids[0])) ?? notes?.find((note) => note.ids.some((id) => ids.includes(id))));
+}
+
 /** Placing names on the model, between the captions and the quiz. No practice answers are graded or stored. */
 export function useLabelPractice(lesson: Practical | undefined, show: (task: NameTask) => void,
   partName: (id: string) => string | undefined) {
@@ -54,6 +60,8 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
     prompt: task?.prompt ? course(task.prompt) : t(lesson?.id === 'ug-rotator-cuff' ? 'Name the muscle.' : 'Name the highlighted structure.'),
     tasks,
     task,
+    // The lab's notes on the structure, only once its name is in place.
+    note: done && task ? noteFor(lesson!, task) : undefined,
     at,
     done,
     missed,
@@ -135,6 +143,7 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
       title={course(title)}
       label={t('Practice the names')}
       place={place}
+      note={practice.note}
       marks={tasks.map((_, i): Mark => (i < (at ?? 0) || (i === at && done) ? 'correct' : i === at ? 'now' : 'todo'))}
       more={<button type="button" onClick={quiz}>{t('Skip to quiz')}</button>}
       onLibrary={onLibrary}

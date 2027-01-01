@@ -108,6 +108,7 @@
   .lab-caption:is([data-practice], [data-quiz]) .name-tiles { grid-area: 3 / 1 / 4 / -1; }
   .lab-caption:is([data-practice], [data-quiz]) > .caption-arrow { grid-area: 1 / 1 / 3; }
   .lab-caption:is([data-practice], [data-quiz]) .caption-next { grid-area: 1 / 3 / 3; }
+  .lab-caption[data-practice] .caption-facts { grid-area: 3 / 1 / 4 / -1; padding-inline: 6px; }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
   .lab-caption:is([data-practice], [data-quiz]) { padding: 10px 8px 5px; column-gap: 7px; row-gap: 4px; }
