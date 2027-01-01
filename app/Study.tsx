@@ -308,6 +308,7 @@ export function Study({
         label={t('Lab')}
         place={t('{n} of {total}', { n: at + 1, total })}
         path={path}
+        keys={!labMove}
         note={note}
         more={
           <>
@@ -341,10 +342,10 @@ export function Study({
             {credits}
           </>
         }
-        back={<button className="caption-arrow" disabled={!at} aria-label={t('Previous step')} onClick={back}><ArrowLeft /></button>}
+        back={<button className="caption-arrow" disabled={!at} aria-label={t('Previous step')} aria-keyshortcuts="ArrowLeft" onClick={back}><ArrowLeft /></button>}
         next={at === total - 1
           ? <button className="primary" disabled={!ready} onClick={onNames ?? goNext}>{onNames ? t('Practice the names') : t('Start the quiz')}</button>
-          : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')}
+          : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} aria-keyshortcuts="ArrowRight"
               onClick={onCaptionNext ?? (() => (beat < beats.length - 1 ? onBeat(beat + 1) : goNext()))}><ArrowRight /></button>}
       >
         <p className="caption-text" aria-live="polite">{step.sizes ? captionOf(course(step.text), step.sizes, beat) : course(beats[beat]?.text ?? '')}</p>

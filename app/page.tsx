@@ -1766,6 +1766,15 @@ export default function Home() {
       }
     }
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    // In guided steps, Left and Right press the Previous and Next arrows instead of turning the model.
+    if (captions && run.phase === 'learn' && !naming.task && !labMove && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const menu = '.app-header, .tool-panel, [role=menu], [role=listbox], [role=dialog], [contenteditable], .reader, .system-list';
+      if (document.querySelector('.caption-more') || (e.target instanceof Element && e.target.closest(menu))) return;
+      e.preventDefault();
+      const arrow = e.key === 'ArrowLeft' ? '> .caption-arrow' : '.caption-next > .caption-arrow';
+      if (!e.repeat) document.querySelector<HTMLButtonElement>(`.lab-caption[data-reading] ${arrow}`)?.click();
+      return;
+    }
     if (e.repeat && !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key)) return;
     if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
       toggleStudyMove();

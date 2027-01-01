@@ -22,11 +22,13 @@ function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   if (studio.style.getPropertyValue('--reading-height') !== height) studio.style.setProperty('--reading-height', height);
 }
 
-export function LabCaption({ label, title, path, marks, place, note, more, back, next, children, onLibrary, onClose, panel }: {
+export function LabCaption({ label, title, path, keys, marks, place, note, more, back, next, children, onLibrary, onClose, panel }: {
   panel?: Ref<HTMLElement>;
   label: string;
   title: string;
   path?: Stretch[];
+  /** Show that the Left and Right keys work the arrows. */
+  keys?: boolean;
   marks?: Mark[];
   place: string;
   note?: PartNote;
@@ -136,6 +138,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
                 <span>{s.name}</span>
               </button>
             ))}
+            {keys && <span className="caption-keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></span>}
             <span className="sr-only" aria-live="polite">{place}</span>
           </nav>
         ) : practice ? null : (

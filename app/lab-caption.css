@@ -312,6 +312,12 @@
   .lab-caption[data-reading] .caption-body { padding-inline: 6px; }
   .lab-caption[data-reading] .caption-text { font-size: 1rem; }
 }
+/* A quiet pair of keys after the progress line, only where there is a keyboard. */
+.caption-keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .lab-caption .caption-keys { display: flex; flex: none; align-items: center; gap: 3px; margin-left: 10px; color: var(--muted); }
+  .caption-keys kbd { display: grid; place-items: center; width: 17px; height: 15px; border: 1px solid var(--line-strong); border-radius: 4px; font: 10px/1 system-ui, sans-serif; }
+}
 @media (max-width: 380px) {
   .lab-caption[data-reading] .caption-next button:not(.caption-arrow) {
     max-width: 104px;
