@@ -1,5 +1,5 @@
-// Translations that volunteers keep as spreadsheets in i18n/<language>/.
-//   node scripts/translations.mjs          check every file, then write app/i18n/generated/
+// Translations that volunteers keep as spreadsheets in translations/<language>/.
+//   node scripts/translations.mjs          check every file, then write app/translations/generated/
 //   node scripts/translations.mjs status   show what is left in each language
 //   node scripts/translations.mjs update   add new English rows and move unused ones to retired.csv
 //   node scripts/translations.mjs new pl   start a language
@@ -7,12 +7,12 @@
 // One file covers one part of the site, so "Back" the button and "Back" the
 // region can differ. See docs/translating.md.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { messages, searchOnly, summaries, terms } from '../app/i18n/es.ts';
-import { course } from '../app/i18n/course-es.ts';
-import { reference } from '../app/i18n/reference-es.ts';
+import { messages, searchOnly, summaries, terms } from '../app/translations/es.ts';
+import { course } from '../app/translations/course-es.ts';
+import { reference } from '../app/translations/reference-es.ts';
 import { PLAIN_SUMMARIES } from '../app/plain-summaries.ts';
 
-const root = new URL('../i18n/', import.meta.url), output = new URL('../app/i18n/generated/', import.meta.url);
+const root = new URL('../translations/', import.meta.url), output = new URL('../app/translations/generated/', import.meta.url);
 // Two structures can share one sentence.
 const summaryKeys = Map.groupBy(Object.keys(summaries), (key) => PLAIN_SUMMARIES[key]);
 // The Spanish catalogs are complete, so their keys are the list of English text to translate.
@@ -59,7 +59,7 @@ const codes = () => readdirSync(root, { withFileTypes: true }).filter((f) => f.i
 export function readLanguage(code) {
   const problems = [], data = {}, missing = {}, unused = {};
   for (const name of [...Object.keys(needed), ...optional]) {
-    const file = new URL(`${code}/${name}.csv`, root), at = `i18n/${code}/${name}.csv`;
+    const file = new URL(`${code}/${name}.csv`, root), at = `translations/${code}/${name}.csv`;
     data[name] = new Map();
     unused[name] = [];
     if (!existsSync(file)) {
@@ -92,7 +92,7 @@ export function readLanguage(code) {
 const count = (lists) => Object.values(lists).reduce((sum, list) => sum + list.length, 0);
 const text = (map) => Object.fromEntries(map);
 const lists = (map) => Object.fromEntries([...map].map(([key, value]) => [key, variants(value)]));
-const module = (values) => '// Written by scripts/translations.mjs. Edit the CSV files in i18n/ instead.\n' +
+const module = (values) => '// Written by scripts/translations.mjs. Edit the CSV files in translations/ instead.\n' +
   Object.entries(values).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n') + '\n';
 
 function build() {
@@ -102,9 +102,9 @@ function build() {
     const language = readLanguage(code), { data } = language;
     problems.push(...language.problems);
     for (const [name, list] of Object.entries(language.missing)) if (list.length)
-      problems.push(`i18n/${code}/${name}.csv: ${list.length} not translated, starting with "${list[0].slice(0, 70)}"`);
+      problems.push(`translations/${code}/${name}.csv: ${list.length} not translated, starting with "${list[0].slice(0, 70)}"`);
     for (const [name, list] of Object.entries(language.unused)) if (list.length)
-      problems.push(`i18n/${code}/${name}.csv: ${list.length} no longer used, starting with "${list[0].slice(0, 70)}"`);
+      problems.push(`translations/${code}/${name}.csv: ${list.length} no longer used, starting with "${list[0].slice(0, 70)}"`);
     if (problems.length) continue;
     const short = [...data.summaries].flatMap(([english, translated]) => summaryKeys.get(english).map((key) => [key, translated]));
     writeFileSync(new URL(code + '.ts', output), module({

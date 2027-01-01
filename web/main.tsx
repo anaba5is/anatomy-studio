@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/newsreader';
-import { LanguageProvider } from '../app/i18n/LanguageProvider';
+import { LanguageProvider } from '../app/translations/LanguageProvider';
 import Home from '../app/page';
 import { ViewerBoundary } from '../app/ViewerBoundary';
 import '../app/globals.css';

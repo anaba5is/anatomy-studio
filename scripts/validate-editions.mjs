@@ -2,11 +2,11 @@
 // selection / grading identities. Run independently while reviewing a language.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { fold, languageCode, languages, makeText, preferredLanguage } from '../app/i18n/language.ts';
-import { editions } from '../app/i18n/editions.ts';
-import * as spanish from '../app/i18n/es.ts';
-import { course as courseSource } from '../app/i18n/course-es.ts';
-import { reference as referenceSource } from '../app/i18n/reference-es.ts';
+import { fold, languageCode, languages, makeText, preferredLanguage } from '../app/translations/language.ts';
+import { editions } from '../app/translations/editions.ts';
+import * as spanish from '../app/translations/es.ts';
+import { course as courseSource } from '../app/translations/course-es.ts';
+import { reference as referenceSource } from '../app/translations/reference-es.ts';
 import { commonGroups } from '../app/common-names.ts';
 import { SYSTEMS } from '../app/anatomy.ts';
 import { SECTION_LABELS } from '../app/section-labels.ts';

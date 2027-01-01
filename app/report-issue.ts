@@ -1,7 +1,7 @@
 import { edition, provenanceLabel, type Atlas, type Concept } from './anatomy.ts';
 import { displayName } from './discovery.ts';
 import { lookupSelection, selectionKey } from './explorer-state.ts';
-import { languageCode, type Locale } from './i18n/language.ts';
+import { languageCode, type Locale } from './translations/language.ts';
 import { boneSource } from './osteology.ts';
 import type { Practical } from './practicals.ts';
 

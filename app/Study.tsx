@@ -1,6 +1,6 @@
-import { useReferenceText } from './i18n/useReferenceText';
-import { useCourseText } from './i18n/useCourseText';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useReferenceText } from './translations/useReferenceText';
+import { useCourseText } from './translations/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
 import './course.css';
 import { LandmarkPractice } from './LandmarkPractice';
 import { advancePractice, practiceItems, practiceSession, practiceState, retryPractice } from './practice-round';

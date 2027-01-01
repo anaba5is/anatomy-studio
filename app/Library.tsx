@@ -1,6 +1,6 @@
-import { fold } from './i18n/language';
-import { useCourseText } from './i18n/useCourseText';
-import { useLanguage } from './i18n/LanguageProvider';
+import { fold } from './translations/language';
+import { useCourseText } from './translations/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
 import './library.css';
 import { labPlace } from './lab-place';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';

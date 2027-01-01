@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { Picker } from './Picker';
 import { useState } from "react";
 import models from "./sparc.json";

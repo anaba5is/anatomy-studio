@@ -2,8 +2,8 @@
 /dist/
 /coverage/
 *.tsbuildinfo
-# Written from the spreadsheets in i18n/.
-/app/i18n/generated/
+# Written from the spreadsheets in translations/.
+/app/translations/generated/
 .DS_Store
 *.log
 *.pem

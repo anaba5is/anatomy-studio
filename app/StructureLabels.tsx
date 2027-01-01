@@ -1,4 +1,4 @@
-import { useLanguage } from "./i18n/LanguageProvider";
+import { useLanguage } from "./translations/LanguageProvider";
 import { useId, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Concept } from "./anatomy";
 import { displayName } from "./discovery";

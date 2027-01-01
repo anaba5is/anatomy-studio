@@ -1,5 +1,5 @@
-import { useCourseText } from './i18n/useCourseText';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useCourseText } from './translations/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
 import { Picker } from './Picker';
 import { LabCaption } from './LabCaption';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';

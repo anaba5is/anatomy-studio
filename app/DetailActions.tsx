@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { Box, EyeOff, Layers3, LocateFixed, Undo2 } from 'lucide-react';
 import type { Concept, SceneState } from './anatomy';
 import { held } from './dissection';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 
 export function DetailActions({
   scene,

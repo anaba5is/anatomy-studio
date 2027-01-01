@@ -18,7 +18,7 @@ Las lecturas externas conservan sus fuentes originales y muchas están en inglé
 
 Use clear Latin American Spanish, addressing the learner as *tú*. Retain medical terms alongside a short explanation when needed. Describe the patient’s anatomical side independently of screen orientation. Distinguish a measured surface, an estimated course and a diagram. Keep publication titles, credits, identifiers and license names traceable to their sources.
 
-| [Translation source files](../app/i18n/) | What to edit |
+| [Translation source files](../app/translations/) | What to edit |
 | --- | --- |
 | `es.ts` | Interface text, dynamic labels, source captions and variable names in braces |
 | `terms-es.ts` | Display names and equivalents for bilingual search |

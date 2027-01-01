@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { guides, isComparison, isGuide } from './guides';
 import { isThoraxFit } from './thorax-fit';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves';

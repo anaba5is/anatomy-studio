@@ -31,7 +31,7 @@ The atlas loads course and reference text in your chosen language as you open it
 
 ## Maintaining an edition
 
-German, Italian, Russian and Ukrainian use spreadsheets. Follow the [translation guide](translating.md) to edit them. The [language settings](../app/i18n/editions.ts) list each language and which browser settings and link codes select it. The [translation source files](../app/i18n/) cover buttons and messages, structure names, short summaries, accepted answers, course text and reference notes. Keep the original English text and any placeholders, such as `{n}`, intact. Keep search suggestions separate from accepted quiz answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
+German, Italian, Russian and Ukrainian use spreadsheets. Follow the [translation guide](translating.md) to edit them. The [language settings](../app/translations/editions.ts) list each language and which browser settings and link codes select it. The [translation source files](../app/translations/) cover buttons and messages, structure names, short summaries, accepted answers, course text and reference notes. Keep the original English text and any placeholders, such as `{n}`, intact. Keep search suggestions separate from accepted quiz answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
 
 When changing an English lesson, check both its guided text and the wording returned by `reviewDemonstration`. A review can highlight only part of the lesson. Check the active model before changing a term that identifies a side, a borrowed surface or a specimen variant.
 

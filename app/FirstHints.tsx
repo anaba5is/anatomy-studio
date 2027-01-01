@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { X } from 'lucide-react';
 import { HINTS, currentHint, followHints, hintText, type HintProgress, type HintState } from './first-hints';

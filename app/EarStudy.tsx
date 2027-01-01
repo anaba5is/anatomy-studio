@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { useMemo, useState } from "react";
 import { Close, Modal } from "./controls";
 import { assembleEar } from "./male-ear";

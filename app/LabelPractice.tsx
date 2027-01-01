@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, CornerDownLeft, GripVertical, Keyboard, Tag } from 'lucide-react';
 import { LabCaption, type Mark } from './LabCaption';
-import { useLanguage } from './i18n/LanguageProvider';
-import { useCourseText } from './i18n/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
+import { useCourseText } from './translations/useCourseText';
 import type { Label } from './StructureLabels';
 import type { NameTask, Practical } from './practicals';
 import { choiceOrder } from './choice-order';

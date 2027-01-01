@@ -28,7 +28,7 @@ import { PointerTap } from './pointer-tap';
 import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { labSheets } from './lab-sheets';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
 import { clipHeld, liveClip, movedByHandle, moveClip, subscribeClip } from './section-bridge';

@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { fold } from './i18n/language';
+import { fold } from './translations/language';
 import './picker.css';
 
 type Option = { value: string; label: string; group?: string; disabled?: boolean };

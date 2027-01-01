@@ -1,6 +1,6 @@
-import { useReferenceText } from './i18n/useReferenceText';
+import { useReferenceText } from './translations/useReferenceText';
 import { modelBoneNote } from './bone-notes';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { familiar } from './common-names';
 import { Picker } from './Picker';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';

@@ -2,7 +2,7 @@ import { planRestore } from './progress-restore';
 import { leaveNames, takeNames } from './name-reload';
 import DetailShell from './DetailShell';
 import { DetailActions } from './DetailActions';
-import { LanguageMenu, useEnglishOnly, useLanguage } from './i18n/LanguageProvider';
+import { LanguageMenu, useEnglishOnly, useLanguage } from './translations/LanguageProvider';
 import { ToolMenu } from './ToolMenu';
 import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';

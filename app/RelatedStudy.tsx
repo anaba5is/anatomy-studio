@@ -1,5 +1,5 @@
-import { useCourseText } from './i18n/useCourseText';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useCourseText } from './translations/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
 import { ChevronRight } from "lucide-react";
 import { PRACTICALS, type Practical } from "./practicals";
 import { relatedStudy } from "./related-study";

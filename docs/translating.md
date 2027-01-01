@@ -4,7 +4,7 @@ You can improve German, Italian, Russian or Ukrainian using a spreadsheet progra
 
 ## Fix a translation
 
-1. Open the [translations folder](../i18n/) and choose your language.
+1. Open the [translations folder](../translations/) and choose your language.
 2. Choose the file for the text you want to change. The table below explains what each file contains.
 3. Edit the second column. Keep the English text in the first column exactly as it appears so the atlas can match it to your translation.
 4. Save as a CSV (comma-separated values) file with UTF-8 encoding to preserve accents and other characters. Open a pull request to submit the edit for review. You can edit smaller files directly in GitHub.
@@ -42,11 +42,11 @@ The checks identify the affected file. They give a row number for an invalid row
 
 ## Start a language
 
-Run `node scripts/translations.mjs new pl` to create files for Polish. Each file contains the English text and an empty translation column. Start with `viewer.csv` and `names.csv`. To add the language to the menu, complete the required translations and register the language in [the language settings](../app/i18n/editions.ts).
+Run `node scripts/translations.mjs new pl` to create files for Polish. Each file contains the English text and an empty translation column. Start with `viewer.csv` and `names.csv`. To add the language to the menu, complete the required translations and register the language in [the language settings](../app/translations/editions.ts).
 
 ## Comparing two versions of a file
 
-To review edits in the [translations folder](../i18n/), compare the original file with your edited copy. The command matches rows by their English text and leaves both files intact. This command reproduces the [sample report](https://github.com/anaba5is/anatomy-studio/issues/26#issuecomment-8098415589) shown below.
+To review edits in the [translations folder](../translations/), compare the original file with your edited copy. The command matches rows by their English text and leaves both files intact. This command reproduces the [sample report](https://github.com/anaba5is/anatomy-studio/issues/26#issuecomment-8098415589) shown below.
 
 ```sh
 node scripts/compare-translations.mjs scripts/fixtures/old.csv scripts/fixtures/new.csv
@@ -65,8 +65,8 @@ If the same English text appears in more than one row, the report flags those ro
 To compare with your last commit, save that version of the file outside the project folder before running the comparison.
 
 ```sh
-git show HEAD:i18n/de/viewer.csv > ../viewer.committed.csv
-node scripts/compare-translations.mjs ../viewer.committed.csv i18n/de/viewer.csv
+git show HEAD:translations/de/viewer.csv > ../viewer.committed.csv
+node scripts/compare-translations.mjs ../viewer.committed.csv translations/de/viewer.csv
 ```
 
 The command exits with 0 after a report, and with 1 if it cannot read or parse a file. The report is empty when the files match and neither one has duplicate English text.
@@ -75,6 +75,6 @@ The command exits with 0 after a report, and with 1 if it cannot read or parse a
 
 `node scripts/translations.mjs update` refreshes the five required spreadsheets. It moves their unused translations to `retired.csv`, so you can copy from them. Review the optional `answers.csv` and `search.csv` sheets separately.
 
-Spanish, French, Brazilian Portuguese and Simplified Chinese are maintained in the [translation source files](../app/i18n/). See the [language guide](languages.md).
+Spanish, French, Brazilian Portuguese and Simplified Chinese are maintained in the [translation source files](../app/translations/). See the [language guide](languages.md).
 
 German, Italian, Russian and Ukrainian began with [@yakiiivcom's contribution](https://github.com/anaba5is/anatomy-studio/pull/25). No clinician or independent native speaker has reviewed the full text of any edition yet.

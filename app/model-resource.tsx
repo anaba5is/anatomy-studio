@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Atlas, SceneState } from './anatomy';
 import { BrandMark } from './BrandMark';

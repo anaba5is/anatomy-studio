@@ -1,8 +1,8 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, Ellipsis } from 'lucide-react';
 import { Close } from './controls';
-import { useLanguage } from './i18n/LanguageProvider';
-import { useCourseText } from './i18n/useCourseText';
+import { useLanguage } from './translations/LanguageProvider';
+import { useCourseText } from './translations/useCourseText';
 import type { PartNote } from './practicals';
 import type { LessonSet } from './studio';
 import { labPlace } from './lab-place';

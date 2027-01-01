@@ -1,5 +1,5 @@
-import { useLanguage } from './i18n/LanguageProvider';
-import { fold, type Catalog } from './i18n/language';
+import { useLanguage } from './translations/LanguageProvider';
+import { fold, type Catalog } from './translations/language';
 import { ToolMenu } from './ToolMenu';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {

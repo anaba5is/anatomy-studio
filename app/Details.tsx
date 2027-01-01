@@ -1,5 +1,5 @@
-import { useReferenceText } from './i18n/useReferenceText';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useReferenceText } from './translations/useReferenceText';
+import { useLanguage } from './translations/LanguageProvider';
 import { landmarkCases } from './landmark-practice';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {

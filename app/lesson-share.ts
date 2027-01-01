@@ -1,6 +1,6 @@
 import type { DrillState } from './drill-state.ts';
 import { spotterURL } from './explorer-state.ts';
-import { preserveLanguage } from './i18n/language.ts';
+import { preserveLanguage } from './translations/language.ts';
 import type { Session } from './studio.ts';
 
 // Share the active exercise. Classroom links may contain unrelated parameters or a private fragment.

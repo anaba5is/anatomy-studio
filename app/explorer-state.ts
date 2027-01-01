@@ -1,4 +1,4 @@
-import { preserveLanguage } from './i18n/language.ts';
+import { preserveLanguage } from './translations/language.ts';
 import { canonicalPart } from "./male-duplicates.ts";
 import { missingVesselSource, type Atlas, type ClipAxis, type Concept, type Part, type SceneState, type Sex, type SystemId } from "./anatomy.ts";
 import { commonGroups } from "./common-names.ts";

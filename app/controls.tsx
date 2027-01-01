@@ -1,4 +1,4 @@
-import { LanguageWarning, useLanguage } from './i18n/LanguageProvider';
+import { LanguageWarning, useLanguage } from './translations/LanguageProvider';
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import {
   Activity,

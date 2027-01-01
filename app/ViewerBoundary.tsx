@@ -1,4 +1,4 @@
-import { useLanguage } from "./i18n/LanguageProvider";
+import { useLanguage } from "./translations/LanguageProvider";
 import { Component, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 

@@ -1,4 +1,4 @@
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { readSan } from "./san";

@@ -56,7 +56,7 @@ export const editions = {
     unavailable: '无法加载简体中文内容。请检查网络连接，然后刷新页面。',
     close: '关闭',
   },
-  // Kept as spreadsheets in i18n/ and written by scripts/translations.mjs.
+  // Kept as spreadsheets in translations/ and written by scripts/translations.mjs.
   de: {
     name: 'Deutsch',
     matches: /^de(?:-[a-z]{2})?$/,

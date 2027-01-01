@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { Close, IconButton, SystemGlyph } from './controls';
 import { systemName, type Atlas } from './anatomy';
 import { displayName } from './discovery';

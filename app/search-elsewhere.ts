@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { edition, type Atlas, type Concept, type Sex, type SystemId } from './anatomy';
 import { prepareAtlas, searchAtlas } from './discovery';
-import type { Catalog } from './i18n/language';
+import type { Catalog } from './translations/language';
 import { selectionKey } from './explorer-state';
 
 export type Elsewhere = { sex: Sex; key: string; concept: Concept; system?: SystemId };

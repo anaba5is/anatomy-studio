@@ -1,6 +1,6 @@
-import { useReferenceText } from './i18n/useReferenceText';
+import { useReferenceText } from './translations/useReferenceText';
 import { displayName } from './discovery';
-import { useLanguage } from './i18n/LanguageProvider';
+import { useLanguage } from './translations/LanguageProvider';
 import { Picker } from './Picker';
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
