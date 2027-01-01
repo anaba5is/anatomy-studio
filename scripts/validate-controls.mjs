@@ -77,4 +77,13 @@ for (const key of ['1', '2', '3', '0', '/', '?', '[', ']', '+', '-', 'Esc', ...'
 for (const [, key] of page.matchAll(/e\.key === '([^' ])'/g))
   assert.ok(keys.includes(key.toUpperCase()) || key === '=', `Document the ${key} shortcut`);
 
+// Search anatomy shows the modifier on the visitor's keyboard. The list is built on load, so load it once per platform.
+const realNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+for (const [platform, label] of [['MacIntel', '⌘K'], ['iPhone', '⌘K'], ['iPad', '⌘K'], ['Win32', 'Ctrl+K'], ['Linux x86_64', 'Ctrl+K']]) {
+  Object.defineProperty(globalThis, 'navigator', { value: { platform }, configurable: true });
+  const guide = await import('../app/guide-controls.ts?platform=' + encodeURIComponent(platform));
+  assert.deepEqual(guide.shortcuts.find(([name]) => name === 'Search anatomy')[1], ['/', label], `Search anatomy on ${platform}`);
+}
+Object.defineProperty(globalThis, 'navigator', realNavigator);
+
 console.log(`Validated Whole body from ${states} partial views and ${keys.length} shortcuts in the Guide.`);

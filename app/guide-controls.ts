@@ -23,7 +23,7 @@ export const more: GuideRow[] = [
 export const shortcuts: [name: string, keys: string[]][] = [
   ['Turn the body', ['←', '→', '↑', '↓']],
   ['Zoom', ['+', '-']],
-  ['Search anatomy', ['/', '⌘K']],
+  ['Search anatomy', ['/', /Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl+K']],
   ['Layers', ['L']],
   ['Whole body', ['1']],
   ['Pull apart', ['2']],
