@@ -341,7 +341,7 @@ export const arteryTour = lab('ug-arteries', {
     ), cue: 'Feel gently beside your windpipe for the carotid pulse. Press on one side only.' },
     { title: 'Go down the arm', short: 'Arm', only: [...aortaAll.slice(0, 2), brachioceph, ...armVessels, ...rightArm, ...rightHand], focusBounds: [[-0.32, 0.8, -0.07], [0.02, 1.46, 0.06]], highlight: armVessels, target: 'Arteries of the arm', angle: 0, ...spoken(
       { text: 'One long vessel supplies the arm. It takes a new name in each region: subclavian, axillary, then brachial.', labels: [['FJ3579', 'Subclavian'], ['FJ2268', 'Axillary'], ['FJ2271', 'Brachial']] },
-      { text: 'Near the elbow, the vessel splits into the radial and ulnar arteries, named for the bones beside them.', labels: [['FJ2294', 'Radial artery'], ['FJ2310', 'Ulnar artery']], highlight: fj(2294, 2310) },
+      { text: 'Near the elbow, the brachial artery splits into the radial and ulnar arteries, named for the bones beside them.', labels: [['FJ2294', 'Radial artery'], ['FJ2310', 'Ulnar artery']], highlight: fj(2294, 2310) },
     ), cue: 'Find the pulse below the base of your thumb. That is the radial artery against the radius.' },
     { title: 'Feed the belly', short: 'Belly', only: [chestAorta, bellyAorta, celiac, ...sma, ima, ...renal, ...iliacs, ...kidneys, ...spine, ...hips], focusBounds: [[-0.13, 0.95, -0.06], [0.13, 1.23, 0.06]], highlight: [bellyAorta], target: 'Abdominal aorta', angle: 20, ...spoken(
       { text: 'Below the diaphragm, the vessel is called the abdominal aorta. A renal artery leaves on each side for a kidney.', labels: [[bellyAorta, 'Abdominal aorta'], [renal[0], 'Renal artery']] },
