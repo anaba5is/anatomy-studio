@@ -1,5 +1,7 @@
 import { pectoralContacts } from './pectoral-contact';
 import { contextMaterial } from './context-surface';
+import { planRegionalFade, regionalFadeLayer, canFadeRegion, isVisibleFadePoint, type RegionalFadePlan } from './regional-fade';
+import { fadeOrientationLayer, planFadeOrientation } from './fade-orientation';
 import { registerNeighborSurface } from './neighbor-surfaces';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
@@ -767,6 +769,11 @@ export default function AnatomyScene(props: Props) {
     const indexById = new Map(parts.map((part, i) => [part.id, i]));
     // Reuse the decoded per-part buffers. These meshes never enter the
     // picking, movement, selection or camera-bounds lists.
+    const fadedContext = regionalFadeLayer(scene);
+    const fadeOrientation = fadeOrientationLayer(scene);
+    const fadeCenter = new T.Vector3();
+    const cameraForward = new T.Vector3();
+    let fadePlan: RegionalFadePlan | undefined;
     const outline = contextMaterial(true);
     const landmark = contextMaterial(false);
     const contextMeshes = new Map<string, T.Mesh>();
@@ -1134,7 +1141,7 @@ export default function AnatomyScene(props: Props) {
         const skinChanged = lastParts.skinOpacity !== s.skinOpacity;
         const clipChanged = lastParts.clip !== s.clip;
         // Fast path: skin opacity slider only changed.
-        if (skinChanged && !clipChanged && !dragDirty && !activeGrab && !lastActiveGrab) {
+        if (skinChanged && !clipChanged && !dragDirty && !activeGrab && !lastActiveGrab && !fadePlan) {
           const skinMat = materials.get('integumentary');
           if (skinMat) {
             const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
@@ -1202,22 +1209,44 @@ export default function AnatomyScene(props: Props) {
       const systems = new Set(s.visible);
       visibleIndices = [];
       groupMembership = undefined;
+      const ghosting = !!s.ghost && !s.isolate && selection.size > 0;
       parts.forEach((p, i) => {
         const shown = s.isolate
           ? selection.has(p.id)
           : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
         data[i * 4 + 3] = shown ? 1 : 0;
-        const ghosting = !!s.ghost && !s.isolate && selection.size > 0;
         const isPicked = activeGrab ? activeGrab.baseByIndex.has(i) : selection.has(p.id);
         selectedData[i * 4] = shown && isPicked ? 255 : 0;
         selectedData[i * 4 + 1] = ghosting && shown && !isPicked ? 26 : 255;
         selectedData[i * 4 + 2] = 0;
         if (shown) visibleIndices.push(i);
       });
+      const selectedTranslucent = visibleIndices.some((i) =>
+        selectedData[i * 4] && (outerSkin[i] || materialKey(parts[i]) === 'mammary-fat'));
+      fadePlan = ghosting && !selectedTranslucent && canFadeRegion(s, amount)
+        ? planRegionalFade(parts, bounds, visibleIndices, selection, outerSkin)
+        : undefined;
+      if (fadePlan) {
+        for (const i of visibleIndices) {
+          if (!selectedData[i * 4]) selectedData[i * 4 + 1] = 0;
+        }
+      }
+      const fadeSkin = skinIndex !== undefined && data[skinIndex * 4 + 3] > 0
+        ? { index: skinIndex, opacity: s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09) }
+        : undefined;
+      fadedContext.update(fadePlan, (i) => basePickerGeoms[i], (i) => {
+        const key = materialKey(parts[i]);
+        return { key, color: normalColors.get(key)! };
+      }, fadeSkin);
+      fadeOrientation.update(
+        fadePlan ? planFadeOrientation(parts, visibleIndices, selection, (fadeSkin?.opacity ?? 0) > 0) : [],
+        (i) => basePickerGeoms[i],
+      );
       hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => !outerSkin[i]);
       pickableIndices.length = 0;
       for (const i of visibleIndices) {
-        if (pickers[i] && !(hasSolid && outerSkin[i])) pickableIndices.push(i);
+        if (pickers[i] && !(hasSolid && outerSkin[i]) && (!fadePlan || selectedData[i * 4] || fadedContext.rendered.has(i)))
+          pickableIndices.push(i);
       }
       nav.setVisible(
         visibleIndices
@@ -1274,7 +1303,7 @@ export default function AnatomyScene(props: Props) {
         visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
       // The envelope is one continuous mesh. Leaving it between separated
       // bones and muscles would draw a second, ghost-sized body.
-      if (skinIndex !== undefined && !skinAlone && !selectedData[skinIndex * 4]) {
+      if (!fadePlan && skinIndex !== undefined && !skinAlone && !selectedData[skinIndex * 4]) {
         const fade = 1 - T.MathUtils.smoothstep(amount, 0, 0.22);
         selectedData[skinIndex * 4 + 1] = Math.round(255 * Math.max(fade, fraction));
       }
@@ -1293,7 +1322,7 @@ export default function AnatomyScene(props: Props) {
         }
       }
       const showHidden =
-        s.focus?.length &&
+        !fadePlan && s.focus?.length &&
         !s.hideHints &&
         !s.monochrome &&
         !s.isolate &&
@@ -1302,7 +1331,7 @@ export default function AnatomyScene(props: Props) {
         !activeGrab &&
         !s.dissection;
       for (const batch of batches) {
-        batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1);
+        batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1 && (!fadePlan || selectedData[i * 4] > 0));
         batch.mask.visible = batch.hatch.visible =
           !!showHidden && batch.indices.some((i) => selectedData[i * 4] > 0);
       }
@@ -1586,7 +1615,8 @@ export default function AnatomyScene(props: Props) {
           const i = indexById.get(id);
           if (i === undefined || (!data[i * 4 + 3] && !hdEntries.get(id)?.mesh.visible)) continue;
           const mesh = pickers[i];
-          if (!mesh || !selectedData[i * 4 + 1] || (outerSkin[i] && !materials.get('integumentary')?.opacity)) continue;
+          if (!mesh || (!selectedData[i * 4 + 1] && !fadedContext.rendered.has(i)) ||
+            (outerSkin[i] && !materials.get('integumentary')?.opacity)) continue;
           if (labelInView && !inView.has(id)) continue;
           const point = projectPartLabel(mesh, camera, w, h, clipActive ? clipPlane : undefined, labelInView ? inView.get(id) : undefined);
           if (point) points.push({ id, ...point });
@@ -1635,15 +1665,21 @@ export default function AnatomyScene(props: Props) {
           }
         }
       }
-      candidates.sort((a, b) => a.distance - b.distance);
+      // A tap can reach the highlighted part through faded anatomy.
+      candidates.sort((a, b) =>
+        (fadePlan ? selectedData[b.i * 4] - selectedData[a.i * 4] : 0) || a.distance - b.distance);
       let nearest = Infinity,
         index = -1;
       const point = new T.Vector3();
       for (const { i, distance } of candidates) {
-        if (distance > nearest) break;
+        const landmark = fadedContext.rendered.get(i);
+        if (distance > nearest || (fadePlan && index >= 0 && selectedData[index * 4] && landmark)) break;
         intersections.length = 0;
-        raycaster.intersectObject(pickers[i]!, false, intersections);
-        const hit = firstVisibleHit(intersections, nearest, clipActive ? clipPlane : undefined);
+        raycaster.intersectObject(landmark ?? pickers[i]!, false, intersections);
+        const hits = landmark && fadePlan
+          ? intersections.filter(({ point }) => isVisibleFadePoint(fadePlan!, point))
+          : intersections;
+        const hit = firstVisibleHit(hits, nearest, clipActive ? clipPlane : undefined);
         if (hit) {
           index = i;
           point.copy(hit.point);
@@ -2275,6 +2311,12 @@ export default function AnatomyScene(props: Props) {
         ghost: sectionGhost(s),
       });
       plate?.place(camera, w, h, framing);
+      if (fadePlan) {
+        fadedContext.theme(!!latest.current.dark);
+        const depth = fadePlan.target.getCenter(fadeCenter).sub(camera.position).dot(camera.getWorldDirection(cameraForward));
+        const { height, width, focal } = nav.viewport;
+        fadeOrientation.show(Math.max(0, depth) * Math.min(height, width) / focal);
+      }
       renderer.render(scene, camera);
       updateLabels();
       if (moving || flight || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
@@ -2305,6 +2347,8 @@ export default function AnatomyScene(props: Props) {
       hdEntries.clear();
       setHdStatus(EMPTY_HD_STATUS);
       for (const material of materials.values()) material.dispose();
+      fadeOrientation.dispose();
+      fadedContext.dispose();
       outline.dispose();
       landmark.dispose();
       maskMaterial.dispose();
