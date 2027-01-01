@@ -33,16 +33,35 @@ export const earViews = [
 ] as const;
 
 export function earMatches(query: string) {
-  const q = query
-    .trim()
+  const raw = query.trim();
+  const exact = raw.match(/^za:ear-(?:(l|r)|([a-z-]+)-(l|r))$/i);
+  if (exact) {
+    const side = (exact[1] ?? exact[3]).toLowerCase();
+    const ids = earViews.map(([key]) => "ZA:ear-" + key + "-" + side);
+    if (exact[1]) return [{ id: "ZA:ear-" + side, name: "Middle and inner ear", elements: ids }];
+    const hit = earViews.findIndex(([key]) => key === exact[2].toLowerCase());
+    if (hit !== -1) {
+      return [{
+        id: ids[hit],
+        name: (side === "l" ? "Left " : "Right ") + earViews[hit][1].toLowerCase(),
+        elements: [ids[hit]],
+      }];
+    }
+    return [];
+  }
+  const q = raw
     .toLowerCase()
     .replace(/\bear ?drums?\b/, "tympanic membrane")
     .replace(/\bhammer( bone)?$/, "malleus")
     .replace(/\banvil( bone)?$/, "incus")
     .replace(/\bstirrup( bone)?$/, "stapes")
     .replace(/\bear (bones?|ossicles)$/, "ossicles");
-  const side = q.startsWith("right ") ? "r" : "l";
-  const term = q.replace(/^(left|right) /, "");
+  const right = /^(?:r\.?|rt\.?|right)\s+|\s+\(?(?:r\.?|rt\.?|right)\)?$/.test(q);
+  const side = right ? "r" : "l";
+  const term = q
+    .replace(/^(?:l\.?|lt\.?|left|r\.?|rt\.?|right)\s+/, "")
+    .replace(/\s+\(?(?:l\.?|lt\.?|left|r\.?|rt\.?|right)\)?$/, "")
+    .trim();
   if (term.length < 3) return [];
   const ids = earViews.map(([key]) => "ZA:ear-" + key + "-" + side);
   if (/^(ear|middle ear|inner ear|middle and inner ear|ossicles|hearing|balance)$/.test(term)) {
