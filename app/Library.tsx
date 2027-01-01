@@ -451,7 +451,7 @@ export function Library({
               <Upload /> {t('Restore')}
             </button>
           )}
-          <button disabled={busy} onClick={() => setResetting('all')}>
+          <button disabled={busy} onClick={() => { setBackupNote(''); setResetting('all'); }}>
             <RotateCcw /> {t('Reset all progress')}
           </button>
           <hr />
@@ -754,7 +754,7 @@ export function Library({
                       <button onClick={goToReading}>{course(block.title)}</button>
                     </References>
                     {(records[lab.id] || labQuiz) && (
-                      <button className="reset-lab" onClick={() => setResetting(lab)}>{t('Reset this lab')}</button>
+                      <button className="reset-lab" onClick={() => { setBackupNote(''); setResetting(lab); }}>{t('Reset this lab')}</button>
                     )}
                   </div>
                 </>
