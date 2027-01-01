@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "models": {
   "male": {
    "file": "atlas.json",
@@ -1914,17 +1914,17 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1283,
-   "triangles": 3159089,
+   "parts": 1285,
+   "triangles": 3179609,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 962,
-    "approximate": 122,
+    "approximate": 124,
     "registered": 199
    },
    "provenanceTriangles": {
     "native": 2138595,
-    "approximate": 414966,
+    "approximate": 435486,
     "registered": 605528
    },
    "systems": {
@@ -1932,7 +1932,7 @@
     "sensory": 46,
     "nervous": 33,
     "brain": 283,
-    "muscular": 133,
+    "muscular": 135,
     "pregnancy": 8,
     "reproductive": 45,
     "digestive": 86,
@@ -1948,7 +1948,7 @@
     "endocrine": 3
    },
    "nativeOnly": {
-    "viewerParts": 1283,
+    "viewerParts": 1285,
     "nativeParts": 962,
     "retainedGroups": 1174,
     "partialGroups": 3
@@ -2851,10 +2851,10 @@
     }
    ],
    "geometry": {
-    "parts": 1283,
-    "closed": 736,
+    "parts": 1285,
+    "closed": 737,
     "open": 463,
-    "nonManifold": 103,
+    "nonManifold": 104,
     "inconsistentWinding": 4,
     "inverted": 2,
     "withFragments": 83,
