@@ -5,6 +5,7 @@ import { useLanguage } from './i18n/LanguageProvider';
 import { useCourseText } from './i18n/useCourseText';
 import type { Label } from './StructureLabels';
 import type { NameTask, Practical } from './practicals';
+import { choiceOrder } from './choice-order';
 import { matchRecallAnswer, withoutShownSide } from './studio';
 import './label-practice.css';
 
@@ -113,8 +114,8 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
     if (document.activeElement === document.body) panel.current?.focus({ preventScroll: true });
   }, [at, done]);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  // Same order for every name, so the position never gives the answer away.
-  const names = [...tasks].sort((a, b) => a.name.localeCompare(b.name));
+  // One mixed order for the whole round, unrelated to the order of the questions.
+  const names = choiceOrder(tasks.map((item) => item.name), title).map((n) => tasks[n]);
   const over = (event: PointerEvent, name: HTMLElement) => {
     const slot = document.querySelector('.lab-label.is-slot')?.getBoundingClientRect();
     if (!slot) return false;

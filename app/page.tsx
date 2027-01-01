@@ -138,6 +138,7 @@ import { freshHints, plainVisit, type HintProgress } from './first-hints';
 import type { Level } from './curriculum';
 import type { NameTask, Practical } from './practicals';
 import { captioned, handwritten } from './LabCaption';
+import { choiceOrder } from './choice-order';
 import { wholeNames } from './captions';
 import { LabelPractice, useLabelPractice } from './LabelPractice';
 import type { TurnListener } from './FirstHints';
@@ -1833,8 +1834,10 @@ export default function Home() {
       return;
     }
     if (run && run.phase === 'quiz' && !run.attempts[run.index] && /^[a-dA-D]$/.test(e.key)) {
-      const option = e.key.toUpperCase().charCodeAt(0) - 65;
-      if (run.lesson.questions[run.order[run.index]].options?.[option]) grade(option);
+      // Letters follow the choices as they are shown.
+      const { options, prompt } = run.lesson.questions[run.order[run.index]];
+      const option = options && choiceOrder(options, prompt)[e.key.toUpperCase().charCodeAt(0) - 65];
+      if (option !== undefined) grade(option);
       return;
     }
     if (!run && (e.key === '1' || (!scene.isolate && ['2', '3'].includes(e.key)))) {

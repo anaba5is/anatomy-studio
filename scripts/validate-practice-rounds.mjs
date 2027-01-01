@@ -225,3 +225,22 @@ for (const lab of orderedLabs.filter((x) => x.sex === 'female')) {
 console.log(
   `Verified ${landmarkDrills.length} drills, ${roundPositions} round positions and ${linkChecks} share-link recoveries across both tracks; ${duplicateLabels} duplicate dropdown label groups reviewed.`,
 );
+
+// Choices keep their own stable order, so a question's position never points to its answer.
+{
+  const { choiceOrder } = await import('../app/choice-order.ts');
+  const { PRACTICALS } = await import('../app/practicals.ts');
+  const { UNDERGRADUATE } = await import('../app/lessons/undergraduate.ts');
+  for (const lab of [...PRACTICALS, ...UNDERGRADUATE]) {
+    const sets = [
+      ...(lab.names ? [[lab.names.map((n) => n.name), lab.title]] : []),
+      ...lab.questions.filter((q) => q.options).map((q) => [q.options, q.prompt]),
+    ];
+    for (const [items, seed] of sets) {
+      const order = choiceOrder(items, seed);
+      assert.deepEqual(order, choiceOrder(items, seed), `${lab.id}: the order changed between draws`);
+      assert.deepEqual([...order].sort((a, b) => a - b), items.map((_, i) => i), `${lab.id}: a choice was lost`);
+      assert(items.length < 2 || order.some((n, i) => n !== i), `${lab.id}: choices follow the written order`);
+    }
+  }
+}

@@ -17,6 +17,7 @@ import {
 import type { Atlas, Part } from './anatomy';
 import type { Practical, PartNote } from './practicals';
 import { captionOf } from './captions';
+import { choiceOrder } from './choice-order';
 import { LabCaption, type Mark, type Stretch } from './LabCaption';
 import { chapterFor, labsFor, levelOf, reviewIndex } from './curriculum';
 import { MAX_ANSWER, readQuiz } from './quiz-resume';
@@ -442,8 +443,8 @@ export function Study({
           <h2 ref={questionHeading} tabIndex={-1}>{onModel && recallMode ? course(recallPrompt(q)) : questionText(q)}</h2>
           {!onModel ? (
             <div className="caption-choices">
-              {q.options?.map((choice, i) => (
-                <button key={choice} disabled={!ready} onClick={() => answer(i)}>{course(choice)}</button>
+              {q.options && choiceOrder(q.options, q.prompt).map((i) => (
+                <button key={q.options![i]} disabled={!ready} onClick={() => answer(i)}>{course(q.options![i])}</button>
               ))}
             </div>
           ) : (
