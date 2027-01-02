@@ -145,7 +145,11 @@ type MaterialId =
   | 'mammary-areola'
   | 'teeth'
   | 'tongue'
-  | 'gingiva';
+  | 'gingiva'
+  | 'eye-white'
+  | 'eye-iris'
+  | 'eye-inner'
+  | 'eye-clear';
 
 const CARTILAGE_SYSTEMS = new Set<SystemId>(['skeletal', 'borrowed', 'connective', 'respiratory']);
 const CARTILAGE_PATTERN = /cartilage|intervertebral dis[ck]|menisc|symphysis|nucleus pulposus/i;
@@ -187,6 +191,16 @@ function isCartilage(part: Part): boolean {
   return CARTILAGE_SYSTEMS.has(part.system) && CARTILAGE_PATTERN.test(part.name);
 }
 
+// The clear parts let the iris and the dark inside of the eye show as a pupil.
+function eyeMaterial({ system, name }: Part): MaterialId | undefined {
+  if (system !== 'sensory') return;
+  const plain = name.replace(/^(left|right) | \((left|right)\)$/gi, '');
+  if (/^(sclera|corneo scleral junction)$/i.test(plain)) return 'eye-white';
+  if (/^iris$/i.test(plain)) return 'eye-iris';
+  if (/^(optic )?choroid$|\bretina$|^pupil$/i.test(plain)) return 'eye-inner';
+  if (/^(cornea|lens|(vitreous|aqueous) humor|vitreous body|bulbar conjunctiva|palpebral conjunctiva of (left|right) (upper|lower) eyelid|anterior chamber of (left|right) eyeball)$/i.test(plain)) return 'eye-clear';
+}
+
 function materialKey(part: Part): MaterialId {
   if (part.id.startsWith('GUIDE:')) return 'guide';
   // Both dental arches are digestive anatomy. Distinguish their hard
@@ -199,7 +213,7 @@ function materialKey(part: Part): MaterialId {
   if (MAMMARY_DUCT_IDS.has(part.id)) return 'mammary-duct';
   if (MAMMARY_AREOLA_IDS.has(part.id)) return 'mammary-areola';
   if (MAMMARY_LIGAMENT_IDS.has(part.id)) return 'connective';
-  return isCartilage(part) ? 'cartilage' : part.system;
+  return eyeMaterial(part) ?? (isCartilage(part) ? 'cartilage' : part.system);
 }
 
 interface PbrProfile {
@@ -233,6 +247,8 @@ const PBR_PROFILES: Partial<Record<MaterialId, PbrProfile>> = {
   teeth: { roughness: 0.4, envMapIntensity: 0.46 },
   tongue: { roughness: 0.46, envMapIntensity: 0.48 },
   gingiva: { roughness: 0.5, envMapIntensity: 0.42 },
+  'eye-white': { roughness: 0.34, envMapIntensity: 0.5 },
+  'eye-clear': { roughness: 0.14, envMapIntensity: 0.6 },
 };
 
 const palette: Partial<Record<MaterialId, string>> = {
@@ -253,6 +269,8 @@ const palette: Partial<Record<MaterialId, string>> = {
 };
 const DEFAULT_FEMALE_SKIN_OPACITY = 0.14;
 const DEFAULT_MALE_SKIN_OPACITY = 0.09;
+const CLEAR_EYE_OPACITY = 0.03;
+const SOLID_EYE_OPACITY = 0.8;
 const UPLOAD_BUDGET_MS = 9;
 const MAX_QUEUED_UPLOADS = 6;
 const PECTORAL_CONTACT_PART = /^FJ14(46|52)M?$/;
@@ -475,7 +493,8 @@ function contactShadow() {
 
 function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, selectionState: T.DataTexture) {
   const skin = id === 'integumentary';
-  const translucent = skin || id === 'mammary-fat';
+  const clear = id === 'eye-clear';
+  const translucent = skin || clear || id === 'mammary-fat';
   const { roughness, envMapIntensity } = PBR_PROFILES[id] ?? DEFAULT_PBR;
   const material = new T.MeshStandardMaterial({
     color: palette[id] ?? color,
@@ -484,7 +503,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
     envMapIntensity,
     side: T.DoubleSide,
     transparent: translucent,
-    opacity: skin ? DEFAULT_MALE_SKIN_OPACITY : id === 'mammary-fat' ? 0.36 : 1,
+    opacity: skin ? DEFAULT_MALE_SKIN_OPACITY : id === 'mammary-fat' ? 0.36 : clear ? CLEAR_EYE_OPACITY : 1,
     depthWrite: !translucent,
   });
   if (skin) material.defines = { ...material.defines, ATLAS_SKIN: 1 };
@@ -769,6 +788,10 @@ export default function AnatomyScene(props: Props) {
       ['teeth', makeMaterial('teeth', '#f5ebd8', partTexture, selectionTexture)],
       ['tongue', makeMaterial('tongue', '#b46963', partTexture, selectionTexture)],
       ['gingiva', makeMaterial('gingiva', '#c87e73', partTexture, selectionTexture)],
+      ['eye-white', makeMaterial('eye-white', '#e6ddd0', partTexture, selectionTexture)],
+      ['eye-iris', makeMaterial('eye-iris', '#6a4a35', partTexture, selectionTexture)],
+      ['eye-inner', makeMaterial('eye-inner', '#2b1c19', partTexture, selectionTexture)],
+      ['eye-clear', makeMaterial('eye-clear', '#dfeaf0', partTexture, selectionTexture)],
     ]);
     const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
     const clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 0);
@@ -1473,6 +1496,17 @@ export default function AnatomyScene(props: Props) {
         selectedData[skinIndex * 4 + 3] =
           bodySkin && !skinAlone && !selectedData[skinIndex * 4] ? 255 : 0;
       }
+      // The clear parts look clear in a whole eye. They turn solid once the sclera
+      // is off, and one that is selected turns solid by itself.
+      const clearEye = visibleIndices.filter((i) => materialKey(parts[i]) === 'eye-clear');
+      const wholeEye = visibleIndices.some((i) => materialKey(parts[i]) === 'eye-white');
+      const clearEyeStudied = !wholeEye || clearEye.some((i) => selectedData[i * 4]);
+      if (clearEyeStudied && wholeEye) {
+        for (const i of clearEye) {
+          // Low values draw as dots. The faintest one hides the part and keeps it selectable.
+          if (!selectedData[i * 4] && selectedData[i * 4 + 1]) selectedData[i * 4 + 1] = 1;
+        }
+      }
       const mammaryFatAlone =
         visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
       // The envelope is one continuous mesh. Leaving it between separated
@@ -1493,6 +1527,8 @@ export default function AnatomyScene(props: Props) {
             : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
         } else if (id === 'mammary-fat') {
           material.opacity = mammaryFatAlone ? 0.86 : T.MathUtils.lerp(0.36, 0.9, fraction);
+        } else if (id === 'eye-clear') {
+          material.opacity = clearEyeStudied ? SOLID_EYE_OPACITY : CLEAR_EYE_OPACITY;
         }
       }
       const showHidden =

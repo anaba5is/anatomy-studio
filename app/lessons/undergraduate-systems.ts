@@ -207,6 +207,8 @@ export const jointTour = lab('ug-joints', {
 });
 
 const sclera = 'FJ1317', cornea = 'FJ1289', iris = 'FJ1297', lens = 'FJ1305', retina = 'FJ1316', vitreous = 'FJ1331', ciliary = 'FJ1287', optic = 'FJ1313';
+// The iris and the dark choroid show through the clear cornea.
+const wholeEye = [sclera, cornea, iris, ...fj(1285, 1286)];
 const tearGland = 'FJ1299', tearSac = 'FJ1309', tearDuct = 'FJ1302', canals = 'FJ1298', lids = fj(1324, 1328);
 const eyeMuscles = fj(1304, 1308, 1323, 1295, 1322, 1294);
 const eyeball: Box = [[0.012, 1.578, 0.034], [0.05, 1.614, 0.072]];
@@ -231,7 +233,7 @@ export const eyeTour = lab('ug-eye', {
     { ids: [tearGland], name: 'Lacrimal gland', aliases: ['Tear gland'], step: 5, hint: 'Find the gland above the outer corner of the eye.', fact: 'Blinking spreads its tears over the eye.' },
   ],
   steps: [
-    { title: 'Start with the outer coat', short: 'Outside', only: [sclera, cornea, optic], focusBounds: eyeball, highlight: [sclera], target: 'Sclera', angle: 50, ...spoken(
+    { title: 'Start with the outer coat', short: 'Outside', only: [...wholeEye, optic], focusBounds: eyeball, highlight: [sclera], target: 'Sclera', angle: 50, ...spoken(
       { text: 'This is the left eye. The white of the eye is the sclera, a tough coat that holds the shape.', labels: [[sclera, 'Sclera'], [cornea, 'Cornea']] },
       { text: 'At the front, the coat becomes clear. This window, the cornea, does most of the work of bending light.', labels: [[cornea, 'Cornea']], highlight: [cornea] },
     ), cue: 'Look at someone’s eye from the side. The clear bulge at the front is the cornea.' },
@@ -245,21 +247,21 @@ export const eyeTour = lab('ug-eye', {
       { text: 'Cells in the retina turn light into nerve signals. Rods work in dim light. Cones need brighter light and see color.', labels: [[retina, 'Retina']] },
       { text: 'The signals leave through the optic nerve. No light is sensed at that spot, so each eye has a blind spot.', labels: [[optic, 'Optic nerve'], [retina, 'Retina']], highlight: [optic] },
     ), cue: 'Say the path in order: cornea, pupil, lens, gel, retina, optic nerve.' },
-    { title: 'Aim the eye', short: 'Muscles', only: [sclera, cornea, optic, ...eyeMuscles], highlight: eyeMuscles, target: 'Eye muscles', angle: 60, ...spoken(
+    { title: 'Aim the eye', short: 'Muscles', only: [...wholeEye, optic, ...eyeMuscles], highlight: eyeMuscles, target: 'Eye muscles', angle: 60, ...spoken(
       { text: 'Six small muscles move each eye. Four run straight, one on each side. Two run at a slant and also roll the eye.', labels: [['FJ1304', 'Lateral rectus'], ['FJ1323', 'Superior rectus'], ['FJ1294', 'Inferior oblique']] },
       { text: 'Both eyes have to aim at the same point. If one muscle is weak, the eyes point in different directions and you see double.', labels: [['FJ1304', 'Lateral rectus']], highlight: ['FJ1304'] },
     ), cue: 'Keep your head still and look left. The left eye used its outer muscle. The right eye used its inner one.' },
-    { title: 'Follow a tear', short: 'Tears', only: [sclera, cornea, tearGland, tearSac, tearDuct, canals, ...lids], highlight: [tearGland], target: 'Lacrimal gland', angle: 15, ...spoken(
+    { title: 'Follow a tear', short: 'Tears', only: [...wholeEye, tearGland, tearSac, tearDuct, canals, ...lids], highlight: [tearGland], target: 'Lacrimal gland', angle: 15, ...spoken(
       { text: 'The lacrimal gland sits above the outer corner of the eye. It makes tears, and each blink spreads them across the cornea.', labels: [[tearGland, 'Lacrimal gland']] },
       { text: 'Tears drain at the inner corner into a small sac, then down a duct into the nose. That is why your nose runs when you cry.', labels: [[tearSac, 'Lacrimal sac'], [tearDuct, 'Nasolacrimal duct']], highlight: [tearSac, tearDuct, canals] },
     ), cue: 'Look in a mirror at the inner corner of your lower lid. The tiny hole there is where tears drain.' },
   ],
   questions: [
-    tap('Select the clear window at the front of the left eye.', [cornea], 'Left cornea', 'The cornea is the clear front of the outer coat. It does most of the bending of light.', { only: [sclera, cornea, optic], focusBounds: eyeball, angle: 25 }),
+    tap('Select the clear window at the front of the left eye.', [cornea], 'Left cornea', 'The cornea is the clear front of the outer coat. It does most of the bending of light.', { only: [...wholeEye, optic], focusBounds: eyeball, angle: 25 }),
     choose('You walk from bright sun into a dark room. What does the iris do?', ['It narrows the pupil', 'It widens the pupil', 'It thickens the lens', 'It closes the eyelid'], 1, 'A wider pupil lets in more light.', { only: [iris, lens, ciliary, vitreous, optic], focusBounds: eyeball, angle: 35 }),
     choose('An older patient has a cloudy spot in the part that fine-tunes focus. What is it called?', ['A stye', 'Color blindness', 'A blind spot', 'A cataract'], 3, 'A cataract is a cloudy lens. It can be replaced with a clear plastic one.', { only: [iris, lens, ciliary, optic], focusBounds: eyeball, angle: 80 }),
     choose('Which order does light follow?', ['Cornea, lens, retina', 'Retina, lens, cornea', 'Lens, cornea, retina', 'Cornea, retina, lens'], 0, 'Light passes the cornea, then the pupil and the lens, and lands on the retina.', { only: [retina, lens, iris, optic], focusBounds: eyeball, angle: 100 }),
-    choose('Why does your nose run when you cry?', ['The lens leaks', 'The sinuses make tears', 'Tears drain into the nose', 'The iris opens'], 2, 'Tears drain from the inner corner of the eye through a duct into the nose.', { only: [sclera, cornea, tearGland, tearSac, tearDuct, canals], angle: 15 }),
+    choose('Why does your nose run when you cry?', ['The lens leaks', 'The sinuses make tears', 'Tears drain into the nose', 'The iris opens'], 2, 'Tears drain from the inner corner of the eye through a duct into the nose.', { only: [...wholeEye, tearGland, tearSac, tearDuct, canals], angle: 15 }),
   ],
   sources: [openstax('Sensory perception', '14-1-sensory-perception')],
 });

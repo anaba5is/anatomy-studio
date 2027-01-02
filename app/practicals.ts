@@ -841,7 +841,7 @@ const csfPractical: Practical = {
 
 // Use the native HRA right orbit. Its globe is separately selectable, and
 // rotating the camera never changes the patient's direction of gaze.
-const globe = hra(26, 41);
+const globe = hra(26, 28, 39, 41);
 const recti = hra(388, 389, 390, 392);
 const obliques = hra(391, 393);
 const orbit = [...globe, ...recti, ...obliques, ...hra(67)];
