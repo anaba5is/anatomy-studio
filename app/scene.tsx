@@ -756,10 +756,13 @@ export default function AnatomyScene(props: Props) {
     scene.add(new T.HemisphereLight(0xfffaf4, 0xbdb1a4, 1.05));
     const key = new T.DirectionalLight(0xfff7ea, 2.35);
     key.position.set(-2.4, 3.3, 4.3);
-    const rim = new T.DirectionalLight(0xe8f2ff, 1.85);
+    const rim = new T.DirectionalLight(0xf3f4fa, 2.5);
     rim.position.set(2.8, 2.4, -3.8);
+    // Soft light from the floor keeps the soles and undersides readable.
+    const floor = new T.DirectionalLight(0xfff3e8, 1.1);
+    floor.position.set(0.4, -4, -0.6);
     const shadow = contactShadow();
-    scene.add(key, rim, shadow);
+    scene.add(key, rim, floor, shadow);
 
     const { parts } = atlas;
     const outerSkin = parts.map(isOuterSkin);
