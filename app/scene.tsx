@@ -1249,6 +1249,7 @@ export default function AnatomyScene(props: Props) {
     let grab: Grab | undefined;
     let lastActiveGrab: Grab | undefined;
     let cachedSkinAlone = false;
+    let solidSkin = 0.88;
     let dragStaticGuides: number[] = [];
     let dragDirty = false;
     // Use the last rendered displacement, including any interrupted return.
@@ -1322,7 +1323,7 @@ export default function AnatomyScene(props: Props) {
             const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
             const alpha = s.skinOpacity ?? defaultSkinOpacity;
             skinMat.opacity = cachedSkinAlone
-              ? 0.88
+              ? solidSkin
               : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
           }
           lastParts = s;
@@ -1455,7 +1456,13 @@ export default function AnatomyScene(props: Props) {
         layoutKey = '';
       }
       const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
-      const skinAlone = !visibleIndices.some((i) => !outerSkin[i]);
+      // The female layer also holds breast tissue and fat samples. They stay
+      // inside solid skin until one of them is selected or taught.
+      const surfaceAlone = atlas.sex === 'female' && skinIndex !== undefined && !s.clip && amount === 0 &&
+        data[skinIndex * 4 + 3] === 1 && visibleIndices.every((i) =>
+          parts[i].system === 'integumentary' && (i === skinIndex || !selectedData[i * 4]));
+      const skinAlone = surfaceAlone || !visibleIndices.some((i) => !outerSkin[i]);
+      solidSkin = surfaceAlone ? 1 : 0.88;
       cachedSkinAlone = skinAlone;
       // The male skin has two walls. Its back pass records depth without
       // adding another tint. Keep both faces for cuts and direct skin study.
@@ -1477,11 +1484,11 @@ export default function AnatomyScene(props: Props) {
         material.color.copy(s.monochrome ? neutral : normalColors.get(id)!);
         if (id === 'integumentary') {
           // Keep depth available for movement guides and direct skin selection.
-          material.depthWrite = bodySkin && (skinAlone ||
+          material.depthWrite = surfaceAlone || bodySkin && (skinAlone ||
             (!selectedData[skinIndex * 4] && !s.dissection && !activeGrab));
           const alpha = s.skinOpacity ?? defaultSkinOpacity;
           material.opacity = skinAlone
-            ? 0.88
+            ? solidSkin
             : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
         } else if (id === 'mammary-fat') {
           material.opacity = mammaryFatAlone ? 0.86 : T.MathUtils.lerp(0.36, 0.9, fraction);
