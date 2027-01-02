@@ -1,0 +1,53 @@
+# Anatomy Studio
+
+> Free, open-source 3D atlas of male and female human anatomy with interactive dissection, cross sections paired with CT and donor cryosections, a structured gross anatomy course, nine languages, iframe and Web Component embeds, Anki TSV export, and a glTF/GLB CLI exporter.
+
+- Live site: https://anatomystudio.org/
+- Mirror: https://anaba5is.github.io/anatomy-studio/
+- Source code: https://github.com/anaba5is/anatomy-studio
+- Citation metadata: https://github.com/anaba5is/anatomy-studio/blob/main/CITATION.cff
+
+## Core Capabilities
+
+- Interactive 3D male and female whole-body models with layer toggles, regional focus, pull-apart dissection, structure isolation, clipping planes, and side-by-side comparison.
+- Cross-sectional anatomy viewer pairing 3D cutting planes with axial, coronal, and sagittal donor cryosections and CT reference slices.
+- Guided undergraduate and preclinical gross anatomy labs with captioned 3D walkthroughs, landmark identification, recall quizzes, and Anki TSV flashcard export.
+- Nine supported interface and anatomical terminology languages: English (`en`), Spanish (`es`), Portuguese (`pt-BR`), French (`fr`), Chinese (`zh-CN`), German (`de`), Italian (`it`), Russian (`ru`), and Ukrainian (`uk`).
+- FMA, UBERON, and HuBMAP HRA ontology deep-links across both male and female models, plus a static ontology index at `/data/ontology-index.json`.
+- Command-line glTF/GLB exporter (`scripts/export-glb.mjs`) for extracting individual anatomical structures, regions, systems, or ontology concepts into standard `.glb` files with per-structure license filtering.
+
+## URL Embed and Deep-Link API
+
+- Male whole-body viewer: `https://anatomystudio.org/?body=male`
+- Female whole-body viewer: `https://anatomystudio.org/?body=female`
+- Compact iframe embed mode: `https://anatomystudio.org/embed.html?body=male&fma=FMA7088` (or `?embed=1`)
+- Zero-dependency Web Component: `<script type="module" src="https://anatomystudio.org/embed-element.js"></script>` with `<anatomy-viewer body="male" fma="FMA7088" isolate></anatomy-viewer>`
+- Side-by-side comparison: `https://anatomystudio.org/?compare=1`
+- Focus a structure by FMA, UBERON, or concept ID: `https://anatomystudio.org/?fma=FMA7088`, `https://anatomystudio.org/?body=female&fma=FMA7088`, `https://anatomystudio.org/?uberon=UBERON:0000948`, or `https://anatomystudio.org/?body=female&concept=HRA:heart`
+- Focus a structure by part ID or name: `https://anatomystudio.org/?structure=FJ3411`
+- Isolate or fade surrounding structures: add `&isolate=1` or `&fade=1`
+- Focus a body region: `https://anatomystudio.org/?region=thorax`
+- Open a specific language: `https://anatomystudio.org/?lang=es`
+- Open a guided lab or quiz: `https://anatomystudio.org/?practical=bronchial-tree` or `https://anatomystudio.org/?practical=bronchial-tree&quiz=recall`
+
+## Machine-Readable Data
+
+- Male atlas manifest: `https://anatomystudio.org/models/atlas.json`
+- Female atlas manifest: `https://anatomystudio.org/models/atlas-female.json`
+- Ontology concept index: `https://anatomystudio.org/data/ontology-index.json`
+
+## Key Documentation
+
+- Viewer guide: https://github.com/anaba5is/anatomy-studio/blob/main/docs/viewer-guide.md
+- Course map: https://github.com/anaba5is/anatomy-studio/blob/main/docs/course-map.md
+- Model provenance and attribution: https://github.com/anaba5is/anatomy-studio/blob/main/public/ATTRIBUTION.md
+- Contributing guide: https://github.com/anaba5is/anatomy-studio/blob/main/CONTRIBUTING.md
+
+## Open Licenses and Data Provenance
+
+- Application code: MIT License.
+- Male reference geometry: BodyParts3D (Database Center for Life Science, CC BY 4.0 / CC BY-SA 2.1 JP).
+- Female reference geometry: HuBMAP Human Reference Atlas (CC BY 4.0).
+- Skeletal CT reference: BoneHub (CC BY 4.0).
+- Supplemental anatomical structures: Z-Anatomy (CC BY-SA 4.0).
+- Cross-sectional photography and CT: Visible Human Project (National Library of Medicine, public domain).
