@@ -157,16 +157,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       const onInteract = () => startTerms();
       window.addEventListener('pointerdown', onInteract, { once: true, passive: true });
       window.addEventListener('keydown', onInteract, { once: true, passive: true });
+      window.addEventListener('focusin', onInteract, { once: true, passive: true });
       let idleId: number | undefined;
       let timerId: ReturnType<typeof setTimeout> | undefined;
       if (typeof window.requestIdleCallback === 'function') {
-        idleId = window.requestIdleCallback(startTerms, { timeout: 1200 });
+        idleId = window.requestIdleCallback(startTerms, { timeout: 8000 });
       } else {
-        timerId = setTimeout(startTerms, 250);
+        timerId = setTimeout(startTerms, 4000);
       }
       const cleanup = () => {
         window.removeEventListener('pointerdown', onInteract);
         window.removeEventListener('keydown', onInteract);
+        window.removeEventListener('focusin', onInteract);
         if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
           window.cancelIdleCallback(idleId);
           idleId = undefined;
