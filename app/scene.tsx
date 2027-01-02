@@ -1047,7 +1047,10 @@ export default function AnatomyScene(props: Props) {
           indices,
           hasContact && indices.length === 1 ? basePickerGeoms : partRaw,
         );
-        if (hasContact) contacts.register(indices, geometry, basePickerGeoms);
+        if (hasContact) {
+          for (const idx of indices) ensureBasePickerGeom(idx);
+          contacts.register(indices, geometry, basePickerGeoms);
+        }
         // The renderer sorts by this. Without it, it would scan every vertex.
         const box = new T.Box3();
         for (const i of indices) box.union(bounds[i]);
