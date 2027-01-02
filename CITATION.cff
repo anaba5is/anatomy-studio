@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+title: Anatomy Studio
+type: software
+message: >-
+  If you use Anatomy Studio in teaching or research, please cite it as below.
+  If you use a model, image or scan from it, also cite the source listed in
+  public/ATTRIBUTION.md.
+authors:
+  - name: Anatomy Studio contributors
+url: https://anatomystudio.org/
+repository-code: https://github.com/anaba5is/anatomy-studio
+license: MIT
+abstract: >-
+  A free, open-source 3D atlas of male and female human anatomy for students,
+  with cross sections, guided labs and quizzes. The MIT license covers the
+  application code. The models, scans and photographs come from other projects
+  and keep their own licenses, listed in public/ATTRIBUTION.md.
+keywords:
+  - human anatomy
+  - gross anatomy
+  - medical education
+  - open educational resources
+references:
+  - type: software
+    title: Human Atlas
+    notes: The project this application is based on.
+    authors:
+      - name: Human Atlas contributors
+    repository-code: https://github.com/slorksmo/Human-Atlas
+    license: MIT
+  - type: article
+    title: "BodyParts3D: 3D structure database for anatomical concepts"
+    notes: Main source of the male model.
+    authors:
+      - family-names: Mitsuhashi
+        given-names: Nobutaka
+      - family-names: Fujieda
+        given-names: Kaori
+      - family-names: Tamura
+        given-names: Takuro
+      - family-names: Kawamoto
+        given-names: Shoko
+      - family-names: Takagi
+        given-names: Toshihisa
+      - family-names: Okubo
+        given-names: Kousaku
+    year: 2009
+    doi: 10.1093/nar/gkn613
+  - type: dataset
+    title: 3D Reference Organ Set for Female
+    notes: Main source of the female model, from the Human Reference Atlas.
+    authors:
+      - family-names: Browne
+        given-names: Kristen
+      - family-names: Schlehlein
+        given-names: Heidi
+    url: https://humanatlas.io/3d-reference-library
+    license: CC-BY-4.0
