@@ -6,7 +6,7 @@ import { registerNeighborSurface } from './neighbor-surfaces';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { batchGeometry } from './scene-batch';
+import { batchGeometry, type RawPartGeometry } from './scene-batch';
 import {
   CELL,
   EXPLORE_END,
@@ -252,6 +252,13 @@ const palette: Partial<Record<MaterialId, string>> = {
   'mammary-duct': '#e8cfc0',
   'mammary-areola': '#b67b67',
 };
+const DEFAULT_FEMALE_SKIN_OPACITY = 0.14;
+const DEFAULT_MALE_SKIN_OPACITY = 0.09;
+const UPLOAD_BUDGET_MS = 9;
+const MAX_QUEUED_UPLOADS = 6;
+const PECTORAL_CONTACT_PART = /^FJ14(46|52)M?$/;
+const PECTORAL_ADJUSTED_PART = /^FJ1446M?$/;
+
 const neutral = new T.Color('#aba69d');
 const selectedColor = new T.Color('#009c8d');
 // Shared by every anatomy material. While a cut is open, the inside of a closed
@@ -478,7 +485,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
     envMapIntensity,
     side: T.DoubleSide,
     transparent: translucent,
-    opacity: skin ? 0.09 : id === 'mammary-fat' ? 0.36 : 1,
+    opacity: skin ? DEFAULT_MALE_SKIN_OPACITY : id === 'mammary-fat' ? 0.36 : 1,
     depthWrite: !translucent,
   });
   if (skin) material.defines = { ...material.defines, ATLAS_SKIN: 1 };
@@ -767,6 +774,60 @@ export default function AnatomyScene(props: Props) {
     const pickingMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide });
     const pickers: (T.Mesh | undefined)[] = [];
     const basePickerGeoms: (T.BufferGeometry | undefined)[] = [];
+    const partRaw: (RawPartGeometry | undefined)[] = [];
+    const defaultSkinOpacity = atlas.sex === 'female' ? DEFAULT_FEMALE_SKIN_OPACITY : DEFAULT_MALE_SKIN_OPACITY;
+    function sectionRange(axis: 'x' | 'y' | 'z') {
+      const low = clipBounds.min[axis], high = clipBounds.max[axis];
+      const pad = Math.max(0.002, (high - low) * 0.01);
+      return { low: low - pad, high: high + pad };
+    }
+    function applyClipPlane(clip: NonNullable<SceneState['clip']>) {
+      const { axis, position, flip } = clip;
+      const { low, high } = sectionRange(axis);
+      const coord = T.MathUtils.lerp(low, high, T.MathUtils.clamp(position, 0, 1));
+      const sign = flip ? 1 : -1;
+      clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
+      clipPlane.constant = -sign * coord;
+      clipCoordinate = coord;
+    }
+    function ensureBasePickerGeom(i: number): T.BufferGeometry | undefined {
+      if (i < 0) return undefined;
+      let g = basePickerGeoms[i];
+      if (g) return g;
+      const raw = partRaw[i];
+      if (!raw) return undefined;
+      g = new T.BufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(raw.positions, 3));
+      g.setAttribute('normal', new T.BufferAttribute(raw.normals, 3, true));
+      g.setIndex(new T.BufferAttribute(raw.indices, 1));
+      g.boundingBox = bounds[i].clone();
+      // The atlas already supplies the fitted bounds. A conservative sphere
+      // avoids scanning all vertices again for the raycaster's early reject.
+      g.boundingSphere = bounds[i].getBoundingSphere(new T.Sphere());
+      basePickerGeoms[i] = g;
+      geometries.push(g);
+      return g;
+    }
+    function ensurePicker(i: number): T.Mesh | undefined {
+      if (i < 0) return undefined;
+      let picker = pickers[i];
+      if (picker) return picker;
+      const g = ensureBasePickerGeom(i);
+      if (!g) return undefined;
+      picker = new T.Mesh(g, pickingMaterial);
+      picker.matrixAutoUpdate = false;
+      const scale = data[i * 4 + 3];
+      if (scale > 0) {
+        picker.position.set(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+        picker.scale.setScalar(scale);
+        picker.updateMatrix();
+        picker.updateMatrixWorld(true);
+      }
+      const hd = hdEntries.get(parts[i].id);
+      if (hd?.mesh.visible) picker.geometry = hd.geometry;
+      pickers[i] = picker;
+      return picker;
+    }
     const hdEntries = new Map<
       string,
       { slot: number; mesh: T.Mesh; geometry: T.BufferGeometry; meta: HdEntry }
@@ -808,7 +869,7 @@ export default function AnatomyScene(props: Props) {
         if (contextMeshes.has(id)) continue;
         const index = indexById.get(id);
         if (index === undefined) continue;
-        const geometry = basePickerGeoms[index];
+        const geometry = ensureBasePickerGeom(index);
         if (!geometry) continue;
         const isSkin = index === skinIndex;
         const mesh = new T.Mesh(geometry, isSkin ? outline : landmark);
@@ -926,7 +987,7 @@ export default function AnatomyScene(props: Props) {
     // separate parts. Drop the third copy, except the one that contacts edit.
     const released: { geometry: T.BufferGeometry; indices: number[] }[] = [];
     function releaseAfterUpload(geometry: T.BufferGeometry, indices: number[]) {
-      if (indices.length === 1 || indices.some((i) => /^FJ1446M?$/.test(parts[i].id))) return;
+      if (indices.length === 1 || indices.some((i) => PECTORAL_ADJUSTED_PART.test(parts[i].id))) return;
       released.push({ geometry, indices });
       for (const attribute of [geometry.index!, ...Object.values(geometry.attributes)] as T.BufferAttribute[]) {
         attribute.onUpload(() => { attribute.array = new Float32Array(0); });
@@ -935,17 +996,24 @@ export default function AnatomyScene(props: Props) {
     // A device can take the graphics copy away. Build it again from the parts.
     function restoreBatches() {
       for (const { geometry, indices } of released) {
-        const fresh = batchGeometry(indices, basePickerGeoms);
+        const fresh = batchGeometry(indices, partRaw);
         (geometry.index as T.BufferAttribute).array = fresh.index!.array;
         for (const name of ['position', 'normal', 'partIndex'])
           (geometry.getAttribute(name) as T.BufferAttribute).array = fresh.getAttribute(name).array;
         fresh.dispose();
       }
     }
-    async function loadChunk(ci: number) {
+    const pendingUploads: { ci: number; buffer: ArrayBuffer }[] = [];
+    let uploadFrame = 0;
+    function cancelUploads() {
+      if (uploadFrame) {
+        cancelAnimationFrame(uploadFrame);
+        uploadFrame = 0;
+      }
+      pendingUploads.length = 0;
+    }
+    function ingestChunk(ci: number, buffer: ArrayBuffer): boolean {
       const chunk = atlas.chunks[ci];
-      const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
-      if (disposed || latest.current.atlas !== atlas) return;
       if (chunk.samples) {
         const samples = readSamples(buffer);
         for (const part of parts) {
@@ -953,14 +1021,12 @@ export default function AnatomyScene(props: Props) {
           if (points && !loadedChunks.has(part.chunk)) registerNeighborSurface(part, points);
         }
         loadedChunks.add(ci);
-        reportProgress();
-        return;
+        return false;
       }
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();
       for (const i of chunkParts[ci]) {
         const p = parts[i];
-        const g = new T.BufferGeometry();
         const raw = new Float32Array(buffer, p.positions, p.vertexCount * 3);
         const normal = new Int16Array(buffer, p.normals, p.vertexCount * 3);
         const indices = new Uint32Array(buffer, p.indices, p.indexCount);
@@ -968,26 +1034,20 @@ export default function AnatomyScene(props: Props) {
           ? fitMaleSurface(p.id, raw, normal, indices)
           : { positions: raw, normals: normal };
         if (!latest.current.state.hideHints) registerNeighborSurface(p, positions);
-        g.setAttribute('position', new T.BufferAttribute(positions, 3));
-        g.setAttribute('normal', new T.BufferAttribute(normals, 3, true));
-        g.setIndex(new T.BufferAttribute(indices, 1));
-        g.boundingBox = bounds[i].clone();
-        // The atlas already supplies the fitted bounds. A conservative sphere
-        // avoids scanning all vertices again for the raycaster's early reject.
-        g.boundingSphere = bounds[i].getBoundingSphere(new T.Sphere());
-        const picker = new T.Mesh(g, pickingMaterial);
-        picker.matrixAutoUpdate = false;
-        pickers[i] = picker;
-        basePickerGeoms[i] = g;
-        geometries.push(g);
+        partRaw[i] = { positions, normals, indices };
+        if (PECTORAL_CONTACT_PART.test(p.id)) ensureBasePickerGeom(i);
         const bucket = materialKey(p);
         const group = groups.get(bucket) ?? [];
         group.push(i);
         groups.set(bucket, group);
       }
       for (const [bucket, indices] of groups) {
-        const geometry = batchGeometry(indices, basePickerGeoms);
-        contacts.register(indices, geometry, basePickerGeoms);
+        const hasContact = indices.some((i) => PECTORAL_ADJUSTED_PART.test(parts[i].id));
+        const geometry = batchGeometry(
+          indices,
+          hasContact && indices.length === 1 ? basePickerGeoms : partRaw,
+        );
+        if (hasContact) contacts.register(indices, geometry, basePickerGeoms);
         // The renderer sorts by this. Without it, it would scan every vertex.
         const box = new T.Box3();
         for (const i of indices) box.union(bounds[i]);
@@ -1004,12 +1064,68 @@ export default function AnatomyScene(props: Props) {
         batches.push({ mesh, mask, hatch, indices });
         scene.add(mesh, mask, hatch);
       }
-      lastParts = undefined;
       loaded++;
       loadedChunks.add(ci);
-      pauseRest = false;
-      reportProgress();
-      requestDraw();
+      return true;
+    }
+    function chunkFailed(chunk: number) {
+      // Report only the first failure; siblings reject with the aborted signal.
+      if (signal.aborted) return;
+      viewLoad();
+      if (outsideOnly() && !viewChunks.has(chunk)) {
+        // The body on screen is complete. Try again when it is needed.
+        takeChunk.putBack(chunk);
+        pauseRest = true;
+        return;
+      }
+      // Stop sibling workers before they can report progress after failure.
+      abort.abort();
+      cancelUploads();
+      if (!disposed && latest.current.atlas === atlas)
+        latest.current.onError('The model did not finish loading. Reload to try again.');
+    }
+    function drainUploads() {
+      uploadFrame = 0;
+      if (disposed || signal.aborted || latest.current.atlas !== atlas) {
+        pendingUploads.length = 0;
+        return;
+      }
+      const start = performance.now();
+      let processed = 0;
+      let geometryAdded = false;
+      while (pendingUploads.length > 0) {
+        if (processed > 0 && performance.now() - start >= UPLOAD_BUDGET_MS) break;
+        const item = pendingUploads.shift()!;
+        try {
+          if (ingestChunk(item.ci, item.buffer)) geometryAdded = true;
+        } catch {
+          chunkFailed(item.ci);
+          if (signal.aborted) return;
+        }
+        processed++;
+      }
+      if (geometryAdded) {
+        lastParts = undefined;
+        pauseRest = false;
+        requestDraw();
+      }
+      if (processed > 0) {
+        reportProgress();
+        pumpChunks();
+      }
+      if (pendingUploads.length > 0) scheduleUpload();
+    }
+    function scheduleUpload() {
+      if (!disposed && !signal.aborted && !uploadFrame && pendingUploads.length > 0) {
+        uploadFrame = requestAnimationFrame(drainUploads);
+      }
+    }
+    async function loadChunk(ci: number) {
+      const chunk = atlas.chunks[ci];
+      const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
+      if (disposed || signal.aborted || latest.current.atlas !== atlas) return;
+      pendingUploads.push({ ci, buffer });
+      scheduleUpload();
     }
     const loadedChunks = new Set<number>();
     const takeChunk = createChunkQueue(atlas);
@@ -1044,7 +1160,7 @@ export default function AnatomyScene(props: Props) {
       const chunk = takeChunk(state, true, loadedChunks, viewChunks);
       // Once the view is ready, fetch the rest one file at a time, so that the
       // next thing the visitor opens does not wait behind it.
-      if (chunk !== undefined || percent < 100 || activeWorkers || pauseRest) return chunk;
+      if (chunk !== undefined || percent < 100 || activeWorkers || pendingUploads.length || pauseRest) return chunk;
       if (state !== quietState) {
         quietState = state;
         quiet = quietChunks(atlas, state, currentStart());
@@ -1055,26 +1171,18 @@ export default function AnatomyScene(props: Props) {
       // Measure the connection only while nothing is on its way.
       if (!activeWorkers) chooseStart();
       // A failed chunk aborts the scene signal; queue no further chunks after that.
-      while (activeWorkers < 3 && !disposed && !signal.aborted && latest.current.atlas === atlas) {
+      while (
+        activeWorkers < 3 &&
+        pendingUploads.length < MAX_QUEUED_UPLOADS &&
+        !disposed &&
+        !signal.aborted &&
+        latest.current.atlas === atlas
+      ) {
         const chunk = nextChunk();
         if (chunk === undefined) break;
         activeWorkers++;
         void loadChunk(chunk)
-          .catch(() => {
-            // Report only the first failure; siblings reject with the aborted signal.
-            if (signal.aborted) return;
-            viewLoad();
-            if (outsideOnly() && !viewChunks.has(chunk)) {
-              // The body on screen is complete. Try again when it is needed.
-              takeChunk.putBack(chunk);
-              pauseRest = true;
-              return;
-            }
-            // Stop sibling workers before they can report progress after failure.
-            abort.abort();
-            if (!disposed && latest.current.atlas === atlas)
-              latest.current.onError('The model did not finish loading. Reload to try again.');
-          })
+          .catch(() => chunkFailed(chunk))
           .finally(() => {
             activeWorkers--;
             if (!disposed && !signal.aborted && latest.current.atlas === atlas) {
@@ -1193,7 +1301,7 @@ export default function AnatomyScene(props: Props) {
           const skinMat = materials.get('integumentary');
           if (skinMat) {
             const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
-            const alpha = s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09);
+            const alpha = s.skinOpacity ?? defaultSkinOpacity;
             skinMat.opacity = cachedSkinAlone
               ? 0.88
               : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
@@ -1203,16 +1311,7 @@ export default function AnatomyScene(props: Props) {
         }
         // Fast path: clip plane position/axis/flip only changed while already clipping.
         if (clipChanged && !skinChanged && !dragDirty && !activeGrab && !lastActiveGrab && s.clip && clipActive) {
-          const { axis, position, flip } = s.clip;
-          const t = T.MathUtils.clamp(position, 0, 1);
-          const minVal = clipBounds.min[axis];
-          const maxVal = clipBounds.max[axis];
-          const pad = Math.max(0.002, (maxVal - minVal) * 0.01);
-          const coord = T.MathUtils.lerp(minVal - pad, maxVal + pad, t);
-          const sign = flip ? 1 : -1;
-          clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
-          clipPlane.constant = -sign * coord;
-          clipCoordinate = coord;
+          applyClipPlane(s.clip);
           lastParts = s;
           return;
         }
@@ -1244,7 +1343,7 @@ export default function AnatomyScene(props: Props) {
           const primaryIdx = activeGrab.index;
           const origin = activeGrab.indices.length > 1 ? activeGrab.groupCenter : centers[primaryIdx];
           guideEnd.set(data[primaryIdx * 4], data[primaryIdx * 4 + 1], data[primaryIdx * 4 + 2]).add(origin);
-          guides.link(origin, guideEnd, activeGrab.indices.length === 1 ? pickers[primaryIdx] : undefined);
+          guides.link(origin, guideEnd, activeGrab.indices.length === 1 ? ensurePicker(primaryIdx) : undefined);
           guides.finish();
           partTexture.needsUpdate = true;
           lastParts = s;
@@ -1280,20 +1379,20 @@ export default function AnatomyScene(props: Props) {
         }
       }
       const fadeSkin = skinIndex !== undefined && data[skinIndex * 4 + 3] > 0
-        ? { index: skinIndex, opacity: s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09) }
+        ? { index: skinIndex, opacity: s.skinOpacity ?? defaultSkinOpacity }
         : undefined;
-      fadedContext.update(fadePlan, (i) => basePickerGeoms[i], (i) => {
+      fadedContext.update(fadePlan, ensureBasePickerGeom, (i) => {
         const key = materialKey(parts[i]);
         return { key, color: normalColors.get(key)! };
       }, fadeSkin);
       fadeOrientation.update(
         fadePlan ? planFadeOrientation(parts, visibleIndices, selection, (fadeSkin?.opacity ?? 0) > 0) : [],
-        (i) => basePickerGeoms[i],
+        ensureBasePickerGeom,
       );
       hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => !outerSkin[i]);
       pickableIndices.length = 0;
       for (const i of visibleIndices) {
-        if (pickers[i] && !(hasSolid && outerSkin[i]) && (!fadePlan || selectedData[i * 4] || fadedContext.rendered.has(i)))
+        if (partRaw[i] && !(hasSolid && outerSkin[i]) && (!fadePlan || selectedData[i * 4] || fadedContext.rendered.has(i)))
           pickableIndices.push(i);
       }
       nav.setVisible(
@@ -1361,7 +1460,7 @@ export default function AnatomyScene(props: Props) {
           // Keep depth available for movement guides and direct skin selection.
           material.depthWrite = bodySkin && (skinAlone ||
             (!selectedData[skinIndex * 4] && !s.dissection && !activeGrab));
-          const alpha = s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09);
+          const alpha = s.skinOpacity ?? defaultSkinOpacity;
           material.opacity = skinAlone
             ? 0.88
             : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
@@ -1445,7 +1544,7 @@ export default function AnatomyScene(props: Props) {
               guides.link(
                 origin,
                 guideEnd.copy(origin).add(delta),
-                activeGrab.indices.length === 1 ? picker : undefined,
+                activeGrab.indices.length === 1 ? ensurePicker(i) : undefined,
               );
             }
           } else {
@@ -1459,7 +1558,7 @@ export default function AnatomyScene(props: Props) {
               guides.link(
                 centers[i],
                 guideEnd.copy(centers[i]).add(delta),
-                i === primary && (!selection.size || selection.size === 1) ? picker : undefined,
+                i === primary && (!selection.size || selection.size === 1) ? ensurePicker(i) : undefined,
               );
             }
           }
@@ -1494,7 +1593,7 @@ export default function AnatomyScene(props: Props) {
           selectedData[hdIdx * 4 + 3] = selectedData[partIdx * 4 + 3];
           data[partIdx * 4 + 3] = 0;
           entry.mesh.visible = true;
-          const picker = pickers[partIdx];
+          const picker = ensurePicker(partIdx);
           if (picker) {
             picker.geometry = entry.geometry;
             // The HD silhouette may extend past the reduced mesh. Keep the
@@ -1527,16 +1626,7 @@ export default function AnatomyScene(props: Props) {
           for (const i of visibleIndices) clipBounds.union(translated[i]);
         }
         if (!clipBounds.isEmpty()) {
-          const { axis, position, flip } = s.clip;
-          const t = T.MathUtils.clamp(position, 0, 1);
-          const minVal = clipBounds.min[axis];
-          const maxVal = clipBounds.max[axis];
-          const pad = Math.max(0.002, (maxVal - minVal) * 0.01);
-          const coord = T.MathUtils.lerp(minVal - pad, maxVal + pad, t);
-          const sign = flip ? 1 : -1;
-          clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
-          clipPlane.constant = -sign * coord;
-          clipCoordinate = coord;
+          applyClipPlane(s.clip);
         }
       }
       clipActive = shouldClip && !clipBounds.isEmpty();
@@ -1600,7 +1690,7 @@ export default function AnatomyScene(props: Props) {
       function* place() {
         for (const id of ids) {
           const i = indexById.get(id);
-          const mesh = i === undefined ? undefined : pickers[i];
+          const mesh = i === undefined ? undefined : ensurePicker(i);
           const positions = mesh?.geometry.getAttribute('position');
           if (i === undefined || !mesh || !positions) continue;
           // Reuse a point only if the ray still reaches that surface, and the
@@ -1695,7 +1785,7 @@ export default function AnatomyScene(props: Props) {
           }
           const i = indexById.get(id);
           if (i === undefined || (!data[i * 4 + 3] && !hdEntries.get(id)?.mesh.visible)) continue;
-          const mesh = pickers[i];
+          const mesh = ensurePicker(i);
           if (!mesh || (!selectedData[i * 4 + 1] && !fadedContext.rendered.has(i)) ||
             (outerSkin[i] && !materials.get('integumentary')?.opacity)) continue;
           if (labelInView && !inView.has(id)) continue;
@@ -1755,8 +1845,10 @@ export default function AnatomyScene(props: Props) {
       for (const { i, distance } of candidates) {
         const landmark = fadedContext.rendered.get(i);
         if (distance > nearest || (fadePlan && index >= 0 && selectedData[index * 4] && landmark)) break;
+        const target = landmark ?? ensurePicker(i);
+        if (!target) continue;
         intersections.length = 0;
-        raycaster.intersectObject(landmark ?? pickers[i]!, false, intersections);
+        raycaster.intersectObject(target, false, intersections);
         const hits = landmark && fadePlan
           ? intersections.filter(({ point }) => isVisibleFadePoint(fadePlan!, point))
           : intersections;
@@ -2037,22 +2129,17 @@ export default function AnatomyScene(props: Props) {
       }
       return crossed.isEmpty() ? crossed.copy(clipBounds) : crossed;
     }
-    function sectionRange(axis: 'x' | 'y' | 'z') {
-      const low = clipBounds.min[axis], high = clipBounds.max[axis];
-      const pad = Math.max(0.002, (high - low) * 0.01);
-      return { low: low - pad, high: high + pad };
-    }
     // A contour of what was taken away. The body surface is one mesh, and a few
     // isolated parts can stand for themselves, so this stays cheap.
     function sectionGhost(s: SceneState) {
       if (amount > 0) return [];
       if (s.isolate) {
         return s.selected.length > 6 ? [] : s.selected.flatMap((id) => {
-          const geometry = pickers[indexById.get(id) ?? -1]?.geometry;
+          const geometry = ensurePicker(indexById.get(id) ?? -1)?.geometry;
           return geometry && !s.offsets?.[id] ? [geometry] : [];
         });
       }
-      const skin = skinIndex === undefined ? undefined : basePickerGeoms[skinIndex];
+      const skin = skinIndex === undefined ? undefined : ensureBasePickerGeom(skinIndex);
       return skin ? [skin] : [];
     }
     function faceSection(axis: 'x' | 'y' | 'z', flip: boolean) {
@@ -2189,23 +2276,10 @@ export default function AnatomyScene(props: Props) {
       }
       const partsChanged =
         animating ||
-        lastParts?.visible !== s.visible ||
-        selectedChanged ||
-        lastParts?.only !== s.only ||
-        lastParts?.hidden !== s.hidden ||
-        lastParts?.isolate !== s.isolate ||
-        lastParts?.ghost !== s.ghost ||
-        lastParts?.monochrome !== s.monochrome ||
-        lastParts?.skinOpacity !== s.skinOpacity ||
-        lastParts?.regionLayout !== s.regionLayout ||
-        lastParts?.spreadBy !== s.spreadBy ||
-        lastParts?.grabScope !== s.grabScope ||
-        lastParts?.anchor !== s.anchor ||
-        lastParts?.dissection !== s.dissection ||
-        lastParts?.offsets !== s.offsets ||
-        lastParts?.focus !== s.focus ||
-        lastParts?.hideHints !== s.hideHints ||
-        lastParts?.clip !== s.clip;
+        !lastParts ||
+        !baseStateEqual(lastParts, s) ||
+        lastParts.skinOpacity !== s.skinOpacity ||
+        lastParts.clip !== s.clip;
       sheets.show(s.sheets);
       if (!inventory || locating) overview = false;
       if (fitAll) overview = true;
@@ -2426,7 +2500,9 @@ export default function AnatomyScene(props: Props) {
         latest.current.previewBridge.current = null;
       }
       abort.abort();
+      cancelUploads();
       cancelAnimationFrame(frame);
+      partRaw.length = 0;
       observer.disconnect();
       for (const geometry of geometries) geometry.dispose();
       for (const entry of hdEntries.values()) entry.geometry.dispose();

@@ -1,5 +1,7 @@
 import { gzipSync } from "node:zlib";
+import { BufferAttribute, BufferGeometry } from "three";
 import { createChunkQueue, loadModelChunk } from "../app/model-download.ts";
+import { batchGeometry } from "../app/scene-batch.ts";
 import { HD_CAPACITY } from "../app/scene-math.ts";
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -237,4 +239,31 @@ assert.equal(calls, 1, 'An obsolete reference must never retry its raw chunk');
 await assert.rejects(loadModelChunk(chunk, new AbortController().signal, () => new Response(payload.slice(0, 2))), /incomplete/);
 const hd = JSON.parse(await readFile(new URL('../public/models/hd/index.json', import.meta.url)));
 assert.ok(Object.keys(hd).length <= HD_CAPACITY, 'All advertised HD upgrades must fit in one session');
-console.log('Compressed and raw model fallback, canceled handoff and HD capacity checks passed.');
+
+// Deferred picker geometry: raw typed-array sources must produce the exact same
+// GPU batch as BufferGeometry sources across single-part, multi-part, and 16/32-bit index boundaries.
+for (const sizes of [[6], [6, 12, 27], [65532, 3], [65533, 3]]) {
+  const ids = sizes.map((_, i) => 7 - i * 2);
+  const geomSources = [];
+  const rawSources = [];
+  for (let i = 0; i < sizes.length; i++) {
+    const n = sizes[i];
+    const positions = new Float32Array(n * 3).fill(i + 0.5);
+    const normals = new Int16Array(n * 3).fill(-i - 1);
+    const indices = new Uint32Array([n - 1, 0, 1]);
+    rawSources[ids[i]] = { positions, normals, indices };
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(positions, 3));
+    g.setAttribute('normal', new BufferAttribute(normals, 3, true));
+    g.setIndex(new BufferAttribute(indices, 1));
+    geomSources[ids[i]] = g;
+  }
+  const fromGeom = batchGeometry(ids, geomSources);
+  const fromRaw = batchGeometry(ids, rawSources);
+  assert.deepEqual([...fromRaw.index.array], [...fromGeom.index.array]);
+  for (const attr of ['position', 'normal', 'partIndex']) {
+    assert.deepEqual(fromRaw.attributes[attr].array, fromGeom.attributes[attr].array);
+    assert.equal(fromRaw.attributes[attr].normalized, fromGeom.attributes[attr].normalized);
+  }
+}
+console.log('Compressed and raw model fallback, canceled handoff, batch equivalence and HD capacity checks passed.');
