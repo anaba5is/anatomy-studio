@@ -145,4 +145,50 @@ ${b.labs.map((l) => `      <li><a href="${pages[l.id] ? `${pages[l.id].slug}/` :
 const map = new URL('sitemap.xml', dist), listed = readFileSync(map, 'utf8');
 const added = written.filter((url) => !listed.includes(`<loc>${url}</loc>`));
 writeFileSync(map, listed.replace('</urlset>', added.map((url) => `  <url><loc>${url}</loc></url>\n`).join('') + '</urlset>'));
-console.log('Wrote', written.length, 'lab pages.');
+
+// Build the root embed entry point from dist/index.html so relative ./models/
+// and ./data/ paths resolve identically with zero <base> tag or inline scripts.
+const rootIndex = readFileSync(new URL('index.html', dist), 'utf8');
+assert(rootIndex.includes('<html lang="en">'), 'Expected <html lang="en"> in dist/index.html');
+writeFileSync(new URL('embed.html', dist), rootIndex.replace('<html lang="en">', '<html lang="en" data-embed="1">'));
+
+// Generate a compact ontology concept index from the male and female manifests.
+const publicDir = new URL('../public/', import.meta.url);
+const conceptMap = new Map();
+for (const [sex, file] of [['male', 'models/atlas.json'], ['female', 'models/atlas-female.json']]) {
+  const manifest = JSON.parse(readFileSync(new URL(file, publicDir), 'utf8'));
+  for (const concept of manifest.concepts) {
+    let entry = conceptMap.get(concept.id);
+    if (!entry) {
+      const param = concept.id.startsWith('FMA') ? 'fma' : concept.id.startsWith('UBERON:') ? 'uberon' : 'structure';
+      entry = { name: concept.name, sexes: [], maleIds: undefined, femaleIds: undefined, url: `${site}?body=${sex}&${param}=${encodeURIComponent(concept.id)}` };
+      conceptMap.set(concept.id, entry);
+    }
+    if (!entry.sexes.includes(sex)) entry.sexes.push(sex);
+    const ids = [...new Set(concept.elements)].sort();
+    if (sex === 'male') entry.maleIds = ids;
+    else entry.femaleIds = ids;
+  }
+}
+const sortedConcepts = {};
+for (const id of [...conceptMap.keys()].sort()) {
+  const { name, sexes, maleIds, femaleIds, url } = conceptMap.get(id);
+  const record = { name, sexes };
+  if (maleIds) record.maleIds = maleIds;
+  if (femaleIds) record.femaleIds = femaleIds;
+  record.url = url;
+  sortedConcepts[id] = record;
+}
+const ontologyJson = JSON.stringify({
+  version: 1,
+  site,
+  count: conceptMap.size,
+  concepts: sortedConcepts,
+});
+mkdirSync(new URL('data/', dist), { recursive: true });
+writeFileSync(new URL('data/ontology-index.json', dist), ontologyJson);
+const publicOntologyPath = new URL('data/ontology-index.json', publicDir);
+if (!existsSync(publicOntologyPath) || readFileSync(publicOntologyPath, 'utf8') !== ontologyJson) {
+  writeFileSync(publicOntologyPath, ontologyJson);
+}
+console.log('Wrote', written.length, 'lab pages, embed.html, and', conceptMap.size, 'ontology concepts.');

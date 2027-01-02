@@ -20,9 +20,25 @@ assert.match(globalHeaders, /\bscript-src 'self';/);
 assert.match(globalHeaders, /\bframe-ancestors 'none';/);
 assert.match(globalHeaders, /X-Frame-Options: DENY/);
 assert.match(globalHeaders, /X-Content-Type-Options: nosniff/);
-for (const page of ['/', '/index.html']) {
+for (const page of ['/', '/index.html', '/embed', '/embed.html']) {
   const rule = headers.split(`\n${page}\n`)[1]?.split(/\n\S/)[0];
   assert(rule?.includes('no-transform'), `${page}: prevent automatic edge script injection`);
+}
+for (const embedRoute of ['/embed', '/embed.html']) {
+  const rule = headers.split(`\n${embedRoute}\n`)[1]?.split(/\n\S/)[0] ?? '';
+  assert.match(rule, /^\s+! X-Frame-Options$/m, `${embedRoute}: must unset X-Frame-Options`);
+  assert.match(rule, /^\s+! Content-Security-Policy$/m, `${embedRoute}: must replace global CSP`);
+  assert.match(rule, /\bscript-src 'self';/, `${embedRoute}: must keep script-src 'self'`);
+  assert.match(rule, /\bobject-src 'none';/, `${embedRoute}: must keep object-src 'none'`);
+  assert.match(rule, /\bbase-uri 'none';/, `${embedRoute}: must keep base-uri 'none'`);
+  assert.match(rule, /\bform-action 'none'(?:;|$)/m, `${embedRoute}: must keep form-action 'none'`);
+  assert.match(rule, /\bframe-ancestors \*;/, `${embedRoute}: must allow frame-ancestors *`);
+}
+for (const openPath of ['/data/*', '/models/atlas.json', '/models/atlas-female.json', '/llms.txt']) {
+  const rule = headers.split(`\n${openPath}\n`)[1]?.split(/\n\S/)[0] ?? '';
+  assert.match(rule, /^\s+! Cross-Origin-Resource-Policy$/m, `${openPath}: must replace CORP`);
+  assert.match(rule, /^\s+Cross-Origin-Resource-Policy: cross-origin$/m, `${openPath}: must allow cross-origin CORP`);
+  assert.match(rule, /^\s+Access-Control-Allow-Origin: \*$/m, `${openPath}: must allow CORS`);
 }
 
 const sectionsHeaders = headers.split('\n/sections/*\n')[1]?.split(/\n\S/)[0];
@@ -74,6 +90,20 @@ assert.equal(draft({ ...structure, concept: { ...structure.concept, elements: ['
 
 // The build writes plain lab pages. They must stay static and say what is unreviewed.
 if (built) {
+  const embedHtml = read('dist/embed.html');
+  assert(embedHtml.includes('<html lang="en" data-embed="1">'), 'dist/embed.html must set data-embed="1"');
+  assert.doesNotMatch(embedHtml, /<base\b/i, 'dist/embed.html must not use <base> under base-uri none');
+  const embedScripts = [...embedHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert(embedScripts.length >= 2, 'dist/embed.html requires boot and application scripts');
+  for (const [, attributes, body] of embedScripts) {
+    assert.match(attributes, /\bsrc=["'][^"']+["']/, 'dist/embed.html scripts require external sources');
+    assert.equal(body.trim(), '', 'dist/embed.html must have zero inline scripts');
+  }
+  assert.match(embedScripts[0][1].match(/\bsrc=["']([^"']+)["']/)[1], /^\.\/boot\.js$/);
+
+  const ontologyIndex = JSON.parse(read('dist/data/ontology-index.json'));
+  assert(ontologyIndex.count > 0 && ontologyIndex.concepts?.FMA7088, 'dist/data/ontology-index.json must index atlas concepts');
+
   const sitemap = read('dist/sitemap.xml'), titles = new Set(), about = new Set();
   const labPages = [...sitemap.matchAll(/<loc>https:\/\/anatomystudio\.org\/(labs\/[^<]*)<\/loc>/g)].map((m) => m[1]);
   assert.equal(labPages.length, 7);

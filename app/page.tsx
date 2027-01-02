@@ -111,6 +111,7 @@ import {
 import { dropAllQuizzes, dropQuiz, quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
 import { activeSystems, focusSelection, parseComparePreset, parseSection, sectionName, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
+import { normalizeOntologyCode, resolveOntology, type OntologyScheme } from './ontology';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -154,12 +155,17 @@ const Compare = lazy(() => loadAgain(() => import('./Compare').then((m) => ({ de
 const CrossSection = lazy(() => loadAgain(() => import('./CrossSection').then((m) => ({ default: m.CrossSection }))));
 
 const ROUTE_PARAMS = [
-  'structure', 'spotter', 'isolate', 'practical', 'practice', 'landmark',
-  'step', 'quiz', 'region', 'body', 'layout', 'section', 'course',
-  'round', 'model', 'track', 'level', 'block', 'lab', 'ear', 'compare',
+  'structure', 'fma', 'uberon', 'concept', 'spotter', 'isolate', 'fade',
+  'practical', 'practice', 'landmark', 'step', 'quiz', 'region', 'body',
+  'layout', 'section', 'course', 'round', 'model', 'track', 'level',
+  'block', 'lab', 'ear', 'compare',
 ];
 
 const urlParams = new URLSearchParams(location.search);
+const isEmbed = document.documentElement.dataset.embed === '1' || urlParams.get('embed') === '1';
+if (isEmbed && document.documentElement.dataset.embed !== '1') {
+  document.documentElement.dataset.embed = '1';
+}
 const hasPracticalParam = urlParams.has('practical');
 const startMaleOnly =
   urlParams.get('track') === 'male' ||
@@ -175,8 +181,18 @@ const startLevel: Level = linkedLevel === 'undergraduate' || linkedLevel === 'pr
 if (startLevel !== linkedLevel && !['lab', 'block', 'track'].some((name) => urlParams.has(name))) writeLocal('courseLevel', startLevel);
 const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
 const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
-const initialStructure = !urlParams.get('spotter') && !hasPracticalParam && !initialCompare && !urlParams.has('course')
-  ? urlParams.get('structure') : null;
+const canOpenStructure = !urlParams.get('spotter') && !hasPracticalParam && !initialCompare && !urlParams.has('course');
+const initialStructure = canOpenStructure ? urlParams.get('structure') : null;
+const initialOntology: { raw: string; scheme?: OntologyScheme } | null =
+  canOpenStructure && !initialStructure
+    ? urlParams.get('fma')
+      ? { raw: urlParams.get('fma')!, scheme: 'fma' }
+      : urlParams.get('uberon')
+        ? { raw: urlParams.get('uberon')!, scheme: 'uberon' }
+        : urlParams.get('concept')
+          ? { raw: urlParams.get('concept')! }
+          : null
+    : null;
 const initialSpotter = !hasPracticalParam && !initialCompare && !urlParams.has('course')
   ? urlParams.get('spotter') : null;
 const startingSex: Sex = startBones
@@ -191,7 +207,7 @@ const cache = new Map<string, Atlas>();
 const arrivedPlain = plainVisit(urlParams);
 const hintsSeen = readLocal('hintsSeen', false);
 // Anyone with a saved model, progress or bookmarks has been here before.
-const firstVisit = arrivedPlain && !hintsSeen && ['body', 'lessons', 'undergraduateLessons', 'pins'].every((key) => readLocal(key, null) === null);
+const firstVisit = !isEmbed && arrivedPlain && !hintsSeen && ['body', 'lessons', 'undergraduateLessons', 'pins'].every((key) => readLocal(key, null) === null);
 
 function GuideRows({ rows, touch, exploring }: { rows: GuideRow[]; touch: boolean; exploring: boolean }) {
   const { label } = useLanguage();
@@ -417,6 +433,7 @@ export default function Home() {
   const putBack = dissect && !!lastPart && (!chosen || !scene.selected.includes(lastPart));
   const grid = inventory && !scene.isolate;
   const pendingStructure = useRef(initialStructure);
+  const pendingOntology = useRef(initialOntology);
   const pendingSpotter = useRef(initialSpotter);
   const requestedLayout = useRef(!initialSpotter && !hasPracticalParam ? urlParams.get('layout') : null);
   const requestedSection = useRef(
@@ -438,6 +455,7 @@ export default function Home() {
     if (temporaryStudy) setNotice('Progress may only last in this tab. Download a backup before leaving.');
   }, [temporaryStudy]);
   const [wipOpen, setWipOpen] = useState(() => {
+    if (isEmbed) return false;
     try {
       return sessionStorage.getItem('anatomy-wip-dismissed') !== '1';
     } catch {
@@ -934,7 +952,7 @@ export default function Home() {
     writeLocal('body', next);
   };
   useLayoutEffect(() => {
-    if (!atlas || run || !pendingRegion.current || pendingStructure.current) return;
+    if (!atlas || run || !pendingRegion.current || pendingStructure.current || pendingOntology.current) return;
     const match = regions.find((r) => r.id === pendingRegion.current)
       ?? (sex==='male' ? guides.find(g=>g.id===pendingRegion.current) : undefined);
     pendingRegion.current = undefined;
@@ -944,7 +962,7 @@ export default function Home() {
     }
   }, [atlas, regions, !!run]);
   useLayoutEffect(() => {
-    if (atlas && !run && requestedLayout.current && !pendingStructure.current) {
+    if (atlas && !run && requestedLayout.current && !pendingStructure.current && !pendingOntology.current) {
       const mode = requestedLayout.current;
       requestedLayout.current = null;
       if (mode === 'inventory' || mode === 'parts') changeLayout(EXPLORE_END, false, 'part');
@@ -964,19 +982,55 @@ export default function Home() {
     else if (!requestedSection.current) url.searchParams.delete('section');
     // A pasted structure link is consumed once. Remove it as soon as the
     // learner changes the selection, and never carry it into another mode.
-    if (!pendingStructure.current && url.searchParams.has('structure')) {
-      if (!linkKey || linkKey !== url.searchParams.get('structure')) {
-        url.searchParams.delete('structure');
-        url.searchParams.delete('isolate');
-      } else if (scene.isolate) url.searchParams.set('isolate','1');
-      else url.searchParams.delete('isolate');
+    if (!pendingStructure.current && !pendingOntology.current) {
+      if (url.searchParams.has('structure')) {
+        if (!linkKey || linkKey !== url.searchParams.get('structure')) {
+          url.searchParams.delete('structure');
+          url.searchParams.delete('isolate');
+          url.searchParams.delete('fade');
+        } else {
+          if (scene.isolate) url.searchParams.set('isolate', '1');
+          else url.searchParams.delete('isolate');
+          if (scene.ghost) url.searchParams.set('fade', '1');
+          else url.searchParams.delete('fade');
+        }
+      }
+      const ontologyParam = url.searchParams.get('fma')
+        ? { raw: url.searchParams.get('fma')!, scheme: 'fma' as OntologyScheme }
+        : url.searchParams.get('uberon')
+          ? { raw: url.searchParams.get('uberon')!, scheme: 'uberon' as OntologyScheme }
+          : url.searchParams.get('concept')
+            ? { raw: url.searchParams.get('concept')! }
+            : null;
+      if (ontologyParam) {
+        const normalizedParam = normalizeOntologyCode(ontologyParam.raw, ontologyParam.scheme);
+        const resolvedParam = catalog
+          ? resolveOntology(catalog, ontologyParam.raw, ontologyParam.scheme, cache.get('male'))?.concept
+          : undefined;
+        const stillMatches = !!chosen && (
+          chosen.id.toLowerCase() === normalizedParam.toLowerCase()
+          || (resolvedParam != null && chosen.id === resolvedParam.id)
+        );
+        if (!stillMatches) {
+          url.searchParams.delete('fma');
+          url.searchParams.delete('uberon');
+          url.searchParams.delete('concept');
+          url.searchParams.delete('isolate');
+          url.searchParams.delete('fade');
+        } else {
+          if (scene.isolate) url.searchParams.set('isolate', '1');
+          else url.searchParams.delete('isolate');
+          if (scene.ghost) url.searchParams.set('fade', '1');
+          else url.searchParams.delete('fade');
+        }
+      }
     }
     if (sex === 'female' || regionId || inventory || scene.dissection || url.searchParams.has('body'))
       url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy, linkKey, scene.isolate, scene.clip?.axis]);
+  }, [sex, regionId, atlas, catalog, !!run, inventory, bones, scene.dissection, scene.spreadBy, linkKey, chosen, scene.isolate, scene.ghost, scene.clip?.axis]);
   function changeLayout(value: number, sliding = false, spreadBy?: 'system' | 'part') {
     if (run) return;
     if (value === 1 || inventory) setChosen(null);
@@ -1312,12 +1366,17 @@ export default function Home() {
   };
   useEffect(() => {
     const id = pendingStructure.current;
-    if (!catalog || !id || run || compareMode) return;
+    const ontology = pendingOntology.current;
+    if (!catalog || (!id && !ontology) || run || compareMode) return;
     pendingStructure.current = null;
+    pendingOntology.current = null;
     const inThorax = pendingRegion.current === 'thorax';
     pendingRegion.current = undefined;
     requestedLayout.current = null;
-    const match = lookupSelection(catalog, id);
+    const refAtlas = sex === 'female' ? cache.get('male') : cache.get('female');
+    const match = id
+      ? (lookupSelection(catalog, id) ?? resolveOntology(catalog, id, undefined, refAtlas)?.concept)
+      : resolveOntology(catalog, ontology!.raw, ontology!.scheme, refAtlas)?.concept;
     if (!match) {
       setNotice('This structure is unavailable in the selected reference.');
       return;
@@ -1326,7 +1385,8 @@ export default function Home() {
       setRegionTab(true);
       inspectThorax(match.id);
     } else showSearchResult(match);
-    if (urlParams.get('isolate') === '1') setScene(s => ({...s, isolate: true}));
+    if (urlParams.get('isolate') === '1') setScene(s => ({ ...s, isolate: true, ghost: false }));
+    else if (urlParams.get('fade') === '1') setScene(s => ({ ...s, ghost: true }));
   }, [catalog, run, compareMode]);
   // Runs after a linked region, layout or structure so the cut suits that view.
   useEffect(() => {
@@ -2900,6 +2960,16 @@ export default function Home() {
           )}
         </Modal>
       )}
+      {isEmbed && (() => {
+        const fullUrl = new URL(location.href);
+        fullUrl.pathname = fullUrl.pathname.replace(/\/embed(?:\.html)?\/?$/, '/');
+        fullUrl.searchParams.delete('embed');
+        return (
+          <a className="embed-credit float" href={fullUrl.href} target="_blank" rel="noopener noreferrer">
+            Anatomy Studio ↗
+          </a>
+        );
+      })()}
     </main>
   );
 }

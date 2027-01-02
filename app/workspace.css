@@ -1702,3 +1702,41 @@
 @media (pointer: coarse) {
   .studio .movement-menu .tool-panel button { min-height: 44px; }
 }
+
+/* Compact academic embed layout (iframe / LMS view via embed.html). */
+[data-embed='1'] .studio {
+  --head: 0px;
+  --gap: clamp(8px, 1.2vw, 14px);
+}
+[data-embed='1'] .app-header,
+[data-embed='1'] .explore-hint.first-hint {
+  display: none;
+}
+.embed-credit {
+  position: fixed;
+  left: calc(var(--gap) + var(--sal));
+  bottom: calc(var(--gap) + var(--sab));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.embed-credit:hover,
+.embed-credit:focus-visible {
+  color: var(--accent);
+}
+@media (max-width: 850px), (max-height: 550px) {
+  [data-embed='1'] .studio {
+    --head: 0px;
+    --floor: 64px;
+  }
+}

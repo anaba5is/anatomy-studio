@@ -18,6 +18,18 @@
 /index.html
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/embed
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors *; form-action 'none'
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/embed.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors *; form-action 'none'
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /boot.js
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -28,6 +40,16 @@
 # Manifests and stable geometry URLs must be revalidated after a release.
 /models/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/models/atlas.json
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+
+/models/atlas-female.json
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
 
 # Packed geometry has a content digest in its filename.
 /models/:chunk.:digest.bin.gz
@@ -79,3 +101,22 @@
 
 /viewer/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+
+/embed-element.js
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
