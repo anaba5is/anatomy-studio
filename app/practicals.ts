@@ -54,6 +54,8 @@ export type PracticalStep = {
   // A plain name for the highlighted parts when their own names would make a list.
   target?: string;
   angle?: number;
+  // Degrees above the level view. A negative tilt looks from below.
+  tilt?: number;
   focus?: string[];
   focusBounds?: [number[], number[]];
   sheets?: Sheet[];

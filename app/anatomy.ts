@@ -110,6 +110,7 @@ export interface SceneState {
  locate?:{id:string;key:number};
  command?: {key:number;type:CameraCommand};
  angle?: number;
+ tilt?: number;
  monochrome?: boolean;
  hideHints?: boolean;
  pan?: boolean;

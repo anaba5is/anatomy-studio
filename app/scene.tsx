@@ -2377,7 +2377,7 @@ export default function AnatomyScene(props: Props) {
                 : 'body';
       const targetKey =
         separated || (s.only && !s.isolate && !s.hideHints && !focused) ? 'region' : focus?.join(',');
-      const nextView = [s.view, s.angle, s.reset].join(':');
+      const nextView = [s.view, s.angle, s.tilt, s.reset].join(':');
       const nextKey = [kind, nextView, targetKey, s.hideHints ? s.focusBounds : undefined].join(':');
       const newScope = nextKey !== scopeKey || command === 'fit';
       const adjust = reframe || newScope || wasMoving || membersChanged || inventoryChanged;
@@ -2421,6 +2421,7 @@ export default function AnatomyScene(props: Props) {
           keepPose,
           holdOrbit,
           !!focusRequest || (isolationChanged && !s.hideHints && !front),
+          front ? 0 : s.tilt,
         );
         if (focusRequest) {
           nav.focusMoved(visibleIndices.filter(i => focusRequest.has(parts[i].id)).map(i => translated[i]));
@@ -2446,7 +2447,7 @@ export default function AnatomyScene(props: Props) {
           flight = undefined;
           if (sectionReturn?.scope === nextKey) fly(sectionReturn.pose);
           // Refit, unless this frame already did for another reason.
-          else if (!newScope && !inventory) nav.fit(fittedBoxes, kind, s.view, s.angle);
+          else if (!newScope && !inventory) nav.fit(fittedBoxes, kind, s.view, s.angle, false, false, false, s.tilt);
           sectionReturn = undefined;
         }
         section = nextSection;

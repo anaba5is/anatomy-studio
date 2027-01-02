@@ -156,7 +156,7 @@ export class Navigation {
     this.bounds.union(box);
   }
 
-  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false, preserveAngle = false) {
+  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false, preserveAngle = false, tilt = 0) {
     if (!boxes.length) return;
     const goal = this.goal;
     const relative = goal.distance / this.fitted;
@@ -180,7 +180,7 @@ export class Navigation {
             ? radians(-89.95)
             : angle === undefined && view === 'three-quarter'
               ? radians(3)
-              : 0;
+              : radians(tilt);
     }
     const fill = kind === 'body' ? 0.937 : kind === 'inventory' ? 0.95 : kind === 'context' ? 0.68 : 0.875;
     this.fitted = fitDistance(boxes, this.frame, { ...goal, center: this.center }, fill);
