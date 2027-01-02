@@ -1633,7 +1633,7 @@ export default function Home() {
   const syncCompareUrl = (preset: ComparePresetId | null) => {
     const url = new URL(location.href);
     if (preset) {
-      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'section', 'course', 'round', 'model', 'track', 'block', 'lab']) {
+      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'section', 'course', 'round', 'model', 'track', 'block', 'lab', 'level', 'practice', 'landmark', 'ear']) {
         url.searchParams.delete(name);
       }
       url.searchParams.set('compare', preset);

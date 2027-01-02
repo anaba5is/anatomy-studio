@@ -57,7 +57,7 @@ export const EDITIONS:Edition[] = [
   hidden:['reproductive']},
  {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'./models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
   summary:'964 structures from the Human Reference Atlas, including two reconstructed gum surfaces. The composite adds fitted bones, lower-limb muscles, two deep back groups, seven CT-derived organ and vessel meshes and a female-derived diaphragm approximation.',
-  limits:'Native only hides the reconstructed gums, supplementary bones and leg muscles. Some head structures have been repositioned. The fitted right arm uses mirrored left bones because the scan missed part of the elbow. Upper-limb muscles and nasal cartilages are absent. Pregnancy is a separate optional layer.',
+  limits:'Native only hides the reconstructed gums, supplementary bones and leg muscles. Some head structures have been repositioned. The fitted right arm uses mirrored left bones because the scan missed part of the elbow. Trunk, arm, hand and foot muscles are adapted from the male model. Nasal cartilages are absent. Pregnancy is a separate optional layer.',
   credit:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Its leg muscles come from the Visible Human Female lower-extremity set of Andreassen and colleagues. Both are licensed under CC Attribution 4.0 International.',
   licence:'https://creativecommons.org/licenses/by/4.0/',
   download:'https://humanatlas.io/3d-reference-library',

@@ -255,7 +255,8 @@ export function SectionImage({
   donor,
   line,
 }: Props) {
-  const { t, label: ui } = useLanguage();
+  const { t, label: ui, anatomy } = useLanguage();
+  const named = (name: string) => anatomy(name) ?? ui(name);
   const howId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
@@ -682,7 +683,7 @@ export function SectionImage({
         })}
 
         {tip && (() => {
-          const half = textWidth(tip.name, size + 1) / 2 + 14;
+          const half = textWidth(named(tip.name), size + 1) / 2 + 14;
           return (
             <span
               className="section-tip"
@@ -694,7 +695,7 @@ export function SectionImage({
                 left: clamp(px(tip), half, Math.max(half, width - half)),
               }}
             >
-              {tip.name}
+              {named(tip.name)}
             </span>
           );
         })()}
