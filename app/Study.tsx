@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  Download,
   MinusCircle,
   RotateCcw,
   XCircle,
@@ -22,6 +23,7 @@ import { choiceOrder } from './choice-order';
 import { LabCaption, type Mark, type Stretch } from './LabCaption';
 import { chapterFor, labsFor, levelOf, reviewIndex } from './curriculum';
 import { MAX_ANSWER, readQuiz } from './quiz-resume';
+import { buildAnkiTsv, buildStructureUrl, downloadAnkiTsv } from './anki-export';
 import { buildInaccuracyUrl } from './report-issue';
 import { begin, sourceLesson, mixedSet, recallNeedsSide, recallPrompt, reviewDemonstration, type Session } from './studio';
 
@@ -359,6 +361,34 @@ export function Study({
   const teaches = (n: number) => lesson.modules?.[n] ?? (lesson as Practical);
   const shownQuestion = shown === null ? undefined : lesson.questions[order[shown]];
   const shownAttempt = shown === null ? undefined : attempts[shown];
+  const exportAnki = () => {
+    const cards = order.map((n) => {
+      const item = lesson.questions[n];
+      const source = teaches(n);
+      const structureId = item.correctIds?.[0] ?? item.focus?.[0] ?? item.only?.[0];
+      const part = structureId ? partMap.get(structureId) : undefined;
+      const url = buildStructureUrl({
+        sex: source.sex ?? lesson.sex,
+        conceptId: part?.conceptId,
+        structureId,
+        isolate: Boolean(item.correctIds?.length),
+        lang: locale,
+      });
+      const tags = ['anatomy-studio', `anatomy-studio::${source.id}`];
+      if (source.region) tags.push(source.region.toLowerCase());
+      return {
+        front: questionText(item),
+        back: answerText(item.answer),
+        explanation: explanationText(item.explanation),
+        tags,
+        url,
+      };
+    });
+    const tsv = buildAnkiTsv(cards);
+    if (!tsv) return;
+    const slug = lesson.id.replace(/[^a-z0-9-]+/gi, '-').replace(/^-|-$/g, '') || 'quiz';
+    downloadAnkiTsv(`anatomy-studio-${slug}.tsv`, tsv);
+  };
   if (isResult) return (
     <LabCaption
       {...shared}
@@ -368,6 +398,11 @@ export function Study({
       more={credits}
       next={
         <>
+          {order.length > 0 && (
+            <button key="anki" type="button" className="outline" onClick={exportAnki}>
+              <Download aria-hidden="true" /> {t('Anki')}
+            </button>
+          )}
           {onward && <button key="onward" className={missed.length ? 'outline' : 'primary'} onClick={onward.run}>{onward.label} <ArrowRight /></button>}
           {(missed.length > 0 || !onward) && retryButton}
         </>

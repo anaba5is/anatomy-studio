@@ -1,8 +1,10 @@
 import { useReferenceText } from './translations/useReferenceText';
 import { useLanguage } from './translations/LanguageProvider';
 import { landmarkCases } from './landmark-practice';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import {
+  Check,
+  Code2,
   Pin,
   ChevronLeft,
   ChevronDown,
@@ -35,6 +37,8 @@ import { findNeighbors, neighborPartId } from './neighbors';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import { visibleIds, type Region } from './studio';
+import { buildEmbedSnippet } from './anki-export';
+import { selectionKey } from './explorer-state';
 import { buildInaccuracyUrl } from './report-issue';
 
 import type { Practical } from './practicals';
@@ -157,9 +161,14 @@ export function Details({
     }
   });
   const [revealedFacts, setRevealedFacts] = useState(false);
+  const [embedCopied, setEmbedCopied] = useState(false);
+  const embedTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     setRevealedFacts(false);
+    setEmbedCopied(false);
+    window.clearTimeout(embedTimer.current);
   }, [concept]);
+  useEffect(() => () => window.clearTimeout(embedTimer.current), []);
   const toggleSelfTest = () => {
     const next = !selfTest;
     setSelfTest(next);
@@ -499,6 +508,25 @@ export function Details({
     const link = shareUrl ?? (typeof location !== 'undefined' ? location.href : '');
     copyAnki?.(`${front}\t${back}\t${clean(link)}`);
   };
+  const copyEmbed = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    const snippet = buildEmbedSnippet({
+      sex: atlas.sex ?? 'male',
+      conceptId: concept.id,
+      structureId: selectionKey(atlas, concept) ?? first.id,
+      isolate: !!scene.isolate,
+      lang: locale,
+      title: translated ?? english,
+    });
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setEmbedCopied(true);
+      window.clearTimeout(embedTimer.current);
+      embedTimer.current = window.setTimeout(() => setEmbedCopied(false), 1800);
+    } catch {
+      // Clipboard access can be blocked in restricted contexts.
+    }
+  };
   const reference = card && !illustrated.length
     ? ([['Attachments', card.attachments], ['Nerve supply', card.innervation], ['Blood supply', card.bloodSupply]] as const)
         .filter(([, text]) => text)
@@ -532,6 +560,11 @@ export function Details({
               </button>
             )}
             {copyLink && <button type="button" onClick={copyLink}><Link2 aria-hidden="true" /> {t('Copy link')}</button>}
+            {copyLink && (
+              <button type="button" onClick={copyEmbed}>
+                {embedCopied ? <Check aria-hidden="true" /> : <Code2 aria-hidden="true" />} {embedCopied ? t('Copied') : t('Copy embed')}
+              </button>
+            )}
             {copyAnki && (
               <button type="button" title={t('Copy as tab-separated text')} onClick={copyCard}><Copy aria-hidden="true" /> {t('Copy Anki card')}</button>
             )}
