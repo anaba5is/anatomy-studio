@@ -192,7 +192,7 @@ const frontalLobe = fj(1833, 1834, 1787, 1788, 1744, 1745, 1793, 1794);
 const precentral = fj(1800, 1801), postcentral = fj(1797, 1798);
 const parietalLobe = fj(1835, 1836, 1841, 1842, 1732, 1733);
 const temporalLobe = fj(1837, 1838, 1839, 1840, 1789, 1790, 1746, 1747);
-const occipitalLobe = fj(1791, 1792), cerebellum = fj(1781, 1830);
+const occipitalLobe = fj(1791, 1792), cerebellum = fj(1781, 1830), hippocampus = fj(1759, 1807);
 const midbrain = fj(1770, 1817, 1774, 1821), pons = fj(1775, 1822), medulla = fj(1769, 1831);
 const underside = fj(1783, 1784, 1785, 1786);
 const wholeBrain = [...frontalLobe, ...precentral, ...postcentral, ...parietalLobe, ...temporalLobe, ...occipitalLobe, ...underside, ...cerebellum, ...midbrain, ...pons, ...medulla];
@@ -213,6 +213,7 @@ export const brainRegions: Practical = {
     { ids: precentral, name: 'Precentral gyrus', facts: [['Lobe', 'Frontal.'], ['Role', 'Sends movement commands to the opposite side of the body.']] },
     { ids: postcentral, name: 'Postcentral gyrus', facts: [['Lobe', 'Parietal.'], ['Role', 'Receives touch from the opposite side of the body.']] },
     { ids: occipitalLobe, name: 'Occipital lobe', facts: [['Role', 'Vision.']] },
+    { ids: hippocampus, name: 'Hippocampus', facts: [['Location', 'Deep inside the temporal lobe.'], ['Role', 'Helps make new memories.']] },
     { ids: cerebellum, name: 'Cerebellum', facts: [['Name', 'Latin for “little brain.”']] },
     { ids: pons, name: 'Pons', facts: [['Position', 'Between the midbrain and the medulla, in front of the cerebellum.']] },
     { ids: medulla, name: 'Medulla', facts: [['Position', 'The lowest part of the brainstem. It continues as the spinal cord.']] },
@@ -242,11 +243,11 @@ export const brainRegions: Practical = {
       cue: 'Raise your right hand. Then find the side of the brain that sent the command.',
     },
     {
-      title: 'See, hear and remember', short: 'Senses', only: wholeBrain, highlight: occipitalLobe, target: 'Occipital lobe', angle: 110,
+      title: 'See, hear and remember', short: 'Senses', only: [...wholeBrain, ...hippocampus], highlight: occipitalLobe, target: 'Occipital lobe', angle: 110,
       ...spoken(
         { text: 'The occipital lobe handles vision. It is at the back of the head, on the far side from your eyes.', labels: [['FJ1791', 'Occipital lobe']] },
         { text: 'The temporal lobe, near your ear, handles hearing. It also helps you understand words.', labels: [['FJ1789', 'Temporal lobe']], highlight: temporalLobe },
-        { text: 'Hidden deep inside the temporal lobe is the hippocampus. You need it to make new memories.', labels: [['FJ1789', 'Temporal lobe']], highlight: temporalLobe },
+        { text: 'Deep inside the temporal lobe sits the hippocampus. You need it to make new memories.', labels: [['FJ1759', 'Hippocampus'], ['FJ1789', 'Temporal lobe']], highlight: hippocampus },
       ),
       cue: 'Point to the back of your head, then to the spot just above your ear. Name what each one does.',
     },
@@ -270,7 +271,7 @@ export const brainRegions: Practical = {
   questions: [
     { prompt: 'Select the lobe of the brain that handles vision.', only: wholeBrain, correctIds: occipitalLobe, answer: 'Occipital lobe', angle: 110, explanation: 'The occipital lobe is at the back of the head. Signals from the eyes travel all the way there.' },
     { prompt: 'A stroke damages the motor cortex on the left side. What would you expect to see?', only: wholeBrain, options: ['Weakness on the left side of the body', 'Trouble hearing in both ears', 'Weakness on the right side of the body', 'Normal strength with shaky movements'], correctIndex: 2, answer: 'Weakness on the right side of the body', angle: 80, explanation: 'Each side of the motor cortex mostly controls the opposite side of the body.' },
-    { prompt: 'After an illness, someone can talk about childhood but cannot remember meeting you an hour ago. Which part may be damaged?', only: wholeBrain, options: ['Hippocampus', 'Cerebellum', 'Medulla', 'Postcentral gyrus'], correctIndex: 0, answer: 'Hippocampus', angle: 80, explanation: 'The hippocampus, deep in the temporal lobe, helps make new memories. Older ones can survive without it.' },
+    { prompt: 'After an illness, someone can talk about childhood but cannot remember meeting you an hour ago. Which part may be damaged?', only: [...wholeBrain, ...hippocampus], options: ['Hippocampus', 'Cerebellum', 'Medulla', 'Postcentral gyrus'], correctIndex: 0, answer: 'Hippocampus', angle: 80, explanation: 'The hippocampus, deep in the temporal lobe, helps make new memories. Older ones can survive without it.' },
     { prompt: 'Someone has normal strength, but the hand shakes and misses the cup. Select the part most likely damaged.', only: wholeBrain, correctIds: cerebellum, answer: 'Cerebellum', angle: 130, explanation: 'The cerebellum corrects a movement while it happens. Without it, movements are strong but unsteady.' },
     { prompt: 'Why can a small injury to the medulla be deadly?', only: halfBrain, options: ['It is the largest part of the brain', 'It stores all your memories', 'It handles vision', 'It helps control breathing and heartbeat'], correctIndex: 3, answer: 'It helps control breathing and heartbeat', angle: 90, explanation: 'The medulla is small, but breathing and heartbeat depend on it.' },
   ],
@@ -358,7 +359,7 @@ export const armNetwork: Practical = {
     { prompt: 'One level of the neck is damaged. Why might several nerves of the arm be weak, but none completely lost?', only: network, options: ['Fibers from several levels mix in the network', 'Each level feeds exactly one nerve', 'Arm nerves do not come from the spine', 'The other arm takes over'], correctIndex: 0, answer: 'Fibers from several levels mix in the network', angle: 10, explanation: 'Most nerves of the arm carry fibers from two or more levels, so losing one level weakens several of them.' },
     { prompt: 'Someone is stabbed in the hollow just above the right collarbone. Why might the right hand become weak?', only: network, focusBounds: neckToArm, options: ['The hand muscles are attached there', 'The spinal cord runs there', 'The ulnar nerve starts at the elbow', 'The nerve network to the arm runs just under the skin there'], correctIndex: 3, answer: 'The nerve network to the arm runs just under the skin there', angle: 10, explanation: 'The brachial plexus passes from the neck to the armpit behind the clavicle. Above the bone, little covers it.' },
   ],
-  sources: [{ title: 'OpenStax · Distribution of spinal nerves', url: openstax + '13-4-the-peripheral-nervous-system' }],
+  sources: [{ title: 'OpenStax · The peripheral nervous system', url: openstax + '13-4-the-peripheral-nervous-system' }],
 };
 
 const tibialisAnterior = 'FJ1439', fibularisLongus = 'FJ1410', soleus = 'FJ1437', achilles = 'FJ1405', talus = 'FJ3385', heel = 'FJ3360';

@@ -3,7 +3,7 @@ import { useCourseText } from './translations/useCourseText';
 import { useLanguage } from './translations/LanguageProvider';
 import './library.css';
 import { labPlace } from './lab-place';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { Practical } from './practicals';
 import {
   Check,
@@ -147,7 +147,7 @@ export function Library({
     ? current!
     : upNext && upNext === following && upNext !== unfinished && block0?.labs[0] === upNext
       ? block0.id
-      : (upNext?.id ?? chapters[0].id);
+      : (upNext?.id ?? chaptersFor(level)[0].id);
   const [selected, setSelected] = useState(initial);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -184,7 +184,8 @@ export function Library({
   // A due review shows at either level, or switching would hide it.
   const due = everyLab.filter((u) => isDueForReview(records[u.id]));
   const needle = fold(query);
-  const choices = (filter === 'review' ? chapters.map((b) => ({ ...b, labs: everyLab.filter((l) => chapterFor(l.id)?.id === b.id) })) : chaptersFor(level))
+  const allChapters = [...chaptersFor(level), ...chaptersFor(level === 'undergraduate' ? 'preclinical' : 'undergraduate')];
+  const choices = (filter === 'review' ? allChapters : chaptersFor(level))
     .map((b) => {
       const blockMatch = matches([b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])], needle);
       return {
@@ -203,7 +204,10 @@ export function Library({
     .filter((b) => b.labs.length);
   const shown = choices.find((b) => b.id === selected || b.labs.some((l) => l.id === selected)) ?? choices[0];
   const matchCount = choices.reduce((sum, b) => sum + b.labs.length, 0);
-  const block = chaptersFor(level).find((b) => b.id === shown?.id) ?? chapters.find((b) => b.id === shown?.id);
+  const block = chapterFor(shown?.id);
+  const nextReading = block
+    ? (chapters.some((b) => b.id === block.id) ? chapters : chaptersFor('undergraduate'))[block.index + 1]
+    : undefined;
   const lab =
     shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
   const lead = lab ?? shown?.labs[0];
@@ -272,7 +276,7 @@ export function Library({
   }, [block?.id, lab?.id]);
   useEffect(() => {
     list.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' });
-  }, [block?.id, lab?.id, filter]);
+  }, [block?.id, lab?.id, filter, level, maleOnly]);
   // The recommended action sits after the whole lab list. Begin there, not dozens of Tabs away.
   useEffect(() => {
     if (matchMedia('(pointer: coarse)').matches) {
@@ -505,7 +509,7 @@ export function Library({
               }}
             />
   </label>
-            <ToolMenu className={`course-filter${filter !== 'all' ? ' is-active' : ''}`} label={t('Filter')} trigger={<ListFilter aria-hidden="true" />}>
+            <ToolMenu className={`course-filter${filter !== 'all' || maleOnly ? ' is-active' : ''}`} label={t('Filter')} trigger={<ListFilter aria-hidden="true" />}>
               {!beginner && (
                 <>
                   <button aria-pressed={!maleOnly} onClick={() => onTrack(false)}>{t('All labs')} {!maleOnly && <Check />}</button>
@@ -555,8 +559,12 @@ export function Library({
             )}
             </div>
           )}
-            {choices.map((b) => (
-              <div key={b.id} className={'course-group ' + (b.id === block?.id ? 'current-block' : '')}>
+            {choices.map((b, i) => (
+              <Fragment key={b.id}>
+              {'semester' in b && (b.semester !== (choices[i - 1] as typeof b | undefined)?.semester) && (
+                <h3 className="course-semester">{t(b.semester === 1 ? 'First semester' : 'Second semester')}</h3>
+              )}
+              <div className={'course-group ' + (b.id === block?.id ? 'current-block' : '')}>
                 <button
                   className="block-link"
                   aria-current={block?.id === b.id && !lab ? 'page' : undefined}
@@ -568,14 +576,9 @@ export function Library({
                   }}
                 >
                   <span>{course(b.title)}</span>
-                  {b.labs.every((l) => records[l.id]?.score != null) ? (
-                    <Check className="good" />
-                  ) : (
-                    !(beginner || b.id === block?.id) && <ChevronRight />
-                  )}
+                  {b.labs.every((l) => records[l.id]?.score != null) && <Check className="good" />}
                 </button>
-                {(beginner || b.id === block?.id || !!needle || filter !== 'all') &&
-                  b.labs.map((u) => {
+                {b.labs.map((u) => {
                     const r = records[u.id];
                     const note = [
                       !beginner && !maleOnly && u.sex === 'female' && t('Female'),
@@ -615,6 +618,7 @@ export function Library({
                     );
                   })}
               </div>
+              </Fragment>
             ))}
             {!choices.length && (
               <div className="no-lessons">
@@ -804,9 +808,9 @@ export function Library({
                       </p>
                     )}
                   </div>
-                  {chapters[block.index + 1] && (
-                    <button className="next-reading" onClick={() => choose(chapters[block.index + 1].id)}>
-                      {t('Next reading')}: {course(chapters[block.index + 1].title)}
+                  {nextReading && (
+                    <button className="next-reading" onClick={() => choose(nextReading.id)}>
+                      {t('Next reading')}: {course(nextReading.title)}
                     </button>
                   )}
                 </article>

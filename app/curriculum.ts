@@ -1,8 +1,8 @@
 import { reviewMap } from './question-links.ts';
 import { BLOCKS } from './course-content.ts';
 import { PRACTICALS, type Practical } from './practicals.ts';
-import { HOME, sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
-import { UNDERGRADUATE_READINGS } from './lessons/undergraduate-readings.ts';
+import { sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
+import { UNDERGRADUATE_BLOCKS } from './lessons/undergraduate-readings.ts';
 import type { RecordsByLesson, StudyRecord } from './studio';
 
 const lookup = new Map([...PRACTICALS, ...UNDERGRADUATE].map((l) => [l.id, l]));
@@ -17,20 +17,20 @@ export const chapters = BLOCKS.map((block, index) => ({
 }));
 export const orderedLabs = chapters.flatMap((b) => b.labs);
 
-// The undergraduate level is a shorter route in the same regional order, with
-// its own labs and readings. It opens with the vocabulary lab.
+// The undergraduate level follows a two-semester OpenStax A&P I & II systemic
+// sequence, with its own units, readings and labs.
 export type Level = 'undergraduate' | 'preclinical';
-const undergraduate = chapters
-  .map((b) => ({
-    ...b,
-    ...UNDERGRADUATE_READINGS[b.id],
-    labs: UNDERGRADUATE.filter((l) => (HOME[l.id] ? HOME[l.id] === b.id : b.lessons.includes(sharedLab(l.id)))),
-  }))
-  .filter((b) => b.labs.length);
+const undergraduate = UNDERGRADUATE_BLOCKS.map((block, index) => ({
+  ...block,
+  index,
+  labs: block.lessons.map((id) => lookup.get(id)).filter((l): l is Practical => !!l),
+}));
 export const everyLab = [...undergraduate.flatMap((b) => b.labs), ...orderedLabs];
 export const chapterFor = (id?: string) =>
-  chapters.find((b) => b.id === id || b.lessons.includes(sharedLab(id ?? ''))) ??
-  undergraduate.find((b) => b.labs.some((l) => l.id === id));
+  !id
+    ? undefined
+    : undergraduate.find((b) => b.id === id || b.lessons.includes(id)) ??
+      chapters.find((b) => b.id === id || b.lessons.includes(id));
 export const chaptersFor = (level: Level) => (level === 'undergraduate' ? undergraduate : chapters);
 export const levelOf = (id: string): Level => (UNDERGRADUATE.some((l) => l.id === id) ? 'undergraduate' : 'preclinical');
 // The undergraduate route needs both models, so the male filter applies to the preclinical level only.

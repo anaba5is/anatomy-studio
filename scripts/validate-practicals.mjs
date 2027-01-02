@@ -177,6 +177,14 @@ const targets = new Map([
   ['Right trapezius', [/^(Ascending|Descending|Transverse) part of right trapezius$/, 3]],
   ['Right erector spinae', [/^Right (iliocostalis (lumborum|thoracis)|longissimus thoracis|spinalis thoracis)$/, 4]],
   ['Fourth lumbar vertebra', [/^Fourth lumbar vertebra$/, 1]],
+  ['Gallbladder', [/^Gallbladder$/, 1]],
+  ['Common hepatic duct', [/^Common hepatic duct$/, 1]],
+  ['Hepatic portal vein', [/^Hepatic portal vein$/, 1]],
+  ['Right testis', [/^Right testis$/, 1]],
+  ['Corpus callosum', [/^Corpus callosum$/, 1]],
+  ['Thalamus', [/^(Left|Right) thalamus$/, 2]],
+  ['Hippocampus', [/^(Left|Right) hippocampus$/, 2]],
+  ['Jejunum', [/^Jejunum$/, 1]],
 ]);
 
 function getMesh(id) {
@@ -414,7 +422,7 @@ for (const lesson of PRACTICALS) {
     // A caption points at a thin nerve, vessel or lymph node with a label, so it must be in plain
     // sight in the wider undergraduate views. Everything else must also be easy to tap.
     const pointedAt = !quiz && scene.beats?.[0].labels?.some(([id]) =>
-      wanted.includes(id) && / (nerve|artery|vein|lymph nodes)\b/.test(parts.get(id).name));
+      wanted.includes(id) && / (nerve|nerves|sympathetic trunk|artery|vein|lymph nodes)\b/.test(parts.get(id).name));
     for (const frame of frames) {
       const hit = findHit(scene, wanted, frame, quiz ? 12 : pointedAt ? 0 : 2);
       if (report) console.log(frame.width, label, hit ?? 'No hit');

@@ -231,4 +231,20 @@ export const connections: Record<string, string> = {
     'A scan shows that only the left lateral ventricle is enlarged. Where could the blockage be, and why is the right side spared?',
   'ug-larynx-neck':
     'After neck surgery, a singer can speak and breathe normally but can no longer reach high notes. Which small muscle would you suspect, and which nerve?',
+  'ug-knee-joint':
+    'A player plants one foot and gets hit from the outside of the knee. Why can one blow injure the medial collateral ligament, medial meniscus and ACL together?',
+  'ug-coronary':
+    'A clot blocks the start of the left anterior descending artery. Which part of the heart wall loses oxygen, and why cannot blood inside the ventricle save it?',
+  'ug-liver-biliary':
+    'Compare a gallstone stuck in the cystic duct with one stuck in the common bile duct. Which one turns the skin yellow, and why?',
+  'ug-male-reproductive':
+    'Follow sperm from the testis to the tip of the penis, and explain what changes and what stays the same after a vasectomy.',
+  'ug-autonomic':
+    'You hear a loud bang while eating dinner. How do the sympathetic trunk and the vagus nerve shift blood flow, heart rate and stomach activity at the same time?',
+  'ug-deep-brain':
+    'A person can still move and speak after a small deep stroke, yet cannot form new memories or regulate body temperature. Which two deep brain structures would you suspect?',
+  'ug-lungs-pleura':
+    'An object falls down the windpipe and enters one main bronchus. Why does it land on the right side more often, and how many lobes does that lung have?',
+  'ug-intestines':
+    'Compare a blockage at the end of the small intestine with one in the sigmoid colon. Which regions swell upstream in each case, and which main artery feeds each section?',
 };

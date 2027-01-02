@@ -919,6 +919,8 @@ export const messages = {
   'What is the highlighted part called?': 'Comment s’appelle la partie en surbrillance ?',
   'Not that one.': 'Ce n’est pas celle-là.',
   'Preclinical': 'Préclinique',
+  'First semester': 'Premier semestre',
+  'Second semester': 'Second semestre',
   'New to anatomy, or starting over. No background needed.': 'Pour débuter en anatomie ou reprendre les bases. Aucune connaissance préalable requise.',
   'First-year medical school. You should know the basics.': 'Première année de médecine. Les bases sont supposées connues.',
   'Back to course': 'Retour au cours',

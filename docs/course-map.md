@@ -50,7 +50,11 @@ For optional thorax practice, open the [male diagrams](male-guides.md). Compare 
 
 ## Undergraduate level
 
-Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has short labs, each with a quiz, and a plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It follows the order of a two-semester anatomy and physiology course, one body system at a time. Each unit has a plain reading and short labs. Most labs use the male model. The heart artery, lung, liver, intestine, kidney and female pelvis labs use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+
+### First semester
+
+**Organization and body cavities**
 
 1. [Positions, planes and movements](https://anatomystudio.org/?practical=body-directions)
 2. [The body in eleven systems](https://anatomystudio.org/?practical=ug-body-systems)
@@ -58,45 +62,85 @@ Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=underg
 4. [Planes, slices and symmetry](https://anatomystudio.org/?practical=ug-planes)
 5. [Body cavities and their linings](https://anatomystudio.org/?practical=ug-cavities)
 6. [A map of the belly](https://anatomystudio.org/?practical=ug-belly-map)
-7. [A tour of the skeleton](https://anatomystudio.org/?practical=ug-skeleton)
-8. [How joints move](https://anatomystudio.org/?practical=ug-joints)
-9. [The main muscles, front and back](https://anatomystudio.org/?practical=ug-muscles)
-10. [Finding your way around the chest](https://anatomystudio.org/?practical=ug-thoracic-map)
-11. [Reading the spine](https://anatomystudio.org/?practical=ug-spinal-column)
-12. [The muscles of the back](https://anatomystudio.org/?practical=ug-back)
-13. [The spinal cord and reflexes](https://anatomystudio.org/?practical=ug-spinal-cord)
-14. [How the rotator cuff works](https://anatomystudio.org/?practical=ug-rotator-cuff)
-15. [Holding the shoulder blade](https://anatomystudio.org/?practical=ug-scapular-winging)
-16. [The nerve network of the arm](https://anatomystudio.org/?practical=ug-arm-network)
-17. [Four nerves of the arm](https://anatomystudio.org/?practical=ug-axillary-injury)
-18. [Follow the pulse down the arm](https://anatomystudio.org/?practical=ug-arm-pulses)
-19. [How the forearm moves the hand](https://anatomystudio.org/?practical=ug-forearm)
-20. [The tunnel at the wrist](https://anatomystudio.org/?practical=ug-wrist-hand)
-21. [How the hip keeps you steady](https://anatomystudio.org/?practical=ug-hip-thigh)
-22. [Three nerves of the thigh](https://anatomystudio.org/?practical=ug-thigh-compartments)
-23. [The shin, the calf and the ankle](https://anatomystudio.org/?practical=ug-lower-leg)
-24. [Why a foot can drop](https://anatomystudio.org/?practical=ug-foot-drop)
-25. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
-26. [How breathing works](https://anatomystudio.org/?practical=ug-breathing)
-27. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
-28. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
-29. [The main veins](https://anatomystudio.org/?practical=ug-veins)
-30. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
-31. [The muscles of the belly wall](https://anatomystudio.org/?practical=ug-belly-wall)
-32. [Teeth, tongue and swallowing](https://anatomystudio.org/?practical=ug-mouth)
-33. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
-34. [The stomach, part by part](https://anatomystudio.org/?practical=ug-stomach)
-35. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
-36. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
-37. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
-38. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
-39. [The bones of the skull](https://anatomystudio.org/?practical=ug-skull)
+7. [Finding your way around the chest](https://anatomystudio.org/?practical=ug-thoracic-map)
+
+**Skeletal system and joints**
+
+8. [A tour of the skeleton](https://anatomystudio.org/?practical=ug-skeleton)
+9. [The bones of the skull](https://anatomystudio.org/?practical=ug-skull)
+10. [Reading the spine](https://anatomystudio.org/?practical=ug-spinal-column)
+11. [How joints move](https://anatomystudio.org/?practical=ug-joints)
+12. [The knee joint and its ligaments](https://anatomystudio.org/?practical=ug-knee-joint)
+
+**Muscular system**
+
+13. [The main muscles, front and back](https://anatomystudio.org/?practical=ug-muscles)
+14. [The muscles of the back](https://anatomystudio.org/?practical=ug-back)
+15. [How the rotator cuff works](https://anatomystudio.org/?practical=ug-rotator-cuff)
+16. [Holding the shoulder blade](https://anatomystudio.org/?practical=ug-scapular-winging)
+17. [How the forearm moves the hand](https://anatomystudio.org/?practical=ug-forearm)
+18. [The tunnel at the wrist](https://anatomystudio.org/?practical=ug-wrist-hand)
+19. [The muscles of the belly wall](https://anatomystudio.org/?practical=ug-belly-wall)
+20. [How the hip keeps you steady](https://anatomystudio.org/?practical=ug-hip-thigh)
+21. [The shin, the calf and the ankle](https://anatomystudio.org/?practical=ug-lower-leg)
+
+**Nervous system and special senses**
+
+22. [A map of the brain](https://anatomystudio.org/?practical=ug-brain-regions)
+23. [Deep inside the brain](https://anatomystudio.org/?practical=ug-deep-brain)
+24. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+25. [Nerves that leave the brain](https://anatomystudio.org/?practical=ug-head-nerves)
+26. [The spinal cord and reflexes](https://anatomystudio.org/?practical=ug-spinal-cord)
+27. [Fight or flight, rest and digest](https://anatomystudio.org/?practical=ug-autonomic)
+28. [The nerve network of the arm](https://anatomystudio.org/?practical=ug-arm-network)
+29. [Four nerves of the arm](https://anatomystudio.org/?practical=ug-axillary-injury)
+30. [Three nerves of the thigh](https://anatomystudio.org/?practical=ug-thigh-compartments)
+31. [Why a foot can drop](https://anatomystudio.org/?practical=ug-foot-drop)
+32. [Inside the eye](https://anatomystudio.org/?practical=ug-eye)
+
+**Endocrine system**
+
+33. [The glands and their hormones](https://anatomystudio.org/?practical=ug-glands)
+
+### Second semester
+
+**Cardiovascular system**
+
+34. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
+35. [How the heart feeds itself](https://anatomystudio.org/?practical=ug-coronary)
+36. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
+37. [The main veins](https://anatomystudio.org/?practical=ug-veins)
+38. [Follow the pulse down the arm](https://anatomystudio.org/?practical=ug-arm-pulses)
+
+**Lymphatic and immune system**
+
+39. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
+
+**Respiratory system**
+
 40. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
-41. [A map of the brain](https://anatomystudio.org/?practical=ug-brain-regions)
-42. [Nerves that leave the brain](https://anatomystudio.org/?practical=ug-head-nerves)
-43. [Inside the eye](https://anatomystudio.org/?practical=ug-eye)
-44. [The glands and their hormones](https://anatomystudio.org/?practical=ug-glands)
-45. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+41. [How breathing works](https://anatomystudio.org/?practical=ug-breathing)
+42. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
+43. [Inside the lungs and their linings](https://anatomystudio.org/?practical=ug-lungs-pleura)
+
+**Digestive system**
+
+44. [Teeth, tongue and swallowing](https://anatomystudio.org/?practical=ug-mouth)
+45. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
+46. [The stomach, part by part](https://anatomystudio.org/?practical=ug-stomach)
+47. [The small and large intestines](https://anatomystudio.org/?practical=ug-intestines)
+48. [The liver, gallbladder and bile ducts](https://anatomystudio.org/?practical=ug-liver-biliary)
+49. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+
+**Urinary system**
+
+50. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+
+**Reproductive system**
+
+51. [Male reproductive anatomy](https://anatomystudio.org/?practical=ug-male-reproductive)
+52. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+53. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
 
 Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not cover the skin, tissues under a microscope or embryology.
 

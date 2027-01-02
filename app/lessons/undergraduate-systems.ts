@@ -68,7 +68,12 @@ export const skeletonTour = lab('ug-skeleton', {
     tap('Select the flat bone that the true ribs reach at the front.', sternum, 'Sternum', 'Ribs 1 to 7 each have their own cartilage that joins the sternum.', { only: [...ribs, ...sternum, ...spine, clavicle, 'FJ3237'], focusBounds: cage }),
     choose('Which ribs have no link to the sternum at all?', ['Pairs 11 and 12', 'Pairs 1 and 2', 'Pairs 5 to 7', 'Pairs 8 to 10'], 0, 'The last two pairs are floating ribs. Their front ends stop in the muscle of the wall.', { only: [...ribs, ...sternum, ...spine], focusBounds: cage, angle: -60 }),
   ],
-  sources: [openstax('Divisions of the skeletal system', '7-1-divisions-of-the-skeletal-system'), openstax('The thoracic cage', '7-4-the-thoracic-cage')],
+  sources: [
+    openstax('Divisions of the skeletal system', '7-1-divisions-of-the-skeletal-system'),
+    openstax('The thoracic cage', '7-4-the-thoracic-cage'),
+    openstax('The pectoral girdle', '8-1-the-pectoral-girdle'),
+    openstax('The pelvic girdle and pelvis', '8-3-the-pelvic-girdle-and-pelvis'),
+  ],
 });
 
 const pec = fj(1446, 1447, 1464), delt = fj(1467, 1468, 1513), bicep = fj(1478, 1512), tricep = fj(1477, 1479, 1480), trap = fj(1520, 1521, 1554), glute = 'FJ1418', scm = 'FJ1595';
@@ -258,17 +263,17 @@ export const eyeTour = lab('ug-eye', {
   ],
   questions: [
     tap('Select the clear window at the front of the left eye.', [cornea], 'Left cornea', 'The cornea is the clear front of the outer coat. It does most of the bending of light.', { only: [...wholeEye, optic], focusBounds: eyeball, angle: 25 }),
-    choose('You walk from bright sun into a dark room. What does the iris do?', ['It narrows the pupil', 'It widens the pupil', 'It thickens the lens', 'It closes the eyelid'], 1, 'A wider pupil lets in more light.', { only: [iris, lens, ciliary, vitreous, optic], focusBounds: eyeball, angle: 35 }),
-    choose('An older patient has a cloudy spot in the part that fine-tunes focus. What is it called?', ['A stye', 'Color blindness', 'A blind spot', 'A cataract'], 3, 'A cataract is a cloudy lens. It can be replaced with a clear plastic one.', { only: [iris, lens, ciliary, optic], focusBounds: eyeball, angle: 80 }),
+    choose('You walk from bright sun into a dark room. What does the iris do?', ['It narrows the pupil', 'It widens the pupil', 'It thickens the lens', 'It flattens the cornea'], 1, 'A wider pupil lets in more light.', { only: [iris, lens, ciliary, vitreous, optic], focusBounds: eyeball, angle: 35 }),
+    choose('An older patient has a cloudy spot in the part that fine-tunes focus. What is it called?', ['Glaucoma', 'Color blindness', 'A blind spot', 'A cataract'], 3, 'A cataract is a cloudy lens. It can be replaced with a clear plastic one.', { only: [iris, lens, ciliary, optic], focusBounds: eyeball, angle: 80 }),
     choose('Which order does light follow?', ['Cornea, lens, retina', 'Retina, lens, cornea', 'Lens, cornea, retina', 'Cornea, retina, lens'], 0, 'Light passes the cornea, then the pupil and the lens, and lands on the retina.', { only: [retina, lens, iris, optic], focusBounds: eyeball, angle: 100 }),
-    choose('Why does your nose run when you cry?', ['The lens leaks', 'The sinuses make tears', 'Tears drain into the nose', 'The iris opens'], 2, 'Tears drain from the inner corner of the eye through a duct into the nose.', { only: [...wholeEye, tearGland, tearSac, tearDuct, canals], angle: 15 }),
+    choose('Why does your nose run when you cry?', ['Aqueous humor overflows', 'The sinuses make tears', 'Tears drain into the nose', 'The lacrimal sac swells shut'], 2, 'Tears drain from the inner corner of the eye through a duct into the nose.', { only: [...wholeEye, tearGland, tearSac, tearDuct, canals], angle: 15 }),
   ],
   sources: [openstax('Sensory perception', '14-1-sensory-perception')],
 });
 
-const pituitary = 'FJ1796', pineal = 'FJ1795', thyroid = 'FIT:thyroid-male', trachea = 'FJ2541', adrenals = fj(3130, 3129), pancreas = 'FJ2629', duodenum = 'FJ2573', testes = fj(3142, 3138), voiceBox = 'FJ2808';
+const pituitary = 'FJ1796', hypothalamus = fj(1760, 1808), pineal = 'FJ1795', thyroid = 'FIT:thyroid-male', thymusGland = fj(3150, 3151), trachea = 'FJ2541', adrenals = fj(3130, 3129), pancreas = 'FJ2629', duodenum = 'FJ2573', testes = fj(3142, 3138), voiceBox = 'FJ2808';
 const stem = fj(1770, 1817, 1774, 1821, 1775, 1822, 1769, 1831);
-const glands = [pituitary, pineal, thyroid, ...adrenals, pancreas, ...testes];
+const glands = [pituitary, ...hypothalamus, pineal, thyroid, ...thymusGland, ...adrenals, pancreas, ...testes];
 const allGlands = [...glands, ...stem, ...kidneys, trachea, ...spine, ...hips];
 
 export const glandTour = lab('ug-glands', {
@@ -277,10 +282,12 @@ export const glandTour = lab('ug-glands', {
   objectives: ['Explain what a hormone is.', 'Find six endocrine glands.', 'Match each gland to one hormone and one effect.'],
   notes: [
     { ids: [pituitary], name: 'Pituitary gland', facts: [['Releases', 'Growth hormone, and hormones that direct other glands.'], ['Size', 'About as big as a pea.']] },
+    { ids: hypothalamus, name: 'Hypothalamus', facts: [['Location', 'Brain region directly above the pituitary.'], ['Role', 'Directs pituitary hormone release.']] },
+    { ids: [pineal], name: 'Pineal gland', facts: [['Releases', 'Melatonin, mostly at night.']] },
     { ids: [thyroid], name: 'Thyroid gland', facts: [['Releases', 'Thyroid hormone.'], ['Needs', 'Iodine from food.']] },
+    { ids: thymusGland, name: 'Thymus', facts: [['Location', 'Upper chest behind the sternum.'], ['Role', 'Releases thymosin to help T cells mature.']] },
     { ids: adrenals, name: 'Adrenal glands', facts: [['Release', 'Cortisol, aldosterone and adrenaline.']] },
     { ids: [pancreas], name: 'Pancreas', facts: [['Releases', 'Insulin and glucagon.'], ['Also', 'Makes digestive juice.']] },
-    { ids: [pineal], name: 'Pineal gland', facts: [['Releases', 'Melatonin, mostly at night.']] },
   ],
   names: [
     { ids: [pituitary], name: 'Pituitary gland', aliases: ['Pituitary'], step: 1, hint: 'Find the pea-sized gland under the brain.', fact: 'It directs several other glands.' },
@@ -289,11 +296,11 @@ export const glandTour = lab('ug-glands', {
     { ids: [pancreas], name: 'Pancreas', step: 4, hint: 'Find the long gland tucked into the curve of the duodenum.', fact: 'Its insulin lowers blood sugar.' },
   ],
   steps: [
-    { title: 'Meet the director', short: 'Pituitary', only: [pituitary, pineal, ...stem, ...fj(1781, 1830)], highlight: [pituitary], angle: 60, ...spoken(
+    { title: 'Meet the director', short: 'Pituitary', only: [pituitary, ...hypothalamus, pineal, ...stem, ...fj(1781, 1830)], highlight: [pituitary], angle: 60, ...spoken(
       { text: 'A hormone is a chemical message. A gland releases it into the blood, and it acts on cells that can recognize it.', labels: [[pituitary, 'Pituitary gland']] },
       { text: 'The pituitary hangs under the brain. It is small, but its hormones direct growth, the thyroid, the adrenals, and the ovaries or testes.', labels: [[pituitary, 'Pituitary gland']] },
-      { text: 'The pituitary takes its own orders from the brain just above it, the hypothalamus, which is hidden here.', labels: [[pituitary, 'Pituitary gland'], [stem[4], 'Brainstem']] },
-    ), cue: 'Point between your eyes, then straight in toward the middle of your head. The pituitary is about there.' },
+      { text: 'The pituitary takes its own orders from the hypothalamus directly above it. Behind the brainstem, the tiny pineal gland releases melatonin at night.', labels: [[hypothalamus[0], 'Hypothalamus'], [pineal, 'Pineal gland']], highlight: [...hypothalamus, pineal], angle: 105 },
+    ), cue: 'Point between your eyes, then straight in toward the middle of your head. The pituitary sits just beneath the hypothalamus.' },
     { title: 'Set the pace', short: 'Thyroid', only: [thyroid, trachea, voiceBox, 'FJ2769', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]], highlight: [thyroid], angle: 20, ...spoken(
       { text: 'The thyroid wraps the front of the windpipe, just below the voice box. Its hormone sets how fast your cells use energy.', labels: [[thyroid, 'Thyroid gland'], [voiceBox, 'Voice box']] },
       { text: 'Too much, and you feel hot, restless and lose weight. Too little, and you feel cold, tired and slow.', labels: [[thyroid, 'Thyroid gland']] },
@@ -310,9 +317,9 @@ export const glandTour = lab('ug-glands', {
       { text: 'If the body makes too little insulin or responds poorly to it, sugar stays in the blood. That is diabetes.', labels: [[pancreas, 'Pancreas']] },
     ), cue: 'Between meals, a partner hormone, glucagon, raises blood sugar again. Which gland makes it?' },
     { title: 'See the whole set', short: 'All glands', only: allGlands, highlight: glands, target: 'Endocrine glands', angle: 0, ...spoken(
-      { text: 'Testes make testosterone, and ovaries make estrogen and progesterone. These hormones shape the body at puberty.', labels: [[testes[0], 'Testis'], [pancreas, 'Pancreas']] },
-      { text: 'Deep in the brain, the pineal gland releases melatonin at night, which helps set your sleep. Here it is hidden behind the brainstem.', labels: [[thyroid, 'Thyroid gland'], [adrenals[0], 'Adrenal gland'], [testes[0], 'Testis']] },
-      { text: 'Glands are far apart, yet they work as one system, because the blood carries their messages everywhere.', labels: [[thyroid, 'Thyroid gland'], [pancreas, 'Pancreas'], [testes[0], 'Testis']] },
+      { text: 'In the upper chest, the thymus releases hormones that help immune cells mature. Lower down, testes and ovaries make sex hormones.', labels: [[thymusGland[0], 'Thymus'], [testes[0], 'Testis']] },
+      { text: 'Together with the pituitary, hypothalamus, pineal, thyroid, adrenals and pancreas, these glands steer growth, sleep, stress and reproduction.', labels: [[thyroid, 'Thyroid gland'], [adrenals[0], 'Adrenal gland'], [pancreas, 'Pancreas']] },
+      { text: 'Glands are far apart, yet they work as one system, because the blood carries their messages everywhere.', labels: [[thymusGland[0], 'Thymus'], [pancreas, 'Pancreas'], [testes[0], 'Testis']] },
     ), cue: 'Go from head to pelvis and name one hormone at each stop.' },
   ],
   questions: [
@@ -320,9 +327,15 @@ export const glandTour = lab('ug-glands', {
     choose('How does a hormone reach the cells it acts on?', ['Through a nerve', 'Through a duct to the skin', 'In the blood', 'Along a tendon'], 2, 'Endocrine glands release hormones into the blood, which carries them everywhere.', { only: allGlands }),
     tap('Select the two glands that release adrenaline.', adrenals, 'Adrenal gland', 'The adrenal glands cap the kidneys. Their core releases adrenaline.', { only: [...adrenals, ...kidneys, pancreas, ...spine.slice(17)], focusBounds: [[-0.1, 1.05, -0.05], [0.1, 1.2, 0.04]] }),
     choose('You have just eaten a bowl of rice. Which hormone rises to bring your blood sugar down?', ['Glucagon', 'Melatonin', 'Cortisol', 'Insulin'], 3, 'The pancreas releases insulin after a meal. Cells then take sugar out of the blood.', { only: [pancreas, duodenum, 'FJ2561', ...kidneys] }),
-    choose('A tumor under the brain makes too much growth hormone. Which gland is it in?', ['Pituitary', 'Pineal', 'Thyroid', 'Adrenal'], 0, 'The pituitary hangs under the brain and releases growth hormone.', { only: [pituitary, pineal, ...stem], angle: 60 }),
+    choose('A tumor under the brain makes too much growth hormone. Which gland is it in?', ['Pituitary', 'Pineal', 'Thyroid', 'Adrenal'], 0, 'The pituitary hangs under the brain and releases growth hormone.', { only: [pituitary, ...hypothalamus, pineal, ...stem], angle: 60 }),
   ],
-  sources: [openstax('An overview of the endocrine system', '17-1-an-overview-of-the-endocrine-system')],
+  sources: [
+    openstax('An overview of the endocrine system', '17-1-an-overview-of-the-endocrine-system'),
+    openstax('The pituitary gland and hypothalamus', '17-3-the-pituitary-gland-and-hypothalamus'),
+    openstax('The thyroid gland', '17-4-the-thyroid-gland'),
+    openstax('The adrenal glands', '17-6-the-adrenal-glands'),
+    openstax('The endocrine pancreas', '17-9-the-endocrine-pancreas'),
+  ],
 });
 
 const arch = 'FJ3411', brachioceph = 'FJ3417', carotidL = 'FJ3483', carotidR = 'FJ3564', subL = 'FJ3479', subR = 'FJ3579', chestAorta = 'FJ1931', bellyAorta = 'FJ1932', aortaAll = ['FJ3413', arch, chestAorta, bellyAorta];
@@ -342,11 +355,16 @@ export const arteryTour = lab('ug-arteries', {
   objectives: ['Name the parts of the aorta in order.', 'Name the three branches of the aortic arch.', 'Explain why one artery changes its name along the way.'],
   notes: [
     { ids: [arch], name: 'Arch of the aorta', facts: [['Branches', 'Brachiocephalic, left common carotid and left subclavian.']] },
+    { ids: [brachioceph], name: 'Brachiocephalic trunk', facts: [['Side', 'Only one, on the right.'], ['Splits into', 'Right common carotid and right subclavian arteries.']] },
+    { ids: [subR, subL], name: 'Subclavian artery', facts: [['Course', 'Passes under the clavicle toward the arm.'], ['Becomes', 'The axillary artery as it enters the armpit.']] },
     { ids: [carotidR, carotidL, ...neck('common-carotid')], name: 'Common carotid artery', facts: [['Supplies', 'The head and neck.'], ['Pulse', 'Beside the windpipe.']] },
     { ids: ['FJ2271'], name: 'Brachial artery', facts: [['Use', 'Blood pressure is usually taken here.']] },
-    { ids: ['FJ2143'], name: 'Femoral artery', facts: [['Pulse', 'At the groin.']] },
+    { ids: [celiac], name: 'Celiac trunk', facts: [['Origin', 'First single front branch of the abdominal aorta.'], ['Supplies', 'The stomach, liver and spleen.']] },
+    { ids: sma, name: 'Superior mesenteric artery', facts: [['Supplies', 'Most of the small intestine and part of the colon.']] },
     { ids: renal, name: 'Renal artery', facts: [['Supplies', 'A kidney.']] },
     { ids: [bellyAorta], name: 'Abdominal aorta', facts: [['Course', 'Runs down in front of the lower spine below the diaphragm.'], ['Ends', 'Splits into the two common iliac arteries near the navel.']] },
+    { ids: iliacs, name: 'Common iliac artery', facts: [['Origin', 'Terminal branches of the abdominal aorta near the navel.'], ['Supplies', 'The pelvis and lower limb.']] },
+    { ids: ['FJ2143'], name: 'Femoral artery', facts: [['Pulse', 'At the groin.']] },
   ],
   names: [
     { ids: [arch], name: 'Arch of the aorta', aliases: ['Aortic arch', 'Arch of aorta'], step: 1, hint: 'Find the curve just above the heart.', fact: 'Three large arteries branch from the arch.' },
@@ -401,10 +419,15 @@ export const veinTour = lab('ug-veins', {
   notes: [
     { ids: [svc], name: 'Superior vena cava', facts: [['Drains', 'The head, neck, arms and chest wall.']] },
     { ids: ivc, name: 'Inferior vena cava', facts: [['Drains', 'Everything below the diaphragm.']] },
+    { ids: jugulars, name: 'Internal jugular vein', facts: [['Drains', 'The brain, face and neck.'], ['Joins', 'The subclavian vein to form a brachiocephalic vein.']] },
+    { ids: brachiocephalicVeins, name: 'Brachiocephalic veins', facts: [['Number', 'Two, right and left.'], ['Join to form', 'The superior vena cava.']] },
     { ids: [cubital], name: 'Median cubital vein', facts: [['Use', 'The usual place to draw blood.']] },
-    { ids: [saphenous], name: 'Great saphenous vein', facts: [['Record', 'The longest vein in the body.']] },
-    { ids: [portal], name: 'Portal vein', facts: [['Carries', 'Blood from the gut and spleen to the liver.']] },
     { ids: [cephalic], name: 'Cephalic vein', facts: [['Course', 'Runs under the skin along the thumb side of the arm.'], ['Link', 'Joined to the basilic vein at the elbow by the median cubital vein.']] },
+    { ids: [femoralVein], name: 'Femoral vein', facts: [['Depth', 'Deep vein of the thigh, beside the femoral artery.'], ['Flow', 'Relies on muscle squeezing and one-way valves.']] },
+    { ids: [saphenous], name: 'Great saphenous vein', facts: [['Record', 'The longest vein in the body.']] },
+    { ids: [splenic], name: 'Splenic vein', facts: [['Drains', 'The spleen, pancreas and part of the stomach.'], ['Joins', 'The superior mesenteric vein to form the portal vein.']] },
+    { ids: [smv], name: 'Superior mesenteric vein', facts: [['Drains', 'The small intestine and part of the colon.'], ['Joins', 'The splenic vein behind the pancreas to form the portal vein.']] },
+    { ids: [portal], name: 'Portal vein', facts: [['Carries', 'Blood from the gut and spleen to the liver.']] },
   ],
   names: [
     { ids: [svc], name: 'Superior vena cava', aliases: ['SVC'], step: 1, hint: 'Find the large vein that enters the heart from above.', fact: 'It empties into the right atrium.' },
@@ -442,7 +465,7 @@ export const veinTour = lab('ug-veins', {
     choose('Which vein do nurses most often use to draw blood?', ['Femoral', 'Median cubital', 'Internal jugular', 'Portal'], 1, 'The median cubital vein is large, steady and close to the skin at the front of the elbow.', { only: [cephalic, basilic, cubital, axillaryVein, ...rightArm, ...rightHand] }),
     choose('Where does the portal vein take blood?', ['To the right atrium', 'To the lungs', 'To the spleen', 'To the liver'], 3, 'The portal vein carries blood from the gut and spleen to the liver before it returns to the heart.', { only: [portal, splenic, smv, 'FJ2561', ...liver, ...ivc], angle: 160 }),
     choose('A clot from a deep leg vein breaks loose. Where is it most likely to get stuck?', ['In a lung artery', 'In the brain', 'In the foot', 'In a kidney'], 0, 'It travels up the inferior vena cava, through the right side of the heart, and into the arteries of the lungs.', { only: [...allVeins, ...heart] }),
-    choose('What keeps blood from falling back down the veins of the leg when you stand?', ['Thick walls that beat', 'The kneecap', 'Valves', 'The lymph nodes'], 2, 'Valves open toward the heart and close behind the blood. Muscles squeeze it from one valve to the next.', { only: [femoralVein, saphenous, poplitealVein, ...rightLeg] }),
+    choose('What keeps blood from falling back down the veins of the leg when you stand?', ['Thick walls that beat', 'High pressure from the capillaries', 'Valves', 'Elastic recoil of the vein wall'], 2, 'Valves open toward the heart and close behind the blood. Muscles squeeze it from one valve to the next.', { only: [femoralVein, saphenous, poplitealVein, ...rightLeg] }),
   ],
   sources: [openstax('Circulatory pathways', '20-5-circulatory-pathways')],
 });
@@ -459,6 +482,8 @@ export const lymphTour = lab('ug-lymph', {
   objectives: ['Explain what lymph is and where it goes.', 'Say what lymph nodes, the spleen and the thymus each do.', 'Use a swollen node to guess where an infection is.'],
   notes: [
     { ids: groin, name: 'Inguinal lymph nodes', facts: [['Drain', 'The leg, the lower belly wall and the outer genitals.']] },
+    { ids: pelvicNodes, name: 'Iliac lymph nodes', facts: [['Position', 'Along the iliac vessels in the pelvis.'], ['Receive', 'Lymph from the inguinal nodes and pelvic organs.']] },
+    { ids: [aorticNodes], name: 'Para-aortic lymph nodes', facts: [['Position', 'Along the abdominal aorta.'], ['Receive', 'Lymph moving upward from the pelvic and iliac nodes.']] },
     { ids: airwayNodes, name: 'Nodes around the airway', facts: [['Drain', 'The lungs.']] },
     { ids: [spleen], name: 'Spleen', facts: [['Filters', 'Blood, not lymph.'], ['Position', 'Under left ribs 9 to 11.']] },
     { ids: thymus, name: 'Thymus', facts: [['Role', 'T cells mature here.'], ['With age', 'Shrinks after puberty.']] },
@@ -498,7 +523,7 @@ export const lymphTour = lab('ug-lymph', {
     tap('Select the organ that filters blood and removes old red cells.', [spleen], 'Spleen', 'The spleen filters blood. Lymph nodes filter lymph.', { only: [spleen, ...kidneys, ...thymus, ...heart, ...spine], focusBounds: [[-0.14, 0.95, -0.1], [0.14, 1.3, 0.1]] }),
     choose('What is lymph?', ['Blood without oxygen', 'A digestive juice', 'Extra fluid collected from the tissues', 'A hormone'], 2, 'Fluid that leaks from small blood vessels and is picked up by lymph vessels is called lymph.', { only: [...nodes, spleen, ...thymus, ...aortaAll, ...spine, ...hips] }),
     choose('A patient has tender, swollen nodes in the right groin. Where should you look for an infection first?', ['The right foot and leg', 'The left hand', 'The scalp', 'The right ear'], 0, 'The inguinal nodes drain the leg on the same side.', { only: [...groin, ...pelvicNodes, ...hips, ...legs.filter((id) => !hips.includes(id))] }),
-    choose('Which organ is large in a child and mostly fat in an older adult?', ['Spleen', 'Thymus', 'Heart', 'Kidney'], 1, 'The thymus trains T cells early in life and shrinks after puberty.', { only: [...thymus, ...heart, ...bronchi, arch, svc, spleen] }),
+    choose('Which organ is large in a child and mostly fat in an older adult?', ['Spleen', 'Thymus', 'Lymph node', 'Palatine tonsil'], 1, 'The thymus trains T cells early in life and shrinks after puberty.', { only: [...thymus, ...heart, ...bronchi, arch, svc, spleen] }),
     choose('After a fall onto the left lower ribs, a patient is pale with a fast pulse. Which organ may be bleeding?', ['Thymus', 'Appendix', 'Thyroid', 'Spleen'], 3, 'The spleen lies under the left lower ribs and bleeds heavily when it is torn.', { only: [spleen, 'FJ2564', ...kidneys, ...ribs, ...spine], focus: [spleen, 'FJ2564'], angle: 100 }),
   ],
   sources: [openstax('Anatomy of the lymphatic and immune systems', '21-1-anatomy-of-the-lymphatic-and-immune-systems')],

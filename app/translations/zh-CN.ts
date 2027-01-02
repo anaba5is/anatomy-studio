@@ -919,6 +919,8 @@ export const messages = {
   'What is the highlighted part called?': '高亮部分叫什么？',
   'Not that one.': '不是这个。',
   'Preclinical': '临床前',
+  'First semester': '第一学期',
+  'Second semester': '第二学期',
   'New to anatomy, or starting over. No background needed.': '适合初学者或重新打基础的学习者，无需先修知识。',
   'First-year medical school. You should know the basics.': '医学院一年级水平，需已掌握基础知识。',
   'Back to course': '返回课程',

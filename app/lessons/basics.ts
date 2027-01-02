@@ -176,7 +176,7 @@ export const bodyDirections: Practical = {
     {
       prompt: 'A scan slice shows the nose, the back of the head and only the right half of the brain. Which cut is it?',
       only: [...skull, ...spine],
-      options: ['Transverse', 'Sagittal', 'Coronal'],
+      options: ['Transverse', 'Sagittal', 'Coronal', 'Oblique'],
       correctIndex: 1,
       answer: 'Sagittal',
       explanation: 'It is sagittal. That cut runs from front to back and separates right from left.',

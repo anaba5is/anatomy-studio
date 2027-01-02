@@ -971,14 +971,33 @@ function detail(key: string, ids: string[]) {
 
 // Labs that the sources of their course block do not cover.
 const texas = "https://anatomy.ttuhscep.edu/";
+const openStax = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
 const ownSources: Record<string, Practical["sources"]> = {
   "azygos-collaterals": [
     { title: "Texas Tech · Posterior mediastinum", url: texas + "cardiovascular_system/post_med_ans.html" },
+    { title: "NCBI Bookshelf · Diaphragm anatomy and hiatuses", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK519558/" },
   ],
   "ankle-load": [
     { title: "Texas Tech · Lower limb muscle actions", url: texas + "anatomytables/muscles_lowerlimb.html" },
     { title: "Texas Tech · Leg compartments and ankle", url: texas + "musculoskeletal_system/leg_ans.html" },
   ],
+};
+const secondarySources: Record<string, Practical["sources"][number]> = {
+  "cervical-trauma": { title: "NCBI Bookshelf · Foramen magnum and accessory nerve", url: "https://www.ncbi.nlm.nih.gov/books/NBK526041/" },
+  "scapular-winging": { title: "OpenStax · Appendicular muscles of the upper limb", url: openStax + "11-5-muscles-of-the-pectoral-girdle-and-upper-limbs" },
+  "axillary-injury": { title: "NCBI Bookshelf · Anatomy of the brachial plexus", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK500016/" },
+  "median-compression": { title: "StatPearls · Anterior interosseous nerve", url: "https://www.ncbi.nlm.nih.gov/books/NBK532280/" },
+  "arm-pulses": { title: "NCBI Bookshelf · Anatomy of the cubital fossa", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK459250/" },
+  "hip-gait": { title: "OpenStax · Pelvic girdle and load transfer", url: openStax + "8-3-the-pelvic-girdle-and-pelvis" },
+  "thigh-compartments": { title: "NCBI Bookshelf · Anatomy of the sciatic nerve", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK482431/" },
+  "foot-drop": { title: "NCBI Bookshelf · Anterior compartment syndrome of the leg", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK448124/" },
+  "aortic-arch-branches": { title: "StatPearls · Aorta", url: "https://www.ncbi.nlm.nih.gov/books/NBK537319/" },
+  "biliary-obstruction": { title: "StatPearls · Biliary ducts", url: "https://www.ncbi.nlm.nih.gov/books/NBK459246/" },
+  "gut-territories": { title: "NCBI Bookshelf · Inferior mesenteric artery and collaterals", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK482156/" },
+  "renal-hilum": { title: "MedlinePlus · Ureteropelvic junction obstruction", url: "https://medlineplus.gov/ency/article/001267.htm" },
+  "seminal-pathway": { title: "NIDDK · Prostate enlargement and the bladder outlet", url: "https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/enlarged-prostate-benign-prostatic-hyperplasia" },
+  "pelvic-floor": { title: "OpenStax · Pelvic girdle and load transfer", url: openStax + "8-3-the-pelvic-girdle-and-pelvis" },
+  "visual-media": { title: "OpenStax · Cranial nerves", url: openStax + "13-4-the-peripheral-nervous-system" },
 };
 
 // One location question followed by four comparisons. Use the same small
@@ -991,6 +1010,7 @@ export const applied: Practical[] = cases.map(
       only.push("FJ2539", "FJ2450", "FJ3579", "FJ3411", "FJ2541");
     if (id === "foot-drop") only.push("FJ3387");
     const sources = ownSources[id] ? [...ownSources[id]] : [region.sources[source]];
+    if (secondarySources[id]) sources.push(secondarySources[id]);
     if (id === "mediastinal-nerve-routes") {
       sources.push({ title: "NCBI Bookshelf · Vagus nerve", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK537171/" });
     }

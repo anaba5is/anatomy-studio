@@ -20,6 +20,8 @@ export const breathing = lab('ug-breathing', {
     'Tell quiet breathing from hard breathing.',
   ],
   notes: [
+    { ids: lungs, name: 'Lungs', facts: [['Expansion', 'Have no muscle of their own; they follow the chest wall.'], ['Recoil', 'Spring back passively during quiet exhalation.']] },
+    { ids: [trachea], name: 'Trachea', facts: [['Role', 'Carries air from the larynx down to the main bronchi.'], ['Common name', 'Windpipe.']] },
     { ids: [diaphragm], name: 'Diaphragm', facts: [['Nerve', 'The phrenic nerve, from C3 to C5.'], ['When it contracts', 'It flattens and moves down.']] },
     { ids: outer, name: 'External intercostal muscles', facts: [['Action', 'Lift the ribs when you breathe in.']] },
     { ids: inner, name: 'Internal intercostal muscles', facts: [['Action', 'Pull the ribs down when you breathe out hard.']] },
@@ -90,6 +92,7 @@ export const mouthTour = lab('ug-mouth', {
     { ids: molars, name: 'Molars', facts: [['Job', 'Grind.'], ['Number', 'Up to twelve, with the wisdom teeth.']] },
     { ids: [tongue], name: 'Tongue', facts: [['Made of', 'Skeletal muscle.'], ['Main nerve for movement', 'The hypoglossal nerve, XII.']] },
     { ids: under, name: 'Submandibular gland', facts: [['Position', 'Under the lower jaw.'], ['Makes', 'Most of the saliva at rest.']] },
+    { ids: sublingual, name: 'Sublingual gland', facts: [['Position', 'Under the tongue, in the floor of the mouth.'], ['Makes', 'Thick, mucus-rich saliva.']] },
     { ids: [epiglottis], name: 'Epiglottis', facts: [['Made of', 'Elastic cartilage.'], ['Job', 'Helps cover the airway during a swallow.']] },
   ],
   names: [

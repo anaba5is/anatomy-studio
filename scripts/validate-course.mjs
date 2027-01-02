@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chapterFor, chapters, chaptersFor, everyLab, labsFor, orderedLabs, parseProgressBackup, reviewIndex } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { HOME, sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
-import { UNDERGRADUATE_READINGS } from '../app/lessons/undergraduate-readings.ts';
+import { UNDERGRADUATE_BLOCKS } from '../app/lessons/undergraduate-readings.ts';
 import { reviewMap, connections } from '../app/question-links.ts';
 import { initial, mixedSet } from '../app/studio.ts';
 import { spread, movePiece, undoMove, holdSelection, held } from '../app/dissection.ts';
@@ -20,25 +20,37 @@ assert.equal(route[0].id, 'body-directions');
 assert(route.some((l) => l.sex === 'female'), 'The male filter must not shorten the undergraduate level');
 assert(route.every((l) => !allIds.includes(l.id) && chapterFor(l.id)));
 assert.deepEqual(labsFor('preclinical', false), orderedLabs);
-// Beginners get their own short readings, and the preclinical ones stay as they are.
+// Beginners follow a two-semester systemic sequence with their own short readings,
+// and the preclinical regional blocks stay as they are.
 const beginner = chaptersFor('undergraduate');
-assert.deepEqual(beginner.map((b) => b.id).sort(), Object.keys(UNDERGRADUATE_READINGS).sort());
+assert.equal(beginner.length, 11);
+assert.equal(new Set(beginner.map((b) => b.id)).size, beginner.length);
+assert.deepEqual(beginner.map((b) => b.id), UNDERGRADUATE_BLOCKS.map((b) => b.id));
+assert.deepEqual(beginner.flatMap((b) => b.lessons).sort(), UNDERGRADUATE.map((l) => l.id).sort());
+assert.equal(beginner.flatMap((b) => b.labs).length, UNDERGRADUATE.length);
 for (const block of beginner) {
-  const full = chapters.find((b) => b.id === block.id);
-  assert.notEqual(block.sections, full.sections, block.id);
-  assert.equal(block.sources, full.sources);
+  assert(block.labs.length > 0, block.id);
+  assert(block.title && block.summary && block.systems.length > 0 && block.objectives.length > 0, block.id);
+  assert(block.sources.length >= 1, block.id);
+  assert.equal(chapterFor(block.id)?.id, block.id);
+  for (const lab of block.labs) assert.equal(chapterFor(lab.id)?.id, block.id, lab.id);
   for (const s of block.sections) {
     const words = s.text.split(/\s+/).length;
     assert(s.title && words >= 25 && words <= 70, block.id + ': ' + s.title + ' has ' + words + ' words');
   }
+  for (const s of block.sources) assert.equal(new URL(s.url).protocol, 'https:', block.id);
 }
+assert.equal(chapterFor('ug-glands')?.id, 'ug-endocrine');
+assert.equal(chapterFor('body-directions')?.id, 'ug-orientation');
+assert.equal(chapterFor('thoracic-map')?.id, 'foundations');
+assert.equal(chapterFor('foundations')?.id, 'foundations');
 assert.equal(everyLab.length, allIds.length + route.length);
 // Rewording must not change what a lab shows or which answer is right.
 const limbs = new Set(['scapular-winging', 'axillary-injury', 'arm-pulses', 'wrist-hand', 'thigh-compartments', 'foot-drop'].map((id) => 'ug-' + id));
 assert.equal(route.filter((l) => limbs.has(l.id)).length, limbs.size);
 for (const lab of route) {
   const source = PRACTICALS.find((l) => l.id === sharedLab(lab.id));
-  if (!source) { assert(HOME[lab.id], lab.id); continue; }
+  if (!source || HOME[lab.id]) { assert(HOME[lab.id], lab.id); continue; }
   assert.equal(lab.steps.length, source.steps.length);
   lab.steps.forEach((s, i) => {
     const from = source.steps[i];

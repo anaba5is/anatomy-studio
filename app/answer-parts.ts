@@ -73,4 +73,30 @@ export const answerShows: Record<string, Record<string, readonly string[] | { bo
   'ug-eye': { 'It widens the pupil': ['Iris'], 'A cataract': ['Lens'], 'Tears drain into the nose': ['Lacrimal gland'] },
   'ug-glands': { Insulin: ['Pancreas'] },
   'ug-csf-pathways': { 'Median and lateral apertures': ['Fourth ventricle'] },
+  'ug-knee-joint': { 'They deepen the joint surface and cushion shock between the bones': ['Menisci'] },
+  'ug-coronary': { 'Right atrium': ['Right atrium'] },
+  'ug-liver-biliary': {
+    'Falciform ligament': ['Falciform ligament'],
+    'Yellowing of the skin and eyes (jaundice)': ['Common bile duct'],
+  },
+  'ug-male-reproductive': {
+    'Most of the fluid is added past the cut, by other glands': ['Seminal vesicles', 'Prostate'],
+    'Corpus spongiosum': ['Penis'],
+  },
+  'ug-autonomic': {
+    'The chest and upper lumbar segments (T1 to L2)': ['Sympathetic trunks'],
+    'In the ganglia beside the spine': ['Sympathetic ganglia'],
+    'Vagus nerve': ['Vagus nerves'],
+  },
+  'ug-deep-brain': {
+    Hypothalamus: ['Hypothalamus'],
+    'Choosing and smoothing the movements you want to make': ['Caudate nucleus', 'Putamen', 'Globus pallidus'],
+  },
+  'ug-lungs-pleura': {
+    'The heart leans to the left and takes up some of the room': ['Lingula of left lung'],
+  },
+  'ug-intestines': {
+    'Absorbing water and electrolytes while compacting waste into feces': ['Colon'],
+    'Superior mesenteric artery': ['Superior mesenteric artery'],
+  },
 };

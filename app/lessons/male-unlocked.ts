@@ -162,7 +162,11 @@ export const maleCoronary: Practical = {
   sources: [
     {
       title: "TeachMeAnatomy · Coronary arteries and veins",
-      url: "https://teachmeanatomy.info/thorax/organs/heart/heart-%20vasculature/",
+      url: "https://teachmeanatomy.info/thorax/organs/heart/heart-vasculature/",
+    },
+    {
+      title: "NCBI Bookshelf · Anatomy of the coronary arteries",
+      url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK534790/",
     },
   ],
 };
@@ -286,6 +290,10 @@ export const maleOrbital: Practical = {
     {
       title: "TeachMeAnatomy · Extraocular muscles",
       url: "https://teachmeanatomy.info/head/organs/eye/extraocular-muscles/",
+    },
+    {
+      title: "NCBI Bookshelf · Neuroanatomy of the cranial nerves",
+      url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK470353/",
     },
   ],
 };

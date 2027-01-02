@@ -7,9 +7,11 @@ import { forearm } from './undergraduate-forearm.ts';
 import { stomachTour } from './undergraduate-stomach.ts';
 import { backMuscles } from './undergraduate-back.ts';
 import { spinalCord } from './undergraduate-cord.ts';
+import { openstax } from './lab-kit.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
+import { autonomicLab, coronaryLab, deepBrainLab, intestinesLab, kneeJointLab, liverBiliaryLab, lungsPleuraLab, maleReproductiveLab } from './undergraduate-ap-additions.ts';
 
 /** Blocks for the labs that have no preclinical version. */
 export const HOME: Record<string, string> = {
@@ -17,6 +19,8 @@ export const HOME: Record<string, string> = {
   'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
   'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-stomach': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
   'ug-back': 'back', 'ug-spinal-cord': 'back', 'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
+  'ug-knee-joint': 'lower-limb', 'ug-coronary': 'thorax', 'ug-liver-biliary': 'abdomen', 'ug-male-reproductive': 'pelvis',
+  'ug-autonomic': 'thorax', 'ug-deep-brain': 'head-neck', 'ug-lungs-pleura': 'thorax', 'ug-intestines': 'abdomen',
 };
 
 // The undergraduate labs. Most show the same structures and ask for the same
@@ -34,8 +38,19 @@ const reworded = (id: string, words: Words): Practical => {
     questions: lab.questions.map((q, i) => ({ ...q, ...words.questions[i] })),
   };
 };
+const SHARED_LAB: Record<string, string> = {
+  'ug-knee-joint': 'male-knee-stability',
+  'ug-coronary': 'coronary-circulation',
+  'ug-liver-biliary': 'biliary-obstruction',
+  'ug-male-reproductive': 'seminal-pathway',
+  'ug-autonomic': 'mediastinal-nerve-routes',
+  'ug-deep-brain': 'brain-regions',
+  'ug-lungs-pleura': 'lung-roots',
+  'ug-intestines': 'mesenteric-supply',
+};
+
 /** The preclinical lab that supplies a lab's picture and review links. */
-export const sharedLab = (id: string) => id.replace(/^ug-/, '');
+export const sharedLab = (id: string) => SHARED_LAB[id] ?? id.replace(/^ug-/, '');
 
 export const UNDERGRADUATE: Practical[] = [
   { ...bodyDirections, blockId: bodyDirections.id },
@@ -46,7 +61,15 @@ export const UNDERGRADUATE: Practical[] = [
   bellyMap,
   skeletonTour,
   jointTour,
+  kneeJointLab,
   muscleTour,
+  coronaryLab,
+  liverBiliaryLab,
+  maleReproductiveLab,
+  autonomicLab,
+  deepBrainLab,
+  lungsPleuraLab,
+  intestinesLab,
   reworded('thoracic-map', {
     title: 'Finding your way around the chest',
     summary: 'Learn the few landmarks that keep you oriented in the chest, then use them to work out what sits where.',
@@ -145,6 +168,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'The fluid sits between the layer on the heart (visceral) and the layer lining the sac (parietal). The pleura is the matching pair around each lung.',
       },
     ],
+    sources: [openstax('Anatomical terminology', '1-6-anatomical-terminology'), openstax('The thoracic cage', '7-4-the-thoracic-cage')],
   }),
   reworded('spinal-column', {
     title: 'Reading the spine',
@@ -219,7 +243,7 @@ export const UNDERGRADUATE: Practical[] = [
           { text: 'Find the sacrum between the hip bones. Five fused vertebrae form this bone, which transfers weight from the spine to the pelvis.', labels: [['FJ3393', 'Sacrum']] },
           { text: 'The last rib leads to T12. Count down from L1, just below T12, to the sacrum. This spine has five lumbar vertebrae.', labels: [['FJ3156', 'T12'], ['FJ3157', 'L1']], highlight: ['FJ3156', 'FJ3157'] },
         ),
-        cue: 'Count down from T12 to the sacrum. People vary: the separate female BoneHub skeleton on this site has six lumbar vertebrae.',
+        cue: 'Count down from T12 to the sacrum. Most people have five lumbar vertebrae, though a few have four or six.',
       },
     ],
     questions: [
@@ -244,6 +268,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'The neck curve comes with lifting the head, and the lower back curve comes with standing and walking. The other two are there from the start.',
       },
     ],
+    sources: [openstax('The vertebral column', '7-3-the-vertebral-column')],
   }),
   backMuscles,
   spinalCord,
@@ -346,13 +371,14 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'Teres minor turns the arm outward. Teres major turns it inward.',
       },
     ],
+    sources: [openstax('Muscles of the pectoral girdle and upper limbs', '11-5-muscles-of-the-pectoral-girdle-and-upper-limbs')],
   }),
-  reworded('scapular-winging', scapularWinging),
+  reworded('scapular-winging', { ...scapularWinging, sources: [openstax('Muscles of the pectoral girdle and upper limbs', '11-5-muscles-of-the-pectoral-girdle-and-upper-limbs'), openstax('The peripheral nervous system', '13-4-the-peripheral-nervous-system')] }),
   armNetwork,
-  reworded('axillary-injury', axillaryInjury),
-  reworded('arm-pulses', armPulses),
+  reworded('axillary-injury', { ...axillaryInjury, sources: [openstax('The peripheral nervous system', '13-4-the-peripheral-nervous-system'), openstax('Muscles of the pectoral girdle and upper limbs', '11-5-muscles-of-the-pectoral-girdle-and-upper-limbs')] }),
+  reworded('arm-pulses', { ...armPulses, sources: [openstax('Circulatory pathways', '20-5-circulatory-pathways')] }),
   forearm,
-  reworded('wrist-hand', wristHand),
+  reworded('wrist-hand', { ...wristHand, sources: [openstax('Bones of the upper limb', '8-2-bones-of-the-upper-limb'), openstax('The peripheral nervous system', '13-4-the-peripheral-nervous-system')] }),
   reworded('hip-thigh', {
     title: 'How the hip keeps you steady',
     summary: 'Find the muscles that lift you from a chair, keep your pelvis level when you walk, and move your knee.',
@@ -447,10 +473,11 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'Pulling the thighs together is the job of the inner thigh muscles, including adductor longus, and most of them use the obturator nerve. Straightening the knee still works, so the femoral nerve is probably fine.',
       },
     ],
+    sources: [openstax('Appendicular muscles of the pelvic girdle and lower limbs', '11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs')],
   }),
-  reworded('thigh-compartments', thighCompartments),
+  reworded('thigh-compartments', { ...thighCompartments, sources: [openstax('Appendicular muscles of the pelvic girdle and lower limbs', '11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs'), openstax('The peripheral nervous system', '13-4-the-peripheral-nervous-system')] }),
   lowerLeg,
-  reworded('foot-drop', footDrop),
+  reworded('foot-drop', { ...footDrop, sources: [openstax('Appendicular muscles of the pelvic girdle and lower limbs', '11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs'), openstax('The peripheral nervous system', '13-4-the-peripheral-nervous-system')] }),
   reworded('bronchial-tree', {
     title: 'Following the airway into the lungs',
     summary: 'Follow one breath from the windpipe into smaller and smaller branches, then work out what a blockage would cut off.',
@@ -549,6 +576,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'The middle lobe bronchus splits into a medial and a lateral branch. The blockage is past the split, so the lateral segment keeps its own branch.',
       },
     ],
+    sources: [openstax('Organs and structures of the respiratory system', '22-1-organs-and-structures-of-the-respiratory-system'), openstax('The lungs', '22-2-the-lungs')],
   }),
   breathing,
   reworded('cardiac-flow', {
@@ -650,6 +678,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'The chamber at the back is the left atrium. Blood gets into it from the left ventricle when the mitral valve does not close fully. A leaky aortic valve would let blood back in while the heart relaxes, not while it squeezes.',
       },
     ],
+    sources: [openstax('Heart anatomy', '19-1-heart-anatomy')],
   }),
   arteryTour,
   veinTour,
@@ -667,7 +696,7 @@ export const UNDERGRADUATE: Practical[] = [
       'Explain why a lump in the head of the pancreas can cause jaundice.',
     ],
     notes: [
-      { ids: ['FJ2564'], name: 'Stomach', facts: [['Outlet', 'The pylorus opens into the duodenum'], ['Behind it', 'The lesser sac separates it from the pancreas']] },
+      { ids: ['FJ2564'], name: 'Stomach', facts: [['Outlet', 'The pylorus opens into the duodenum'], ['Behind it', 'A space behind the stomach separates it from the pancreas']] },
       { ids: ['FJ2561'], name: 'Spleen', facts: [['Position', 'To the left of the stomach'], ['Hilum', 'Vessels enter and leave near the pancreatic tail']] },
       { ids: ['FJ2573'], name: 'Duodenum', facts: [['Origin', 'Begins at the pylorus'], ['Relation', 'Curves around the pancreatic head']] },
       { ids: ['FJ1895'], name: 'Pancreas', facts: [['Head', 'Within the duodenal curve'], ['Tail', 'Extends toward the splenic hilum']] },
@@ -678,7 +707,7 @@ export const UNDERGRADUATE: Practical[] = [
       { ids: ['FJ1896'], name: 'Pancreatic duct', facts: [['Contents', 'Pancreatic secretions'], ['Outlet', 'Usually the major duodenal papilla']] },
     ],
     names: [
-      { ids: ['FJ2564'], name: 'Stomach', step: 1, hint: 'Find the hollow organ that empties through the pylorus.', fact: 'The stomach lies in front of the lesser sac.' },
+      { ids: ['FJ2564'], name: 'Stomach', step: 1, hint: 'Find the hollow organ that empties through the pylorus.', fact: 'The stomach lies directly in front of the space that separates it from the pancreas.' },
       { ids: ['FJ2573'], name: 'Duodenum', step: 2, hint: 'Trace the first part of the small intestine around the head of the gland.', fact: 'The duodenum receives bile and pancreatic secretions.' },
       { ids: ['FJ1895'], name: 'Pancreas', step: 2, hint: 'Follow the gland from the intestinal curve toward the spleen.', fact: 'The neck of the pancreas lies in front of the origin of the portal vein.' },
       { ids: ['FJ2561'], name: 'Spleen', step: 2, hint: 'Find the organ beside the tail of the gland on the patient’s left.', fact: 'The splenic vessels enter and leave the spleen at its hilum.' },
@@ -687,7 +716,7 @@ export const UNDERGRADUATE: Practical[] = [
       {
         short: 'Stomach',
         ...spoken(
-          { text: 'The stomach lies in front of the pancreas. A potential space called the lesser sac separates them.', labels: [['FJ2564', 'Stomach']] },
+          { text: 'The stomach lies in front of the pancreas. A narrow space behind the stomach separates them.', labels: [['FJ2564', 'Stomach']] },
           { text: 'On the patient’s left, the spleen lies near the narrow end of the pancreas. Use it to locate the tail.', labels: [['FJ2561', 'Spleen']], highlight: ['FJ2561'] },
         ),
         cue: 'Follow the stomach to the pylorus, where it empties into the duodenum. Turn the model to see what lies behind the stomach.',
@@ -716,7 +745,7 @@ export const UNDERGRADUATE: Practical[] = [
         short: 'Portal vein',
         ...spoken(
           { text: 'The pancreas is hidden. Trace the portal vein back to its origin behind the pancreatic neck. It carries absorbed nutrients from the gut to the liver.', labels: [['FJ1853', 'Portal vein']] },
-          { text: 'Follow the superior mesenteric vein up from the intestines. Where it meets the splenic vein, the portal vein begins.', labels: [['FJ3647', 'Superior mesenteric vein'], ['FJ3641', 'Splenic vein']], highlight: ['FJ3647', 'FJ3641'] },
+          { text: 'Follow the superior mesenteric vein (SMV) up from the intestines. Where it meets the splenic vein, the portal vein begins.', labels: [['FJ3647', 'Superior mesenteric vein'], ['FJ3641', 'Splenic vein']], highlight: ['FJ3647', 'FJ3641'] },
         ),
         cue: 'Trace the splenic and superior mesenteric veins to their junction. Which vessel carries blood away from it?',
       },
@@ -734,7 +763,7 @@ export const UNDERGRADUATE: Practical[] = [
     ],
     questions: [
       {
-        prompt: 'Select the gland whose neck lies in front of the spot where the splenic vein and the SMV join.',
+        prompt: 'Select the gland whose neck lies in front of the spot where the splenic vein and the superior mesenteric vein join.',
         explanation: 'This is the pancreas. The portal vein forms right behind its neck. The duodenum wraps around the head, and the tail reaches the spleen.',
       },
       {
@@ -747,13 +776,14 @@ export const UNDERGRADUATE: Practical[] = [
       },
       {
         prompt: 'A lump lies right behind the neck of the pancreas. Which two veins join at that spot?',
-        explanation: 'The splenic vein and the SMV join behind the neck to form the portal vein.',
+        explanation: 'The splenic vein and the superior mesenteric vein join behind the neck to form the portal vein.',
       },
       {
         prompt: 'The pancreatic duct and the bile duct are both swollen because one lump is blocking them. Where is the lump most likely to be?',
         explanation: 'The two ducts come together in the head, just before the duodenum. A lump in the tail would be too far away to block the bile duct.',
       },
     ],
+    sources: [openstax('Accessory organs in digestion: the liver, pancreas, and gallbladder', '23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder')],
   }),
   reworded('renal-drainage', {
     title: 'How urine leaves the kidney',
@@ -844,13 +874,14 @@ export const UNDERGRADUATE: Practical[] = [
       },
       {
         prompt: 'Select the funnel that all the larger cups empty into, just before the ureter.',
-        explanation: 'This is the renal pelvis. It narrows at the ureteropelvic junction (UPJ) and becomes the ureter.',
+        explanation: 'This is the renal pelvis. It narrows at the junction between the renal pelvis and ureter, where the ureter begins.',
       },
       {
         prompt: 'The funnel and all the cups in the right kidney are swollen, but the ureter below looks normal. Where is the blockage?',
-        explanation: 'Everything above the UPJ is swollen and everything below it is normal, so the blockage is at the UPJ. If only one calyx were blocked, only the part that drains into it would swell.',
+        explanation: 'Everything above the junction between the renal pelvis and ureter is swollen and the ureter below is normal, so the blockage sits at that junction. If only one calyx were blocked, only the part that drains into it would swell.',
       },
     ],
+    sources: [openstax('Gross anatomy of the kidney', '25-3-gross-anatomy-of-the-kidney')],
   }),
   reworded('male-pelvic-organs', {
     title: 'Bladder, prostate and the path of sperm',
@@ -949,6 +980,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'The transition zone wraps around the first part of the urethra inside the prostate. When it grows, it can narrow the tube that urine has to pass through.',
       },
     ],
+    sources: [openstax('Anatomy and physiology of the testicular reproductive system', '27-1-anatomy-and-physiology-of-the-testicular-reproductive-system')],
   }),
   reworded('pelvic-relations', {
     title: 'The uterus, the ovaries and their neighbors',
@@ -1055,6 +1087,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'Fertilization usually happens in the ampulla. The next part is the isthmus, then the short piece inside the wall of the uterus.',
       },
     ],
+    sources: [openstax('Anatomy and physiology of the ovarian reproductive system', '27-2-anatomy-and-physiology-of-the-ovarian-reproductive-system')],
   }),
   skull,
   reworded('larynx-neck', {
@@ -1158,6 +1191,7 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'Raising the pitch depends on cricothyroid, and its nerve is the external branch of the superior laryngeal nerve. The folds still open, so the recurrent laryngeal nerve is probably working.',
       },
     ],
+    sources: [openstax('Organs and structures of the respiratory system', '22-1-organs-and-structures-of-the-respiratory-system')],
   }),
   brainRegions,
   headNervesLab,
@@ -1260,5 +1294,6 @@ export const UNDERGRADUATE: Practical[] = [
         explanation: 'It leaves through the median aperture and the two lateral apertures. Later, much of it returns to the blood through structures that include the arachnoid granulations.',
       },
     ],
+    sources: [openstax('Circulation and the central nervous system', '13-3-circulation-and-the-central-nervous-system')],
   }),
 ];
