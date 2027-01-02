@@ -1561,7 +1561,7 @@ h2 {
   }
   .system-name,
   .system-row {
-    min-height: 43px;
+    min-height: 44px;
     font-size: 14px;
   }
   .system-row .icon-button[aria-pressed] {
@@ -1886,7 +1886,7 @@ h2 {
   .options button {
     padding: 9px 10px;
     font-size: 13px;
-    min-height: 42px;
+    min-height: 44px;
   }
   .options {
     gap: 6px;
@@ -2391,4 +2391,31 @@ h2 {
 }
 @media (max-width: 520px) {
   .key-grid { grid-template-columns: 1fr; }
+}
+@media (pointer: coarse) {
+  .icon-button,
+  .presets .icon-button,
+  .system-row .icon-button[aria-pressed],
+  .tools .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .system-name,
+  .system-row,
+  .options button,
+  .open-layers,
+  .region-label,
+  .restore-dock,
+  .layer-foot button,
+  .presets label,
+  .info-tabs button {
+    min-height: 44px;
+  }
+  .detail-grip {
+    flex-basis: 44px;
+    min-height: 44px;
+  }
+  .open-search kbd {
+    display: none;
+  }
 }

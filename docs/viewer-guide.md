@@ -27,7 +27,7 @@ Try the [22-landmark thorax round](https://anatomystudio.org/?practical=bronchia
 
 ## Spatial orientation
 
-In [Mediastinal nerve injury](https://anatomystudio.org/?practical=mediastinal-nerve-routes&step=3), choose **Wider view** to compare the nerve and bronchus, then **Close-up** to inspect a short segment. In Explore, search for `RS6` to see the right lower lobe segment and its grouped branches separately. See the [course map](course-map.md) for the naming convention and model limits.
+In [Mediastinal nerve injury](https://anatomystudio.org/?practical=mediastinal-nerve-routes&step=3), choose **Wider view** to compare the nerve and bronchus, then **Reset view** to inspect a short segment. In Explore, search for `RS6` to see the right lower lobe segment and its grouped branches separately. See the [course map](course-map.md) for the naming convention and model limits.
 
 ## Male thorax
 

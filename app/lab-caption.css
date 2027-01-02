@@ -190,7 +190,8 @@
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
   .studio.is-studying.is-captioned { --floor: 200px; --end: 46px; --start: 5px; }
-  .caption-head { left: 8px; top: calc(var(--head) + 6px); max-width: calc(100% - 84px); }
+  .caption-head { inset-inline-start: calc(8px + var(--sal)); top: calc(var(--head) + 8px + var(--sat)); gap: 4px; max-width: calc(100% - 92px); padding: 4px 6px 4px 10px; }
+  .caption-course { min-height: 44px; }
   .caption-icon { width: 44px; height: 44px; }
   /* The number alone keeps the phone header short. */
   .caption-course small em { display: none; }
@@ -329,6 +330,10 @@
 @media (hover: hover) and (pointer: fine) {
   .lab-caption .caption-keys { display: flex; flex: none; align-items: center; gap: 3px; margin-left: 10px; color: var(--muted); }
   .caption-keys kbd { display: grid; place-items: center; width: 17px; height: 15px; border: 1px solid var(--line-strong); border-radius: 4px; font: 10px/1 system-ui, sans-serif; }
+}
+@media (pointer: coarse) {
+  .caption-course { min-height: 44px; }
+  .lab-caption .caption-keys { display: none; }
 }
 @media (max-width: 380px) {
   .lab-caption[data-reading] .caption-next button:not(.caption-arrow) {

@@ -712,7 +712,7 @@ export function Details({
         )}
         {!illustrated.length && neighbors.length > 0 && (
           <Section id="neighbors" className="members" title={t('Nearby structures')} open={!reference.length && !groupText && !card}>
-            <small className="neighbor-note">{t('In the reference pose.')} {neighbors.some(n => n.sampled)
+            <small className="neighbor-note">{neighbors.some(n => n.sampled)
               ? t('Estimated from sampled surfaces and bounds before moving or slicing. Proximity does not establish contact.')
               : t('Estimated from model bounds before moving or slicing. Overlap does not establish contact.')}</small>
             {neighbors.map((n) => {

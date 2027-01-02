@@ -3,7 +3,7 @@ import { modelBoneNote } from './bone-notes';
 import { useLanguage } from './translations/LanguageProvider';
 import { familiar } from './common-names';
 import { Picker } from './Picker';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
 import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
 import { ModelProgress, useModel } from './model-resource';
@@ -92,6 +92,12 @@ function resolveElements(atlas: Atlas | null, preset: ComparePresetId, sex: 'mal
   return ids.filter(id => !bones.has(id));
 }
 
+const landscapeQuery = matchMedia('(orientation: landscape) and (max-height: 550px)');
+function watchLandscape(listener: () => void) {
+  landscapeQuery.addEventListener('change', listener);
+  return () => landscapeQuery.removeEventListener('change', listener);
+}
+
 interface CompareProps {
   initialPreset?: ComparePresetId;
   onPresetChange?: (preset: ComparePresetId) => void;
@@ -101,6 +107,7 @@ interface CompareProps {
 export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache }: CompareProps) {
   const { t, label: ui, anatomy } = useLanguage();
   const { pane, frame } = usePaneFraming();
+  const compactLandscape = useSyncExternalStore(watchLandscape, () => landscapeQuery.matches);
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
   const presets = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -299,11 +306,14 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             </button>
           </div>
         </div>
-        <p className="compare-note">{ui(preset.note)}</p>
-        <details className="compare-note-disclosure">
-          <summary><ChevronDown aria-hidden="true" /> {t('About these references')}</summary>
-          <p>{ui(preset.note)}</p>
-        </details>
+        {compactLandscape ? (
+          <details className="compare-note-disclosure">
+            <summary><ChevronDown aria-hidden="true" /> {t('About these references')}</summary>
+            <p>{ui(preset.note)}</p>
+          </details>
+        ) : (
+          <p className="compare-note">{ui(preset.note)}</p>
+        )}
       </div>
 
       <div className="compare-stage">

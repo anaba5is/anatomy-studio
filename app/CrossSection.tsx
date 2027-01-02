@@ -609,7 +609,7 @@ export function CrossSection({
   const [lead, ...where] = title.split(', ');
 
   let hold: { text: string; action?: string; run?: () => void } | null = null;
-  if (paused) hold = { text: 'Images pause while parts are apart.', action: 'Put the parts back', run: onReassemble };
+  if (paused) hold = { text: 'Images pause while parts are apart.', action: 'Put back', run: onReassemble };
   else if (failed) hold = { text: 'The images did not load.', action: 'Try again', run: () => setAttempt((n) => n + 1) };
   else if (outside && bounds) {
     const edge = outside === 'above' ? stack[stack.length - 1] : stack[0];

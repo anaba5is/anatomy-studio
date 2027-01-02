@@ -340,18 +340,25 @@
   .dock-actions .movement-menu .tool-trigger,
   .spacing .dock-undo,
   .open-search,
-  .tool-trigger {
+  .tool-trigger,
+  .details .detail-actions :is(.primary, .outline),
+  .dissection-notice button,
+  .lab-tools > button,
+  .female-mode button,
+  .organ-shortcuts button {
     min-height: 44px;
   }
   .spacing .dock-undo,
   .open-search,
   .tool-trigger,
-  .tools .icon-button {
+  .tools .icon-button,
+  .index-nav .icon-button {
     min-width: 44px;
     min-height: 44px;
   }
   .detail-grip {
-    min-height: 36px;
+    flex-basis: 44px;
+    min-height: 44px;
   }
   .piece-filter input {
     font-size: 16px;
@@ -1599,7 +1606,11 @@
   .compare-note-disclosure summary {
     min-height: 44px;
   }
-  .compare-controls button { min-width: 44px; }
+  .compare-controls button,
+  .compare-chip-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
   .compare-note-disclosure summary { padding: 14px 8px; }
 }
 

@@ -313,7 +313,9 @@
   .studio:is(*, .has-detail):has(.section-panel[data-expanded]) { --section-sheet: calc(100dvh - var(--head) - 200px); }
   .studio:has(.section-panel) .stage-bottom { display: none; }
   .studio:not(.has-layers):has(.section-panel) .layer-launcher { inset-inline-start: 10px; }
-  .studio:is(*, .has-detail):has(.section-panel) .tools { top: calc(var(--head) + 98px); transform: none; max-height: none; }
+  .studio:has(.section-panel) .view-float { top: calc(var(--head) + 5px + var(--sat)); }
+  .studio:has(.section-panel) .view-select { display: none; }
+  .studio:is(*, .has-detail):has(.section-panel) .tools { top: calc(var(--head) + 62px + var(--sat)); transform: none; max-height: none; }
   .section-panel.panel {
     --stage-min: 136px;
     --stage-max: 250px;
@@ -328,7 +330,7 @@
   .section-view[data-vertical] { grid-template-columns: auto minmax(0, 1fr); }
   .section-beside.float {
     z-index: 4;
-    top: calc(var(--head) + 62px);
+    top: calc(var(--head) + 66px + var(--sat));
     bottom: calc(var(--floor) + 2px);
     left: 8px;
     display: flex;

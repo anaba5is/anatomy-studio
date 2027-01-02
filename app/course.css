@@ -124,21 +124,6 @@
 .drill .study-actions button { min-height: 44px; }
 }
 
-.drill-context {
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  min-height: 34px;
-  margin-inline-start: auto;
-  margin-inline-end: 8px;
-  color: var(--muted);
-  border-radius: 8px;
-}
-.drill-context[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--over);
-}
-
 
 
 
@@ -146,11 +131,6 @@
 
 /* Quiz: how to answer, the answer, the next action */
 .study .options { margin-top: 0; }
-.study-actions .show-answer { justify-content: center; }
-.study .drill-how {
-  margin: 8px 0 14px;
-  color: var(--body);
-}
 .study-actions button { white-space: normal; }
 @media (pointer: coarse) {
   .study .panel-head .back-link,
@@ -158,7 +138,6 @@
     min-height: 44px;
   }
 }
-.study-actions .show-answer { flex: 1; }
 .study.drill .study-actions > .outline { flex: 1; }
 /* Lab and quiz text sits on a solid surface, including over the model on phones. */
 .study.reader {
@@ -185,12 +164,4 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* A full touch target with the visible fill clear of the dividers. */
-@media (pointer: coarse) {
-  .study .panel-head :is(.drill-context) {
-    border-block: 5px solid transparent;
-    background-clip: padding-box;
-    border-radius: 12px;
-  }
 }

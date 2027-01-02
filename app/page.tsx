@@ -2380,7 +2380,7 @@ export default function Home() {
         )}
         <IconButton
           tooltip
-          title={run ? t('Reset the camera (R)') : t('Bring everything back (R)')}
+          title={run ? t('Reset the camera (R)') : t('Reset view and layers (R)')}
           label={run ? t('Reset camera') : t('Reset view and layers')}
           onClick={reset}
         >

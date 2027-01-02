@@ -86,17 +86,6 @@
 .studio :is(.mode-tabs, .body-picker, .separation) button[aria-pressed='true'] svg {
   color: var(--accent);
 }
-/* Segmented choices share one well and one raised pill. */
-.section-choice {
-  border-radius: 12px;
-  background: var(--glass-well);
-  box-shadow: inset 0 1px 2px var(--line), 0 1px var(--glass-glint);
-}
-.section-choice button[aria-pressed='true'] {
-  color: var(--ink);
-  background: var(--glass-selected);
-  box-shadow: inset 0 1px 0 var(--glass-lip), 0 0 0 1px var(--glass-edge), 0 2px 5px var(--glass-shade);
-}
 /* Hairline track for the viewer sliders. */
 @media (forced-colors: none) {
   .spacing input,
@@ -150,7 +139,7 @@
     box-shadow: var(--thumb-shadow);
   }
   @media (pointer: coarse) {
-    .spacing input, :is(.opacity-control, .thorax-peel) input { min-height: 36px; }
+    .spacing input, :is(.opacity-control, .thorax-peel) input { min-height: 44px; }
     .spacing input::-webkit-slider-runnable-track,
     :is(.opacity-control, .thorax-peel) input::-webkit-slider-runnable-track { height: 3px; }
     .spacing input::-moz-range-track,
@@ -322,7 +311,13 @@
 }
 .viewer-menu .tool-trigger svg { stroke-width: 2.5; }
 @media (pointer: coarse) {
-  .studio .tool-panel :is(button, a) { min-height: 42px; }
+  .studio .tool-panel :is(button, a),
+  .tool-panel :is(button, a) { min-height: 44px; }
+  .studio .top-actions .open-search:not(.link-copy),
+  .tool-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
   .tool-panel kbd { display: none; }
 }
 @media (max-height: 480px) {
