@@ -341,4 +341,5 @@ def main():
     print(len(female_atlas["parts"]), "parts", len(female_atlas["concepts"]), "concepts")
 
 
-main()
+if __name__ == "__main__":
+    main()

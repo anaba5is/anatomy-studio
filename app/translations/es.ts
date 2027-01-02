@@ -342,6 +342,8 @@ export const messages = {
   'Outlined by eye on cross-section photographs of the donor of this skeleton. The external parts were then refitted to the skin of this model. Edges are approximate. The pale tissue beside the vagina is taken to be the bulbs.': 'Contornos trazados a ojo sobre fotografías de cortes de la donante de este esqueleto. Después, las partes externas se ajustaron a la piel de este modelo. Los bordes son aproximados. El tejido claro junto a la vagina se interpreta como los bulbos.',
   'Visible Human Female photographs · NLM': 'Fotografías de Visible Human Female · NLM',
   'Male muscles fitted to the female bones': 'Músculos masculinos ajustados a los huesos femeninos',
+  'Male hyoid bone fitted to the female neck': 'Hueso hioides masculino ajustado al cuello femenino',
+  'The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.': 'Las fuentes femeninas no incluyen el hueso hioides. Este procede del modelo masculino. Su posición se estimó a partir de la mandíbula, la laringe y la columna.',
   'Side corrected': 'Lado corregido',
   'Atlas reference': 'Modelo de referencia',
   'Reveal details': 'Ver detalles',

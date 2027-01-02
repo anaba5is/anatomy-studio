@@ -334,6 +334,8 @@
 "Fitted mouth · Approximate position","Підігнана ротова порожнина · Приблизне розташування"
 "Fitted brain and cord","Підігнані головний і спинний мозок"
 "Male muscles fitted to the female bones","Чоловічі м’язи, підігнані до жіночих кісток"
+"Male hyoid bone fitted to the female neck","Чоловіча під’язикова кістка, підігнана до жіночої шиї"
+"The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.","У жіночих джерелах немає під’язикової кістки. Цю взято з чоловічої моделі. Її положення оцінено за нижньою щелепою, гортанню та хребтом."
 "Side corrected","Бік виправлено"
 "Atlas reference","Довідка атласу"
 "Reveal details","Показати деталі"

@@ -342,6 +342,8 @@ export const messages = {
   'Outlined by eye on cross-section photographs of the donor of this skeleton. The external parts were then refitted to the skin of this model. Edges are approximate. The pale tissue beside the vagina is taken to be the bulbs.': '根据该骨骼供体的断面照片目测勾画。随后将外部结构贴合到本模型的皮肤。边界为近似值。阴道两侧的浅色组织被视为前庭球。',
   'Visible Human Female photographs · NLM': 'Visible Human Female 照片 · NLM',
   'Male muscles fitted to the female bones': '按女性骨骼调整的男性肌肉',
+  'Male hyoid bone fitted to the female neck': '按女性颈部调整的男性舌骨',
+  'The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.': '女性来源中没有舌骨。此舌骨来自男性模型，其位置根据下颌骨、喉和脊柱估算。',
   'Side corrected': '已更正左右侧标注',
   'Atlas reference': '图谱参考模型',
   'Reveal details': '显示详情',

@@ -334,6 +334,8 @@
 "Fitted mouth · Approximate position","Полость рта после совмещения · Положение приблизительное"
 "Fitted brain and cord","Головной и спинной мозг после совмещения"
 "Male muscles fitted to the female bones","Мужские мышцы, подогнанные к женским костям"
+"Male hyoid bone fitted to the female neck","Мужская подъязычная кость, подогнанная к женской шее"
+"The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.","В женских источниках нет подъязычной кости. Эта взята из мужской модели. Её положение оценено по нижней челюсти, гортани и позвоночнику."
 "Side corrected","Сторона исправлена"
 "Atlas reference","Идентификатор"
 "Reveal details","Показать подробности"

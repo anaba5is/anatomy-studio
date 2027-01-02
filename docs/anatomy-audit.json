@@ -1914,17 +1914,17 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1303,
-   "triangles": 3197559,
+   "parts": 1328,
+   "triangles": 3221725,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 962,
-    "approximate": 142,
+    "approximate": 167,
     "registered": 199
    },
    "provenanceTriangles": {
     "native": 2138595,
-    "approximate": 453436,
+    "approximate": 477602,
     "registered": 605528
    },
    "systems": {
@@ -1932,7 +1932,7 @@
     "sensory": 46,
     "nervous": 33,
     "brain": 283,
-    "muscular": 151,
+    "muscular": 175,
     "pregnancy": 8,
     "reproductive": 45,
     "digestive": 86,
@@ -1942,13 +1942,13 @@
     "venous": 59,
     "respiratory": 70,
     "lymphatic": 14,
-    "skeletal": 173,
+    "skeletal": 174,
     "connective": 81,
     "donor-muscle": 76,
     "endocrine": 3
    },
    "nativeOnly": {
-    "viewerParts": 1303,
+    "viewerParts": 1328,
     "nativeParts": 962,
     "retainedGroups": 1174,
     "partialGroups": 3
@@ -2851,14 +2851,14 @@
     }
    ],
    "geometry": {
-    "parts": 1303,
-    "closed": 746,
-    "open": 463,
-    "nonManifold": 113,
+    "parts": 1328,
+    "closed": 765,
+    "open": 468,
+    "nonManifold": 114,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 83,
-    "degenerateTriangles": 968,
+    "withFragments": 86,
+    "degenerateTriangles": 972,
     "tinyTriangleBudget": 23
    },
    "worstParts": [

@@ -547,6 +547,9 @@ export function femaleRegistration(parts: Part[]) {
  if (parts.some(p => p.id.startsWith('BH:PHALANGE_HAND_') || p.id.startsWith('BH:METACARPAL_'))) {
   return { label: 'Fitted hand · Approximate pose', detail: 'The fingers were opened to fit the hand surface. Each digit’s phalanges share one mesh. Individual joint positions are approximate.' };
  }
+ if (parts.length && parts.every(p => p.id === 'FIT:fbp-hyoid')) {
+  return { label: 'Male hyoid bone fitted to the female neck', detail: 'The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.' };
+ }
  if (parts.some(p => p.id.startsWith('FIT:fbp-') || p.id.startsWith('ZA:fza-'))) {
   return { label: 'Male muscles fitted to the female bones', detail: 'No open adult female source was found for these muscles. The male muscles were aligned to the female bones, then fitted between the organs and skin. Their size, thickness and exact borders are approximate.' };
  }
