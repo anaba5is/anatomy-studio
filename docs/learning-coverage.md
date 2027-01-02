@@ -19,7 +19,7 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | back | female | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | upper-limb | male | 8 | 47 | 20 | 15 | 32 | 16 | 0 | 0 |
 | upper-limb | female | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| lower-limb | male | 8 | 37 | 13 | 15 | 22 | 9 | 0 | 0 |
+| lower-limb | male | 8 | 37 | 14 | 15 | 22 | 9 | 0 | 0 |
 | lower-limb | female | 1 | 6 | 20 | 3 | 3 | 3 | 0 | 0 |
 | thorax | male | 8 | 74 | 153 | 20 | 60 | 48 | 6 | 3 |
 | thorax | female | 2 | 24 | 41 | 8 | 17 | 16 | 1 | 0 |
@@ -29,7 +29,7 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | pelvis | female | 1 | 8 | 22 | 3 | 7 | 7 | 2 | 0 |
 | head-neck | male | 9 | 73 | 44 | 27 | 49 | 36 | 3 | 0 |
 | head-neck | female | 1 | 6 | 3 | 3 | 3 | 3 | 0 | 0 |
-| **All blocks (union)** | **male** | **50** | **317** | **319** | **110** | **217** | **135** | **10** | **6** |
+| **All blocks (union)** | **male** | **50** | **317** | **320** | **110** | **217** | **135** | **10** | **6** |
 | **All blocks (union)** | **female** | **7** | **62** | **126** | **32** | **44** | **42** | **14** | **0** |
 
 ### Optional unscored 3D practice
@@ -94,7 +94,7 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `d6f8b026d586200983919fa32ec698f15c45df7aea6916d87ebd860f4bd47c2d`.
+Curriculum and inventory SHA-256: `f898bb7ed632942bfc8b267b4b29aab4a90d9f17ef1303d4e703ac231681dd62`.
 <!-- coverage:end -->
 
 

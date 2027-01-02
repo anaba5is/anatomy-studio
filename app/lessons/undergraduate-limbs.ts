@@ -35,7 +35,7 @@ const armArteries = { only: [clavicle, axillaryArtery, brachial, radialArtery, u
 
 const femur = 'FJ3365', gracilis = 'FJ1421';
 const femoral = 'ZA:nerve-femoral-r', obturator = 'ZA:nerve-obturator-r', sciatic = 'ZA:nerve-sciatic-r';
-const thigh = { only: [femur, femoral, obturator, sciatic, gracilis, 'FJ3152', 'FJ3393', 'FJ3381', 'FJ3387', 'FJ3366'] };
+const thigh = { only: [femur, femoral, obturator, sciatic, gracilis, 'FJ3152', 'FJ3393', 'FJ3381', 'FJ3387', 'FJ3366', 'FJ1433:patellar-ligament'] };
 
 const fibula = 'FJ3366', tibia = 'FJ3387';
 const commonFibular = 'ZA:nerve-common-fibular-r', deepFibular = 'ZA:nerve-deep-fibular-r';
@@ -388,7 +388,7 @@ export const thighCompartments: Words = {
       title: 'The front straightens the knee', short: 'Femoral', focusBounds: wholeThigh, ...thigh, angle: 0,
       ...spoken(
         { text: 'The femoral nerve comes down the front of the hip. It supplies the quadriceps, which straightens the knee.', labels: [[femoral, 'Femoral nerve']] },
-        { text: 'A tap below the kneecap makes the leg kick. That reflex uses this nerve. If the nerve is injured, the kick is weak and stairs are hard.', labels: [[femoral, 'Femoral nerve'], ['FJ3381', 'Kneecap (patella)']], highlight: [femoral, 'FJ3381'] },
+        { text: 'A tap below the kneecap makes the leg kick. That reflex uses this nerve. If the nerve is injured, the kick is weak and stairs are hard.', labels: [[femoral, 'Femoral nerve'], ['FJ3381', 'Kneecap (patella)'], ['FJ1433:patellar-ligament', 'Patellar ligament']], highlight: [femoral, 'FJ1433:patellar-ligament'] },
       ),
       cue: 'Straighten your knee and feel the front of your thigh tighten.',
     },

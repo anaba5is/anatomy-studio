@@ -74,7 +74,7 @@ export const skeletonTour = lab('ug-skeleton', {
 const pec = fj(1446, 1447, 1464), delt = fj(1467, 1468, 1513), bicep = fj(1478, 1512), tricep = fj(1477, 1479, 1480), trap = fj(1520, 1521, 1554), glute = 'FJ1418', scm = 'FJ1595';
 const quads = fj(1433, 1441, 1442, 1443), hams = fj(1395, 1435, 1436, 1444), calf = fj(1394, 1397), tib = 'FJ1439';
 const lats = ['ZA:muscle-latissimus-dorsi-r', 'ZA:muscle-latissimus-dorsi-l'];
-const muscleBody = [...new Set([...skeleton, ...muscles, ...pair(1435, 1436, 1395, 1444, 1441, 1520, 1479, 1480, 1459, 1500, 1507, 1508, 1536), 'ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l', ...lats])];
+const muscleBody = [...new Set([...skeleton, ...muscles, ...pair(1435, 1436, 1395, 1444, 1441, 1520, 1479, 1480, 1459, 1500, 1507, 1508, 1536), 'ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l', ...lats, 'FJ1433:patellar-ligament', 'FJ1433M:patellar-ligament'])];
 
 export const muscleTour = lab('ug-muscles', {
   title: 'The main muscles, front and back', region: 'Foundations', minutes: 10,

@@ -174,9 +174,9 @@ const hipBones = bp(3152, 3365, 3393);
 const abductors = bp(1419, 1420);
 const gluteal = [...hipBones, ...abductors, ...bp(1418, 1428)];
 const hipFrame = bp(3152, 1419, 1420);
-const quads = bp(1433, 1441, 1442, 1443);
+const quads = bp(1433, 1441, 1442, 1443), patellarLigament = 'FJ1433:patellar-ligament';
 const medialThigh = bp(1401, 1402, 1403, 1421);
-const thigh = [...quads, ...medialThigh, ...bp(3152, 3365, 3381, 1434)];
+const thigh = [...quads, patellarLigament, ...medialThigh, ...bp(3152, 3365, 3381, 1434)];
 
 export const hipThigh: Practical = {
   id: 'hip-thigh',
@@ -225,7 +225,7 @@ export const hipThigh: Practical = {
       title: 'Count the joints crossed',
       text: 'The quadriceps extend the knee through the patella. Rectus femoris also originates on the pelvis and can flex the hip. The three vasti originate on the femur and cross only the knee.',
       cue: 'Trace the highlighted rectus femoris to the pelvis. Compare its upper attachment with the vasti.',
-      only: [...quads, ...bp(3152, 3365, 3381)],
+      only: [...quads, patellarLigament, ...bp(3152, 3365, 3381)],
       highlight: bp(1433),
       angle: -12,
     },
@@ -263,7 +263,7 @@ export const hipThigh: Practical = {
     },
     {
       prompt: 'Select the quadriceps component that can flex the hip as well as extend the knee.',
-      only: [...quads, ...bp(3152, 3365, 3381)],
+      only: [...quads, patellarLigament, ...bp(3152, 3365, 3381)],
       focus: bp(1441),
       correctIds: bp(1433),
       answer: 'Rectus femoris',

@@ -7,7 +7,7 @@ const white = 'ZA:cns-cord-white', anterior = 'ZA:cns-cord-anterior-horns', post
 const cord = [white, anterior, posterior], base = [...skull, ...hips, 'FJ3393'];
 const sides = (name: string) => [`ZA:${name}-r`, `ZA:${name}-l`];
 const arm = sides('nerve-brachial-plexus'), trunk = sides('intercostal-nerves'), leg = [...sides('nerve-femoral'), ...sides('nerve-sciatic')];
-const femoral = 'ZA:nerve-femoral-r', quadriceps = fj(1433, 1441, 1442, 1443), knee = fj(3365, 3381, 3387);
+const femoral = 'ZA:nerve-femoral-r', quadriceps = fj(1433, 1441, 1442, 1443), ligament = 'FJ1433:patellar-ligament', knee = [...fj(3365, 3381, 3387), ligament];
 // The first two lumbar vertebrae mark the end of the cord, and the fourth marks a safe level for a needle.
 const l1 = 'FJ3157', l2 = 'FJ3159', l4 = 'FJ3165';
 const whole: Box = [[-0.1, 1.0, -0.12], [0.1, 1.56, 0.06]], ribs: Box = [[-0.12, 1.12, -0.1], [0.12, 1.5, 0.08]], low: Box = [[-0.12, 0.96, -0.1], [0.12, 1.22, 0.05]];
@@ -52,8 +52,8 @@ export const spinalCord = lab('ug-spinal-cord', {
       { text: 'Signals from the skin come in at the back. Pain is passed on in the posterior horns. Much of touch goes straight up toward the brain.', labels: [[posterior, 'Posterior horn']], highlight: [posterior] },
       { text: 'Orders to the muscles leave from the front. The neurons that send them sit in the anterior horns.', labels: [[anterior, 'Anterior horn']], highlight: [anterior] },
     ), cue: 'Remember it this way: signals come in at the back and go out at the front.' },
-    { title: 'Trace a knee jerk', short: 'Reflex', only: [white, cauda, femoral, ...quadriceps, ...knee, 'FJ3152', 'FJ3393'], focusBounds: thigh, highlight: quadriceps, angle: 0, ...spoken(
-      { text: 'A tap below the kneecap stretches the quadriceps, the big muscle on the front of the thigh.', labels: [['FJ1433', 'Quadriceps'], ['FJ3381', 'Kneecap (patella)']] },
+    { title: 'Trace a knee jerk', short: 'Reflex', only: [white, cauda, femoral, ...quadriceps, ...knee, 'FJ3152', 'FJ3393'], focusBounds: thigh, highlight: [...quadriceps, ligament], angle: 0, ...spoken(
+      { text: 'A tap below the kneecap stretches the quadriceps, the big muscle on the front of the thigh.', labels: [['FJ1433', 'Quadriceps'], ['FJ3381', 'Kneecap (patella)'], [ligament, 'Patellar ligament']] },
       { text: 'The femoral nerve carries that signal to the cord. There it passes straight to the neurons that move the same muscle.', labels: [[femoral, 'Femoral nerve'], [white, 'Spinal cord']], highlight: [femoral, white] },
       { text: 'The order returns through the femoral nerve, and the leg kicks. Your brain does not have to decide. It hears about it afterward.', labels: [[femoral, 'Femoral nerve'], ['FJ1433', 'Quadriceps']], highlight: [femoral, ...quadriceps] },
     ), cue: 'Cross your legs and have someone tap just below your kneecap. A relaxed leg kicks best.' },

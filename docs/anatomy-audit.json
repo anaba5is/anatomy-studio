@@ -1,21 +1,21 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "models": {
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2553,
-   "triangles": 2812925,
+   "parts": 2555,
+   "triangles": 2816671,
    "sourceTriangles": 6885850,
    "provenance": {
-    "native": 1993,
+    "native": 1995,
     "mirrored": 242,
     "registered": 308,
     "approximate": 10
    },
    "provenanceTriangles": {
-    "native": 1975620,
-    "mirrored": 314322,
+    "native": 1979470,
+    "mirrored": 314218,
     "registered": 450883,
     "approximate": 72100
    },
@@ -23,7 +23,7 @@
     "skeletal": 296,
     "sensory": 45,
     "nervous": 288,
-    "connective": 129,
+    "connective": 131,
     "muscular": 414,
     "arterial": 645,
     "cardiac": 24,
@@ -37,9 +37,9 @@
     "urinary": 6
    },
    "nativeOnly": {
-    "viewerParts": 2545,
-    "nativeParts": 1985,
-    "retainedGroups": 3220,
+    "viewerParts": 2547,
+    "nativeParts": 1987,
+    "retainedGroups": 3222,
     "partialGroups": 461
    },
    "coverage": [
@@ -1033,11 +1033,11 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 69,
+     "meshes": 71,
      "examples": [
       "Right long plantar ligament",
       "Left long plantar ligament",
-      "Left stylohyoid ligament"
+      "Right patellar ligament"
      ],
      "tiers": [
       "native",
@@ -1060,8 +1060,8 @@
     }
    ],
    "geometry": {
-    "parts": 2553,
-    "closed": 2269,
+    "parts": 2555,
+    "closed": 2271,
     "open": 37,
     "nonManifold": 256,
     "inconsistentWinding": 0,
