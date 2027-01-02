@@ -57,7 +57,6 @@ import {
   spread,
   type Offset,
 } from './dissection';
-import { registerAtlasTools } from './agent-tools';
 import { editBookmark } from './pin-store';
 import {
   type Atlas,
@@ -1152,7 +1151,17 @@ export default function Home() {
   };
   useEffect(() => {
     if (!catalog || run || compareMode) return;
-    return registerAtlasTools(catalog, showSearchResult);
+    const context = (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext;
+    if (!context?.registerTool) return;
+    let active = true;
+    let cleanup: (() => void) | undefined;
+    void import('./agent-tools').then(({ registerAtlasTools }) => {
+      if (active) cleanup = registerAtlasTools(catalog, showSearchResult);
+    });
+    return () => {
+      active = false;
+      cleanup?.();
+    };
   }, [catalog, !!run, room, sex, presetId]);
 
   const applyLayers = (ids: SystemId[], preset: string) => {

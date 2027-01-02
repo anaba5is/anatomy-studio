@@ -134,11 +134,17 @@ let unpackJobId = 0;
 let unpackNextWorker = 0;
 let unpackWorkerDisabled = false;
 
+function maxUnpackWorkers(): number {
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+  return Math.min(4, Math.max(2, cores - 1));
+}
+
 function ensureUnpackWorker(): void {
   if (unpackWorkerDisabled || typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.protocol === 'file:')) {
     return;
   }
-  if (unpackPool.length < (unpackNextWorker ? 2 : 1)) {
+  const limit = unpackNextWorker ? maxUnpackWorkers() : 1;
+  if (unpackPool.length < limit) {
     try {
       const worker = new Worker(new URL('./geometry-worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (event: MessageEvent<{ id: number; buffer?: ArrayBuffer; error?: string }>) => {

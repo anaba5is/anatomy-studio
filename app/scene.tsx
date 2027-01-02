@@ -18,9 +18,7 @@ import {
   backSeparation,
   type Inventory,
 } from './explosion-layout';
-import { fitFemaleChunk } from './female-fit';
 import { fitMaleMidline } from './male-abdomen-fit';
-import { fitMaleSurface } from './male-surface-fit';
 import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks, quietChunks, readSamples, retryDownload } from './model-download';
 import { chooseStart, currentStart } from './model-start';
 import { viewProgress } from './view-progress';
@@ -693,6 +691,20 @@ export default function AnatomyScene(props: Props) {
       loaded = 0;
     const abort = new AbortController();
     const signal = abort.signal;
+    // Load body-specific geometry fitters in parallel with the first chunk download.
+    let fitMaleSurfaceFn: typeof import('./male-surface-fit').fitMaleSurface | undefined;
+    let fitFemaleChunkFn: typeof import('./female-fit').fitFemaleChunk | undefined;
+    const fitterReady: Promise<void> =
+      atlas.sex === 'male'
+        ? import('./male-surface-fit').then((m) => {
+            fitMaleSurfaceFn = m.fitMaleSurface;
+          })
+        : atlas.sex === 'female'
+          ? import('./female-fit').then((m) => {
+              fitFemaleChunkFn = m.fitFemaleChunk;
+            })
+          : Promise.resolve();
+    fitterReady.catch(() => {});
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const coarsePointer = matchMedia('(pointer: coarse)');
     const nav = new Navigation();
@@ -1023,16 +1035,17 @@ export default function AnatomyScene(props: Props) {
         loadedChunks.add(ci);
         return false;
       }
-      if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
+      if (atlas.sex === 'female') fitFemaleChunkFn?.(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();
       for (const i of chunkParts[ci]) {
         const p = parts[i];
         const raw = new Float32Array(buffer, p.positions, p.vertexCount * 3);
         const normal = new Int16Array(buffer, p.normals, p.vertexCount * 3);
         const indices = new Uint32Array(buffer, p.indices, p.indexCount);
-        const { positions, normals } = atlas.sex === 'male'
-          ? fitMaleSurface(p.id, raw, normal, indices)
-          : { positions: raw, normals: normal };
+        const { positions, normals } =
+          atlas.sex === 'male' && fitMaleSurfaceFn
+            ? fitMaleSurfaceFn(p.id, raw, normal, indices)
+            : { positions: raw, normals: normal };
         if (!latest.current.state.hideHints) registerNeighborSurface(p, positions);
         partRaw[i] = { positions, normals, indices };
         if (PECTORAL_CONTACT_PART.test(p.id)) ensureBasePickerGeom(i);
@@ -1125,7 +1138,10 @@ export default function AnatomyScene(props: Props) {
     }
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
-      const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
+      const [buffer] = await Promise.all([
+        retryDownload((request) => loadModelChunk(chunk, signal, request), signal),
+        chunk.samples ? Promise.resolve() : fitterReady,
+      ]);
       if (disposed || signal.aborted || latest.current.atlas !== atlas) return;
       pendingUploads.push({ ci, buffer });
       scheduleUpload();
