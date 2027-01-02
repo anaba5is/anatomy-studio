@@ -119,7 +119,7 @@ interface Props {
   placing?: boolean;
   onLabelPositions?: (points: LabelPosition[]) => void;
   contextIds?: string[];
-  previewIds?: string[];
+  previewBridge?: MutableRefObject<((ids: string[] | null) => void) | null>;
   dark?: boolean;
   guidedStep?: string;
   practicing?: boolean;
@@ -636,6 +636,7 @@ export default function AnatomyScene(props: Props) {
   const latest = useRef(props);
   const redraw = useRef<(() => void) | null>(null);
   const orbitHandler = useRef<((view: ComparisonPose) => void) | null>(null);
+  const previewHandler = useRef<((ids: string[] | null) => void) | null>(null);
   useLayoutEffect(() => {
     latest.current = props;
     labels.current = language;
@@ -646,7 +647,7 @@ export default function AnatomyScene(props: Props) {
   }, [language.locale]);
   useLayoutEffect(() => {
     redraw.current?.();
-  }, [language.locale, props.state, props.framing, props.contextIds, props.previewIds, props.dark, props.labelIds]);
+  }, [language.locale, props.state, props.framing, props.contextIds, props.dark, props.labelIds]);
   useLayoutEffect(() => {
     const ref = props.compareBridge;
     if (!ref) return;
@@ -655,6 +656,14 @@ export default function AnatomyScene(props: Props) {
       if (ref.current === orbitHandler.current) ref.current = null;
     };
   }, [props.compareBridge]);
+  useLayoutEffect(() => {
+    const ref = props.previewBridge;
+    if (!ref) return;
+    ref.current = previewHandler.current;
+    return () => {
+      if (ref.current === previewHandler.current) ref.current = null;
+    };
+  }, [props.previewBridge]);
   const { atlas } = props;
   useEffect(() => {
     const el = host.current!;
@@ -991,7 +1000,7 @@ export default function AnatomyScene(props: Props) {
         // Mark visible parts before skin writes depth. Hatch hidden areas afterward.
         mask.renderOrder = atlas.sex === 'male' ? -1 : 1;
         hatch.renderOrder = 2;
-        mesh.frustumCulled = mask.frustumCulled = hatch.frustumCulled = false;
+        mesh.frustumCulled = mask.frustumCulled = hatch.frustumCulled = true;
         batches.push({ mesh, mask, hatch, indices });
         scene.add(mesh, mask, hatch);
       }
@@ -1119,7 +1128,41 @@ export default function AnatomyScene(props: Props) {
     const returning = new Map<number, T.Vector3>();
     let returnTime = 0;
     let isolateTime = 0;
-    let lastPreviewKey = '';
+    const activePreview = new Set<number>();
+    function applyHoverPreview(ids: string[] | null) {
+      if (disposed) return;
+      let changed = false;
+      for (const i of activePreview) {
+        const animatingPart = returning.has(i) || (isolateTime > 0 && lastParts?.selected.includes(parts[i].id));
+        if (!animatingPart && selectedData[i * 4 + 2] !== 0) {
+          selectedData[i * 4 + 2] = 0;
+          const hd = hdEntries.get(parts[i].id);
+          if (hd) selectedData[(parts.length + hd.slot) * 4 + 2] = 0;
+          changed = true;
+        }
+      }
+      activePreview.clear();
+      if (ids?.length) {
+        for (const id of ids) {
+          const i = indexById.get(id);
+          if (i === undefined) continue;
+          activePreview.add(i);
+          const animatingPart = returning.has(i) || (isolateTime > 0 && lastParts?.selected.includes(id));
+          if (!animatingPart && data[i * 4 + 3] > 0 && selectedData[i * 4 + 2] !== 215) {
+            selectedData[i * 4 + 2] = 215;
+            const hd = hdEntries.get(id);
+            if (hd) selectedData[(parts.length + hd.slot) * 4 + 2] = 215;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        selectionTexture.needsUpdate = true;
+        requestDraw();
+      }
+    }
+    previewHandler.current = applyHoverPreview;
+    if (latest.current.previewBridge) latest.current.previewBridge.current = applyHoverPreview;
     const guideEnd = new T.Vector3();
     const delta = new T.Vector3();
     function baseStateEqual(a: SceneState, b: SceneState) {
@@ -1140,7 +1183,7 @@ export default function AnatomyScene(props: Props) {
         a.hideHints === b.hideHints
       );
     }
-    function updateParts(s: SceneState, fullRequired = false, previewSet: Set<string> = new Set()) {
+    function updateParts(s: SceneState, fullRequired = false) {
       const activeGrab = grab?.moved ? grab : undefined;
       if (!fullRequired && lastParts && baseStateEqual(lastParts, s)) {
         const skinChanged = lastParts.skinOpacity !== s.skinOpacity;
@@ -1335,8 +1378,11 @@ export default function AnatomyScene(props: Props) {
         amount === 0 &&
         !activeGrab &&
         !s.dissection;
+      const movedCount = s.offsets ? Object.keys(s.offsets).length : 0;
+      const canFrustumCull = amount === 0 && !movedCount && !activeGrab && !returning.size;
       for (const batch of batches) {
         batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1 && (!fadePlan || selectedData[i * 4] > 0));
+        batch.mesh.frustumCulled = batch.mask.frustumCulled = batch.hatch.frustumCulled = canFrustumCull;
         batch.mask.visible = batch.hatch.visible =
           !!showHidden && batch.indices.some((i) => selectedData[i * 4] > 0);
       }
@@ -1344,7 +1390,6 @@ export default function AnatomyScene(props: Props) {
       const recent = s.moveHistory?.at(-1)?.id;
       const lastMoved = recent && s.offsets?.[recent] ? indexById.get(recent) : undefined;
       const primary = activeGrab?.index ?? indexById.get(s.selected[0]) ?? lastMoved;
-      const movedCount = s.offsets ? Object.keys(s.offsets).length : 0;
       const historyHeads =
         movedCount > 12
           ? new Set((s.moveHistory ?? []).map((h) => h.id).filter((id) => !!s.offsets?.[id]))
@@ -1378,7 +1423,7 @@ export default function AnatomyScene(props: Props) {
         if (returningFrom || (isolateTime && selection.has(parts[i].id))) {
           const remaining = returningFrom ? returnTime / 0.32 : isolateTime / 0.38;
           selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
-        } else if (previewSet.size && data[i * 4 + 3] > 0 && previewSet.has(parts[i].id)) {
+        } else if (activePreview.size && data[i * 4 + 3] > 0 && activePreview.has(i)) {
           selectedData[i * 4 + 2] = 215;
         }
         delta.toArray(data, i * 4);
@@ -1522,10 +1567,19 @@ export default function AnatomyScene(props: Props) {
       h = 0;
     let reportedLabels: LabelPosition[] | undefined;
     const inView = new Map<string, T.Vector3>();
-    let settledKey = '', settling = 0;
+    let settledKey = '', settling = 0, settleFrame = 0, settleToken = 0;
     let settledGroup = '';
     const labelRetries = 6;
+    const SLICE_BUDGET_MS = 6;
+    function cancelSettle() {
+      clearTimeout(settling);
+      settling = 0;
+      cancelAnimationFrame(settleFrame);
+      settleFrame = 0;
+      settleToken++;
+    }
     // Once the camera rests, pick the most central point of each part that a tap would reach.
+    // Time-slice across frames so orbiting in captioned labs never stalls the main thread.
     function settleLabels(key: string, ids: readonly string[], tries = labelRetries) {
       if (disposed) return;
       // Taps are ignored until the view has loaded, so wait for it.
@@ -1533,67 +1587,89 @@ export default function AnatomyScene(props: Props) {
         settling = window.setTimeout(settleLabels, 200, key, ids, tries);
         return;
       }
+      cancelSettle();
+      const token = settleToken;
       settledKey = key;
       const group = ids.length > 1 || latest.current.placing ? ids.join(',') : '';
       const previous = group && group === settledGroup ? new Map(inView) : undefined;
       settledGroup = group;
-      inView.clear();
+      const nextInView = new Map<string, T.Vector3>();
       const at = new T.Vector3();
-      for (const id of ids) {
-        const i = indexById.get(id);
-        const mesh = i === undefined ? undefined : pickers[i];
-        const positions = mesh?.geometry.getAttribute('position');
-        if (!mesh || !positions) continue;
-        // Reuse a point only if the ray still reaches that surface, and the
-        // rounded pixel displayed by the label also picks the same structure.
-        const prior = previous?.get(id);
-        if (prior) {
-          const world = prior.clone().applyMatrix4(mesh.matrixWorld);
-          at.copy(world).project(camera);
-          if (Math.abs(at.x) < 1 && Math.abs(at.y) < 1 && Math.abs(at.z) <= 1) {
-            const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
-            const hit = pick(x, y);
-            if (hit && hit.index === i && hit.point.distanceToSquared(world) < 1e-10 &&
-                pick(Math.round(x), Math.round(y))?.index === i) {
-              inView.set(id, prior);
-              continue;
+
+      // Each pick reads the whole model, so the work can pause after any of them.
+      function* place() {
+        for (const id of ids) {
+          const i = indexById.get(id);
+          const mesh = i === undefined ? undefined : pickers[i];
+          const positions = mesh?.geometry.getAttribute('position');
+          if (i === undefined || !mesh || !positions) continue;
+          // Reuse a point only if the ray still reaches that surface, and the
+          // rounded pixel displayed by the label also picks the same structure.
+          const prior = previous?.get(id);
+          if (prior) {
+            const world = prior.clone().applyMatrix4(mesh.matrixWorld);
+            at.copy(world).project(camera);
+            if (Math.abs(at.x) < 1 && Math.abs(at.y) < 1 && Math.abs(at.z) <= 1) {
+              const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
+              const hit = pick(x, y);
+              if (hit && hit.index === i && hit.point.distanceToSquared(world) < 1e-10 &&
+                  pick(Math.round(x), Math.round(y))?.index === i) {
+                nextInView.set(id, prior);
+                yield;
+                continue;
+              }
             }
           }
-        }
-        const seen: { point: T.Vector3; x: number; y: number }[] = [];
-        const step = Math.max(1, Math.floor(positions.count / 36));
-        // A narrow visible strip can fall between samples. Stagger the existing single-label retries.
-        const retry = ids.length === 1 && tries < labelRetries;
-        const start = retry ? Math.floor(step * (labelRetries - tries) / (labelRetries + 1)) : 0;
-        for (let v = start; v < positions.count; v += step) {
-          const point = new T.Vector3().fromBufferAttribute(positions, v);
-          at.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
-          const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
-          if (Math.abs(at.x) >= 1 || Math.abs(at.y) >= 1) continue;
-          if (retry) {
-            const hit = pick(Math.round(x), Math.round(y));
-            if (!hit || hit.index !== i) continue;
-            inView.set(id, mesh.worldToLocal(hit.point.clone()));
-            break;
+          const seen: { point: T.Vector3; x: number; y: number }[] = [];
+          const step = Math.max(1, Math.floor(positions.count / 36));
+          // A narrow visible strip can fall between samples. Stagger the existing single-label retries.
+          const retry = ids.length === 1 && tries < labelRetries;
+          const start = retry ? Math.floor(step * (labelRetries - tries) / (labelRetries + 1)) : 0;
+          for (let v = start; v < positions.count; v += step) {
+            const point = new T.Vector3().fromBufferAttribute(positions, v);
+            at.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
+            const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
+            if (Math.abs(at.x) >= 1 || Math.abs(at.y) >= 1) continue;
+            const hit = retry || group ? pick(Math.round(x), Math.round(y)) : pick(x, y);
+            if (hit?.index === i) {
+              if (retry) {
+                nextInView.set(id, mesh.worldToLocal(hit.point.clone()));
+                break;
+              }
+              seen.push({ point: group ? mesh.worldToLocal(hit.point.clone()) : point, x, y });
+            }
+            yield;
           }
-          if (group) {
-            const hit = pick(Math.round(x), Math.round(y));
-            if (hit && hit.index === i) seen.push({ point: mesh.worldToLocal(hit.point.clone()), x, y });
-          } else if (pick(x, y)?.index === i) seen.push({ point, x, y });
+          if (!seen.length) continue;
+          const cx = seen.reduce((n, p) => n + p.x, 0) / seen.length, cy = seen.reduce((n, p) => n + p.y, 0) / seen.length;
+          const off = (p: { x: number; y: number }) => Math.hypot(p.x - cx, p.y - cy);
+          // A flat muscle has few vertices in the middle, so try the center of what shows first.
+          const middle = group ? pick(Math.round(cx), Math.round(cy)) : pick(cx, cy);
+          nextInView.set(id, middle && middle.index === i
+            ? mesh.worldToLocal(middle.point.clone())
+            : seen.reduce((a, b) => (off(b) < off(a) ? b : a)).point);
+          yield;
         }
-        if (!seen.length) continue;
-        const cx = seen.reduce((n, p) => n + p.x, 0) / seen.length, cy = seen.reduce((n, p) => n + p.y, 0) / seen.length;
-        const off = (p: { x: number; y: number }) => Math.hypot(p.x - cx, p.y - cy);
-        // A flat muscle has few vertices in the middle, so try the center of what shows first.
-        const middle = group ? pick(Math.round(cx), Math.round(cy)) : pick(cx, cy);
-        inView.set(id, middle && middle.index === i
-          ? mesh.worldToLocal(middle.point.clone())
-          : seen.reduce((a, b) => (off(b) < off(a) ? b : a)).point);
       }
-      updateLabels();
-      // A part can become selectable just after the first frame that shows it.
-      if (inView.size < ids.length && tries && key === settledKey)
-        settling = window.setTimeout(settleLabels, 350, key, ids, tries - 1);
+      const work = place();
+      function runSlice() {
+        settleFrame = 0;
+        if (disposed || token !== settleToken || key !== settledKey) return;
+        const sliceStart = performance.now();
+        while (!work.next().done) {
+          if (performance.now() - sliceStart < SLICE_BUDGET_MS) continue;
+          settleFrame = requestAnimationFrame(runSlice);
+          return;
+        }
+        inView.clear();
+        for (const [id, point] of nextInView) inView.set(id, point);
+        updateLabels();
+        // A part can become selectable just after the first frame that shows it.
+        if (inView.size < ids.length && tries && key === settledKey)
+          settling = window.setTimeout(settleLabels, 350, key, ids, tries - 1);
+      }
+
+      runSlice();
     }
     const labelPlace = new T.Vector3();
     function updateLabels() {
@@ -1606,7 +1682,7 @@ export default function AnatomyScene(props: Props) {
       if (labelInView && labelIds?.length) {
         const key = [w, h, !!latest.current.placing, ...labelIds, ...camera.matrixWorld.elements.map((n) => n.toFixed(4))].join();
         if (key !== settledKey) {
-          clearTimeout(settling);
+          cancelSettle();
           settling = window.setTimeout(settleLabels, 140, key, labelIds.filter((id) => id[0] !== '@'));
         }
       }
@@ -2111,14 +2187,8 @@ export default function AnatomyScene(props: Props) {
           if (!returnTime) returning.clear();
         }
       }
-      const previewIds = latest.current.previewIds;
-      const previewSet = new Set(previewIds && previewIds.length ? previewIds : undefined);
-      const previewKey = previewIds && previewIds.length ? previewIds.join(',') : '';
-      const previewChanged = previewKey !== lastPreviewKey;
-      lastPreviewKey = previewKey;
       const partsChanged =
         animating ||
-        previewChanged ||
         lastParts?.visible !== s.visible ||
         selectedChanged ||
         lastParts?.only !== s.only ||
@@ -2142,7 +2212,7 @@ export default function AnatomyScene(props: Props) {
       inventoryChanged = membersChanged = false;
       const geometryChanged = partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty;
       if (geometryChanged) {
-        updateParts(s, wasMoving || animating || previewChanged || (reframe && amount > 0) || fitAll || locating, previewSet);
+        updateParts(s, wasMoving || animating || (reframe && amount > 0) || fitAll || locating);
         contacts.sync(!s.hideHints && !s.clip && !s.isolate && !s.ghost);
         dragDirty = false;
       }
@@ -2342,14 +2412,18 @@ export default function AnatomyScene(props: Props) {
     return () => {
       if (grab?.moved) latest.current.onDraggingPart?.(false);
       disposed = true;
-      clearTimeout(settling);
+      cancelSettle();
       redraw.current = null;
       orbitHandler.current = null;
+      previewHandler.current = null;
       unsubscribeClip();
       plate?.dispose();
       cutFace.value = 0;
       if (latest.current.compareBridge?.current === applyExternalOrbit) {
         latest.current.compareBridge.current = null;
+      }
+      if (latest.current.previewBridge?.current === applyHoverPreview) {
+        latest.current.previewBridge.current = null;
       }
       abort.abort();
       cancelAnimationFrame(frame);

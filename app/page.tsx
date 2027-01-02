@@ -9,7 +9,7 @@ import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
 import { shareLessonURL } from './lesson-share';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Grid2x2,
   Check,
@@ -73,7 +73,7 @@ import {
   missingVesselSource,
 } from './anatomy';
 
-import { displayName, getRegions, nativeCatalog } from './discovery';
+import { displayName, getRegions, nativeCatalog, prewarmSearchIndex } from './discovery';
 import { SYSTEM_SPREAD, EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
@@ -137,10 +137,9 @@ import { canPairCT, initialCut } from './ct-reference';
 import { freshHints, plainVisit, type HintProgress } from './first-hints';
 import type { Level } from './curriculum';
 import type { NameTask, Practical } from './practicals';
-import { captioned, handwritten } from './LabCaption';
+import { captioned, handwritten, wholeNames } from './captions';
 import { choiceOrder } from './choice-order';
-import { wholeNames } from './captions';
-import { LabelPractice, useLabelPractice } from './LabelPractice';
+import { useLabelPractice } from './use-label-practice';
 import type { TurnListener } from './FirstHints';
 import { loadAgain } from './load-again';
 
@@ -148,6 +147,7 @@ const FirstHints = lazy(() => loadAgain(() => import('./FirstHints').then((m) =>
 const EarStudy = lazy(() => loadAgain(() => import('./EarStudy')));
 const Library = lazy(() => loadAgain(() => import('./Library').then((m) => ({ default: m.Library }))));
 const Study = lazy(() => loadAgain(() => import('./Study').then((m) => ({ default: m.Study }))));
+const LabelPractice = lazy(() => loadAgain(() => import('./LabelPractice').then((m) => ({ default: m.LabelPractice }))));
 const Compare = lazy(() => loadAgain(() => import('./Compare').then((m) => ({ default: m.Compare }))));
 const CrossSection = lazy(() => loadAgain(() => import('./CrossSection').then((m) => ({ default: m.CrossSection }))));
 
@@ -301,7 +301,10 @@ export default function Home() {
   const [recallMode, setRecallMode] = useState(false);
   const [chosen, setChosen] = useState<Concept | null>(null);
   const [draggingPart, setDraggingPart] = useState(false);
-  const [hoverPreview, setHoverPreview] = useState<string[] | null>(null);
+  const previewBridge = useRef<((ids: string[] | null) => void) | null>(null);
+  const setHoverPreview = useCallback((ids: string[] | null) => {
+    previewBridge.current?.(ids);
+  }, []);
   const [selectionHistory, setSelectionHistory] = useState<{ items: Concept[]; index: number }>({
     items: [],
     index: -1,
@@ -309,7 +312,7 @@ export default function Home() {
   const skipHistoryRef = useRef(false);
   useEffect(() => {
     setHoverPreview(null);
-  }, [chosen, !!run, compareMode, body]);
+  }, [chosen, !!run, compareMode, body, setHoverPreview]);
   useEffect(() => {
     if (!chosen || run || compareMode) return;
     if (skipHistoryRef.current) {
@@ -599,6 +602,16 @@ export default function Home() {
   }, [scene, suppressed, grid, gridIds, run, activePreview, sex, drill]);
   const exploring = !run && !activePreview && !compareMode;
   const ready = useViewReady(progress, atlas, sceneState, exploring ? 'usable' : 'complete') && !error;
+  useEffect(() => {
+    if (!atlas || !ready) return;
+    const warm = () => prewarmSearchIndex(atlas);
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(warm, { timeout: 2000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 300);
+    return () => clearTimeout(id);
+  }, [atlas, ready]);
   // On a slow visit, more files arrive after the body is ready.
   const settled = useViewReady(progress, atlas, sceneState, exploring ? 'settled' : 'complete');
   const complete = useViewReady(progress, atlas, sceneState) && !error;
@@ -2078,7 +2091,7 @@ export default function Home() {
           atlas={atlas}
           state={sceneState}
           contextIds={contextIds}
-          previewIds={hoverPreview ?? undefined}
+          previewBridge={previewBridge}
           progressivePicking={exploring}
           labelIds={labels.labelIds}
           onLabelPositions={labels.onLabelPositions}
@@ -2466,16 +2479,18 @@ export default function Home() {
           />
       )}
       {run && placing && (
-        <LabelPractice
-          practice={naming}
-          lab={run.lesson.id}
-          title={run.lesson.title}
-          ready={ready && valid}
-          quiz={() => transition(begin(run.lesson, 'quiz'))}
-          back={() => { naming.stop(); showBeat(beat, run.index, true); }}
-          onLibrary={() => openCourse(run.lesson.id)}
-          onClose={leaveStudy}
-        />
+        <Suspense fallback={null}>
+          <LabelPractice
+            practice={naming}
+            lab={run.lesson.id}
+            title={run.lesson.title}
+            ready={ready && valid}
+            quiz={() => transition(begin(run.lesson, 'quiz'))}
+            back={() => { naming.stop(); showBeat(beat, run.index, true); }}
+            onLibrary={() => openCourse(run.lesson.id)}
+            onClose={leaveStudy}
+          />
+        </Suspense>
       )}
       {run && !placing && (
         <Suspense fallback={opening('lab')}>

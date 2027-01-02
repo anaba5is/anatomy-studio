@@ -1,4 +1,11 @@
 import type { Beat, Practical, PracticalStep } from './practicals.ts';
+import type { LessonSet } from './studio.ts';
+
+// These labs put the words on the model and keep one short caption below it.
+export const captioned = (lesson?: LessonSet) => !!lesson?.steps.length && lesson.steps.every((s) => s.beats?.length);
+
+/** The undergraduate labs write their captions by hand, in English only for now. */
+export const handwritten = (lesson?: LessonSet) => captioned(lesson) && !lesson!.steps[0].sizes;
 
 // The preclinical labs are written as short paragraphs in every language. The lab shows them
 // one caption at a time, cut only between sentences, so no wording is added or lost.

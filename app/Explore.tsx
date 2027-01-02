@@ -5,7 +5,7 @@ import { isEstimatedThoraxNerve } from './male-thorax-nerves';
 import { earMatches } from './ear-views';
 import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -598,7 +598,8 @@ export function SearchDialog({
 }) {
   const { t, label: ui, anatomy, searchTerm, terms, locale } = useLanguage();
   const [query, setQuery] = useState('');
-  const term = searchTerm(query);
+  const deferredQuery = useDeferredValue(query);
+  const term = searchTerm(deferredQuery);
   const [row, setRow] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SearchSource>('all');

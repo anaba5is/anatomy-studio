@@ -4,15 +4,10 @@ import { Close } from './controls';
 import { useLanguage } from './translations/LanguageProvider';
 import { useCourseText } from './translations/useCourseText';
 import type { PartNote } from './practicals';
-import type { LessonSet } from './studio';
 import { labPlace } from './lab-place';
 import './lab-caption.css';
-
-// These labs put the words on the model and keep one short caption below it.
-export const captioned = (lesson?: LessonSet) => !!lesson?.steps.length && lesson.steps.every((s) => s.beats?.length);
-
-/** The undergraduate labs write their captions by hand, in English only for now. */
-export const handwritten = (lesson?: LessonSet) => captioned(lesson) && !lesson!.steps[0].sizes;
+import './label-practice.css';
+export { captioned, handwritten } from './captions';
 
 /** One stretch of the lab. `filled` runs from 0 to 1. */
 export type Stretch = { name: string; filled: number; now: boolean; go: () => void; peek: (on: boolean) => void };

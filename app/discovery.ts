@@ -807,6 +807,7 @@ interface Entry {
   terms: string[];
   localTerms?: string[];
   label: string;
+  normalizedDisplayName: string;
   tissue?: 'muscle' | 'bone';
 }
 
@@ -881,11 +882,16 @@ function indexFor(atlas: Atlas): Entry[] {
       ]
         .filter(Boolean)
         .map(normalize);
-      return { concept, id: normalize(concept.id), label, tissue, terms: [...new Set(terms)] };
+      const normalizedDisplayName = normalize(displayName(concept.name));
+      return { concept, id: normalize(concept.id), label, normalizedDisplayName, tissue, terms: [...new Set(terms)] };
     });
     indexes.set(atlas, entries);
   }
   return entries;
+}
+
+export function prewarmSearchIndex(atlas: Atlas): void {
+  indexFor(atlas);
 }
 
 // The optional bilingual index shares each concept with the original catalogue.
@@ -1001,8 +1007,8 @@ function rank(entries: Entry[], q: string): Match[] {
         : 0) ||
       leads(b) - leads(a) ||
       (a.score === 0
-        ? Number(normalize(displayName(b.entry.concept.name)) === q) -
-          Number(normalize(displayName(a.entry.concept.name)) === q)
+        ? Number(b.entry.normalizedDisplayName === q) -
+          Number(a.entry.normalizedDisplayName === q)
         : 0) ||
       a.entry.label.length - b.entry.label.length,
   );
