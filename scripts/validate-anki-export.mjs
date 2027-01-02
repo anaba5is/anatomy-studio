@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import {
   buildAnkiTsv,
   buildEmbedSnippet,
+  buildLabUrl,
   buildStructureUrl,
   downloadAnkiTsv,
 } from '../app/anki-export.ts';
@@ -16,7 +17,7 @@ import { resolveOntology } from '../app/ontology.ts';
     structureId: 'FJ2769',
     lang: 'en',
   });
-  assert.equal(fma, 'https://anatomystudio.org/?fma=FMA7088');
+  assert.equal(fma, 'https://anatomystudio.org/?fma=FMA7088&body=male');
 
   const uberon = buildStructureUrl({
     sex: 'female',
@@ -40,7 +41,7 @@ import { resolveOntology } from '../app/ontology.ts';
     conceptId: 'HRA:heart',
     structureId: 'HRAF001',
   });
-  assert.equal(fallbackStructure, 'https://example.edu/?structure=HRAF001');
+  assert.equal(fallbackStructure, 'https://example.edu/?structure=HRAF001&body=male');
 
   const fallbackConcept = buildStructureUrl({
     sex: 'female',
@@ -48,6 +49,9 @@ import { resolveOntology } from '../app/ontology.ts';
   });
   assert.equal(fallbackConcept, 'https://anatomystudio.org/?structure=HRA%3Aheart&body=female');
 }
+
+assert.equal(buildLabUrl('ug-eye', 'en'), 'https://anatomystudio.org/?practical=ug-eye');
+assert.equal(buildLabUrl('rotator-cuff', 'es'), 'https://anatomystudio.org/?practical=rotator-cuff&lang=es');
 
 // 2. buildEmbedSnippet
 {
@@ -67,7 +71,7 @@ import { resolveOntology } from '../app/ontology.ts';
     sex: 'male',
     structureId: 'FJ2769',
   });
-  assert.match(defaultTitleSnippet, /^<iframe src="https:\/\/anatomystudio\.org\/embed\.html\?structure=FJ2769" title="Anatomy Studio 3D"/);
+  assert.match(defaultTitleSnippet, /^<iframe src="https:\/\/anatomystudio\.org\/embed\.html\?structure=FJ2769&amp;body=male&amp;fade=1" title="Anatomy Studio 3D"/);
 }
 
 // 3. buildAnkiTsv

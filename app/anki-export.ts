@@ -47,9 +47,8 @@ function applyStructureParams(url: URL, options: StructureUrlOptions): void {
     url.searchParams.set('structure', conceptId);
   }
 
-  if (options.sex === 'female') {
-    url.searchParams.set('body', 'female');
-  }
+  // Name the body every time. A visitor may have used the other one last.
+  url.searchParams.set('body', options.sex ?? 'male');
   if (options.isolate) {
     url.searchParams.set('isolate', '1');
   }
@@ -65,9 +64,19 @@ export function buildStructureUrl(options: StructureUrlOptions): string {
   return url.href;
 }
 
+/** A question about an idea opens its lab, because no single part is the answer. */
+export function buildLabUrl(lab: string, lang?: string): string {
+  const url = new URL(`${DEFAULT_ORIGIN}/`);
+  url.searchParams.set('practical', lab);
+  if (lang && lang.toLowerCase() !== 'en') url.searchParams.set('lang', lang);
+  return url.href;
+}
+
 export function buildEmbedSnippet(options: EmbedSnippetOptions): string {
   const url = new URL(`${normalizeOrigin(options.origin)}/embed.html`);
   applyStructureParams(url, options);
+  // Deep parts would sit hidden behind muscle, so fade what surrounds them.
+  if (!options.isolate) url.searchParams.set('fade', '1');
   const title = escapeHtml(options.title?.trim() || 'Anatomy Studio 3D');
   const src = escapeHtml(url.href);
   return `<iframe src="${src}" title="${title}" width="100%" height="520" loading="lazy" style="border:0;border-radius:8px;"></iframe>`;

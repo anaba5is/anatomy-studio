@@ -1739,4 +1739,6 @@
     --head: 0px;
     --floor: 64px;
   }
+  /* The part's card opens from the bottom on small frames. */
+  .embed-credit { top: calc(var(--gap) + 50px); bottom: auto; }
 }

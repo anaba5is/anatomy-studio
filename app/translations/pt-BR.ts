@@ -304,7 +304,7 @@ export const messages = {
   'Turn off self-test': 'Sair da autoavaliação',
   'Copy as tab-separated text': 'Copiar como texto separado por tabulações',
   'Copy Anki card': 'Copiar cartão do Anki',
-  'Anki': 'Anki',
+  'Download Anki cards': 'Baixar cartões do Anki',
   'Report a problem': 'Informar um problema',
   'Opens GitHub': 'Abre o GitHub',
   'Nearby structures': 'Estruturas próximas',

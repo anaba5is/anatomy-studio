@@ -304,7 +304,7 @@ export const messages = {
   'Turn off self-test': '关闭自测',
   'Copy as tab-separated text': '复制为制表符分隔的文本',
   'Copy Anki card': '复制 Anki 卡片',
-  'Anki': 'Anki',
+  'Download Anki cards': '下载 Anki 卡片',
   'Report a problem': '报告问题',
   'Opens GitHub': '打开 GitHub',
   'Nearby structures': '邻近结构',
