@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fold, languageCode, languages, makeText, preferredLanguage } from '../app/translations/language.ts';
 import { editions } from '../app/translations/editions.ts';
-import * as spanish from '../app/translations/es.ts';
+import * as spanishUi from '../app/translations/es.ts';
+import * as spanishAnatomy from '../app/translations/anatomy-es.ts';
+const spanish = { ...spanishUi, ...spanishAnatomy };
 import { course as courseSource } from '../app/translations/course-es.ts';
 import { reference as referenceSource } from '../app/translations/reference-es.ts';
 import { commonGroups } from '../app/common-names.ts';
@@ -99,7 +101,11 @@ function checkKeys(code, section, data, source) {
 const catalogs = [];
 for (const [locale, rules] of Object.entries(cases)) {
   const edition = editions[locale];
-  const [pack, course, reference] = await Promise.all([edition.ui(), edition.course(), edition.reference()]);
+  const [uiPack, termsPack, course, reference] = await Promise.all([edition.ui(), edition.terms(), edition.course(), edition.reference()]);
+  const uiOnly = makeText(locale, uiPack);
+  assert.equal(uiOnly.terms, undefined, locale + ' ui-only terms');
+  assert.ok(uiOnly.label('Language'), locale + ' ui-only label');
+  const pack = { ...uiPack, ...termsPack };
   for (const key of ['messages', 'terms', 'summaries']) checkKeys(locale, key, pack[key], spanish[key]);
   checkKeys(locale, 'course', course, courseSource);
   checkKeys(locale, 'reference', reference, referenceSource);

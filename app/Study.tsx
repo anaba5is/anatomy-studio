@@ -107,7 +107,7 @@ export function Study({
   onRecallMode: (value: boolean) => void;
   answerRecall: (typed: string) => void;
 }) {
-  const { t, label: ui, locale, anatomy } = useLanguage();
+  const { t, label: ui, locale, anatomy, namesReady } = useLanguage();
   const { course, retryLabel } = useCourseText();
   const { lesson, phase, index, order, attempts } = run;
   const referenced = sourceLesson(run);
@@ -471,13 +471,13 @@ export function Study({
               {recallMode && (
                 <form className="recall-form" onSubmit={(e) => {
                   e.preventDefault();
-                  if (ready && recallInput.trim()) answerRecall(recallInput);
+                  if (ready && namesReady && recallInput.trim()) answerRecall(recallInput);
                 }}>
                   <div className="recall-input-row">
                     <input ref={recallInputRef} type="text" maxLength={MAX_ANSWER} value={recallInput} onChange={(e) => setRecallInput(e.target.value)}
                       placeholder={t('Structure name')} aria-label={recallNeedsSide(q.answer) ? t('Structure name and side') : t('Structure name')}
                       autoComplete="off" autoCorrect="off" autoCapitalize="none" enterKeyHint="done" spellCheck={false} disabled={!ready} />
-                    <button className="primary" type="submit" disabled={!ready || !recallInput.trim()}>{t('Check')}</button>
+                    <button className="primary" type="submit" disabled={!ready || !namesReady || !recallInput.trim()}>{t('Check')}</button>
                   </div>
                 </form>
               )}

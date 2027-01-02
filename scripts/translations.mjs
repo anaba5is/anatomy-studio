@@ -7,7 +7,8 @@
 // One file covers one part of the site, so "Back" the button and "Back" the
 // region can differ. See docs/translating.md.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { messages, searchOnly, summaries, terms } from '../app/translations/es.ts';
+import { messages } from '../app/translations/es.ts';
+import { summaries, terms } from '../app/translations/anatomy-es.ts';
 import { course } from '../app/translations/course-es.ts';
 import { reference } from '../app/translations/reference-es.ts';
 import { PLAIN_SUMMARIES } from '../app/plain-summaries.ts';
@@ -108,7 +109,10 @@ function build() {
     if (problems.length) continue;
     const short = [...data.summaries].flatMap(([english, translated]) => summaryKeys.get(english).map((key) => [key, translated]));
     writeFileSync(new URL(code + '.ts', output), module({
-      messages: text(data.viewer), terms: lists(data.names), summaries: text(short),
+      messages: text(data.viewer),
+    }));
+    writeFileSync(new URL(`anatomy-${code}.ts`, output), module({
+      terms: lists(data.names), summaries: text(short),
       answers: lists(data.answers), searchOnly: lists(data.search),
     }).replace('export const answers = ', 'export const answers: Record<string, string[]> = ')
       .replace('export const searchOnly = ', 'export const searchOnly: Record<string, string[]> = ')

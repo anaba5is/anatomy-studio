@@ -1,8 +1,4 @@
 // Keep these keys in sync with the English interface. The keys are the English fallback.
-export { answers, searchOnly } from './answers-zh-CN.ts';
-export { terms } from './terms-zh-CN.ts';
-export { summaries } from './summaries-zh-CN.ts';
-
 export const messages = {
   'Muscle names come from software that labeled the donor’s CT, adjusted to the photograph. Bone names come from the same donor’s CT skeleton. They are drafts, and most other tissue has no name yet.': '肌肉名称来自对其 CT 进行标注的软件，并按照片调整。骨骼名称来自其 CT 骨骼。这些均为草稿，其他大多数组织尚无名称。',
   'Language': '语言',

@@ -1,8 +1,4 @@
 // Keep these keys in sync with the English interface. The keys are the English fallback.
-export { answers, searchOnly } from './answers-fr.ts';
-export { terms } from './terms-fr.ts';
-export { summaries } from './summaries-fr.ts';
-
 export const messages = {
   'Muscle names come from software that labeled the donor’s CT, adjusted to the photograph. Bone names come from the same donor’s CT skeleton. They are drafts, and most other tissue has no name yet.': 'Les noms des muscles proviennent d’un logiciel qui a annoté le scanner de la donneuse, ajustés à la photographie. Ceux des os proviennent du squelette au scanner de la même donneuse. Ce sont des ébauches, et la plupart des autres tissus n’ont pas encore de nom.',
   'Language': 'Langue',

@@ -11,13 +11,18 @@ export const languages = {
   ...Object.fromEntries(codes.map(code => [code, editions[code].name])),
 } as Record<Locale, string>;
 
-export type Catalog = {
+export type UiCatalog = {
   messages: Record<Message, string> & Record<string, string>;
+};
+
+export type TermsCatalog = {
   terms: Record<string, string[]>;
   searchOnly?: Record<string, string[]>;
   summaries: Record<string, string>;
   answers: Record<string, string[]>;
 };
+
+export type Catalog = UiCatalog & Partial<TermsCatalog>;
 
 export function languageCode(value: unknown): Locale | undefined {
   if (typeof value !== 'string') return;
@@ -83,7 +88,7 @@ export function makeText(locale: Locale, catalog?: Catalog) {
   // A quiz checks the complete answer, independently of search and its guesses.
   function answerNames(answer: string) {
     if (!catalog || !labels) return;
-    if (Object.hasOwn(catalog.answers, answer)) return catalog.answers[answer];
+    if (catalog.answers && Object.hasOwn(catalog.answers, answer)) return catalog.answers[answer];
     if (Object.hasOwn(labels, answer)) return labels[answer];
   }
   function acceptsAnswer(input: string, answer: string) {
@@ -104,11 +109,13 @@ export function makeText(locale: Locale, catalog?: Catalog) {
     return label(text, values);
   }
   // A regional query can suggest several structures, but must never grade as one.
-  const terms = labels && { ...labels };
+  const terms = catalog?.terms && labels ? { ...labels } : undefined;
   if (terms && catalog?.searchOnly) {
     for (const [name, extra] of Object.entries(catalog.searchOnly)) {
-      terms[name] = [...terms[name], ...extra];
+      if (terms[name]) terms[name] = [...terms[name], ...extra];
     }
   }
-  return { locale, t, label, anatomy, searchTerm, acceptsAnswer, answerNames, terms, summaries: catalog?.summaries };
+  return { locale, t, label, anatomy, searchTerm, acceptsAnswer, answerNames, terms, summaries: catalog?.summaries,
+    // A typed answer waits until the translated names have arrived.
+    namesReady: !catalog || !!catalog.terms };
 }

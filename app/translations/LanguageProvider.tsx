@@ -1,10 +1,29 @@
 import { createContext, use, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Languages, X } from 'lucide-react';
 import { ToolMenu } from '../ToolMenu';
+import { plainVisit } from '../first-hints';
 import { readLocal, writeLocal } from '../studio';
-import { languages, makeText, preferredLanguage, type Locale, type Translation } from './language';
+import { languages, makeText, preferredLanguage, type Locale, type TermsCatalog, type Translation, type UiCatalog } from './language';
 import { editions, type Copy, type Edition } from './editions';
 import './language.css';
+
+const loadedUi = new Map<Translation, UiCatalog>();
+const loadedTerms = new Map<Translation, TermsCatalog>();
+const pendingTerms = new Map<Translation, Promise<TermsCatalog>>();
+
+function loadTerms(locale: Translation) {
+  const existing = pendingTerms.get(locale);
+  if (existing) return existing;
+  const promise = editions[locale].terms().then((catalog) => {
+    loadedTerms.set(locale, catalog);
+    return catalog;
+  }, (error) => {
+    pendingTerms.delete(locale);
+    throw error;
+  });
+  pendingTerms.set(locale, promise);
+  return promise;
+}
 
 
 const english = makeText('en');
@@ -88,15 +107,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    let cancelDeferred: (() => void) | undefined;
     const { locale, save } = request;
     async function apply() {
       setWarning(null);
-      let next = english;
+      let uiCatalog: UiCatalog | undefined;
       if (locale !== 'en') {
         try {
-          const catalog = await editions[locale].ui();
+          uiCatalog = loadedUi.get(locale) ?? await editions[locale].ui();
+          loadedUi.set(locale, uiCatalog);
           if (cancelled) return;
-          next = makeText(locale, catalog);
         } catch {
           if (!cancelled) setWarning({ locale, message: editions[locale].unavailable });
           return;
@@ -108,10 +128,63 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         url.searchParams.set('lang', locale);
         history.replaceState(history.state, '', url);
       }
-      setText(next);
+      if (locale === 'en' || !uiCatalog) {
+        setText(english);
+        return;
+      }
+      const readyTerms = loadedTerms.get(locale);
+      if (readyTerms) {
+        setText(makeText(locale, { ...uiCatalog, ...readyTerms }));
+        return;
+      }
+      // Paint localized UI chrome first, then load the anatomical name dictionary
+      // on first interaction or when the main thread is idle.
+      setText(makeText(locale, uiCatalog));
+      let started = false;
+      const startTerms = () => {
+        if (started || cancelled) return;
+        started = true;
+        cleanup();
+        void loadTerms(locale).then((termsCatalog) => {
+          if (!cancelled && uiCatalog) setText(makeText(locale, { ...uiCatalog, ...termsCatalog }));
+        }, () => {
+          // Half-translated anatomy would refuse correct answers, so show English and say why.
+          if (cancelled) return;
+          setText(english);
+          setWarning({ locale, message: editions[locale].unavailable });
+        });
+      };
+      const onInteract = () => startTerms();
+      window.addEventListener('pointerdown', onInteract, { once: true, passive: true });
+      window.addEventListener('keydown', onInteract, { once: true, passive: true });
+      let idleId: number | undefined;
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(startTerms, { timeout: 1200 });
+      } else {
+        timerId = setTimeout(startTerms, 250);
+      }
+      const cleanup = () => {
+        window.removeEventListener('pointerdown', onInteract);
+        window.removeEventListener('keydown', onInteract);
+        if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleId);
+          idleId = undefined;
+        }
+        if (timerId !== undefined) {
+          clearTimeout(timerId);
+          timerId = undefined;
+        }
+      };
+      cancelDeferred = cleanup;
+      // A lab, quiz or structure link needs the names at once.
+      if (!plainVisit(new URLSearchParams(window.location.search))) startTerms();
     }
     void apply();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      cancelDeferred?.();
+    };
   }, [request]);
 
   return (

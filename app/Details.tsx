@@ -16,7 +16,7 @@ import {
 import { familiar, groupDescription } from './common-names';
 import { modelBoneNote } from './bone-notes';
 import { checkSources, clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
-import { medicalCard } from './medical-notes';
+import { medicalCard, medicalNotesReady, subscribeMedicalNotes } from './medical-notes';
 import {
   type Atlas,
   type Concept,
@@ -215,6 +215,7 @@ export function Details({
     [atlas, concept, visiblePartIds, geometryReady],
   );
   const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
+  const notesReady = useSyncExternalStore(subscribeMedicalNotes, medicalNotesReady, medicalNotesReady);
   const regions = useMemo(
     () => getRegions(atlas).slice().sort((a, b) => a.elements.length - b.elements.length),
     [atlas],
@@ -315,7 +316,7 @@ export function Details({
       parentGroup: descParent ?? enclosing[0],
       region,
     };
-  }, [atlas.concepts, concept, first, regions]);
+  }, [atlas.concepts, concept, first, regions, notesReady]);
   if (!first) return null;
   const hdActive =
     scene.isolate && hd.active && parts.some((p) => hd.partIds.includes(p.id));

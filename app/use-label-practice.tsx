@@ -13,20 +13,20 @@ export function noteFor({ notes }: Practical, { name, at, ids, prompt }: NameTas
 }
 
 function NameField({ check, focus }: { focus: boolean; check: (name: string) => void }) {
-  const { t } = useLanguage();
+  const { t, namesReady } = useLanguage();
   const [text, setText] = useState('');
   const field = useRef<HTMLInputElement>(null);
   return (
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (!text.trim()) return;
+      if (!namesReady || !text.trim()) return;
       check(text);
       field.current?.select();
     }}>
       <input ref={field} autoFocus={focus} value={text} onChange={(event) => setText(event.target.value)} maxLength={80}
         placeholder={t('Structure name')} aria-label={t('Structure name')} style={{ width: `${Math.min(24, Math.max(13, text.length + 2))}ch` }}
         autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done" />
-      <button type="submit" disabled={!text.trim()} aria-label={t('Check')}><CornerDownLeft aria-hidden="true" /></button>
+      <button type="submit" disabled={!namesReady || !text.trim()} aria-label={t('Check')}><CornerDownLeft aria-hidden="true" /></button>
     </form>
   );
 }
