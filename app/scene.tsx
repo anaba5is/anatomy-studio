@@ -1,4 +1,5 @@
 import { pectoralContacts } from './pectoral-contact';
+import { loadAgain } from './load-again';
 import { contextMaterial } from './context-surface';
 import { planRegionalFade, regionalFadeLayer, canFadeRegion, isVisibleFadePoint, type RegionalFadePlan } from './regional-fade';
 import { fadeOrientationLayer, planFadeOrientation } from './fade-orientation';
@@ -696,11 +697,11 @@ export default function AnatomyScene(props: Props) {
     let fitFemaleChunkFn: typeof import('./female-fit').fitFemaleChunk | undefined;
     const fitterReady: Promise<void> =
       atlas.sex === 'male'
-        ? import('./male-surface-fit').then((m) => {
+        ? loadAgain(() => import('./male-surface-fit')).then((m) => {
             fitMaleSurfaceFn = m.fitMaleSurface;
           })
         : atlas.sex === 'female'
-          ? import('./female-fit').then((m) => {
+          ? loadAgain(() => import('./female-fit')).then((m) => {
               fitFemaleChunkFn = m.fitFemaleChunk;
             })
           : Promise.resolve();
@@ -2471,7 +2472,7 @@ export default function AnatomyScene(props: Props) {
       updateContext(latest.current.contextIds, !!latest.current.dark);
       if (cut && !plateRequested) {
         plateRequested = true;
-        void import('./section-plate').then(({ createSectionPlate }) => {
+        void loadAgain(() => import('./section-plate')).then(({ createSectionPlate }) => {
           if (disposed) return;
           plate = createSectionPlate(scene, el, (position) => {
             const saved = latest.current.state.clip;

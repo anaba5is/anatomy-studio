@@ -1,4 +1,5 @@
 import { useLanguage } from './translations/LanguageProvider';
+import { loadAgain } from './load-again';
 import {
   useCallback,
   useEffect,
@@ -421,7 +422,7 @@ export function CrossSection({
     if (images === 'male') void loadManifest(MANIFESTS.female[0]).then((m) => {
       if (!stale) setDonorManifest(m);
     });
-    void import('./section-labels').then((module) => {
+    void loadAgain(() => import('./section-labels')).then((module) => {
       if (!stale) setLabelled(module);
     }, () => undefined);
     return () => { stale = true; };
