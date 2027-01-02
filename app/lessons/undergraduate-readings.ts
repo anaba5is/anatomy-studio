@@ -202,7 +202,7 @@ export const UNDERGRADUATE_BLOCKS: UndergraduateBlock[] = [
       'Locate the major endocrine glands in the head, neck, abdomen and pelvis.',
       'Contrast ductless hormone release into the bloodstream with exocrine ducts.',
     ],
-    lessons: ['ug-glands'],
+    lessons: ['ug-glands', 'ug-hormone-chain'],
     sections: [
       {
         title: 'Chemical messages travel in the blood',
@@ -261,7 +261,7 @@ export const UNDERGRADUATE_BLOCKS: UndergraduateBlock[] = [
       'Locate the spleen, thymus and major groups of lymph nodes in the trunk and neck.',
       'Explain how lymph nodes filter fluid before it returns to the bloodstream.',
     ],
-    lessons: ['ug-lymph'],
+    lessons: ['ug-lymph', 'ug-lymph-node'],
     sections: [
       {
         title: 'Extra tissue fluid needs a way home',
@@ -356,7 +356,7 @@ export const UNDERGRADUATE_BLOCKS: UndergraduateBlock[] = [
       'Identify the renal cortex, pyramids, calyces, renal pelvis and ureter inside and below the kidney.',
       'Explain why an obstruction in the ureter causes upstream swelling of the collecting system.',
     ],
-    lessons: ['ug-renal-drainage'],
+    lessons: ['ug-urinary-tract', 'ug-renal-drainage'],
     sections: [
       {
         title: 'Kidneys sit against the back wall',

@@ -185,6 +185,8 @@ const targets = new Map([
   ['Thalamus', [/^(Left|Right) thalamus$/, 2]],
   ['Hippocampus', [/^(Left|Right) hippocampus$/, 2]],
   ['Jejunum', [/^Jejunum$/, 1]],
+  ['Pituitary gland', [/^Pituitary gland$/, 1]],
+  ['Follicles of lymph node', [/^Follicles of lymph node$/, 1]],
 ]);
 
 function getMesh(id) {

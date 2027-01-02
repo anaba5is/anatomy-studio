@@ -50,7 +50,7 @@ For optional thorax practice, open the [male diagrams](male-guides.md). Compare 
 
 ## Undergraduate level
 
-Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It follows the order of a two-semester anatomy and physiology course, one body system at a time. Each unit has a plain reading and short labs. Most labs use the male model. The heart artery, lung, liver, intestine, kidney and female pelvis labs use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It follows the order of a two-semester anatomy and physiology course, one body system at a time. Each unit has a plain reading and short labs. Most labs use the male model. The heart artery, lymph node, lung, liver, intestine, kidney and female pelvis labs use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
 
 ### First semester
 
@@ -101,46 +101,49 @@ Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=underg
 **Endocrine system**
 
 33. [The glands and their hormones](https://anatomystudio.org/?practical=ug-glands)
+34. [How glands give orders](https://anatomystudio.org/?practical=ug-hormone-chain)
 
 ### Second semester
 
 **Cardiovascular system**
 
-34. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
-35. [How the heart feeds itself](https://anatomystudio.org/?practical=ug-coronary)
-36. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
-37. [The main veins](https://anatomystudio.org/?practical=ug-veins)
-38. [Follow the pulse down the arm](https://anatomystudio.org/?practical=ug-arm-pulses)
+35. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
+36. [How the heart feeds itself](https://anatomystudio.org/?practical=ug-coronary)
+37. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
+38. [The main veins](https://anatomystudio.org/?practical=ug-veins)
+39. [Follow the pulse down the arm](https://anatomystudio.org/?practical=ug-arm-pulses)
 
 **Lymphatic and immune system**
 
-39. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
+40. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
+41. [Inside a lymph node](https://anatomystudio.org/?practical=ug-lymph-node)
 
 **Respiratory system**
 
-40. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
-41. [How breathing works](https://anatomystudio.org/?practical=ug-breathing)
-42. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
-43. [Inside the lungs and their linings](https://anatomystudio.org/?practical=ug-lungs-pleura)
+42. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
+43. [How breathing works](https://anatomystudio.org/?practical=ug-breathing)
+44. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
+45. [Inside the lungs and their linings](https://anatomystudio.org/?practical=ug-lungs-pleura)
 
 **Digestive system**
 
-44. [Teeth, tongue and swallowing](https://anatomystudio.org/?practical=ug-mouth)
-45. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
-46. [The stomach, part by part](https://anatomystudio.org/?practical=ug-stomach)
-47. [The small and large intestines](https://anatomystudio.org/?practical=ug-intestines)
-48. [The liver, gallbladder and bile ducts](https://anatomystudio.org/?practical=ug-liver-biliary)
-49. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+46. [Teeth, tongue and swallowing](https://anatomystudio.org/?practical=ug-mouth)
+47. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
+48. [The stomach, part by part](https://anatomystudio.org/?practical=ug-stomach)
+49. [The small and large intestines](https://anatomystudio.org/?practical=ug-intestines)
+50. [The liver, gallbladder and bile ducts](https://anatomystudio.org/?practical=ug-liver-biliary)
+51. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
 
 **Urinary system**
 
-50. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+52. [From the kidneys to the bladder](https://anatomystudio.org/?practical=ug-urinary-tract)
+53. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
 
 **Reproductive system**
 
-51. [Male reproductive anatomy](https://anatomystudio.org/?practical=ug-male-reproductive)
-52. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
-53. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
+54. [Male reproductive anatomy](https://anatomystudio.org/?practical=ug-male-reproductive)
+55. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+56. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
 
 Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not cover the skin, tissues under a microscope or embryology.
 

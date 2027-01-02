@@ -95,6 +95,20 @@ export const answerShows: Record<string, Record<string, readonly string[] | { bo
   'ug-lungs-pleura': {
     'The heart leans to the left and takes up some of the room': ['Lingula of left lung'],
   },
+  'ug-hormone-chain': {
+    'It sends fewer orders to the thyroid': ['Pituitary gland'],
+    Insulin: ['Pancreas'],
+    'Insulin, so that cells take sugar in': ['Pancreas'],
+  },
+  'ug-lymph-node': {
+    'The efferent vessel': ['Efferent vessel'],
+    'Trap germs straight from food and air': ['Palatine tonsils'],
+  },
+  'ug-urinary-tract': {
+    'The ureter': ['Ureters'],
+    'Muscle in the ureters moves it along': ['Ureters'],
+    'The female urethra is shorter': ['Urethra'],
+  },
   'ug-intestines': {
     'Absorbing water and electrolytes while compacting waste into feces': ['Colon'],
     'Superior mesenteric artery': ['Superior mesenteric artery'],

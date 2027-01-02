@@ -11,6 +11,7 @@ import { openstax } from './lab-kit.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
+import { hormoneChain, lymphNode, urinaryTract } from './undergraduate-single-units.ts';
 import { autonomicLab, coronaryLab, deepBrainLab, intestinesLab, kneeJointLab, liverBiliaryLab, lungsPleuraLab, maleReproductiveLab } from './undergraduate-ap-additions.ts';
 
 /** Blocks for the labs that have no preclinical version. */
@@ -20,6 +21,7 @@ export const HOME: Record<string, string> = {
   'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-stomach': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
   'ug-back': 'back', 'ug-spinal-cord': 'back', 'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
   'ug-knee-joint': 'lower-limb', 'ug-coronary': 'thorax', 'ug-liver-biliary': 'abdomen', 'ug-male-reproductive': 'pelvis',
+  'ug-hormone-chain': 'head-neck', 'ug-lymph-node': 'thorax', 'ug-urinary-tract': 'abdomen',
   'ug-autonomic': 'thorax', 'ug-deep-brain': 'head-neck', 'ug-lungs-pleura': 'thorax', 'ug-intestines': 'abdomen',
 };
 
@@ -39,6 +41,9 @@ const reworded = (id: string, words: Words): Practical => {
   };
 };
 const SHARED_LAB: Record<string, string> = {
+  'ug-hormone-chain': 'glands',
+  'ug-lymph-node': 'lymph',
+  'ug-urinary-tract': 'renal-drainage',
   'ug-knee-joint': 'male-knee-stability',
   'ug-coronary': 'coronary-circulation',
   'ug-liver-biliary': 'biliary-obstruction',
@@ -70,6 +75,9 @@ export const UNDERGRADUATE: Practical[] = [
   deepBrainLab,
   lungsPleuraLab,
   intestinesLab,
+  hormoneChain,
+  lymphNode,
+  urinaryTract,
   reworded('thoracic-map', {
     title: 'Finding your way around the chest',
     summary: 'Learn the few landmarks that keep you oriented in the chest, then use them to work out what sits where.',

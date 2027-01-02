@@ -157,7 +157,11 @@ for (const block of chapters) {
 }
 for (const lab of everyLab) {
   assert(connections[lab.id]?.length > 35, lab.id);
-  assert.equal(reviewMap[sharedLab(lab.id)].length, lab.questions.length);
+  // A lab that borrows a picture still needs its own review steps.
+  if (sharedLab(lab.id) !== lab.id.replace(/^ug-/, '')) assert(reviewMap[lab.id], lab.id + ' needs its own review steps');
+  const review = reviewMap[lab.id] ?? reviewMap[sharedLab(lab.id)];
+  assert.equal(review.length, lab.questions.length);
+  assert(review.every((step) => step >= 1 && step <= lab.steps.length), lab.id);
   for (const [i, q] of lab.questions.entries()) {
     const step = lab.steps[reviewIndex(lab, i)];
     assert(step?.text && step?.title, lab.id + ' Q' + (i + 1));

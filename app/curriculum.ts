@@ -38,7 +38,7 @@ export const labsFor = (level: Level, maleOnly: boolean) =>
   chaptersFor(level).flatMap((b) => b.labs).filter((l) => level === 'undergraduate' || !maleOnly || l.sex === 'male');
 
 export function reviewIndex(lesson: Practical, qIndex: number) {
-  const mapped = reviewMap[sharedLab(lesson.id)]?.[qIndex];
+  const mapped = (reviewMap[lesson.id] ?? reviewMap[sharedLab(lesson.id)])?.[qIndex];
   if (mapped) return mapped - 1;
   const question = lesson.questions[qIndex];
   if (question?.correctIds) {

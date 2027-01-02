@@ -5,6 +5,18 @@ import { applied } from './lessons/applied.ts';
 // Model reviews show a valid target. Renal step 4 isolates one collecting
 // branch and highlights an example of the ten acceptable minor calyces.
 export const reviewMap: Record<string, number[]> = {
+  // Undergraduate labs that share only their picture with a preclinical lab.
+  'ug-knee-joint': [2, 3, 4, 5, 5],
+  'ug-coronary': [1, 2, 5, 1, 5],
+  'ug-liver-biliary': [1, 2, 3, 4, 5],
+  'ug-male-reproductive': [1, 2, 3, 4, 5],
+  'ug-autonomic': [2, 2, 3, 4, 5],
+  'ug-deep-brain': [1, 2, 3, 2, 4],
+  'ug-lungs-pleura': [2, 3, 3, 5, 1],
+  'ug-intestines': [1, 2, 3, 3, 5],
+  'ug-hormone-chain': [1, 2, 3, 5, 5],
+  'ug-lymph-node': [2, 2, 3, 4, 5],
+  'ug-urinary-tract': [3, 1, 3, 4, 5],
   ...Object.fromEntries(applied.map(lab=>[lab.id,[1,2,3,4,5]])),
   'body-directions': [3, 3, 5, 4, 6],
   'skull': [2, 5, 3, 4, 4],
@@ -245,6 +257,12 @@ export const connections: Record<string, string> = {
     'A person can still move and speak after a small deep stroke, yet cannot form new memories or regulate body temperature. Which two deep brain structures would you suspect?',
   'ug-lungs-pleura':
     'An object falls down the windpipe and enters one main bronchus. Why does it land on the right side more often, and how many lobes does that lung have?',
+  'ug-hormone-chain':
+    'A blood test shows high TSH and low thyroid hormone. Which gland is failing, and why is the other one working so hard?',
+  'ug-lymph-node':
+    'A cut on your foot gets infected. Trace a germ from the skin to the first lymph nodes it meets, and say what happens there.',
+  'ug-urinary-tract':
+    'A stone leaves the kidney and gets stuck halfway down. Which parts above it swell, and where might the person feel pain?',
   'ug-intestines':
     'Compare a blockage at the end of the small intestine with one in the sigmoid colon. Which regions swell upstream in each case, and which main artery feeds each section?',
 };
