@@ -16,7 +16,7 @@ Course styles load with the first course or study view. Study downloads are grou
 
 **Body outline** is on by default. Faint outlines show the body and nearby structures during guided steps and practice. Zoom out or rotate the model to see the surrounding anatomy. The outlines cannot be selected. While a practical question is unanswered, only the body contour is added. Use the person icon to hide or restore the outlines. Your browser remembers this setting independently of your scores.
 
-For 3D questions, **Select on the 3D model instead** accepts the specified parts on the model. **Type the name instead** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to question** restores the question view without grading it again.
+For 3D questions, **Use the model** accepts the specified parts on the model. **Type the name** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to question** restores the question view without grading it again.
 
 Start an unscored [thorax round with both references](https://anatomystudio.org/?practical=bronchial-tree&practice=block) or use the [male track](https://anatomystudio.org/?practical=bronchial-tree&practice=block&track=male). In the course, choose the **Practice** button on the thorax block overview. The male track has a shorter round. A lab with multiple exercises offers its own shorter round. **Copy link** preserves the current prompt without sharing your answer. Returning to the guided step does not change a score or review date.
 

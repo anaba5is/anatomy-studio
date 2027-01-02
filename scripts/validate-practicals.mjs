@@ -21,6 +21,8 @@ import { sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 const PRACTICALS = [...CORE, ...UNDERGRADUATE];
 import { frameWider, widerFocus } from '../app/study-framing.ts';
 import { Navigation } from '../app/scene-math.ts';
+import { answerShows } from '../app/answer-parts.ts';
+import { answerParts } from '../app/studio.ts';
 
 const models = new URL('../public/models/', import.meta.url);
 const parts = new Map();
@@ -442,3 +444,18 @@ console.log(
   readings.size,
   'reference URL formats.',
 );
+
+// Results highlight a written answer only through a part that its lab names and its question shows.
+{
+  const labs = new Map(PRACTICALS.map((l) => [l.id, l]));
+  for (const [id, answers] of Object.entries(answerShows)) {
+    const lab = labs.get(id);
+    assert(lab, `Unknown lab ${id}`);
+    for (const [answer, shows] of Object.entries(answers)) {
+      const question = lab.questions.find((q) => q.answer === answer);
+      assert(question, `${id}: no question has the answer ${answer}`);
+      if (!('box' in shows)) for (const name of shows)
+        assert(answerParts({ ...lab, id: '' }, { ...question, correctIds: undefined, answer: name }).length, `${id}: ${name} is not shown for ${answer}`);
+    }
+  }
+}

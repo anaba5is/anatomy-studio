@@ -1,3 +1,4 @@
+import { answerShows } from './answer-parts.ts';
 import { searchView } from './common-names.ts';
 import type { Concept } from './anatomy';
 import { defaultVisible, explanation, missingVesselSource, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
@@ -608,6 +609,40 @@ export function reviewDemonstration(step: PracticalStep, question: PracticalQues
     text: neutral(step.text),
     cue: step.cue && neutral(step.cue),
     clinical: step.clinical && neutral(step.clinical),
+  };
+}
+
+/** The parts an answer names, including a written answer that matches a taught structure. */
+export function answerParts(lesson: LessonSet, question: PracticalQuestion): string[] {
+  if (question.correctIds?.length) return question.correctIds;
+  const shows = answerShows[lesson.id]?.[question.answer];
+  if (shows && 'box' in shows) return [];
+  const find = (wanted: string) => {
+    const same = (name: string) => name.toLowerCase() === wanted.trim().toLowerCase();
+    for (const { name, ids, aliases } of [...(lesson.notes ?? []), ...(lesson.names ?? [])] as { name: string; ids: string[]; aliases?: string[] }[]) {
+      if (!same(name) && !aliases?.some(same)) continue;
+      const visible = ids.filter((id) => question.only.includes(id));
+      if (visible.length) return visible;
+    }
+    return [];
+  };
+  return (shows ?? [question.answer]).flatMap(find);
+}
+
+/** Show one answer where its question was asked. A longer lab can fall back to the step that teaches it. */
+export function resultScene(run: Session, index: number, step: number | undefined, reset: number): SceneState {
+  const at: Session = { ...run, phase: 'quiz', index };
+  const lesson = sourceLesson(at);
+  const question = at.lesson.questions[at.order[index]];
+  const selected = answerParts(lesson, question);
+  const shows = answerShows[lesson.id]?.[question.answer];
+  // Short beginner steps cover several parts, so their highlight can name the wrong one.
+  if (!selected.length && !shows && step !== undefined && lesson.steps[step]?.sizes) return reviewScene(at, step, reset);
+  return {
+    ...lessonScene(at, reset),
+    selected,
+    monochrome: false,
+    ...(shows && 'box' in shows ? { focusBounds: shows.box } : {}),
   };
 }
 

@@ -18,24 +18,24 @@ function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   if (studio.style.getPropertyValue('--reading-height') !== height) studio.style.setProperty('--reading-height', height);
 }
 
-export function LabCaption({ label, title, lab, path, keys, marks, place, note, more, chip, back, next, children, onLibrary, onClose, panel }: {
+export function LabCaption({ label, title, lab, path, marks, place, note, more, back, next, children, below, layout, onLibrary, onClose, panel }: {
   panel?: Ref<HTMLElement>;
   label: string;
   title: string;
   /** The saved id of the lab on screen, to show its number and block. */
   lab?: string;
   path?: Stretch[];
-  /** Show that the Left and Right keys work the arrows. */
-  keys?: boolean;
   marks?: Mark[];
   place: string;
   note?: PartNote;
   more?: ReactNode;
-  /** A view control that sits just above the bar. */
-  chip?: ReactNode;
   back?: ReactNode;
   next: ReactNode;
   children: ReactNode;
+  /** A full-width row under the text and its buttons. */
+  below?: ReactNode;
+  /** A question puts its buttons beside the progress line. Results keep them at the top. */
+  layout?: 'question' | 'results';
   onLibrary: () => void;
   onClose: () => void;
 }) {
@@ -127,14 +127,14 @@ export function LabCaption({ label, title, lab, path, keys, marks, place, note, 
           <dl>{facts}</dl>
         </div>
       )}
-      <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} data-quiz={(!reading && !practice) || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
-        {chip && <div className="caption-chip">{chip}</div>}
+      <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} data-quiz={(!reading && !practice) || undefined} data-layout={layout} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
         {back}
         <div className="caption-body">
           {children}
           {note && <dl className="caption-facts">{facts}</dl>}
         </div>
         <div className="caption-next">{next}</div>
+        {below && <div className="caption-below">{below}</div>}
         {path ? (
           <nav className="caption-path" aria-label={t('Steps')}>
             {path.map((s) => (
@@ -144,10 +144,9 @@ export function LabCaption({ label, title, lab, path, keys, marks, place, note, 
                 <span>{s.name}</span>
               </button>
             ))}
-            {keys && <span className="caption-keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></span>}
             <span className="sr-only" aria-live="polite">{place}</span>
           </nav>
-        ) : practice ? null : (
+        ) : practice || layout === 'results' ? null : (
           <div className="caption-path is-quiz">
             {/* A quiz across the whole course has too many questions for separate marks. */}
             {marks && marks.length > 12 ? <span>{place}</span> : <>

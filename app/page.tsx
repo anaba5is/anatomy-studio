@@ -12,6 +12,7 @@ import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Grid2x2,
+  Blend,
   Check,
   ChevronDown,
   BookOpen,
@@ -105,6 +106,8 @@ import {
   verifiedScene,
   canReuseExplorer,
   reviewScene,
+  resultScene,
+  answerParts,
 } from './studio';
 import { dropAllQuizzes, dropQuiz, quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
@@ -1688,7 +1691,7 @@ export default function Home() {
     grading.current = true;
     checkpoint(answered, recallMode, () => {
       setRun(answered);
-      setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+      setScene((s) => ({ ...s, selected: answerParts(sourceLesson(run), q), monochrome: false, rotate: false }));
     });
   };
   // A skipped question stays unanswered. It earns nothing and comes back for review.
@@ -1711,7 +1714,7 @@ export default function Home() {
     grading.current = true;
     checkpoint(answered, recallMode, () => {
       setRun(answered);
-      setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+      setScene((s) => ({ ...s, selected: answerParts(sourceLesson(run), q), monochrome: false, rotate: false }));
     });
   };
   const copyLink = async (link: string, lesson = false) => {
@@ -2391,6 +2394,13 @@ export default function Home() {
             <span>{t('Section')}</span>
           </IconButton>
         )}
+        {run?.phase === 'learn' && !drill && !placing && !labMove && scene.selected.length > 0 && (
+          <IconButton tooltip title={scene.ghost ? t('Show all') : t('Fade the rest')} active={!!scene.ghost}
+            onClick={() => setScene((s) => ({ ...s, ghost: !s.ghost }))}>
+            <Blend />
+            <span>{t('Fade')}</span>
+          </IconButton>
+        )}
         <IconButton
           tooltip
           title={run ? t('Reset the camera (R)') : t('Reset view and layers (R)')}
@@ -2517,18 +2527,21 @@ export default function Home() {
               if (idx == null)
                 setScene({
                   ...lessonScene(run, scene.reset + 1, { randomizeAngle: true }),
-                  selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
+                  selected: answerParts(sourceLesson(run), run.lesson.questions[run.order[run.index]]),
                   monochrome: false,
                 });
               else setScene(reviewScene(run, idx, scene.reset + 1));
+            }}
+            onShowResult={(question, step) => {
+              if (question === null) return setScene((s) => ({ ...s, selected: [] }));
+              // The course quiz can move between models, so the result must name its own question.
+              setRun({ ...run, index: question });
+              setScene(resultScene(run, question, step, scene.reset + 1));
             }}
             atlas={atlas}
             onResetView={reset}
             labMove={labMove}
             onToggleLabMove={run.phase === 'learn' && !drill ? toggleStudyMove : undefined}
-            faded={!!scene.ghost}
-            onToggleFade={run.phase === 'learn' && !labMove && scene.selected.length
-              ? () => setScene((s) => ({ ...s, ghost: !s.ghost })) : undefined}
             onWidenView={run.phase === 'learn' && !labMove && run.lesson.steps[run.index].focusBounds
               ? () => {
                   const step = run.lesson.steps[run.index];

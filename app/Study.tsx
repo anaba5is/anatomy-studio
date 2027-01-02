@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  MinusCircle,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
@@ -62,13 +63,12 @@ export function Study({
   onPeek,
   onNames,
   onReview,
+  onShowResult,
   atlas,
   onResetView,
   onWidenView,
   labMove,
   onToggleLabMove,
-  faded,
-  onToggleFade,
   bodyContext,
   onToggleBodyContext,
   ready,
@@ -93,13 +93,13 @@ export function Study({
   onPeek: (ids: string[] | null) => void;
   onNames?: () => void;
   onReview: (index?: number) => void;
+  /** Show the part behind one result, or none. The lab step covers answers that are not parts. */
+  onShowResult: (question: number | null, step?: number) => void;
   atlas: Atlas | null;
   onResetView: () => void;
   onWidenView?: () => void;
   labMove?: boolean;
   onToggleLabMove?: () => void;
-  faded?: boolean;
-  onToggleFade?: () => void;
   bodyContext: boolean;
   onToggleBodyContext?: () => void;
   ready: boolean;
@@ -120,7 +120,6 @@ export function Study({
   const result = useRef<HTMLDivElement>(null);
   const recallInputRef = useRef<HTMLInputElement>(null);
   const questionHeading = useRef<HTMLHeadingElement>(null);
-  const [confirm, setConfirm] = useState(false);
   const [recallInput, setRecallInput] = useState('');
   const isLearn = phase === 'learn',
     isResult = phase === 'results';
@@ -132,6 +131,8 @@ export function Study({
   const submitted = (attempt: Session['attempts'][number]) => attempt.typed ? attempt.label : course(attempt.label);
   const questionIndex = lesson.modules ? referenced.questions.indexOf(q) : order[index];
   const [reviewing, setReviewing] = useState(false);
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => setShown(null), [lesson, phase, order]);
   const taughtAt = isLearn || isResult ? 0 : reviewIndex(referenced, questionIndex);
   const reviewStep = response && referenced.steps[taughtAt] ? reviewDemonstration(referenced.steps[taughtAt], q) : undefined;
   // Links and lab steps can open a fresh quiz while an earlier one is unfinished.
@@ -158,7 +159,6 @@ export function Study({
     : course(item.prompt);
   const explanationText = savedQuiz ? refText : course;
   useEffect(() => {
-    setConfirm(false);
     setReviewing(false);
     setRecallInput('');
   }, [lesson, phase, index]);
@@ -313,12 +313,6 @@ export function Study({
         label={t('Lab')}
         place={t('{n} of {total}', { n: at + 1, total })}
         path={path}
-        keys={!labMove}
-        chip={onToggleFade && (
-          <button type="button" disabled={!ready} aria-pressed={faded} onClick={onToggleFade}>
-            {faded ? t('Show all') : t('Fade the rest')}
-          </button>
-        )}
         note={note}
         more={
           <>
@@ -364,12 +358,14 @@ export function Study({
   }
   const marks = order.map((_, i): Mark => (attempts[i] ? (attempts[i].ok ? 'correct' : attempts[i].skipped ? 'skipped' : 'incorrect') : i === index ? 'now' : 'todo'));
   const teaches = (n: number) => lesson.modules?.[n] ?? (lesson as Practical);
+  const shownQuestion = shown === null ? undefined : lesson.questions[order[shown]];
+  const shownAttempt = shown === null ? undefined : attempts[shown];
   if (isResult) return (
     <LabCaption
       {...shared}
       label={t('Quiz results')}
-      place={t('{n} answered', { n: count })}
-      marks={count > 12 ? undefined : marks}
+      layout="results"
+      place={t('{n} answered', { n: count - skipped })}
       more={credits}
       next={
         <>
@@ -377,32 +373,38 @@ export function Study({
           {(missed.length > 0 || !onward) && retryButton('primary')}
         </>
       }
-    >
-      <h2 ref={questionHeading} tabIndex={-1}>{t(locale !== 'en' && count === 1 ? '{n} of 1 correct' : '{n} of {total} correct', { n: count - missed.length, total: count })}</h2>
-      {missed.length > 0 && <p className="caption-hint">{skipped > 0 && t('{n} skipped', { n: skipped }) + '. '}{!savedQuiz && t('Open a missed question to see why, then retry.')}</p>}
-      {savedQuiz && missed.length > 0 ? (
-        <div className="caption-choices">
+      below={
+        <>
+          <div className="result-tiles">
             {order.map((n, i) => {
-              const attempt = attempts[i];
-              if (attempt.ok) return null;
+              const { ok, skipped: left } = attempts[i];
               return (
-                <details key={n} className="answer-review">
-                  <summary>{answerText(lesson.questions[n].answer)} <ChevronDown aria-hidden="true" /></summary>
-                  <p>{attempt.skipped ? t('Skipped') : attempt.option === -1 ? t('You asked for the answer.') : `${t('Your answer')} · ${submitted(attempt)}`}</p>
-                  <p>{explanationText(lesson.questions[n].explanation)}</p>
-                </details>
+                <button key={n} type="button" title={answerText(lesson.questions[n].answer)} className={ok ? 'correct' : left ? undefined : 'incorrect'} aria-pressed={shown === i} disabled={!ready && shown !== i}
+                  onClick={() => {
+                    const pick = shown === i ? null : i;
+                    setShown(pick);
+                    onShowResult(pick, pick === null || !teaches(n).steps.length ? undefined : reviewIndex(teaches(n), teaches(n).questions.indexOf(lesson.questions[n])));
+                  }}>
+                  {ok ? <CheckCircle2 aria-hidden="true" /> : left ? <MinusCircle aria-hidden="true" /> : <XCircle aria-hidden="true" />}
+                  <span>{answerText(lesson.questions[n].answer)}<span className="sr-only">. {ok ? t('Correct') : left ? t('Skipped') : t('Incorrect')}</span></span>
+                </button>
               );
             })}
           </div>
-      ) : missed.length > 0 ? (
-        <div className="caption-choices">
-          {missed.map((n) => (
-            <button key={n} title={t('Go to this step in the lab')} onClick={() => transition(begin(teaches(n), 'learn', reviewIndex(teaches(n), teaches(n).questions.indexOf(lesson.questions[n]))))}>
-              {course(lesson.questions[n].answer)}
-            </button>
-          ))}
-        </div>
-      ) : <p className="caption-hint">{t('You answered every question correctly.')}</p>}
+          <div aria-live="polite">
+            {shownQuestion && shownAttempt && (
+              <div className="result-why">
+                <p className="result-asked">{questionText(shownQuestion)}</p>
+                <p>{explanationText(shownQuestion.explanation)}</p>
+                {!shownAttempt.ok && !shownAttempt.skipped && shownAttempt.option !== -1 && <p className="result-asked">{t('Your answer')} · {submitted(shownAttempt)}</p>}
+              </div>
+            )}
+          </div>
+        </>
+      }
+    >
+      <h2 ref={questionHeading} tabIndex={-1}>{t(locale !== 'en' && count === 1 ? '{n} of 1 correct' : '{n} of {total} correct', { n: count - missed.length, total: count })}</h2>
+      <p className="caption-hint">{t('Select an answer to see it on the model.')}</p>
     </LabCaption>
   );
   const onModel = !!q.correctIds?.length;
@@ -410,18 +412,31 @@ export function Study({
     <LabCaption
       {...shared}
       label={t('Quiz')}
+      layout="question"
       place={t(run.retry ? 'Retry · Question {step} of {total}' : 'Question {step} of {total}', { step: index + 1, total: count })}
       more={response ? credits : undefined}
       marks={marks}
       next={response ? (
-        last
-          ? <button className="primary" disabled={!ready} onClick={goNext}>{t('See results')}</button>
-          : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} onClick={goNext}><ArrowRight /></button>
+        <>
+          {reviewStep && (
+            <button key="review" className="name-mode" aria-pressed={reviewing} disabled={!ready} onClick={() => { onReview(reviewing ? undefined : taughtAt); setReviewing(!reviewing); }}>
+              {reviewing ? t('Return to question') : t('Review in 3D')}
+            </button>
+          )}
+          {last
+            ? <button key="results" className="primary" disabled={!ready} onClick={goNext}>{t('See results')}</button>
+            : <button key="next" className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} onClick={goNext}><ArrowRight /></button>}
+        </>
       ) : (
         <>
+          {onModel && (
+            <button key="mode" className="name-mode" disabled={!ready} onClick={() => onRecallMode(!recallMode)}>
+              {recallMode ? t('Use the model') : t('Type the name')}
+            </button>
+          )}
           <button key="skip" className="name-mode" disabled={!ready} onClick={skip}>{t('Skip')}</button>
-          <button key="show" className="name-mode" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
-            {confirm ? t('Show answer and count as missed') : t('Show answer')}
+          <button key="show" className="name-mode" disabled={!ready} onClick={() => answer(-1)}>
+            {t('Show answer')}
           </button>
         </>
       )}
@@ -435,13 +450,6 @@ export function Study({
           </p>
           {!response.ok && !onModel && <p className="caption-hint">{t('Correct answer')} · <b>{answerText(q.answer)}</b></p>}
           <p className="caption-text">{reviewing && reviewStep ? course(reviewStep.text) : explanationText(q.explanation)}</p>
-          {reviewStep && !isResult && (
-            <p className="caption-hint">
-              <button type="button" aria-pressed={reviewing} disabled={!ready} onClick={() => { onReview(reviewing ? undefined : taughtAt); setReviewing(!reviewing); }}>
-                {reviewing ? t('Return to question') : t('Review in 3D')}
-              </button>
-            </p>
-          )}
         </div>
       ) : (
         <>
@@ -473,12 +481,6 @@ export function Study({
                   </div>
                 </form>
               )}
-              <p className="caption-hint">
-                {!recallMode && t('Tap it on the model.') + ' '}
-                <button type="button" disabled={!ready} onClick={() => onRecallMode(!recallMode)}>
-                  {recallMode ? t('Select on the 3D model instead') : t('Type the name instead')}
-                </button>
-              </p>
             </>
           )}
         </>
