@@ -44,6 +44,7 @@ export const bodySystems = lab('ug-body-systems', {
     { ids: [lungs[1]], name: 'Respiratory system', facts: [['Job', 'Brings in oxygen and removes carbon dioxide.']] },
     { ids: [stomach], name: 'Digestive system', facts: [['Job', 'Breaks down food and takes in nutrients.']] },
     { ids: [kidneys[0]], name: 'Urinary system', facts: [['Job', 'Filters blood and controls water and salt.']] },
+    { ids: [bladder], name: 'Urinary bladder', facts: [['System', 'Urinary system.'], ['Job', 'Stores urine made by the kidneys until it leaves the body.']] },
   ],
   names: [
     { ids: ['FJ2428'], name: 'Heart', step: 3, hint: 'Find the pump of the cardiovascular system.', fact: 'The heart belongs to the cardiovascular system.' },
@@ -121,6 +122,7 @@ export const bodyRegions = lab('ug-body-regions', {
     { ids: ['FJ3365'], name: 'Thigh', facts: [['Adjective', 'Femoral.'], ['Runs', 'From the hip to the knee.']] },
     { ids: ['FJ3387'], name: 'Leg', facts: [['Adjective', 'Crural.'], ['Runs', 'From the knee to the ankle only.']] },
     { ids: ['FJ3381'], name: 'Kneecap', facts: [['Region', 'Patellar, at the front of the knee.'], ['Behind it', 'The popliteal region.']] },
+    { ids: [...fj(3157, 3159, 3162, 3165, 3168)], name: 'Lumbar region', facts: [['Location', 'The lower back, between the ribs and the pelvis.'], ['Landmark', 'Five large lumbar vertebrae support the trunk here.']] },
   ],
   names: [
     { ids: ['FJ3368'], name: 'Brachial region', aliases: ['Brachial', 'Brachium', 'Arm'], step: 3, hint: 'Find the part between the shoulder and the elbow.', fact: 'The brachial artery runs through this region.' },
@@ -278,6 +280,7 @@ export const cavities = lab('ug-cavities', {
     { ids: lungs, name: 'Visceral pleura', facts: [['Covers', 'The surface of the lung itself.'], ['Its partner', 'The parietal pleura, which lines the chest wall.']] },
     { ids: [pericardium], name: 'Pericardium', facts: [['Encloses', 'The heart and the roots of the great vessels.']] },
     { ids: [omentum], name: 'Greater omentum', facts: [['Is', 'A fold of peritoneum that hangs from the stomach like an apron.']] },
+    { ids: [bladder], name: 'Urinary bladder', facts: [['Cavity', 'Pelvic cavity, between the hip bones.'], ['Neighbors', 'The rectum and most reproductive organs share this space.']] },
   ],
   names: [
     { ids: [diaphragm], name: 'Diaphragm', step: 3, hint: 'Find the dome of muscle between the chest and the belly.', fact: 'The diaphragm is the floor of the chest and the roof of the belly.' },

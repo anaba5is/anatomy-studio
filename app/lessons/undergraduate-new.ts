@@ -122,6 +122,7 @@ export const digestiveTour: Practical = {
     { ids: [ascending], name: 'Ascending colon', facts: [['On this model', 'Includes the pouch where it begins, the cecum.']] },
     { ids: [descending], name: 'Descending colon', facts: [['On this model', 'Includes the S-shaped end, the sigmoid colon.']] },
     { ids: [appendix], name: 'Appendix', facts: [['Attached to', 'The cecum, the start of the large intestine.']] },
+    { ids: [transverse], name: 'Transverse colon', facts: [['Course', 'Crosses the upper abdomen from the right side to the left.'], ['Role', 'Absorbs water and moves waste toward the descending colon.']] },
   ],
   names: [
     { ids: [stomach], name: 'Stomach', step: 2, hint: 'Find the organ that mixes food with acid.', fact: 'The stomach releases food into the small intestine a little at a time.' },
@@ -554,6 +555,7 @@ export const headNervesLab: Practical = {
     { ids: facialNerves, name: 'Facial nerve', facts: [['Number', 'Cranial nerve VII.'], ['Role', 'Facial expression, and taste at the front of the tongue.']] },
     { ids: vagusNerves, name: 'Vagus nerve', facts: [['Number', 'Cranial nerve X.'], ['Role', 'Voice, swallowing, heart and gut.']] },
     { ids: hypoglossalNerves, name: 'Hypoglossal nerve', facts: [['Number', 'Cranial nerve XII.'], ['Role', 'Moves the tongue.']] },
+    { ids: chiasm, name: 'Optic chiasm', facts: [['Location', 'Where the two optic nerves meet beneath the brain.'], ['Role', 'About half of the fibers from each eye cross to the opposite side.']] },
   ],
   names: [
     { ids: chiasm, name: 'Optic chiasm', aliases: ['Chiasm'], step: 2, hint: 'Find the place where the two nerves from the eyes meet.', fact: 'Some fibers from each eye cross to the other side here.' },

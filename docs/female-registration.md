@@ -70,9 +70,9 @@ The HRA eye group labels the thin coverings of the two optic nerves as *Dura mat
 
 ### Forearms
 
-Corrected on December 29, 2026. The first registration placed hand and forearm separately. Against her own CT it had turned the wrist bones about 60 degrees around the radius (lunate 59, capitate 62, scaphoid 48).
+Corrected on December 29, 2026. The first registration placed hand and forearm separately. Against the donor's own CT it had turned the wrist bones about 60 degrees around the radius (lunate 59, capitate 62, scaphoid 48).
 
-The radius is turned back by about 60 degrees (61 left, 58 right) around the line from its head to the lower end of the ulna. The ulna follows by about 3 degrees (2.9 left, 2.4 right). The hand did not move. The angle comes from her stored CT placement and not from the male model, which would need about 75. The lunate now lies within 5 degrees of its CT position against the radius. The scaphoid stays 25 degrees off, because the hand is bent differently. The move is rigid. Shape, size, humerus, hand and skin are unchanged.
+The radius is turned back by about 60 degrees (61 left, 58 right) around the line from its head to the lower end of the ulna. The ulna follows by about 3 degrees (2.9 left, 2.4 right). The hand did not move. The angle comes from the donor's stored CT placement and not from the male model, which would need about 75. The lunate now lies within 5 degrees of its CT position against the radius. The scaphoid stays 25 degrees off, because the hand is bent differently. The move is rigid. Shape, size, humerus, hand and skin are unchanged.
 
 | Closest surfaces, mm | Left | Right |
 | --- | ---: | ---: |
@@ -89,13 +89,13 @@ No bone surfaces cross. `register-female-skeleton.py --forearms` replays this st
 
 ### Forearm and hand muscles
 
-Added on December 30, 2026. The 58 meshes are the male model's own surfaces, bent to her bones by [import-female-forearms.py](../scripts/import-female-forearms.py).
+Added on December 30, 2026. The 58 meshes are the male model's own surfaces, bent to the female model's bones by [import-female-forearms.py](../scripts/import-female-forearms.py).
 
 - Each arm, hand and finger bone is matched section by section along its length. The space between the bones carries the muscles.
 - One smooth field, about a centimeter wide, then moves neighbors together until they clear bone and skin. Fiber relief is much finer than that, so it stays.
-- Every muscle keeps at least 0.8 mm under the skin. Attachments sit no deeper in bone than on him.
-- Palmaris longus is left out. Her photographs show no separate tendon for it at the wrist.
-- Extensor digitorum, extensor carpi radialis, anconeus and the thumb pad are slimmer than on him, because her skin and bones leave less room.
+- Every muscle keeps at least 0.8 mm under the skin. Attachments sit no deeper in bone than on the male model.
+- Palmaris longus is left out. The donor's photographs show no separate tendon for it at the wrist.
+- Extensor digitorum, extensor carpi radialis, anconeus and the thumb pad are slimmer than on the male model, because the female model's skin and bones leave less room.
 - Position and size are approximate. No anatomist has reviewed them.
 
 ### Limbs and chest

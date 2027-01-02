@@ -201,6 +201,7 @@ export const eyeTour = lab('ug-eye', {
     { ids: [retina], name: 'Retina', facts: [['Role', 'Turns light into nerve signals.']] },
     { ids: [sclera], name: 'Sclera', facts: [['Role', 'The tough white coat of the eye.']] },
     { ids: [tearGland], name: 'Lacrimal gland', facts: [['Role', 'Makes tears.']] },
+    { ids: [optic], name: 'Optic nerve', facts: [['Role', 'Carries visual signals from the retina to the brain.'], ['Landmark', 'Where it leaves the retina, there is a blind spot.']] },
   ],
   names: [
     { ids: [cornea], name: 'Cornea', aliases: ['Left cornea'], step: 1, hint: 'Find the clear window at the very front.', fact: 'The cornea has no blood vessels of its own.' },
@@ -322,6 +323,7 @@ export const arteryTour = lab('ug-arteries', {
     { ids: ['FJ2271'], name: 'Brachial artery', facts: [['Use', 'Blood pressure is usually taken here.']] },
     { ids: ['FJ2143'], name: 'Femoral artery', facts: [['Pulse', 'At the groin.']] },
     { ids: renal, name: 'Renal artery', facts: [['Supplies', 'A kidney.']] },
+    { ids: [bellyAorta], name: 'Abdominal aorta', facts: [['Course', 'Runs down in front of the lower spine below the diaphragm.'], ['Ends', 'Splits into the two common iliac arteries near the navel.']] },
   ],
   names: [
     { ids: [arch], name: 'Arch of the aorta', aliases: ['Aortic arch', 'Arch of aorta'], step: 1, hint: 'Find the curve just above the heart.', fact: 'Three large arteries branch from the arch.' },
@@ -379,6 +381,7 @@ export const veinTour = lab('ug-veins', {
     { ids: [cubital], name: 'Median cubital vein', facts: [['Use', 'The usual place to draw blood.']] },
     { ids: [saphenous], name: 'Great saphenous vein', facts: [['Record', 'The longest vein in the body.']] },
     { ids: [portal], name: 'Portal vein', facts: [['Carries', 'Blood from the gut and spleen to the liver.']] },
+    { ids: [cephalic], name: 'Cephalic vein', facts: [['Course', 'Runs under the skin along the thumb side of the arm.'], ['Link', 'Joined to the basilic vein at the elbow by the median cubital vein.']] },
   ],
   names: [
     { ids: [svc], name: 'Superior vena cava', aliases: ['SVC'], step: 1, hint: 'Find the large vein that enters the heart from above.', fact: 'It empties into the right atrium.' },
