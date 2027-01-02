@@ -250,6 +250,9 @@ export default function Home() {
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
   const cursor = useRef<ReturnType<typeof quizCursor> | null>(null);
+  const grading = useRef(false);
+  const copyTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
   const [progressStore] = useState(createProgressStore);
   const [records, setRecords] = useState<RecordsByLesson>(progressStore.read);
   const saveProgress = (change: (latest: RecordsByLesson) => RecordsByLesson) =>
@@ -1472,13 +1475,21 @@ export default function Home() {
   };
   function checkpoint(next: Session, typed: boolean, accept: () => void) {
     const active = cursor.current;
-    if (next.lesson.id === 'spotter') return accept();
-    if (!active) return quizConflict();
+    if (next.lesson.id === 'spotter') {
+      grading.current = false;
+      return accept();
+    }
+    if (!active) {
+      grading.current = false;
+      return quizConflict();
+    }
     withQuizLock(() => {
       if (active !== cursor.current) return;
       if (!active(next, typed)) return quizConflict();
       accept();
-    }, () => { if (active === cursor.current) quizConflict(); });
+    }, () => { if (active === cursor.current) quizConflict(); }, () => {
+      grading.current = false;
+    });
   }
   const transition = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
     if (run?.phase === 'quiz' && next.order === run.order && next.phase !== 'learn') {
@@ -1497,6 +1508,7 @@ export default function Home() {
     enter(next, save, practice, typed);
   };
   const enter = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
+    grading.current = false;
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
     setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, complete));
@@ -1590,6 +1602,7 @@ export default function Home() {
   };
   const leaveStudy = () => {
     cursor.current = null;
+    grading.current = false;
     naming.stop();
     setLink(null);
     setRun(null);
@@ -1650,7 +1663,7 @@ export default function Home() {
     }
   };
   const grade = (value: number | string) => {
-    if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
+    if (grading.current || !run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
     const q = run.lesson.questions[run.order[run.index]];
     const tap = typeof value === 'string';
     if (tap && !q.correctIds?.length) return;
@@ -1659,6 +1672,7 @@ export default function Home() {
       ? displayName(parts.get(value)?.name ?? 'Structure', 'en')
       : (q.options?.[value] ?? 'Revealed');
     const answered = { ...run, attempts: [...run.attempts, { ok, label, option: tap ? undefined : value }] };
+    grading.current = true;
     checkpoint(answered, recallMode, () => {
       setRun(answered);
       setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
@@ -1666,13 +1680,14 @@ export default function Home() {
   };
   // A skipped question stays unanswered. It earns nothing and comes back for review.
   const skipQuestion = () => {
-    if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
+    if (grading.current || !run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
     const attempts = [...run.attempts, { ok: false, label: 'Skipped', option: -1, skipped: true }];
     const last = run.index === run.order.length - 1;
+    grading.current = true;
     transition({ ...run, attempts, phase: last ? 'results' : 'quiz', index: last ? run.index : run.index + 1 });
   };
   const gradeRecall = (typed: string) => {
-    if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
+    if (grading.current || !run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
     const trimmed = typed.trim();
     if (!trimmed) return;
     const q = run.lesson.questions[run.order[run.index]];
@@ -1680,6 +1695,7 @@ export default function Home() {
     const ok = gradeRecallAnswer(trimmed, run.lesson, q, parts.get(q.correctIds[0])?.name, acceptsAnswer,
       q.correctIds.map((id) => parts.get(id)?.name));
     const answered = { ...run, attempts: [...run.attempts, { ok, label: trimmed, typed: true }] };
+    grading.current = true;
     checkpoint(answered, recallMode, () => {
       setRun(answered);
       setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
@@ -1690,7 +1706,8 @@ export default function Home() {
       await navigator.clipboard.writeText(link);
       if (lesson) {
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 1800);
+        window.clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
       } else setNotice('Structure link copied');
     } catch {
       setManualLink(link);
@@ -1698,7 +1715,7 @@ export default function Home() {
     }
   };
   const full = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
   const closeOverlay = () => {

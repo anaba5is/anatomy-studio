@@ -97,10 +97,22 @@ export function dropQuiz(lesson: LessonSet, now = Date.now()) {
 export const dropAllQuizzes = () => writeLocal(KEY, {});
 
 // Serialize checkpoint mutations across cooperating tabs. Keep the existing JSON format.
-export function withQuizLock(change: () => void, unavailable: () => void) {
-  if (!navigator.locks) return change();
-  void navigator.locks.request('atlas.studio.quizzes', { signal: AbortSignal.timeout(3000) }, change)
-    .catch(unavailable);
+export function withQuizLock(change: () => void, unavailable: () => void, settled?: () => void) {
+  if (typeof navigator === 'undefined' || !navigator.locks) {
+    try {
+      change();
+    } finally {
+      settled?.();
+    }
+    return;
+  }
+  const options = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? { signal: AbortSignal.timeout(3000) }
+    : undefined;
+  const request = options
+    ? navigator.locks.request('atlas.studio.quizzes', options, change)
+    : navigator.locks.request('atlas.studio.quizzes', change);
+  void request.catch(unavailable).finally(() => settled?.());
 }
 
 // A cursor belongs to one open attempt. A missing checkpoint after a save

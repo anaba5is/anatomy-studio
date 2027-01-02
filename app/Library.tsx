@@ -163,10 +163,14 @@ export function Library({
   const [busy, setBusy] = useState(false);
   const [resetting, setResetting] = useState<Practical | 'all' | null>(null);
   const operation = useRef<AbortController | null>(null);
+  const noteTimer = useRef<number | undefined>(undefined);
   const cancel = useRef<HTMLButtonElement>(null);
   const courseBar = useRef<HTMLDivElement>(null);
   const returning = useRef(false);
-  useLayoutEffect(() => () => operation.current?.abort(), []);
+  useLayoutEffect(() => () => {
+    operation.current?.abort();
+    window.clearTimeout(noteTimer.current);
+  }, []);
   useLayoutEffect(() => {
     if (review || resetting) cancel.current?.focus();
     else if (returning.current) {
@@ -291,7 +295,8 @@ export function Library({
   };
   const showBackupNote = (message: string) => {
     setBackupNote(message);
-    window.setTimeout(() => setBackupNote((curr) => (curr === message ? '' : curr)), 3000);
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setBackupNote((curr) => (curr === message ? '' : curr)), 3000);
   };
   // A backup queued behind a replacement would contain the replacement itself.
   const runOperation = async (action: (signal: AbortSignal) => Promise<void>) => {

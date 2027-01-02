@@ -766,16 +766,22 @@ export function createProgressStore() {
   let pending = Promise.resolve();
   function save(change: Parameters<typeof update>[0]) {
     const result = pending.then(async () => {
-      if (memoryOnly) return update(change);
+      if (memoryOnly || typeof navigator === 'undefined' || !navigator.locks) return update(change);
       let entered = false;
       try {
-        return await navigator.locks.request('atlas.studio.progress', { signal: AbortSignal.timeout(3000) }, () => {
+        const options = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? { signal: AbortSignal.timeout(3000) }
+          : undefined;
+        const run = () => {
           entered = true;
           return update(change);
-        });
+        };
+        return await (options
+          ? navigator.locks.request('atlas.studio.progress', options, run)
+          : navigator.locks.request('atlas.studio.progress', run));
       } catch (error) {
         if (entered) throw error;
-        // Missing, denied or timed-out locks cannot safely fall back to unlocked writes.
+        // Denied or timed-out locks cannot safely fall back to unlocked writes.
         read();
         memoryOnly = true;
         return update(change);

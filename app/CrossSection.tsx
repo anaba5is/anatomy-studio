@@ -199,7 +199,7 @@ function Track({ vertical, at, text, ends, ticks, marks, step, page, toEnd, move
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
+          try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Pointer may already be released. */ }
           const tick = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-go]') : null;
           start.current = { x: event.clientX, y: event.clientY };
           // A level name goes to that level exactly. Dragging on from it is free.
@@ -302,7 +302,7 @@ function PlaneImage({ manifest, mode, axis, across, alt, held, onStep, places, c
       if (event.pointerType !== 'touch' || (event.target instanceof Element && event.target.closest('button,[role=slider]'))) return;
       touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
       total = 0;
-      node.setPointerCapture(event.pointerId);
+      try { node.setPointerCapture(event.pointerId); } catch { /* Pointer may already be released. */ }
     };
     const drag = (event: PointerEvent) => {
       if (touch?.id !== event.pointerId) return;

@@ -193,7 +193,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .studio :is(.app-header, .panel, .float, .compare-bar, .compare-badge, .view-select, .model-caption) {
+  .studio :is(.app-header, .panel, .float, .compare-bar, .compare-badge, .view-select, .model-caption),
+  .tool-panel {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

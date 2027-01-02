@@ -695,12 +695,16 @@ export default function AnatomyScene(props: Props) {
     canvas.style.touchAction = 'none';
     el.appendChild(canvas);
 
-    const pmrem = new T.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const environment = pmrem.fromScene(room, 0.04);
+    function buildEnvironment() {
+      const pmrem = new T.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      const target = pmrem.fromScene(room, 0.04);
+      room.dispose();
+      pmrem.dispose();
+      return target;
+    }
+    let environment = buildEnvironment();
     scene.environment = environment.texture;
-    room.dispose();
-    pmrem.dispose();
     scene.add(new T.HemisphereLight(0xfffaf4, 0xbdb1a4, 1.05));
     const key = new T.DirectionalLight(0xfff7ea, 2.35);
     key.position.set(-2.4, 3.3, 4.3);
@@ -926,6 +930,7 @@ export default function AnatomyScene(props: Props) {
         (geometry.index as T.BufferAttribute).array = fresh.index!.array;
         for (const name of ['position', 'normal', 'partIndex'])
           (geometry.getAttribute(name) as T.BufferAttribute).array = fresh.getAttribute(name).array;
+        fresh.dispose();
       }
     }
     async function loadChunk(ci: number) {
@@ -1764,7 +1769,11 @@ export default function AnatomyScene(props: Props) {
     }
     function down(e: PointerEvent) {
       updateCanvasRect();
-      canvas.setPointerCapture(e.pointerId);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* Pointer may already be released. */
+      }
       tap.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch' ? 12 : 5);
       const start = position(e, new T.Vector2());
       if (touches.size === 0) {
@@ -1912,6 +1921,9 @@ export default function AnatomyScene(props: Props) {
       () => {
         if (disposed || latest.current.atlas !== atlas) return;
         latest.current.onError('');
+        environment.dispose();
+        environment = buildEnvironment();
+        scene.environment = environment.texture;
         restoreBatches();
         lastParts = undefined;
         requestDraw();
