@@ -7,7 +7,7 @@ import type { RecordsByLesson, StudyRecord } from './studio';
 
 const lookup = new Map([...PRACTICALS, ...UNDERGRADUATE].map((l) => [l.id, l]));
 export const labById = (id: string | null) => lookup.get(id ?? '');
-export const plate = (id: string) => './plates/' + sharedLab(id) + '.png';
+export const plate = (id: string) => './plates/' + sharedLab(id) + '.webp';
 /** The same picture for a 43 px list row. */
 export const thumbnail = (id: string) => './plates/small/' + sharedLab(id) + '.webp';
 export const chapters = BLOCKS.map((block, index) => ({

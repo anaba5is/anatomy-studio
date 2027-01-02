@@ -1,7 +1,6 @@
 // Rebuild the static, transparent illustrations from the same CC BY meshes as
 // the viewer. Run with node scripts/render-plates.mjs [plate-name ...].
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { crc32, deflateSync } from 'node:zlib';
 import { readChunk } from './lib/read-chunk.mjs';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
@@ -10,34 +9,23 @@ import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 
+const { default: sharp } = await import('sharp').catch(() => {
+  throw new Error('Install the development dependencies first. Rendering plates needs sharp.');
+});
 const folder = new URL('../public/plates/', import.meta.url);
 const models = new URL('../public/models/', import.meta.url);
 const selected = process.argv.slice(2);
+const writes = [];
 mkdirSync(folder, { recursive: true });
 
-// PNG with unassociated alpha. Average the covered subpixels only, to avoid
+// WebP with unassociated alpha. Average the covered subpixels only, to avoid
 // introducing white or dark fringes on a contrasting background.
-function writePNG(name, w, h, rgba) {
-  const u32 = (number) => {
-    const bytes = Buffer.alloc(4);
-    bytes.writeUInt32BE(number);
-    return bytes;
-  };
-  const chunk = (type, data) => {
-    const payload = Buffer.concat([Buffer.from(type), data]);
-    return Buffer.concat([u32(data.length), payload, u32(crc32(payload))]);
-  };
-  const rows = Buffer.alloc(h * (4 * w + 1));
-  for (let y = 0; y < h; y++) rgba.copy(rows, y * (4 * w + 1) + 1, y * w * 4, (y + 1) * w * 4);
-  const header = Buffer.concat([u32(w), u32(h), Buffer.from([8, 6, 0, 0, 0])]);
-  writeFileSync(
-    new URL(name + '.png', folder),
-    Buffer.concat([
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-      chunk('IHDR', header),
-      chunk('IDAT', deflateSync(rows, { level: 9 })),
-      chunk('IEND', Buffer.alloc(0)),
-    ]),
+function writeWebP(name, w, h, rgba) {
+  writes.push(
+    sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
+      .webp({ quality: 84, alphaQuality: 90, effort: 6 })
+      .toBuffer()
+      .then((image) => writeFileSync(new URL(name + '.webp', folder), image)),
   );
 }
 
@@ -455,7 +443,7 @@ for (const sex of ['female', 'male']) {
     if (selected.length && !selected.includes(name)) return;
     const [w, h, ss] = cover ? [640, 460, 3] : [180, 180, 4];
     const items = project(atlas, files, ids, w * ss, h * ss, pose, cover);
-    writePNG(name, w, h, shade(items, w * ss, h * ss, ss));
+    writeWebP(name, w, h, shade(items, w * ss, h * ss, ss));
     console.log(name, items.length, 'meshes');
   };
   if (sex === 'male') for (const lab of applied) {
@@ -862,3 +850,4 @@ for (const sex of ['female', 'male']) {
     render(sex + '-' + region.id, ids, pose);
   }
 }
+await Promise.all(writes);

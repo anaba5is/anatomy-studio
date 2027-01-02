@@ -413,7 +413,7 @@ function LayerContents({
                       aria-pressed={activeRegion === r.id}
                       onClick={() => setRegion(r)}
                     >
-                      <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
+                      <img src={`./plates/${sex}-${r.id}.webp`} alt="" loading="lazy" />
                       <span>
                         <strong>{ui(r.title)}</strong>
                         <small>{fitted ? ui(r.description) : t('Native only · {n} source structures', { n: r.elements.length })}</small>

@@ -21,12 +21,10 @@
     <script src="/boot.js"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      .model-boot { position: absolute; inset: 0; display: grid; place-items: center; background: #f7f6f2; color-scheme: light; }
+      .model-boot { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; background: #f7f6f2; color: #171615; color-scheme: light; }
       .model-boot :is(p, button) { margin: 12px 0 0; font: 15px/1.4 system-ui, sans-serif; color: inherit; }
-      .model-boot { align-content: center; color: #202424; }
       .model-boot button { min-height: 44px; padding: 0 18px; border: 1px solid; border-radius: 10px; background: none; cursor: pointer; }
-      [data-theme="dark"] .model-boot { color: #f3f4f2; }
-      [data-theme="dark"] .model-boot { background: #161818; color-scheme: dark; }
+      [data-theme="dark"] .model-boot { background: #161818; color: #f3f4f2; color-scheme: dark; }
     </style>
   </head>
   <body>

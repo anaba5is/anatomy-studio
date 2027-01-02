@@ -339,9 +339,10 @@ for (const lesson of PRACTICALS) {
   assert(lesson.steps.length && lesson.questions.length && lesson.sources.length);
   assert(lesson.questions.some((q) => q.correctIds) && lesson.questions.some((q) => q.options), lesson.id);
   // The library uses stable lesson IDs as the image path and local progress key.
-  const cover = readFileSync(new URL('../public/plates/' + sharedLab(lesson.id) + '.png', import.meta.url));
-  assert.equal(cover.toString('ascii', 1, 4), 'PNG', lesson.id);
-  assert.deepEqual([cover.readUInt32BE(16), cover.readUInt32BE(20), cover[25]], [640, 460, 6], lesson.id);
+  const cover = readFileSync(new URL('../public/plates/' + sharedLab(lesson.id) + '.webp', import.meta.url));
+  assert.equal(cover.toString('ascii', 0, 4), 'RIFF', lesson.id);
+  assert.equal(cover.toString('ascii', 8, 12), 'WEBP', lesson.id);
+  assert.ok(cover.length > 1024, lesson.id + ' cover is too small');
   // The course list shows dozens of these at once, so they must stay small.
   const small = readFileSync(new URL('../public/plates/small/' + sharedLab(lesson.id) + '.webp', import.meta.url));
   assert.equal(small.toString('ascii', 8, 12), 'WEBP', lesson.id);

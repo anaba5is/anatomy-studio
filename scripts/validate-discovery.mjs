@@ -673,8 +673,8 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     }
   }
   for (const region of regions) {
-    const image = await readFile(new URL('../public/plates/' + atlas.sex + '-' + region.id + '.png', import.meta.url));
-    assert.ok(image.length > 1024 && image.readUInt32BE(0) === 0x89504e47, 'Missing thumbnail for ' + region.id);
+    const image = await readFile(new URL('../public/plates/' + atlas.sex + '-' + region.id + '.webp', import.meta.url));
+    assert.ok(image.length > 512 && image.toString('ascii', 8, 12) === 'WEBP', 'Missing thumbnail for ' + region.id);
     const ids = new Set(region.elements);
     assert.ok(region.title && region.description && ids.size && ids.size === region.elements.length);
     assert.ok((region.focus ?? []).every((id) => ids.has(id)));

@@ -12,7 +12,7 @@ mkdirSync(folder, { recursive: true });
 const names = process.argv.slice(2);
 let bytes = 0;
 for (const name of names.length ? names : new Set(everyLab.map((l) => sharedLab(l.id)))) {
-  const image = await sharp(readFileSync(new URL(name + '.png', covers)))
+  const image = await sharp(readFileSync(new URL(name + '.webp', covers)))
     .resize(130, 130, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .webp({ quality: 80, alphaQuality: 85, effort: 6 }).toBuffer();
   writeFileSync(new URL(name + '.webp', folder), image);

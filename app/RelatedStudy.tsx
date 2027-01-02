@@ -28,7 +28,7 @@ export default function RelatedStudy({
       <h3>{t('Study in a lab')}</h3>
       {links.map(({ lesson, index }) => (
         <button key={lesson.id} type="button" onClick={() => open(lesson, index)}>
-          <img src={"./plates/" + lesson.id + ".png"} alt="" loading="lazy" />
+          <img src={"./plates/" + lesson.id + ".webp"} alt="" loading="lazy" />
           <span>
             <small>
               {course(lesson.title)} · {t('Step')} {index + 1}
