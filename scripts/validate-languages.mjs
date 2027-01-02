@@ -9,7 +9,7 @@ import * as spanishUi from '../app/translations/es.ts';
 import * as spanishAnatomy from '../app/translations/anatomy-es.ts';
 import { course } from '../app/translations/course-es.ts';
 import { PLAIN_SUMMARIES, plainSummary } from '../app/plain-summaries.ts';
-import { reference } from '../app/translations/reference-es.ts';
+const reference = JSON.parse(readFileSync(new URL('../public/data/reference-es.json', import.meta.url), 'utf8'));
 import { medicalCards } from '../app/medical-notes.ts';
 import { commonGroups, groupDescription } from '../app/common-names.ts';
 import { EDITIONS, EXPLANATIONS, SYSTEMS, explanation, fitSummary, modelFitWarning, femaleRegistration } from '../app/anatomy.ts';

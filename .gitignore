@@ -4,6 +4,10 @@
 *.tsbuildinfo
 # Written from the spreadsheets in translations/.
 /app/translations/generated/
+/public/data/reference-de.json
+/public/data/reference-it.json
+/public/data/reference-ru.json
+/public/data/reference-uk.json
 .DS_Store
 *.log
 *.pem

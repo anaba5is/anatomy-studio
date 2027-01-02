@@ -13,6 +13,19 @@ export type Edition = {
   close: string;
 };
 
+async function loadReference(locale: string): Promise<Copy> {
+  if (typeof process !== 'undefined' && typeof process.getBuiltinModule === 'function') {
+    const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs');
+    const base = import.meta.url;
+    return JSON.parse(
+      fs.readFileSync(new URL(`../../public/data/reference-${locale}.json`, base), 'utf8'),
+    ) as Copy;
+  }
+  const res = await fetch(`./data/reference-${locale}.json`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json() as Promise<Copy>;
+}
+
 // One registration controls the menu, locale detection and all lazy imports.
 // The failure notice must remain usable even when the catalog cannot load.
 export const editions = {
@@ -23,7 +36,7 @@ export const editions = {
     ui: () => import('./es.ts'),
     terms: () => import('./anatomy-es.ts'),
     course: () => import('./course-es.ts').then(m => m.course),
-    reference: () => import('./reference-es.ts').then(m => m.reference),
+    reference: () => loadReference('es'),
     unavailable: 'No se pudo cargar el español. Revisa tu conexión y vuelve a cargar la página.',
     close: 'Cerrar',
   },
@@ -34,7 +47,7 @@ export const editions = {
     ui: () => import('./pt-BR.ts'),
     terms: () => import('./anatomy-pt-BR.ts'),
     course: () => import('./course-pt-BR.ts').then(m => m.course),
-    reference: () => import('./reference-pt-BR.ts').then(m => m.reference),
+    reference: () => loadReference('pt-BR'),
     unavailable: 'Não foi possível carregar o conteúdo em português. Verifique a conexão e recarregue a página.',
     close: 'Fechar',
   },
@@ -45,7 +58,7 @@ export const editions = {
     ui: () => import('./fr.ts'),
     terms: () => import('./anatomy-fr.ts'),
     course: () => import('./course-fr.ts').then(m => m.course),
-    reference: () => import('./reference-fr.ts').then(m => m.reference),
+    reference: () => loadReference('fr'),
     unavailable: 'Impossible de charger le contenu en français. Vérifiez votre connexion et rechargez la page.',
     close: 'Fermer',
   },
@@ -57,7 +70,7 @@ export const editions = {
     ui: () => import('./zh-CN.ts'),
     terms: () => import('./anatomy-zh-CN.ts'),
     course: () => import('./course-zh-CN.ts').then(m => m.course),
-    reference: () => import('./reference-zh-CN.ts').then(m => m.reference),
+    reference: () => loadReference('zh-CN'),
     unavailable: '无法加载简体中文内容。请检查网络连接，然后刷新页面。',
     close: '关闭',
   },
@@ -69,7 +82,7 @@ export const editions = {
     ui: () => import('./generated/de.ts'),
     terms: () => import('./generated/anatomy-de.ts'),
     course: () => import('./generated/course-de.ts').then(m => m.course),
-    reference: () => import('./generated/reference-de.ts').then(m => m.reference),
+    reference: () => loadReference('de'),
     unavailable: 'Die deutsche Version konnte nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.',
     close: 'Schließen',
   },
@@ -80,7 +93,7 @@ export const editions = {
     ui: () => import('./generated/it.ts'),
     terms: () => import('./generated/anatomy-it.ts'),
     course: () => import('./generated/course-it.ts').then(m => m.course),
-    reference: () => import('./generated/reference-it.ts').then(m => m.reference),
+    reference: () => loadReference('it'),
     unavailable: 'Impossibile caricare la versione italiana. Controlla la connessione e ricarica la pagina.',
     close: 'Chiudi',
   },
@@ -91,7 +104,7 @@ export const editions = {
     ui: () => import('./generated/ru.ts'),
     terms: () => import('./generated/anatomy-ru.ts'),
     course: () => import('./generated/course-ru.ts').then(m => m.course),
-    reference: () => import('./generated/reference-ru.ts').then(m => m.reference),
+    reference: () => loadReference('ru'),
     unavailable: 'Не удалось загрузить русскую версию. Проверьте подключение и перезагрузите страницу.',
     close: 'Закрыть',
   },
@@ -102,7 +115,7 @@ export const editions = {
     ui: () => import('./generated/uk.ts'),
     terms: () => import('./generated/anatomy-uk.ts'),
     course: () => import('./generated/course-uk.ts').then(m => m.course),
-    reference: () => import('./generated/reference-uk.ts').then(m => m.reference),
+    reference: () => loadReference('uk'),
     unavailable: 'Не вдалося завантажити українську версію. Перевірте з’єднання та перезавантажте сторінку.',
     close: 'Закрити',
   },

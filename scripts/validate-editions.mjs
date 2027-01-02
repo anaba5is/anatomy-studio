@@ -8,7 +8,7 @@ import * as spanishUi from '../app/translations/es.ts';
 import * as spanishAnatomy from '../app/translations/anatomy-es.ts';
 const spanish = { ...spanishUi, ...spanishAnatomy };
 import { course as courseSource } from '../app/translations/course-es.ts';
-import { reference as referenceSource } from '../app/translations/reference-es.ts';
+const referenceSource = JSON.parse(readFileSync(new URL('../public/data/reference-es.json', import.meta.url), 'utf8'));
 import { commonGroups } from '../app/common-names.ts';
 import { SYSTEMS } from '../app/anatomy.ts';
 import { SECTION_LABELS } from '../app/section-labels.ts';
@@ -98,6 +98,7 @@ function checkKeys(code, section, data, source) {
   }
 }
 
+assert.deepEqual(await editions.es.reference(), referenceSource, 'es reference loader');
 const catalogs = [];
 for (const [locale, rules] of Object.entries(cases)) {
   const edition = editions[locale];

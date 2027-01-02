@@ -10,10 +10,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { messages } from '../app/translations/es.ts';
 import { summaries, terms } from '../app/translations/anatomy-es.ts';
 import { course } from '../app/translations/course-es.ts';
-import { reference } from '../app/translations/reference-es.ts';
 import { PLAIN_SUMMARIES } from '../app/plain-summaries.ts';
 
-const root = new URL('../translations/', import.meta.url), output = new URL('../app/translations/generated/', import.meta.url);
+const root = new URL('../translations/', import.meta.url);
+const output = new URL('../app/translations/generated/', import.meta.url);
+const dataOutput = new URL('../public/data/', import.meta.url);
+const reference = JSON.parse(readFileSync(new URL('reference-es.json', dataOutput), 'utf8'));
 // Two structures can share one sentence.
 const summaryKeys = Map.groupBy(Object.keys(summaries), (key) => PLAIN_SUMMARIES[key]);
 // The Spanish catalogs are complete, so their keys are the list of English text to translate.
@@ -98,6 +100,7 @@ const module = (values) => '// Written by scripts/translations.mjs. Edit the CSV
 
 function build() {
   mkdirSync(output, { recursive: true });
+  mkdirSync(dataOutput, { recursive: true });
   const problems = [];
   for (const code of codes()) {
     const language = readLanguage(code), { data } = language;
@@ -118,8 +121,8 @@ function build() {
       .replace('export const searchOnly = ', 'export const searchOnly: Record<string, string[]> = ')
       .replace('export const terms = ', 'export const terms: Record<string, string[]> = ')
       .replace('export const summaries = ', 'export const summaries: Record<string, string> = '));
-    for (const part of ['course', 'reference'])
-      writeFileSync(new URL(`${part}-${code}.ts`, output), module({ [part]: text(data[part]) }).replace(' = ', ': Record<string, string> = '));
+    writeFileSync(new URL(`course-${code}.ts`, output), module({ course: text(data.course) }).replace(' = ', ': Record<string, string> = '));
+    writeFileSync(new URL(`reference-${code}.json`, dataOutput), JSON.stringify(text(data.reference)));
   }
   if (problems.length) {
     console.error(problems.slice(0, 40).join('\n') + (problems.length > 40 ? `\nand ${problems.length - 40} more` : ''));

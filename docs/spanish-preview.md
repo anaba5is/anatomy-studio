@@ -25,7 +25,7 @@ Use clear Latin American Spanish, addressing the learner as *tú*. Retain medica
 | `answers-es.ts` | Accepted identification answers and separate search suggestions |
 | `summaries-es.ts` | Short introductions to common structures |
 | `course-es.ts` | Readings, instructions, prompts, choices and feedback |
-| `reference-es.ts` | Inspector cards, general descriptions, specimen notes, pathways and landmark cases |
+| `public/data/reference-es.json` | Inspector cards, general descriptions, specimen notes, pathways and landmark cases |
 
 The English source is the key for each passage. If a source changes, revise the Spanish entry with it. Do not change a structure ID, assessment key, choice order or saved progress to translate display text. Keep regional search hints out of accepted answers. The [contributor page](../public/contribute/es/index.html) is a separate static file.
 
