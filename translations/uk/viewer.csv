@@ -336,6 +336,8 @@
 "Fitted mouth · Approximate position","Підігнана ротова порожнина · Приблизне розташування"
 "Fitted brain and cord","Підігнані головний і спинний мозок"
 "Male muscles fitted to the female bones","Чоловічі м’язи, підігнані до жіночих кісток"
+"Male vessels fitted to the female body","Чоловічі судини, підігнані до жіночого тіла"
+"No open adult female source was found for these vessels. The male vessels follow the female bones, join the vessels of the female reference and pass between the muscles and skin. Their exact course and width are approximate.","Відкритого джерела цих судин для дорослої жінки не знайдено. Чоловічі судини йдуть уздовж жіночих кісток, з’єднуються із судинами жіночої моделі та проходять між м’язами й шкірою. Точний хід і діаметр приблизні."
 "Male hyoid bone fitted to the female neck","Чоловіча під’язикова кістка, підігнана до жіночої шиї"
 "The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.","У жіночих джерелах немає під’язикової кістки. Цю взято з чоловічої моделі. Її положення оцінено за нижньою щелепою, гортанню та хребтом."
 "Side corrected","Бік виправлено"

@@ -453,7 +453,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  if (sex === 'female') {
   // The two gum envelopes are estimated from HRA and CT together.
   if (id === 'HRAF0456' || id === 'HRAF0457') return 'approximate';
-  if (id.startsWith('FIT:fbp-') || id.startsWith('ZA:fza-')) return 'approximate';
+  if (/^(?:FIT:f[bp][pv]-|ZA:fza-)/.test(id)) return 'approximate';
   if (id === 'FIT:diaphragm' || id.startsWith('BH:COSTAL_') || id.startsWith('BM')) return 'approximate';
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
@@ -551,7 +551,10 @@ export function femaleRegistration(parts: Part[]) {
  if (parts.length && parts.every(p => p.id === 'FIT:fbp-hyoid')) {
   return { label: 'Male hyoid bone fitted to the female neck', detail: 'The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.' };
  }
- if (parts.some(p => p.id.startsWith('FIT:fbp-') || p.id.startsWith('ZA:fza-'))) {
+ if (parts.some(p => /^(?:FIT:fpv-|ZA:fza-)/.test(p.id) && (p.system === 'arterial' || p.system === 'venous'))) {
+  return { label: 'Male vessels fitted to the female body', detail: 'No open adult female source was found for these vessels. The male vessels follow the female bones, join the vessels of the female reference and pass between the muscles and skin. Their exact course and width are approximate.' };
+ }
+ if (parts.some(p => /^(?:FIT:f[bp][pv]-|ZA:fza-)/.test(p.id))) {
   return { label: 'Male muscles fitted to the female bones', detail: 'No open adult female source was found for these muscles. The male muscles were aligned to the female bones, then fitted between the organs and skin. Their size, thickness and exact borders are approximate.' };
  }
  const numbers = parts.filter(p => p.id.startsWith('HRAF')).map(p => Number(p.id.slice(4)));

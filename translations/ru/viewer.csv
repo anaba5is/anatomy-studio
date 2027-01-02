@@ -336,6 +336,8 @@
 "Fitted mouth · Approximate position","Полость рта после совмещения · Положение приблизительное"
 "Fitted brain and cord","Головной и спинной мозг после совмещения"
 "Male muscles fitted to the female bones","Мужские мышцы, подогнанные к женским костям"
+"Male vessels fitted to the female body","Мужские сосуды, подогнанные к женскому телу"
+"No open adult female source was found for these vessels. The male vessels follow the female bones, join the vessels of the female reference and pass between the muscles and skin. Their exact course and width are approximate.","Открытый источник этих сосудов для взрослой женщины не найден. Мужские сосуды следуют за женскими костями, соединяются с сосудами женской модели и проходят между мышцами и кожей. Точный ход и диаметр приблизительны."
 "Male hyoid bone fitted to the female neck","Мужская подъязычная кость, подогнанная к женской шее"
 "The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.","В женских источниках нет подъязычной кости. Эта взята из мужской модели. Её положение оценено по нижней челюсти, гортани и позвоночнику."
 "Side corrected","Сторона исправлена"

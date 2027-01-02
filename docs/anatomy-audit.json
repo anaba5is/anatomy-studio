@@ -1914,17 +1914,17 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1328,
-   "triangles": 3221725,
+   "parts": 1396,
+   "triangles": 3340862,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 962,
-    "approximate": 167,
+    "approximate": 235,
     "registered": 199
    },
    "provenanceTriangles": {
     "native": 2138595,
-    "approximate": 477602,
+    "approximate": 596739,
     "registered": 605528
    },
    "systems": {
@@ -1932,23 +1932,23 @@
     "sensory": 46,
     "nervous": 33,
     "brain": 283,
-    "muscular": 175,
+    "muscular": 182,
     "pregnancy": 8,
     "reproductive": 45,
     "digestive": 86,
     "urinary": 88,
     "cardiac": 14,
-    "arterial": 53,
-    "venous": 59,
+    "arterial": 85,
+    "venous": 86,
     "respiratory": 70,
     "lymphatic": 14,
     "skeletal": 174,
-    "connective": 81,
+    "connective": 83,
     "donor-muscle": 76,
     "endocrine": 3
    },
    "nativeOnly": {
-    "viewerParts": 1328,
+    "viewerParts": 1396,
     "nativeParts": 962,
     "retainedGroups": 1174,
     "partialGroups": 3
@@ -2100,10 +2100,15 @@
      "region": "Thorax: wall",
      "structure": "Internal thoracic artery",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left internal thoracic artery",
+      "Right internal thoracic artery"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: wall",
@@ -2532,19 +2537,28 @@
      "region": "Thorax: mediastinum",
      "structure": "Azygos vein",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Azygos vein"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: mediastinum",
      "structure": "Hemiazygos veins",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Hemiazygos vein",
+      "Accessory hemiazygos vein"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: mediastinum",
@@ -2851,14 +2865,14 @@
     }
    ],
    "geometry": {
-    "parts": 1328,
-    "closed": 765,
-    "open": 468,
-    "nonManifold": 114,
+    "parts": 1396,
+    "closed": 821,
+    "open": 471,
+    "nonManifold": 123,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 86,
-    "degenerateTriangles": 972,
+    "withFragments": 88,
+    "degenerateTriangles": 996,
     "tinyTriangleBudget": 23
    },
    "worstParts": [

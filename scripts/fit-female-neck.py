@@ -137,4 +137,5 @@ def main():
     print(FILE, len(packed), "gzipped,", len(female["parts"]), "parts,", len(female["concepts"]), "concepts")
 
 
-main()
+if __name__ == "__main__":
+    main()

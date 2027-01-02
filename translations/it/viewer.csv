@@ -336,6 +336,8 @@
 "Fitted mouth · Approximate position","Bocca adattata · Posizione approssimativa"
 "Fitted brain and cord","Encefalo e midollo spinale adattati"
 "Male muscles fitted to the female bones","Muscoli maschili adattati alle ossa femminili"
+"Male vessels fitted to the female body","Vasi maschili adattati al corpo femminile"
+"No open adult female source was found for these vessels. The male vessels follow the female bones, join the vessels of the female reference and pass between the muscles and skin. Their exact course and width are approximate.","Per questi vasi non è stata trovata una fonte aperta di una donna adulta. I vasi maschili seguono le ossa femminili, si uniscono ai vasi del modello femminile e passano tra i muscoli e la pelle. Decorso e calibro esatti sono approssimativi."
 "Male hyoid bone fitted to the female neck","Osso ioide maschile adattato al collo femminile"
 "The female sources have no hyoid bone. This one comes from the male model. Its place was estimated from the jaw, larynx and spine.","Le fonti femminili non includono l’osso ioide. Questo proviene dal modello maschile. La sua posizione è stata stimata in base a mandibola, laringe e colonna."
 "Side corrected","Lato corretto"

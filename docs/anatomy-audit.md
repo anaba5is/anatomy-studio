@@ -13,11 +13,11 @@ The male count includes the reconstructed thoracic duct, cisterna chyli, ligamen
 | native | Reference dataset with documented position adjustments | 1,995 | 962 |
 | mirrored | Source-published mirror of the contralateral mesh | 242 | 0 |
 | registered | Additional geometry aligned to this reference | 308 | 199 |
-| approximate | Includes reconstructions and male muscles fitted to the female reference | 10 | 167 |
+| approximate | Includes reconstructions and male muscles fitted to the female reference | 10 | 235 |
 
-Native geometry carries 70.3% of male triangles and 66.4% of female triangles.
+Native geometry carries 70.3% of male triangles and 64.0% of female triangles.
 
-Male lymphatic meshes: 20. Female muscular meshes: 175. Separate female lower-limb donor meshes: 76.
+Male lymphatic meshes: 20. Female muscular meshes: 182. Separate female lower-limb donor meshes: 76.
 
 ## Coverage
 
@@ -38,7 +38,7 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Model | Viewer parts | Native parts | Retained concepts | Partly retained |
 | --- | ---: | ---: | ---: | ---: |
 | Male | 2,547 | 1,987 | 3,222 | 461 |
-| Female | 1,328 | 962 | 1,174 | 3 |
+| Female | 1,396 | 962 | 1,174 | 3 |
 
 ### Thorax: wall
 
@@ -54,7 +54,7 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Intercostal muscles | critical | mesh (6) | mesh (4, approximate) | external intercostal muscle |
 | Transversus thoracis | medium | mesh (2) | mesh (2, approximate) | Right transversus thoracis |
 | Diaphragm | critical | mesh (1) | mesh (1, approximate) | Diaphragm |
-| Internal thoracic artery | critical | mesh (2) | missing | Right internal thoracic artery |
+| Internal thoracic artery | critical | mesh (2) | mesh (2, approximate) | Right internal thoracic artery |
 | Posterior intercostal arteries | high | mesh (6) | missing | Right first posterior intercostal artery |
 | Intercostal nerves | critical | mesh (2, registered) | missing | Left intercostal nerves |
 | Breast / mammary gland | high | missing | mesh (2) |  |
@@ -104,8 +104,8 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Brachiocephalic veins | critical | mesh (2) | mesh (2, registered) | Left brachiocephalic vein |
 | Brachiocephalic trunk | critical | mesh (1) | mesh (2) | Brachiocephalic artery |
 | Ligamentum arteriosum | high | mesh (1, approximate) | missing | Ligamentum arteriosum |
-| Azygos vein | critical | mesh (1) | missing | Azygos vein |
-| Hemiazygos veins | high | mesh (2) | missing | Accessory hemiazygos vein |
+| Azygos vein | critical | mesh (1) | mesh (1, approximate) | Azygos vein |
+| Hemiazygos veins | high | mesh (2) | mesh (2, approximate) | Accessory hemiazygos vein |
 | Esophagus | critical | mesh (1) | mesh (1, registered) | Esophagus |
 | Thymus | high | mesh (2) | mesh (2) | Left lobe of thymus |
 | Thoracic duct | critical | mesh (1, approximate) | missing | Thoracic duct |
@@ -142,7 +142,7 @@ These counts use the viewer catalog after duplicate removal and before optional 
 | Joint ligaments (any) | high | mesh (71, native/mirrored/registered) | mesh (12) | Right long plantar ligament |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
-Of 72 checklist structures, the male model has 64 with meshes, 3 grouped and 5 missing. The female model has 46, 2 and 24.
+Of 72 checklist structures, the male model has 64 with meshes, 3 grouped and 5 missing. The female model has 49, 2 and 21.
 
 **Missing from both bodies:** Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Splanchnic nerves (high), Cardiac plexus (medium).
 
@@ -152,19 +152,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,555 | 1,328 |
-| Closed, manifold surfaces | 2,271 | 765 |
-| Meshes with holes (boundary edges) | 37 | 468 |
-| Meshes with non-manifold edges | 256 | 114 |
+| Meshes | 2,555 | 1,396 |
+| Closed, manifold surfaces | 2,271 | 821 |
+| Meshes with holes (boundary edges) | 37 | 471 |
+| Meshes with non-manifold edges | 256 | 123 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
-| Meshes with small detached fragments | 242 | 86 |
-| Degenerate triangles | 3,421 | 972 |
+| Meshes with small detached fragments | 242 | 88 |
+| Degenerate triangles | 3,421 | 996 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,816,671 of 6,885,850 source triangles (59.1% removed); female 3,221,725 of 7,786,935 (58.6% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,816,671 of 6,885,850 source triangles (59.1% removed); female 3,340,862 of 7,786,935 (57.1% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
