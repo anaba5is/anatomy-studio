@@ -904,9 +904,6 @@
   .search-modal[open] .search-input input {
     animation: reveal-query 190ms ease-out;
   }
-  @keyframes dock-open {
-    from { opacity: 0; scale: .975; translate: 0 4px; }
-  }
   @keyframes reveal-query {
     from { clip-path: inset(0 100% 0 0); }
     to { clip-path: inset(0); }
@@ -917,14 +914,13 @@
   @supports selector(:has(button)) {
     .course-nav .track-select {
       --slots: 2;
-      --pad: 2px;
-      --space: 1px;
+      --pad: 3px;
+      --space: 3px;
       position: relative;
       isolation: isolate;
       display: grid;
       grid-template-columns: repeat(var(--slots), 1fr);
     }
-    .course-nav .track-select { --pad: 3px; --space: 3px; }
     .course-nav .track-select::before {
       content: '';
       position: absolute;

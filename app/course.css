@@ -1,47 +1,3 @@
-/* Labs and quizzes */
-.study-actions .quiet svg {
-  height: 14px;
-  width: 14px;
-}
-.study .reader-scroll {
-  padding-top: 6px;
-  padding-bottom: 34px;
-}
-.study .reader-scroll .category {
-  display: block;
-  color: var(--muted);
-  font-weight: 500;
-}
-.study .sources a {
-  flex-shrink: 0;
-}
-.transfer {
-  padding: 14px 0 0;
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-  background: transparent;
-}
-.transfer b {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.transfer p {
-  font-size: 13.5px;
-  line-height: 1.58;
-  margin-top: 5px;
-  color: var(--body);
-}
-@media (min-width: 1200px) and (min-height: 780px) {
-  .study.reader .reader-scroll p {
-    font-size: 15px;
-    line-height: 1.68;
-  }
-}
-
-/* Pre-practical self-check */
-
 /* Naming questions */
 .recall-form {
   grid-template-columns: minmax(0, 1fr);
@@ -85,25 +41,7 @@
   }
 }
 
-/* Traditional gross anatomy lab experience */
-
-/* 3D Lab View Toolbar inside Study panel */
-
-/* Current lab task */
-
-/* Inline Anatomy Quick Card */
-
-/* Optional landmark practice shares the lab panel and its camera. */
-.study.drill .panel-head {
-  padding-inline-end: 22px;
-  border-bottom: 1px solid var(--line);
-}
-.study.drill .reader-scroll { padding-top: 18px; }
-:is(.study.drill, .study.is-quiz) .reader-scroll h2 {
-  font-size: clamp(20px, 1.7vw, 24px);
-  line-height: 1.23;
-}
-/* The question in hand is not a wrong answer. */
+/* Landmark practice */
 .drill-feedback { margin: 16px 0; }
 .drill-feedback strong { color: var(--good); }
 .drill-picker { display: flex; gap: 8px; }
@@ -118,50 +56,6 @@
   border-radius: 8px;
   padding: 6px;
 }
-.drill .study-actions .outline { justify-content: center; }
 @media (pointer: coarse) {
-  .drill-picker > *,
-.drill .study-actions button { min-height: 44px; }
-}
-
-
-
-
-/* Lab step: task, explanation, then extras */
-
-/* Quiz: how to answer, the answer, the next action */
-.study .options { margin-top: 0; }
-.study-actions button { white-space: normal; }
-@media (pointer: coarse) {
-  .study .panel-head .back-link,
-.study .study-actions button {
-    min-height: 44px;
-  }
-}
-.study.drill .study-actions > .outline { flex: 1; }
-/* Lab and quiz text sits on a solid surface, including over the model on phones. */
-.study.reader {
-  background: var(--surface);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-@media (pointer: coarse) {
-  .study .panel-head .icon-button { min-width: 44px; min-height: 44px; }
-  .study .recall-input-row input,
-  .study .recall-input-row .primary { min-height: 44px; }
-  .study .ref-link { display: inline-flex; align-items: center; min-height: 44px; }
-  .study .ref-link { margin-top: 0; }
-}
-
-/* Unfinished quizzes */
-@media (pointer: coarse) {
-  .study .sources a { min-height: 44px; }
-  .study .sources a { display: flex; align-items: center; }
-  .study .detail-grip { flex-basis: 44px; min-height: 44px; margin-bottom: -8px; }
-}
-.study-actions .quiet > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  .drill-picker > * { min-height: 44px; }
 }

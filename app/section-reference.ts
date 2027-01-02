@@ -279,18 +279,6 @@ export function spaceLabels<L extends { at: number; rank: number }>(labels: L[],
   return kept;
 }
 
-/** Spread captions down a column without overlap, staying close to their dots. */
-export function stackCaptions(wanted: number[], gap: number, height: number) {
-  const out = wanted.map((y) => Math.max(gap / 2, y));
-  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + gap);
-  let limit = height - gap / 2;
-  for (let i = out.length - 1; i >= 0; i--) {
-    out[i] = Math.min(out[i], limit);
-    limit = out[i] - gap;
-  }
-  return out;
-}
-
 export interface Box { id: string; x: number; y: number; width: number; height: number; cx: number; cy: number }
 /** Join boxes that overlap until every remaining box stands apart. */
 export function mergeBoxes(boxes: Box[]) {

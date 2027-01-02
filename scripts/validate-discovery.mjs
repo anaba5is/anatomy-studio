@@ -681,9 +681,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     for (const id of ids) {
       const p = parts.get(id);
       assert.ok(p, region.id + ' points outside the reference model');
-      assert.ok(!['pregnancy', 'donor-muscle', 'integumentary'].includes(p.system));
-      if (p.system === 'borrowed')
-        assert.ok(female && region.id === 'upper-limb' && region.title.includes('male-derived'));
+      assert.ok(!['pregnancy', 'donor-muscle', 'integumentary', 'borrowed'].includes(p.system));
     }
   }
   const region = (name) => regions.find((r) => r.id === name);

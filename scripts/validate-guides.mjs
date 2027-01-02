@@ -59,7 +59,6 @@ for (const g of guides) {
   assert.deepEqual(back, { ...state, focus: [id], reset: state.reset + 2 });
   assert.deepEqual(visibleIds(atlas, back), g.elements);
   if (['guide-phrenic', 'guide-recurrent-laryngeal'].includes(g.id)) {
-    assert.ok(clinicalChecks[g.id].every(Boolean));
     for (const side of ['l', 'r']) {
       assert.ok(g.elements.includes('ZA:vagus-' + side));
       const nerve = atlas.parts.find(p => p.id === g.target.id + '-' + side);

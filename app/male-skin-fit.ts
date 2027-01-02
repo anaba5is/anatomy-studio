@@ -1,5 +1,6 @@
 import field from './male-skin-fit.json' with { type: 'json' };
 import { fittedNormals } from './fitted-normals.ts';
+import { meshRevision } from './male-mesh-fit.ts';
 
 // BodyParts3D 4.0, DBCLS, CC BY 4.0. Accept only the measured source and
 // rounded atlas streams. The skin, medial heads and veins share this fit.
@@ -10,15 +11,6 @@ const revisions = new Map<string, number[]>([
   ['FJ2145', [1800547258, 1437414233]],
   ['FJ2103', [3096580879, 2901851114]],
 ]);
-
-function revision(positions: Float32Array, indices: Uint32Array) {
-  const values = new Uint32Array(positions.buffer, positions.byteOffset, positions.length);
-  let tag = 2166136261;
-  for (const stream of [values, indices]) {
-    for (let i = 0; i < stream.length; i++) tag = Math.imul(tag ^ stream[i], 16777619);
-  }
-  return tag >>> 0;
-}
 
 function fade(a: number, b: number, value: number) {
   const t = Math.min(1, Math.max(0, (value - a) / (b - a)));
@@ -94,7 +86,7 @@ function skin(x: number, y: number, z: number) {
 
 export function fitMaleSkin(id: string, positions: Float32Array, normals: Int16Array, indices: Uint32Array) {
   const known = revisions.get(id);
-  if (!known || normals.length !== positions.length || !known.includes(revision(positions, indices))) {
+  if (!known || normals.length !== positions.length || !known.includes(meshRevision(positions, indices))) {
     return { positions, normals };
   }
   const fitted = positions.slice();

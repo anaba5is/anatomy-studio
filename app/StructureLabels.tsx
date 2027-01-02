@@ -93,9 +93,7 @@ function StructureLabels({
   const near = remove || !xs.length ? frame : {
     ...frame,
     left: Math.max(frame.left, Math.min(...xs) - 370),
-    // The open note sits in the right margin on wide screens. See .lab-note.
-    right: Math.max(frame.right, window.innerWidth - Math.max(...xs) - 370,
-      window.innerWidth >= 1100 && pins.some((pin) => pin.note === 'open') ? 312 : 0),
+    right: Math.max(frame.right, window.innerWidth - Math.max(...xs) - 370),
   };
   const labels = layoutLabels(points, near, window.innerWidth, window.innerHeight).flatMap(
     (position) => {
@@ -117,15 +115,15 @@ function StructureLabels({
           </g>
         ))}
       </svg>
-      {!remove && labels.map(({ id, name, x, y, side, maxWidth, target, note }) => {
-        const look = {
-          className: `lab-label${target ? ' is-target' : ''}`,
-          style: { left: x, top: y, maxWidth, width: 'max-content', transform: side ? 'translateY(-50%)' : 'translate(-100%, -50%)' },
-        };
-        return note
-          ? <button key={id} {...look} aria-expanded={note === 'open'} onClick={() => onNote?.(id)}>{name}<i aria-hidden="true">{note === 'open' ? '–' : '+'}</i></button>
-          : <span key={id} {...look}>{name}</span>;
-      })}
+      {!remove && labels.map(({ id, name, x, y, side, maxWidth, target }) => (
+        <span
+          key={id}
+          className={`lab-label${target ? ' is-target' : ''}`}
+          style={{ left: x, top: y, maxWidth, width: 'max-content', transform: side ? 'translateY(-50%)' : 'translate(-100%, -50%)' }}
+        >
+          {name}
+        </span>
+      ))}
       {remove && labels.map(({ id, name, x, y, side, maxWidth }) => (
         <button
           key={id}

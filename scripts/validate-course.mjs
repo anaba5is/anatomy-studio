@@ -1,6 +1,6 @@
 import { planRestore, restoreProgress } from '../app/progress-restore.ts';
 import assert from 'node:assert/strict';
-import { chapterFor, chapters, chaptersFor, everyLab, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
+import { chapterFor, chapters, chaptersFor, everyLab, labsFor, orderedLabs, parseProgressBackup, reviewIndex } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { HOME, sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { UNDERGRADUATE_READINGS } from '../app/lessons/undergraduate-readings.ts';
@@ -14,7 +14,8 @@ assert.deepEqual(chapters.flatMap((b) => b.lessons).sort(), [...allIds].sort());
 assert.equal(orderedLabs.length, allIds.length);
 // The undergraduate level has its own labs and must leave the preclinical ones alone.
 const route = labsFor('undergraduate', true);
-assert.deepEqual([...route].sort(), [...UNDERGRADUATE].sort());
+const byId = (a, b) => a.id.localeCompare(b.id);
+assert.deepEqual([...route].sort(byId), [...UNDERGRADUATE].sort(byId));
 assert.equal(route[0].id, 'body-directions');
 assert(route.some((l) => l.sex === 'female'), 'The male filter must not shorten the undergraduate level');
 assert(route.every((l) => !allIds.includes(l.id) && chapterFor(l.id)));
@@ -54,7 +55,6 @@ for (const lab of route) {
   }
   lab.questions.forEach((q, i) => assert.deepEqual([q.correctIds, q.correctIndex, q.answer], [source.questions[i].correctIds, source.questions[i].correctIndex, source.questions[i].answer]));
 }
-assert.equal(resumePoint({}), chapters[0].id);
 const firstLab = orderedLabs[0];
 const saved = { [firstLab.id]: { step: 2, score: 4, misses: [1], total: 5, streak: 0 } };
 assert.deepEqual(parseProgressBackup(saved), saved);

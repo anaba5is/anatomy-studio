@@ -3,9 +3,9 @@ import { modelBoneNote } from './bone-notes';
 import { useLanguage } from './translations/LanguageProvider';
 import { familiar } from './common-names';
 import { Picker } from './Picker';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
-import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
+import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type Sex, type View, systemName } from './anatomy';
 import { ModelProgress, useModel } from './model-resource';
 import { displayName, getRegions } from './discovery';
 import { medicalCard } from './medical-notes';
@@ -98,6 +98,103 @@ function watchLandscape(listener: () => void) {
   return () => landscapeQuery.removeEventListener('change', listener);
 }
 
+function compareScene(
+  sex: Sex,
+  presetId: ComparePresetId,
+  only: string[] | undefined,
+  selectedId: string | null,
+  view: View | 'right',
+  resetTick: number,
+): SceneState {
+  return {
+    explode: 0,
+    visible: presetId === 'skeleton' ? ['skeletal'] : DEFAULT_VISIBLE,
+    only,
+    selected: selectedId ? [selectedId] : [],
+    isolate: false,
+    view: view === 'right' ? 'side' : view,
+    angle: view === 'right' ? -90 : undefined,
+    rotate: false,
+    reset: resetTick,
+    skinOpacity: sex === 'female' ? 0.14 : 0.09,
+  };
+}
+
+function ComparePane({
+  paneRef, label, icon, badge, sceneKey, model, scene, frame, onSelect,
+  onCompareMove, compareBridge, onReload, reloadLabel, loadingLabel,
+  selectedPart, summary, clearLabel, onClear, refText,
+}: {
+  paneRef?: RefObject<HTMLDivElement | null>;
+  label: string;
+  icon: ReactNode;
+  badge: string;
+  sceneKey: string;
+  model: ReturnType<typeof useModel>;
+  scene: SceneState;
+  frame: ReturnType<typeof comparisonFraming>;
+  onSelect: (id: string) => void;
+  onCompareMove?: (pose: ComparisonPose) => void;
+  compareBridge: RefObject<((view: ComparisonPose) => void) | null>;
+  onReload: () => void;
+  reloadLabel: string;
+  loadingLabel: string;
+  selectedPart?: Part;
+  summary?: string;
+  clearLabel: string;
+  onClear: () => void;
+  refText: (s: string) => string;
+}) {
+  const { label: ui, anatomy } = useLanguage();
+  const partTitle = selectedPart ? displayName(selectedPart.name) : '';
+  const localized = selectedPart ? anatomy(partTitle) : undefined;
+  return (
+    <div className="compare-pane" ref={paneRef} aria-label={label}>
+      <div className="compare-badge">{icon}<span>{badge}</span></div>
+      {model.atlas && (
+        <AnatomyScene
+          key={sceneKey}
+          atlas={model.atlas}
+          state={scene}
+          framing={frame}
+          onSelect={onSelect}
+          onCompareMove={onCompareMove}
+          compareBridge={compareBridge}
+          onProgress={model.progress.update}
+          onError={model.setError}
+        />
+      )}
+      {!model.ready && (
+        <div className={`compare-loading ${model.error ? 'issue' : ''}`} role={model.error ? 'alert' : 'status'}>
+          {model.error ? (
+            <>
+              <strong>{ui(model.error)}</strong>
+              <button className="primary" onClick={onReload}>{reloadLabel}</button>
+            </>
+          ) : (
+            <>
+              <span>{loadingLabel}</span>
+              <ModelProgress progress={model.progress} comparison />
+            </>
+          )}
+        </div>
+      )}
+      {selectedPart && (
+        <div className="compare-chip" role="status">
+          <div className="compare-chip-body">
+            <div className="compare-chip-head">
+              <strong>{localized ?? partTitle}</strong>
+              <span>{localized ? partTitle : familiar(selectedPart.name).label ?? ui(systemName(selectedPart.system))}</span>
+            </div>
+            {summary && <p>{refText(summary)}</p>}
+          </div>
+          <button className="compare-chip-close" onClick={onClear} aria-label={clearLabel}><X /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface CompareProps {
   initialPreset?: ComparePresetId;
   onPresetChange?: (preset: ComparePresetId) => void;
@@ -105,7 +202,7 @@ interface CompareProps {
 }
 
 export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache }: CompareProps) {
-  const { t, label: ui, anatomy } = useLanguage();
+  const { t, label: ui } = useLanguage();
   const { pane, frame } = usePaneFraming();
   const compactLandscape = useSyncExternalStore(watchLandscape, () => landscapeQuery.matches);
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
@@ -159,8 +256,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
     femaleReload,
   );
 
-  const { atlas: maleAtlas, error: maleError, ready: maleReady } = male;
-  const { atlas: femaleAtlas, error: femaleError, ready: femaleReady } = female;
+  const { atlas: maleAtlas } = male;
+  const { atlas: femaleAtlas } = female;
 
   useEffect(() => {
     setFemaleSelectedId(null);
@@ -182,33 +279,12 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   const maleOnly = useMemo(() => resolveElements(maleAtlas, presetId, 'male'), [maleAtlas, presetId]);
   const femaleOnly = useMemo(() => resolveElements(femaleAtlas, presetId, 'female'), [femaleAtlas, presetId]);
 
-  const maleScene: SceneState = useMemo(
-    () => ({
-      explode: 0,
-      visible: presetId === 'skeleton' ? ['skeletal'] : DEFAULT_VISIBLE,
-      only: maleOnly,
-      selected: maleSelectedId ? [maleSelectedId] : [],
-      isolate: false,
-      view: view === 'right' ? 'side' : view,
-      angle: view === 'right' ? -90 : undefined,
-      rotate: false,
-      reset: resetTick,
-    }),
+  const maleScene = useMemo(
+    () => compareScene('male', presetId, maleOnly, maleSelectedId, view, resetTick),
     [presetId, maleOnly, maleSelectedId, view, resetTick],
   );
-
-  const femaleScene: SceneState = useMemo(
-    () => ({
-      explode: 0,
-      visible: presetId === 'skeleton' ? ['skeletal'] : DEFAULT_VISIBLE,
-      only: femaleOnly,
-      selected: femaleSelectedId ? [femaleSelectedId] : [],
-      isolate: false,
-      view: view === 'right' ? 'side' : view,
-      angle: view === 'right' ? -90 : undefined,
-      rotate: false,
-      reset: resetTick,
-    }),
+  const femaleScene = useMemo(
+    () => compareScene('female', presetId, femaleOnly, femaleSelectedId, view, resetTick),
     [presetId, femaleOnly, femaleSelectedId, view, resetTick],
   );
 
@@ -317,136 +393,58 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
       </div>
 
       <div className="compare-stage">
-        <div className="compare-pane" ref={pane} aria-label={t('Male reference')}>
-          <div className="compare-badge">
-            <Mars />
-            <span>{t('Male · BodyParts3D 4.0')}</span>
-          </div>
-          {maleAtlas && (
-            <AnatomyScene
-              key={'compare-male-' + maleReload}
-              atlas={maleAtlas}
-              state={maleScene}
-              framing={frame}
-              onSelect={(id) => setMaleSelectedId((prev) => (prev === id ? null : id))}
-              onCompareMove={syncOrbit ? handleLeftOrbit : undefined}
-              compareBridge={leftOrbitBridge}
-              onProgress={male.progress.update}
-              onError={male.setError}
-            />
-          )}
-          {!maleReady && (
-            <div className={`compare-loading ${maleError ? 'issue' : ''}`} role={maleError ? 'alert' : 'status'}>
-              {maleError ? (
-                <>
-                  <strong>{ui(maleError)}</strong>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      cache.delete('male');
-                      setMaleReload((n) => n + 1);
-                    }}
-                  >
-                    {t('Reload male')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span>{t('Loading male reference')}</span>
-                  <ModelProgress progress={male.progress} comparison />
-                </>
-              )}
-            </div>
-          )}
-          {maleSelectedPart && (
-            <div className="compare-chip" role="status">
-              <div className="compare-chip-body">
-                <div className="compare-chip-head">
-                  <strong>{anatomy(displayName(maleSelectedPart.name)) ?? displayName(maleSelectedPart.name)}</strong>
-                  <span>{anatomy(displayName(maleSelectedPart.name)) ? displayName(maleSelectedPart.name) : familiar(maleSelectedPart.name).label ?? ui(systemName(maleSelectedPart.system))}</span>
-                </div>
-                {maleCard?.summary && <p>{refText(maleCard.summary)}</p>}
-              </div>
-              <button
-                className="compare-chip-close"
-                onClick={() => setMaleSelectedId(null)}
-                aria-label={t('Clear male selection')}
-              >
-                <X />
-              </button>
-            </div>
-          )}
-        </div>
+        <ComparePane
+          paneRef={pane}
+          label={t('Male reference')}
+          icon={<Mars />}
+          badge={t('Male · BodyParts3D 4.0')}
+          sceneKey={'compare-male-' + maleReload}
+          model={male}
+          scene={maleScene}
+          frame={frame}
+          onSelect={(id) => setMaleSelectedId((prev) => (prev === id ? null : id))}
+          onCompareMove={syncOrbit ? handleLeftOrbit : undefined}
+          compareBridge={leftOrbitBridge}
+          onReload={() => {
+            cache.delete('male');
+            setMaleReload((n) => n + 1);
+          }}
+          reloadLabel={t('Reload male')}
+          loadingLabel={t('Loading male reference')}
+          selectedPart={maleSelectedPart}
+          summary={maleCard?.summary}
+          clearLabel={t('Clear male selection')}
+          onClear={() => setMaleSelectedId(null)}
+          refText={refText}
+        />
 
-        <div className="compare-pane" aria-label={t('Female reference')}>
-          <div className="compare-badge">
-            <Venus />
-            <span>
-              {preset.femaleSource === 'bonehub' ? t('Female · BoneHub CT') : t('Female · HRA v1.10')}
-            </span>
-          </div>
-          {femaleAtlas && (
-            <AnatomyScene
-              key={'compare-' + femaleAssetKey + '-' + femaleReload}
-              atlas={femaleAtlas}
-              state={femaleScene}
-              framing={frame}
-              onSelect={(id) => setFemaleSelectedId((prev) => (prev === id ? null : id))}
-              onCompareMove={syncOrbit ? handleRightOrbit : undefined}
-              compareBridge={rightOrbitBridge}
-              onProgress={female.progress.update}
-              onError={female.setError}
-            />
-          )}
-          {!femaleReady && (
-            <div
-              className={`compare-loading ${femaleError ? 'issue' : ''}`}
-              role={femaleError ? 'alert' : 'status'}
-            >
-              {femaleError ? (
-                <>
-                  <strong>{ui(femaleError)}</strong>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      cache.delete(femaleAssetKey);
-                      setFemaleReload((n) => n + 1);
-                    }}
-                  >
-                    {t('Reload female')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span>
-                    {preset.femaleSource === 'bonehub'
-                      ? t('Loading female CT skeleton')
-                      : t('Loading female reference')}
-                  </span>
-                  <ModelProgress progress={female.progress} comparison />
-                </>
-              )}
-            </div>
-          )}
-          {femaleSelectedPart && (
-            <div className="compare-chip" role="status">
-              <div className="compare-chip-body">
-                <div className="compare-chip-head">
-                  <strong>{anatomy(displayName(femaleSelectedPart.name)) ?? displayName(femaleSelectedPart.name)}</strong>
-                  <span>{anatomy(displayName(femaleSelectedPart.name)) ? displayName(femaleSelectedPart.name) : familiar(femaleSelectedPart.name).label ?? ui(systemName(femaleSelectedPart.system))}</span>
-                </div>
-                {femaleSummary && <p>{refText(femaleSummary)}</p>}
-              </div>
-              <button
-                className="compare-chip-close"
-                onClick={() => setFemaleSelectedId(null)}
-                aria-label={t('Clear female selection')}
-              >
-                <X />
-              </button>
-            </div>
-          )}
-        </div>
+        <ComparePane
+          label={t('Female reference')}
+          icon={<Venus />}
+          badge={preset.femaleSource === 'bonehub' ? t('Female · BoneHub CT') : t('Female · HRA v1.10')}
+          sceneKey={'compare-' + femaleAssetKey + '-' + femaleReload}
+          model={female}
+          scene={femaleScene}
+          frame={frame}
+          onSelect={(id) => setFemaleSelectedId((prev) => (prev === id ? null : id))}
+          onCompareMove={syncOrbit ? handleRightOrbit : undefined}
+          compareBridge={rightOrbitBridge}
+          onReload={() => {
+            cache.delete(femaleAssetKey);
+            setFemaleReload((n) => n + 1);
+          }}
+          reloadLabel={t('Reload female')}
+          loadingLabel={
+            preset.femaleSource === 'bonehub'
+              ? t('Loading female CT skeleton')
+              : t('Loading female reference')
+          }
+          selectedPart={femaleSelectedPart}
+          summary={femaleSummary}
+          clearLabel={t('Clear female selection')}
+          onClear={() => setFemaleSelectedId(null)}
+          refText={refText}
+        />
       </div>
     </section>
   );

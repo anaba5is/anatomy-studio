@@ -4,7 +4,7 @@ import { initialCut, sectionBounds } from '../app/ct-reference.ts';
 import { clipHeld, holdClip, liveClip, moveClip } from '../app/section-bridge.ts';
 import {
   LEVEL_LANDMARKS, bodyZones, buildStack, levelAt, levelName, matchLevel, mergeBoxes, mergeLevels,
-  modelLevels, nearestSlice, planeName, spaceLabels, spineDepth, stackCaptions, startCoordinate, trackScale,
+  modelLevels, nearestSlice, planeName, spaceLabels, spineDepth, startCoordinate, trackScale,
 } from '../app/section-reference.ts';
 import { SECTION_LABELS, SECTION_NOTES } from '../app/section-labels.ts';
 import { initial, visibleIds } from '../app/studio.ts';
@@ -56,7 +56,7 @@ for (const sex of ['male', 'female']) {
   }
 
   const stack = buildStack(manifests[sex]);
-  if (!stack.length) continue;
+  assert.ok(stack.length > 0, sex + ' stack is empty');
   assert.ok(stack.every((s, i) => !i || s.at > stack[i - 1].at), sex + ' images run feet to head');
   stack.forEach((entry, i) => {
     assert.deepEqual(nearestSlice(stack, entry.at), { index: i, outside: null });
@@ -131,9 +131,7 @@ assert.equal(Object.keys(LEVEL_LANDMARKS).length, 17);
   assert.ok(all > 100 && near / all > 0.9, `${near} of ${all} labels meet their part`);
 }
 
-// Captions never overlap or leave the image. Track labels keep their distance.
-const captions = stackCaptions([5, 6, 7, 90, 99], 12, 100);
-assert.ok(captions.every((y, i) => y >= 0 && y <= 100 && (!i || y - captions[i - 1] >= 11.999)));
+// Track labels keep their distance.
 const kept = spaceLabels([{ at: 0.5, rank: 0 }, { at: 0.51, rank: 1 }, { at: 0.8, rank: 2 }], 0.05);
 assert.deepEqual(kept.map((l) => l.at), [0.5, 0.8]);
 const box = (id, x) => ({ id, x, y: 0, width: 10, height: 10, cx: x + 5, cy: 5 });

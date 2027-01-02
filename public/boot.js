@@ -115,7 +115,11 @@
       const missing = (named.length ? named : files(document)).filter(url => !have.has(url));
       await Promise.all(missing.map(async url => { if (await arrived(url)) have.add(url); }));
       if (missing.every(url => have.has(url))) {
-        sessionStorage.setItem(key, JSON.stringify({ tries: tries + 1, at: Date.now() }));
+        try {
+          sessionStorage.setItem(key, JSON.stringify({ tries: tries + 1, at: Date.now() }));
+        } catch {
+          return giveUp();
+        }
         return location.reload();
       }
       // Offer a button after 45 seconds, and keep looking.

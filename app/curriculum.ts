@@ -37,16 +37,6 @@ export const levelOf = (id: string): Level => (UNDERGRADUATE.some((l) => l.id ==
 export const labsFor = (level: Level, maleOnly: boolean) =>
   chaptersFor(level).flatMap((b) => b.labs).filter((l) => level === 'undergraduate' || !maleOnly || l.sex === 'male');
 
-export function resumePoint(records: RecordsByLesson, maleOnly = false) {
-  for (const block of chapters) {
-    const waiting = block.labs.find((l) => (!maleOnly || l.sex === 'male') && records[l.id]?.score == null);
-    if (!waiting) continue;
-    if (block.labs[0] === waiting && records[waiting.id]?.step == null) return block.id;
-    return waiting.id;
-  }
-  return chapters[0].id;
-}
-
 export function reviewIndex(lesson: Practical, qIndex: number) {
   const mapped = reviewMap[sharedLab(lesson.id)]?.[qIndex];
   if (mapped) return mapped - 1;

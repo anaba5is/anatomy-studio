@@ -154,6 +154,12 @@ const LabelPractice = lazy(() => loadAgain(() => import('./LabelPractice').then(
 const Compare = lazy(() => loadAgain(() => import('./Compare').then((m) => ({ default: m.Compare }))));
 const CrossSection = lazy(() => loadAgain(() => import('./CrossSection').then((m) => ({ default: m.CrossSection }))));
 
+const ROUTE_PARAMS = [
+  'structure', 'spotter', 'isolate', 'practical', 'practice', 'landmark',
+  'step', 'quiz', 'region', 'body', 'layout', 'section', 'course',
+  'round', 'model', 'track', 'level', 'block', 'lab', 'ear', 'compare',
+];
+
 const urlParams = new URLSearchParams(location.search);
 const hasPracticalParam = urlParams.has('practical');
 const startMaleOnly =
@@ -1436,29 +1442,7 @@ export default function Home() {
   };
   const setLink = (next: Session | null, practice: DrillState | null = null, recall = false) => {
     const url = new URL(location.href);
-    for (const name of [
-      'structure',
-      'spotter',
-      'isolate',
-      'practical',
-      'practice',
-      'landmark',
-      'step',
-      'quiz',
-      'region',
-      'body',
-      'layout',
-      'section',
-      'course',
-      'round',
-      'model',
-      'track',
-      'level',
-      'block',
-      'lab',
-      'compare',
-    ])
-      url.searchParams.delete(name);
+    for (const name of ROUTE_PARAMS) url.searchParams.delete(name);
     if (next) {
       if (next.lesson.id === 'spotter') {
         const keys = next.lesson.spotterKeys;
@@ -1633,9 +1617,7 @@ export default function Home() {
   const syncCompareUrl = (preset: ComparePresetId | null) => {
     const url = new URL(location.href);
     if (preset) {
-      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'section', 'course', 'round', 'model', 'track', 'block', 'lab', 'level', 'practice', 'landmark', 'ear']) {
-        url.searchParams.delete(name);
-      }
+      for (const name of ROUTE_PARAMS) url.searchParams.delete(name);
       url.searchParams.set('compare', preset);
     } else {
       url.searchParams.delete('compare');
@@ -1837,23 +1819,13 @@ export default function Home() {
         setScene((s) => ({ ...s, grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false }));
         return;
       }
-      if (k === 'z' && scene.moveHistory?.length) {
-        e.preventDefault();
-        setScene(undoMove);
-        return;
-      }
-      if (k === 'y' && scene.redoHistory?.length) {
-        e.preventDefault();
-        setScene(redoMove);
-        return;
-      }
       if (k === 'x' && (Object.keys(scene.offsets ?? {}).length || scene.anchor?.length)) {
         e.preventDefault();
         restoreAll();
         return;
       }
     }
-    if (labMove) {
+    if ((!run && !scene.isolate && !inventory) || labMove) {
       const k = e.key.toLowerCase();
       if (k === 'z' && scene.moveHistory?.length) {
         e.preventDefault();
@@ -1894,7 +1866,7 @@ export default function Home() {
       if (e.key === 'Enter' || e.key === ' ') {
         if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
           e.preventDefault();
-          document.querySelector<HTMLButtonElement>(':is(.study-actions, .caption-next) .primary')?.click();
+          document.querySelector<HTMLButtonElement>('.caption-next .primary')?.click();
           return;
         }
       }
@@ -1920,15 +1892,7 @@ export default function Home() {
     if (!run && !compareMode && (e.key === 'i' || e.key === 'I')) {
       if (chosen) {
         e.preventDefault();
-        setScene((s) => ({
-          ...s,
-          isolate: !s.isolate,
-          ghost: false,
-          focus: s.isolate && !s.explode ? chosen.elements : undefined,
-          pan: s.isolate && s.explode === 1,
-          rotate: false,
-          reset: s.reset + 1,
-        }));
+        toggleIsolate();
       }
       return;
     }
@@ -2047,6 +2011,25 @@ export default function Home() {
     else if (scene.pan) setNotice('Choose Done to see the hints.');
   }
 
+  const toggleIsolate = () => {
+    if (!chosen) return;
+    setScene((s) => ({
+      ...s,
+      isolate: !s.isolate,
+      ghost: false,
+      focus: s.isolate && !s.explode ? chosen.elements : undefined,
+      pan: s.isolate && s.explode === 1,
+      rotate: false,
+      reset: s.reset + 1,
+    }));
+  };
+  const structureShareUrl = (() => {
+    if (!linkKey || !chosen) return undefined;
+    const u = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
+    if (regionId === 'thorax' && thoraxTopicFor(chosen)) u.searchParams.set('region', 'thorax');
+    return u.href;
+  })();
+
   const detailActions = chosen && !run && (
     <DetailActions
       scene={sceneState}
@@ -2055,17 +2038,7 @@ export default function Home() {
       focus={frameSelected}
       anchor={() => setScene(holdSelection)}
       restorePart={() => restoreSelection(chosen.elements)}
-      isolate={() =>
-        setScene((s) => ({
-          ...s,
-          isolate: !s.isolate,
-          ghost: false,
-          focus: s.isolate && !s.explode ? chosen.elements : undefined,
-          pan: s.isolate && s.explode === 1,
-          rotate: false,
-          reset: s.reset + 1,
-        }))
-      }
+      isolate={toggleIsolate}
       ghost={() =>
         setScene((s) => ({
           ...s,
@@ -2428,11 +2401,7 @@ export default function Home() {
             atlas={catalog}
             openQuiz={(lesson) => transition(beginRecall(lesson, records[lesson.id] ?? {}), false)}
             openLab={(lesson, index) => transition(begin(lesson, 'learn', index), false)}
-            copyLink={linkKey && location.protocol !== 'file:' ? async () => {
-              const shareURL = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
-              if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
-              await copyLink(shareURL.href);
-            } : undefined}
+            copyLink={structureShareUrl && location.protocol !== 'file:' ? () => copyLink(structureShareUrl) : undefined}
             copyAnki={async (tsv) => {
               try {
                 await navigator.clipboard.writeText(tsv);
@@ -2441,11 +2410,7 @@ export default function Home() {
                 setNotice('Copy failed. The browser blocked the clipboard.');
               }
             }}
-            shareUrl={linkKey ? (() => {
-              const u = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
-              if (regionId === 'thorax' && thoraxTopicFor(chosen)) u.searchParams.set('region', 'thorax');
-              return u.href;
-            })() : undefined}
+            shareUrl={structureShareUrl}
             labelControl={labels.control}
             concept={chosen}
             guide={guide}

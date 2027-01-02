@@ -38,7 +38,7 @@ function checkFit(female, axis = 0) {
   const buffers = new Map();
   const raw = new Map();
   const population = (id) => atlas.concepts.find((c) => c.id === id).elements;
-  const transformed = (p) => ['borrowed', 'donor-muscle'].includes(p.system);
+  const transformed = (p) => p.system === 'donor-muscle';
   for (const [i, chunk] of atlas.chunks.entries()) {
     const file = readChunk(folder, chunk.url);
     if (/\/(organs-|brachiocephalic-female|diaphragm-female)/.test(chunk.url)) {

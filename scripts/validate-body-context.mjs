@@ -84,13 +84,13 @@ for (const sex of ["male", "female"]) {
   sameSkin(source, target, fullBuffer, packBuffer);
   assert.equal(provenanceOf(sex, source.id), provenanceOf(sex, target.id));
   const blocks = new Set(PRACTICALS.filter((l) => l.sex === sex).map((l) => l.blockId));
+  const fullIds = new Set(full.parts.map((p) => p.id));
   for (const block of [undefined, ...blocks]) {
     const local = prepareAtlas(studyPackFor(pack, block));
     const skin = sharedSkin(local, id);
     assert.deepEqual(skin.bounds, source.bounds, `${sex} ${block ?? "mixed"} bounds`);
     assert.equal(local.chunks[skin.chunk].url, packChunk.url, `${sex} ${block ?? "mixed"} chunk`);
     const localIds = new Set(local.parts.map((p) => p.id));
-    const fullIds = new Set(full.parts.map((p) => p.id));
     for (const lesson of PRACTICALS.filter(
       (l) => l.sex === sex && (!block || l.blockId === block),
     )) {

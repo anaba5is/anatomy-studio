@@ -168,7 +168,7 @@ export function Study({
   useLayoutEffect(() => {
     if (phase === 'learn' || (phase === 'quiz' && response)) return;
     const current = document.activeElement;
-    if (current === document.body || current?.closest('.study-actions, .caption-next'))
+    if (current === document.body || current?.closest('.caption-next'))
       questionHeading.current?.focus({ preventScroll: true });
   }, [lesson, phase, index, response]);
 
@@ -242,17 +242,16 @@ export function Study({
   const onward = nextUnit
     ? {
         label: newBlock ? t('Next block') : t('Next lab'),
-        name: newBlock ? nextBlock?.title : nextUnit.title,
         run: () => (newBlock ? onLibrary(nextBlock?.id) : transition(begin(nextUnit))),
       }
     : onRoute
-    ? { label: t('Back to course'), name: undefined, run: () => onLibrary() }
+    ? { label: t('Back to course'), run: () => onLibrary() }
     : lesson.steps.length && !lesson.modules
-      ? { label: t('Course quiz'), name: undefined, run: () => transition(begin(mixedSet(path), 'quiz')) }
+      ? { label: t('Course quiz'), run: () => transition(begin(mixedSet(path), 'quiz')) }
       : null;
-  const retryButton = (kind: 'primary' | 'quiet') => (
+  const retryButton = (
     <button
-      className={kind}
+      className="primary"
       onClick={() =>
         transition(
           begin(
@@ -370,7 +369,7 @@ export function Study({
       next={
         <>
           {onward && <button key="onward" className={missed.length ? 'outline' : 'primary'} onClick={onward.run}>{onward.label} <ArrowRight /></button>}
-          {(missed.length > 0 || !onward) && retryButton('primary')}
+          {(missed.length > 0 || !onward) && retryButton}
         </>
       }
       below={

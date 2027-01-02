@@ -56,47 +56,40 @@ type PeelLayer = { title: string; summary: string };
 
 const PEEL_CONFIG: Record<
   PeelRegion,
-  { heading: string; nextTitle: string; sliderLabel: string; defaultText: string }
+  { heading: string; sliderLabel: string; defaultText: string }
 > = {
   thorax: {
     heading: 'Thoracic layers',
-    nextTitle: 'Advance to next thoracic layer',
     sliderLabel: 'Thoracic dissection depth',
     defaultText: 'Default thorax view',
   },
   abdomen: {
     heading: 'Abdominal layers',
-    nextTitle: 'Advance to next abdominal layer',
     sliderLabel: 'Abdominal dissection depth',
     defaultText: 'Default abdomen view',
   },
   'upper-limb': {
     heading: 'Upper limb layers',
-    nextTitle: 'Advance to next upper limb layer',
     sliderLabel: 'Upper limb dissection depth',
     defaultText: 'Default upper limb view',
   },
   'lower-limb': {
     heading: 'Lower limb layers',
-    nextTitle: 'Advance to next lower limb layer',
     sliderLabel: 'Lower limb dissection depth',
     defaultText: 'Default lower limb view',
   },
   neck: {
     heading: 'Neck layers',
-    nextTitle: 'Advance to next neck layer',
     sliderLabel: 'Neck dissection depth',
     defaultText: 'Default neck view',
   },
   back: {
     heading: 'Back layers',
-    nextTitle: 'Advance to next back layer',
     sliderLabel: 'Back dissection depth',
     defaultText: 'Default back view',
   },
   pelvis: {
     heading: 'Pelvic layers',
-    nextTitle: 'Advance to next pelvic layer',
     sliderLabel: 'Pelvic dissection depth',
     defaultText: 'Default pelvis view',
   },

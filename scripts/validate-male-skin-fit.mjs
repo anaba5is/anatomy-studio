@@ -105,6 +105,8 @@ source.forEach((m, i) => shape(m, changed[i]));
 function contacts(items) {
   const counts = new Map();
   const inRegion = box => (box.max.y >= 40 && box.min.y <= 745) ||
+    (box.max.y >= 780 && box.min.y <= 1070 && (box.max.x >= 90 || box.min.x <= -90) &&
+      box.max.x >= -205 && box.min.x <= 205 && box.max.z >= -125 && box.min.z <= 45) ||
     (box.max.y >= 895 && box.min.y <= 1400 && box.max.x >= -174 && box.min.x <= 174 && box.max.z >= 5) ||
     (box.max.y >= 1340 && box.min.y <= 1540 && box.max.x >= -110 && box.min.x <= 110 && box.max.z >= -55);
   const record = key => counts.set(key, (counts.get(key) ?? 0) + 1);

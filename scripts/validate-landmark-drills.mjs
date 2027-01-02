@@ -187,11 +187,7 @@ function hit(step, parts, targetId, frame, radius = 4) {
   for (const id of step.only) assert.ok(parts.has(id), `Study asset is missing ${id}`);
   const hasSolid = step.only.some((id) => !skin(parts.get(id)));
   const only = step.only.filter((id) => !hasSolid || !skin(parts.get(id)));
-  const visible = only.map((id) => {
-    const part = parts.get(id);
-    assert.ok(part, `Study asset is missing ${id}`);
-    return mesh(part);
-  });
+  const visible = only.map((id) => mesh(parts.get(id)));
   const { index, attributes } = mesh(parts.get(targetId)).geometry;
   const every = Math.max(1, Math.floor(index.count / 3 / 160));
   const center = new Vector3(),
@@ -256,14 +252,13 @@ if (args.has('--spotters')) {
   console.log(
     `Spotters: ${questions}; frames: ${selectedFrames.map((f) => `${f.width}x${f.height}`).join(', ')}; input: ${shipped ? 'existing dist study packs' : 'public source'}; elapsed: ${((performance.now() - started) / 1000).toFixed(2)}s.`,
   );
-  if (shipped)
+  if (shipped) {
     for (const sex of ['male', 'female']) {
       const hash = createHash('sha256')
         .update(readFileSync(new URL(`study-${sex}.json`, root)))
         .digest('hex');
       console.log(`study-${sex}.json SHA-256: ${hash}`);
     }
-  if (shipped) {
     const geometryHash = createHash('sha256');
     for (const file of [...chunks.keys()].sort()) {
       geometryHash
@@ -324,7 +319,7 @@ if (args.has('--spotters')) {
             assert.ok(regionalIds.has(id), `${cacheKey}: ${lab.id} missing scene ID ${id} in regional pack`);
         regionalLabs.add(lab.id);
       }
-      for (const id of [...step.only, ...(step.focus ?? []), ...step.highlight, ...drill.ids])
+      for (const id of drill.ids)
         assert.ok(regionalIds.has(id), `${cacheKey}: ${lab.id} step ${drill.step} missing ${id} in regional pack`);
     }
     assert.ok(

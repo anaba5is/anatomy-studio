@@ -189,7 +189,6 @@ export function Library({
       const blockMatch = matches([b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])], needle);
       return {
         ...b,
-        blockMatch: !!needle && blockMatch,
         labs: b.labs.filter((u) => {
           if (filter === 'review' && !isDueForReview(records[u.id])) return false;
           if (filter !== 'review' && maleOnly && u.sex !== 'male' && !quizzes.labs.has(u.id)) return false;
